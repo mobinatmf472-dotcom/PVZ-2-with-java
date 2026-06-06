@@ -1,6 +1,6 @@
-package view.menus;
+package views;
 
 public interface MenuView {
-    void show();
+//    void show();
     void handleCommand(String command);
 }

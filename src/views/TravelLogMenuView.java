@@ -1,4 +1,4 @@
-package view.menus;
+package views;
 
 public class TravelLogMenuView implements MenuView{
     @Override

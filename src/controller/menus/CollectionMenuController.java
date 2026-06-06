@@ -4,7 +4,7 @@ import service.menus.CollectionMenuService;
 
 import java.util.List;
 
-public class CollectionMenuController {
+public class CollectionMenuController extends Menu{
     private CollectionMenuService collectionService;
 
     public CollectionMenuController(CollectionMenuService collectionService) {

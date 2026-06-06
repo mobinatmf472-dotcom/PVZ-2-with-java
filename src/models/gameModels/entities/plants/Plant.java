@@ -12,7 +12,6 @@ public class Plant extends Living implements GridObject {
         return null;
     }
 
-    /*
 
     private  final List<PlantTags>tags;
 
@@ -24,7 +23,7 @@ public class Plant extends Living implements GridObject {
 
     private State state;
 
-    private final Spect spect; maxHp/ baseDamage/ interVal/
+    private final Spect spect; //maxHp/ baseDamage/ interVal/
 
 
 
@@ -47,7 +46,6 @@ public class Plant extends Living implements GridObject {
 
     }
 
- */
 
 
 }

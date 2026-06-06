@@ -1,6 +1,6 @@
-package view.menus;
+package views;
 
-public class CollectionMenuView implements MenuView {
+public class ShopMenuView implements MenuView{
     @Override
     public void show() {
 

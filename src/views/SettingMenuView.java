@@ -1,6 +1,6 @@
-package view.menus;
+package views;
 
-public class ProfileMenuView implements MenuView{
+public class SettingMenuView implements MenuView{
     @Override
     public void show() {
 

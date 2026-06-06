@@ -1,4 +1,4 @@
 package controller.menus;
 
-public class AuthMenuController {
+public class AuthMenuController extends Menu{
 }

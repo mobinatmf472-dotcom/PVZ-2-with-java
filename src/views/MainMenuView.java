@@ -1,6 +1,6 @@
-package view.menus;
+package views;
 
-public class NewsMenuView implements MenuView{
+public class MainMenuView implements MenuView{
     @Override
     public void show() {
 

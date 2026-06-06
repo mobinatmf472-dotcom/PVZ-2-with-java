@@ -1,4 +1,4 @@
-package view.menus;
+package views;
 
 public class AuthMenuView implements MenuView{
     @Override
