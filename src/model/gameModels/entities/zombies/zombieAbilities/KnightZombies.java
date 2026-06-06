@@ -1,0 +1,14 @@
+package model.gameModels.entities.zombies.zombieAbilities;
+
+public class KnightZombies implements ZombieAbility{
+    private int coolDown;
+
+    private void knighting(){}
+
+    @Override
+    public void update() {
+
+    }
+
+
+}
