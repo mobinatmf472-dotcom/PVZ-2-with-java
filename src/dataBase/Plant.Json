@@ -1,0 +1,38 @@
+{
+  "plants": [
+    {
+      "id": 1,
+      "name": "Sunflower",
+      "category": "Sun Producer",
+      "tags": ["Day"],
+      "base_stats": {
+        "hp": 300,
+        "damage": 0,
+        "action_interval": 24.0,
+        "cost": 50
+      },
+      "upgrades": {
+        "lvl2": { "hp": 0,   "damage": 0,  "interval": -2.0, "cost": 0 },
+        "lvl3": { "hp": 150, "damage": 0,  "interval": 0.0,  "cost": 0 },
+        "lvl4": { "hp": 0,   "damage": 0,  "interval": 0.0,  "cost": 0, "special_tag": "Double Sun Chance" }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Peashooter",
+      "category": "Shooter",
+      "tags": ["Pea"],
+      "base_stats": {
+        "hp": 300,
+        "damage": 20,
+        "action_interval": 1.5,
+        "cost": 100
+      },
+      "upgrades": {
+        "lvl2": { "hp": 0,   "damage": 10, "interval": 0.0,  "cost": 0 },
+        "lvl3": { "hp": 150, "damage": 0,  "interval": 0.0,  "cost": 0 },
+        "lvl4": { "hp": 0,   "damage": 10, "interval": -0.2, "cost": -25 }
+      }
+    }
+  ]
+}

@@ -11,4 +11,43 @@ public class Plant extends Living implements GridObject {
     public Tile getTile() {
         return null;
     }
+
+    /*
+
+    private  final List<PlantTags>tags;
+
+    private final List<PlantAction> actions;
+
+    private final PlantFoodEffect plantFoodEffect;
+
+    private  List<Effect> effect;
+
+    private State state;
+
+    private final Spect spect; maxHp/ baseDamage/ interVal/
+
+
+
+    private int hp;
+
+    public void applyFoodEffect(){
+
+        plantFoodEffect.applyFoodEffect()
+    }
+
+    public void executeAction(){
+        for(PlantAction a : actions){
+            a.executeAction(this);
+        }
+    }
+
+    public void updateProfile(UpdatePlantLevelInfo infoََ){
+
+
+
+    }
+
+ */
+
+
 }
