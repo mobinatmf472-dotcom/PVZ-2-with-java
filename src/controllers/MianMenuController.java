@@ -1,4 +1,4 @@
-package controller.menus;
+package controllers;
 
 public class MianMenuController {
 }

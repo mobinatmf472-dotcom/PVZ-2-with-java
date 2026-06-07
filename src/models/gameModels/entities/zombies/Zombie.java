@@ -16,18 +16,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Zombie extends Living implements Moveable {
-    private String type;
+    private String type;//final
     private Vec2 speed;
     private ZombieState zombieState;
-    private List<ZombieAbility> abilities;
+    private List<ZombieAbility> abilities;//final
     private List<Effect> effects;
     private List<ZombieTagType> tags;
     private MovementStrategy movementStrategy;
-    private AttackStrategy attackStrategy;
+    private AttackStrategy attackStrategy;//final
     private int row;
     private LandType land;
-    private boolean CanSpawnPlantFood;
+    private boolean CanSpawnPlantFood;//final
     private ArrayList<Armor> armors;
+    private int cost;//final
+    private int eatDps;//final
+    private int hitPoints;//final
+    private int wavePointCost;//final
 
     @Override
     public void changePosition(Vec2 distance) {
@@ -81,6 +85,22 @@ public class Zombie extends Living implements Moveable {
     public void removeArmor(){}
 
     public void addArmor(){}
+
+    public int getCost() {
+        return cost;
+    }
+
+    public int getEatDps() {
+        return eatDps;
+    }
+
+    public int getHitPoints() {
+        return hitPoints;
+    }
+
+    public int getWavePointCost() {
+        return wavePointCost;
+    }
 
     public void update(){}
 }

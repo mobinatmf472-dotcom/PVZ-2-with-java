@@ -1,6 +1,6 @@
-package controller.menus;
+package controllers;
 
-import service.menus.ProfileService;
+import services.ProfileService;
 
 public class ProfileMenuController {
 

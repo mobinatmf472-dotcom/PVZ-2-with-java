@@ -1,4 +1,4 @@
-package service.menus;
+package services;
 
 public class SettingsService {
     private int currentDifficulty = 3; // پیش‌فرض داک

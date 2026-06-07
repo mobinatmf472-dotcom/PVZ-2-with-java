@@ -1,6 +1,6 @@
-package controller.menus;
+package controllers;
 
-import service.menus.SettingsService;
+import services.SettingsService;
 
 public class SettingsMenuController {
     private SettingsService settingsService;

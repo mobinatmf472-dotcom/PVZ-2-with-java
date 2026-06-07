@@ -4,7 +4,7 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 
 public class DefenceSpin implements ZombieAbility{
-    private Zombie self;
+    private Zombie self;//final
 
     private void spin(){}
 

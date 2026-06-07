@@ -1,6 +1,6 @@
-package controller.menus;
+package controllers;
 
-import service.menus.NewsService;
+import services.NewsService;
 
 import java.util.List;
 

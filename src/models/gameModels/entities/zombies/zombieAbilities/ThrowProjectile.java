@@ -7,8 +7,8 @@ import models.gameModels.enums.Direction;
 import java.util.Map;
 
 public class ThrowProjectile implements ZombieAbility {
-    private Map<Direction,Integer> directionsAndCount;
-    private ZombieProjectile projectile;
+    private Map<Direction,Integer> directionsAndCount;///final
+    private ZombieProjectile projectile;//final
 
     private Plant findTarget(Direction dir, int whichOne){return null;}
 

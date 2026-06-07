@@ -1,6 +1,6 @@
-package controller.menus;
+package controllers;
 
-import service.menus.CollectionMenuService;
+import services.CollectionMenuService;
 
 import java.util.List;
 

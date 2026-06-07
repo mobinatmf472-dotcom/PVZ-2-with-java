@@ -1,4 +1,4 @@
-package models.gameModels.entities.plants;
+package models.gameModels.enums;
 
 public enum PlantTags  {
     DAY,

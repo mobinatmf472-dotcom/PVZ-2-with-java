@@ -3,7 +3,7 @@ package models.gameModels.entities.zombies.zombieAbilities;
 import models.gameModels.entities.plants.Plant;
 
 public class CatCurse implements ZombieAbility{
-    private int coolDown;
+    private int coolDown;//final
 
     private void catCurse(Plant target){}
 

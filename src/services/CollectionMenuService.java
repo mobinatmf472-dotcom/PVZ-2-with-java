@@ -1,4 +1,4 @@
-package service.menus;
+package services;
 
 import java.util.List;
 

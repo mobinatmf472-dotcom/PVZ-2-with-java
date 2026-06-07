@@ -1,6 +1,6 @@
-package controller.menus;
+package controllers;
 
-import service.menus.AuthService;
+import services.AuthService;
 
 public class RegisterMenuController {
     private AuthService authService;

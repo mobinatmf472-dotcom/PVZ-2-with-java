@@ -4,7 +4,7 @@ import models.gameModels.entities.plants.Plant;
 
 public class StealSunFromPlayer extends StealSun{
 
-    private final int continueTime;
+    private int continueTime;//final
 
     private Plant findTarget(){return null;}
 

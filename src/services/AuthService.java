@@ -1,4 +1,4 @@
-package service.menus;
+package services;
 
 public class AuthService {
     public boolean isEmailValid(String email) { /* منطق رگکس داک برای ایمیل */ return true; }

@@ -1,4 +1,4 @@
-package service.menus;
+package services;
 
 public class ProfileService {
     // این متدها در لایه‌ی دیتا یا فایل، اطلاعات کاربر رو آپدیت می‌کنن

@@ -3,7 +3,7 @@ package models.gameModels.entities;
 import models.gameModels.Vec2;
 
 public abstract class Entity {
-    private final int id;
+    private int id;//final
     private static int nextId=1;
     private Vec2 position;
 

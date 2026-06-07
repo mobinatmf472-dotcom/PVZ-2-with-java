@@ -4,8 +4,8 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 
 public class FishPlant implements ZombieAbility{
-    private int coolDown;
-    private Zombie self;
+    private int coolDown;//final
+    private Zombie self;//final
 
     private void fishPlant(){}
     private Plant chooseTarget(){return null;}
