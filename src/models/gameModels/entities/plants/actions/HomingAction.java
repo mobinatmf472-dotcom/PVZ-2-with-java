@@ -1,6 +1,6 @@
-package models.gameModels.entities.plants.actions;
+package model.gameModels.entities.plants.actions;
 
-import models.gameModels.entities.plants.Plant;
+import model.gameModels.entities.plants.Plant;
 
 public class HomingAction implements PlantAction {
 

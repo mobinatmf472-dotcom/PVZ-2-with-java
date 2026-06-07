@@ -1,6 +1,6 @@
-package models.gameModels.entities;
+package model.gameModels.entities;
 
-import models.gameModels.Vec2;
+import model.gameModels.Vec2;
 
 public class PlantProjectile implements Moveable{
     private Vec2 speed;

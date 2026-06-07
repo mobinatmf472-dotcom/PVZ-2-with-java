@@ -1,13 +1,14 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package model.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.entities.plants.Plant;
+import model.gameModels.entities.plants.Plant;
 
 public class StealSunFromPlayer extends StealSun{
 
     private final int continueTime;
-    private Plant target;
 
-    private void findTarget(){}
+    private Plant findTarget(){return null;}
+
+    private void stealFromPlant(){}
 
     @Override
     public void returnSuns() {

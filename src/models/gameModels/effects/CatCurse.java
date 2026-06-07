@@ -1,6 +1,6 @@
-package models.gameModels.effects;
+package model.gameModels.effects;
 
-import models.gameModels.entities.zombies.Zombie;
+import model.gameModels.entities.zombies.Zombie;
 
 public class CatCurse implements Effect{
     Zombie wizard;

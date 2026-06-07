@@ -1,6 +1,6 @@
 package models;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import model.gameModels.entities.plants.Plant;
+import model.gameModels.entities.zombies.Zombie;
 
 import java.util.ArrayList;
 

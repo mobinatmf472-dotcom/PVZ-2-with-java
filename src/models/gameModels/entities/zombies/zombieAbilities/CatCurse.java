@@ -1,12 +1,11 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package model.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.entities.plants.Plant;
+import model.gameModels.entities.plants.Plant;
 
 public class CatCurse implements ZombieAbility{
     private int coolDown;
-    private Plant target;
 
-    private void catCurse(){}
+    private void catCurse(Plant target){}
 
     private void chooseTarget(){}
 

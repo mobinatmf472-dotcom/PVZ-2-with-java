@@ -1,6 +1,6 @@
-package models.gameModels.entities.plants.foodEffects;
+package model.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.entities.plants.Plant;
+import model.gameModels.entities.plants.Plant;
 
 public class ExplorePlantFoodEffect implements PlantFoodEffect {
     @Override

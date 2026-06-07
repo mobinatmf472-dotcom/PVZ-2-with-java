@@ -1,21 +1,22 @@
-package models.gameModels.entities.zombies;
+package model.gameModels.entities.zombies;
 
-import models.gameModels.Vec2;
-import models.gameModels.effects.Effect;
-import models.gameModels.entities.Armor;
-import models.gameModels.entities.Living;
-import models.gameModels.entities.Moveable;
-import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
-import models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.MovementStrategy;
-import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
-import models.gameModels.enums.LandType;
-import models.gameModels.enums.ZombieState;
-import models.gameModels.enums.ZombieTagType;
+import model.gameModels.Vec2;
+import model.gameModels.effects.Effect;
+import model.gameModels.entities.Armor;
+import model.gameModels.entities.Living;
+import model.gameModels.entities.Moveable;
+import model.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
+import model.gameModels.entities.zombies.zombieStrategies.MovementStrategies.MovementStrategy;
+import model.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
+import model.gameModels.enums.LandType;
+import model.gameModels.enums.ZombieState;
+import model.gameModels.enums.ZombieTagType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Zombie extends Living implements Moveable {
+    private String type;
     private Vec2 speed;
     private ZombieState zombieState;
     private List<ZombieAbility> abilities;

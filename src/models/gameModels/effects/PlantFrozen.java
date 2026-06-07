@@ -1,4 +1,4 @@
-package models.gameModels.effects;
+package model.gameModels.effects;
 
 public class PlantFrozen implements Effect {
     int frequency;

@@ -1,6 +1,6 @@
-package models.gameModels.entities.tiles;
+package model.gameModels.entities.tiles;
 
-import models.gameModels.entities.Grave;
+import model.gameModels.entities.Grave;
 
 public class GraveTile extends Tile{
     private Grave grave;

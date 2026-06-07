@@ -1,6 +1,6 @@
-package models.gameModels.entities;
+package model.gameModels.entities;
 
-import models.gameModels.entities.tiles.Tile;
+import model.gameModels.entities.tiles.Tile;
 
 public interface GridObject {
     public Tile getTile();

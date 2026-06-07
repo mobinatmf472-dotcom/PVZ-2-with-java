@@ -1,8 +1,8 @@
-package models.gameModels.entities.plants;
+package model.gameModels.entities.plants;
 
-import models.gameModels.entities.GridObject;
-import models.gameModels.entities.Living;
-import models.gameModels.entities.tiles.Tile;
+import model.gameModels.entities.GridObject;
+import model.gameModels.entities.Living;
+import model.gameModels.entities.tiles.Tile;
 
 public class Plant extends Living implements GridObject {
     private Tile tile;

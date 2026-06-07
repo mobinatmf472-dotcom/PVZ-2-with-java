@@ -1,6 +1,6 @@
-package models.gameModels.entities;
+package model.gameModels.entities;
 
-import models.gameModels.Vec2;
+import model.gameModels.Vec2;
 
 public class LawnMover extends Entity implements Moveable{
     private int line;

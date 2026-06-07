@@ -1,15 +1,14 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package model.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import model.gameModels.entities.plants.Plant;
+import model.gameModels.entities.zombies.Zombie;
 
 public class FishPlant implements ZombieAbility{
     private int coolDown;
-    private Plant target;
     private Zombie self;
 
     private void fishPlant(){}
-    private void chooseTarget(){}
+    private Plant chooseTarget(){return null;}
 
     @Override
     public void update() {

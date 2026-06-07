@@ -1,4 +1,4 @@
-package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
+package model.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
 public class FlyingMovement extends MovementStrategy{
     @Override

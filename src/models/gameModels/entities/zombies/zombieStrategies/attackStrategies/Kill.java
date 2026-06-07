@@ -1,11 +1,14 @@
-package models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
+package model.gameModels.entities.zombies.zombieStrategies.attackStrategies;
 
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import model.gameModels.entities.plants.Plant;
+import model.gameModels.entities.zombies.Zombie;
 
 public class Kill implements AttackStrategy {
     private Zombie killer;
     private Plant killed;
 
-    public void kill(){}
+    @Override
+    public void attack(Plant target) {
+
+    }
 }

@@ -1,15 +1,16 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package model.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.entities.ZombieProjectile;
-import models.gameModels.enums.Direction;
+import model.gameModels.entities.ZombieProjectile;
+import model.gameModels.entities.plants.Plant;
+import model.gameModels.enums.Direction;
 
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class ThrowProjectile implements ZombieAbility {
     private Map<Direction,Integer> directionsAndCount;
-    ZombieProjectile projectile;
+    private ZombieProjectile projectile;
+
+    private Plant findTarget(Direction dir, int whichOne){return null;}
 
     private void throwProjectile(){}
 

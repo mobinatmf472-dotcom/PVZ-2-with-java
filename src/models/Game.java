@@ -1,9 +1,9 @@
-package models;
+package model;
 import gameStrategies.GameStrategy;
-import models.gameModels.Wave;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import model.gameModels.Wave;
+import model.gameModels.entities.Entity;
+import model.gameModels.entities.plants.Plant;
+import model.gameModels.entities.zombies.Zombie;
 
 import java.util.List;
 

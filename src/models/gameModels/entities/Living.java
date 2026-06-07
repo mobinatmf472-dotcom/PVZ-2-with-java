@@ -1,13 +1,13 @@
-package models.gameModels.entities;
+package model.gameModels.entities;
 
 public abstract class Living extends Entity{
-    private int HP;
+    private int hp;
 
     public void decreaseHP(){}
     public void increaseHP(){}
     public void dying(){}
 
-    public int getHP() {
-        return HP;
+    public int getHp() {
+        return hp;
     }
 }

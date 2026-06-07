@@ -1,9 +1,9 @@
-package models.gameModels.entities.tiles;
+package model.gameModels.entities.tiles;
 
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import model.gameModels.entities.Entity;
+import model.gameModels.entities.Sun;
+import model.gameModels.entities.plants.Plant;
+import model.gameModels.entities.zombies.Zombie;
 
 public abstract class Tile extends Entity {
     protected final int row;

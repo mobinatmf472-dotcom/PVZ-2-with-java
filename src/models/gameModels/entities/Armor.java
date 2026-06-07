@@ -1,6 +1,6 @@
-package models.gameModels.entities;
+package model.gameModels.entities;
 
-import models.gameModels.enums.ArmorType;
+import model.gameModels.enums.ArmorType;
 
 public class Armor {
     ArmorType armor;

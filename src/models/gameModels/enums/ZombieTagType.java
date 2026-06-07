@@ -1,4 +1,4 @@
-package models.gameModels.enums;
+package model.gameModels.enums;
 
 public enum ZombieTagType {
     FIRE_IMMUNE,

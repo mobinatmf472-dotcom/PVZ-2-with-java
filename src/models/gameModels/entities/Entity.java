@@ -1,6 +1,6 @@
-package models.gameModels.entities;
+package model.gameModels.entities;
 
-import models.gameModels.Vec2;
+import model.gameModels.Vec2;
 
 public abstract class Entity {
     private final int id;

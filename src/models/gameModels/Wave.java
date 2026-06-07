@@ -1,5 +1,4 @@
-package models.gameModels;
+package model.gameModels;
 
 public class Wave {
-    private int comingZombies;
 }
