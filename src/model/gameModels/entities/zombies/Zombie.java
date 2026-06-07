@@ -65,8 +65,9 @@ public class Zombie extends Living implements Moveable {
     public boolean isCanSpawnPlantFood() {
         return CanSpawnPlantFood;
     }
+
     @Override
-    public int getHP(){
+    public int getHp(){
         //toComplete
         return 0;
     }

@@ -5,7 +5,6 @@ import model.gameModels.entities.zombies.Zombie;
 
 public class Kill implements AttackStrategy {
     private Zombie killer;
-    private Plant killed;
 
     @Override
     public void attack(Plant target) {
