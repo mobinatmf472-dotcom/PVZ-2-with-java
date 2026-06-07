@@ -1,6 +1,6 @@
-package factory;
+package factories;
 
-import model.gameModels.entities.zombies.Zombie;
+import models.gameModels.entities.zombies.Zombie;
 
 public class ZombieFactory {
     public Zombie createZombie(){return null;}

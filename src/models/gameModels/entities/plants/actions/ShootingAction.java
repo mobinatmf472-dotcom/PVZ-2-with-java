@@ -1,6 +1,6 @@
-package model.gameModels.entities.plants.actions;
+package models.gameModels.entities.plants.actions;
 
-import model.gameModels.entities.plants.Plant;
+import models.gameModels.entities.plants.Plant;
 
 public class ShootingAction implements PlantAction {
     @Override

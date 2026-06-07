@@ -1,4 +1,4 @@
-package model.gameModels.effects;
+package models.gameModels.effects;
 
 public class Chilled implements Effect {
     @Override

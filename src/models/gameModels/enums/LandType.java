@@ -1,4 +1,4 @@
-package model.gameModels.enums;
+package models.gameModels.enums;
 
 public enum LandType {
     ANCIENT_EGYPT,

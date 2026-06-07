@@ -1,4 +1,4 @@
-package model.gameModels.entities.tiles;
+package models.gameModels.entities.tiles;
 
 public class NormalTile extends Tile{
 }

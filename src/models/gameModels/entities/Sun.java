@@ -1,7 +1,7 @@
-package model.gameModels.entities;
+package models.gameModels.entities;
 
-import model.gameModels.Vec2;
-import model.gameModels.entities.tiles.Tile;
+import models.gameModels.Vec2;
+import models.gameModels.entities.tiles.Tile;
 
 public class Sun extends Entity implements Moveable,GridObject{
     private double speed;

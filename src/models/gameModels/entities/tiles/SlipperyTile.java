@@ -1,6 +1,6 @@
-package model.gameModels.entities.tiles;
+package models.gameModels.entities.tiles;
 
-import model.gameModels.enums.Direction;
+import models.gameModels.enums.Direction;
 
 public class SlipperyTile extends Tile{
     private Direction direction;

@@ -1,6 +1,6 @@
-package factory;
+package factories;
 
-import model.gameModels.entities.plants.Plant;
+import models.gameModels.entities.plants.Plant;
 
 public class PlantFactory {
     public Plant createPlant(){return null;}

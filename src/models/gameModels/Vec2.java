@@ -1,4 +1,4 @@
-package model.gameModels;
+package models.gameModels;
 
 public class Vec2 {
     private double x;

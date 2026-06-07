@@ -1,4 +1,4 @@
-package model.gameModels.entities.plants;
+package models.gameModels.entities.plants;
 
 import java.util.ArrayList;
 

@@ -1,6 +1,6 @@
-package model.gameModels.entities.zombies.zombieAbilities;
+package models.gameModels.entities.zombies.zombieAbilities;
 
-import model.gameModels.entities.zombies.Zombie;
+import models.gameModels.entities.zombies.Zombie;
 
 public abstract class StealSun implements ZombieAbility{
 

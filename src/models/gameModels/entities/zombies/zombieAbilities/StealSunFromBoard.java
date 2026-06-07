@@ -1,4 +1,4 @@
-package model.gameModels.entities.zombies.zombieAbilities;
+package models.gameModels.entities.zombies.zombieAbilities;
 
 public class StealSunFromBoard extends StealSun{
 

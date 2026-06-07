@@ -1,6 +1,6 @@
-package model.gameModels.entities;
+package models.gameModels.entities;
 
-import model.gameModels.entities.tiles.Tile;
+import models.gameModels.entities.tiles.Tile;
 
 public class Grave extends Entity implements GridObject{
     private Tile tile;

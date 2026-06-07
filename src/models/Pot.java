@@ -1,6 +1,6 @@
-package model;
+package models;
 
-import model.gameModels.entities.plants.Plant;
+import models.gameModels.entities.plants.Plant;
 
 public class Pot {
     private Plant plant = null;

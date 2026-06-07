@@ -1,7 +1,7 @@
-package model.gameModels.entities.zombies.zombieAbilities;
+package models.gameModels.entities.zombies.zombieAbilities;
 
-import model.gameModels.entities.plants.Plant;
-import model.gameModels.entities.zombies.Zombie;
+import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.zombies.Zombie;
 
 public class FishPlant implements ZombieAbility{
     private int coolDown;

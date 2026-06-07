@@ -1,6 +1,6 @@
-package model.gameModels.entities;
+package models.gameModels.entities;
 
-import model.gameModels.Vec2;
+import models.gameModels.Vec2;
 
 public class ZombieProjectile implements Moveable{
     private Vec2 speed;

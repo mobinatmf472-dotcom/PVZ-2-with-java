@@ -1,4 +1,4 @@
-package model.gameModels.entities;
+package models.gameModels.entities;
 
 public abstract class Living extends Entity{
     private int hp;
