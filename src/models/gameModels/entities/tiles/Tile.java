@@ -6,8 +6,8 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 
 public abstract class Tile extends Entity {
-    protected final int row;
-    protected final int col;
+    protected int row;//final
+    protected int col;//final
     private Plant plant;
     private Zombie zombie;
     private Sun sun;

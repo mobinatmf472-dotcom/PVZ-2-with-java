@@ -1,9 +1,15 @@
 package models.gameModels.entities.plants;
 
+import models.gameModels.effects.Effect;
 import models.gameModels.entities.GridObject;
 import models.gameModels.entities.Living;
+import models.gameModels.entities.plants.actions.PlantAction;
+import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
 import models.gameModels.entities.tiles.Tile;
+import models.gameModels.enums.PlantState;
 import models.gameModels.enums.PlantTags;
+
+import java.util.List;
 
 public class Plant extends Living implements GridObject {
     private Tile tile;
@@ -14,17 +20,17 @@ public class Plant extends Living implements GridObject {
     }
 
 
-    private  final List<PlantTags>tags;
+    private List<PlantTags> tags;//final
 
-    private final List<PlantAction> actions;
+    private  List<PlantAction> actions;//final
 
-    private final PlantFoodEffect plantFoodEffect;
+    private PlantFoodEffect plantFoodEffect;//final
 
     private  List<Effect> effect;
 
-    private State state;
+    private PlantState state;
 
-    private final Spect spect; //maxHp/ baseDamage/ interVal/
+    private Spect spect;//final //maxHp/ baseDamage/ interVal/
 
 
 
@@ -32,7 +38,7 @@ public class Plant extends Living implements GridObject {
 
     public void applyFoodEffect(){
 
-        plantFoodEffect.applyFoodEffect()
+        plantFoodEffect.applyFoodEffect(this);
     }
 
     public void executeAction(){

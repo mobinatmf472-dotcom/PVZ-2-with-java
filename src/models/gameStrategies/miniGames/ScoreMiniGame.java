@@ -1,6 +1,35 @@
 package models.gameStrategies.miniGames;
 
-import gameStrategies.GameStrategy;
+import models.gameStrategies.GameStrategy;
 
 public class ScoreMiniGame implements GameStrategy {
+    @Override
+    public void setUpSurrounding() {
+
+    }
+
+    @Override
+    public void spawnZombies() {
+
+    }
+
+    @Override
+    public boolean checkWining() {
+        return false;
+    }
+
+    @Override
+    public void sunMaking() {
+
+    }
+
+    @Override
+    public void onTick() {
+
+    }
+
+    @Override
+    public void handleSurroundingEffect() {
+
+    }
 }

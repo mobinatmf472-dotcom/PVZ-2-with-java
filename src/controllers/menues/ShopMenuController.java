@@ -1,4 +1,4 @@
-package controllers;
+package controllers.menues;
 
 public class ShopMenuController {
 }

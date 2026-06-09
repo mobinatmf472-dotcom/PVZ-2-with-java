@@ -1,6 +1,6 @@
-package gameStrategies.specialLevels;
+package models.gameStrategies.specialLevels;
 
-import gameStrategies.AcientEgyptStrategy;
+import models.gameStrategies.AcientEgyptStrategy;
 
 public class LockedPlantsLevel extends AcientEgyptStrategy {
 }

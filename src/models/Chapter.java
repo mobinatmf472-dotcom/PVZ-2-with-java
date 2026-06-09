@@ -1,3 +1,5 @@
+package models;
+
 import models.Game;
 
 import java.util.List;

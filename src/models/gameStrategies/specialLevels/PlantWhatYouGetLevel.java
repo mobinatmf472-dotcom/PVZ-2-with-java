@@ -1,6 +1,6 @@
-package gameStrategies.specialLevels;
+package models.gameStrategies.specialLevels;
 
-import gameStrategies.WaterWaveStrategy;
+import models.gameStrategies.WaterWaveStrategy;
 
 public class PlantWhatYouGetLevel extends WaterWaveStrategy {
 }

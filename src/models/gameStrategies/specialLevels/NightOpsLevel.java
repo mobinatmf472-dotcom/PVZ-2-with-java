@@ -1,6 +1,5 @@
-package gameStrategies.specialLevels;
+package models.gameStrategies.specialLevels;
+import models.gameStrategies.WaterWaveStrategy;
 
-import gameStrategies.WaterWaveStrategy;
-
-public class NightOpsLevel extends WaterWaveStrategy {
+public class NightOpsLevel extends models.gameStrategies.WaterWaveStrategy {
 }

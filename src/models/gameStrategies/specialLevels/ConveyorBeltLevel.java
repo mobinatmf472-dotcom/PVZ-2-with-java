@@ -1,6 +1,7 @@
-package gameStrategies.specialLevels;
+package models.gameStrategies.specialLevels;
 
-import gameStrategies.DarkAgeStrategy;
+
+import models.gameStrategies.DarkAgeStrategy;
 
 public class ConveyorBeltLevel extends DarkAgeStrategy {
 }

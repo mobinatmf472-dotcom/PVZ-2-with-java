@@ -1,6 +1,6 @@
-package gameStrategies.specialLevels;
+package models.gameStrategies.specialLevels;
 
-import gameStrategies.FrozenLandStrategy;
+import models.gameStrategies.FrozenLandStrategy;
 
 public class SaveOurSeedsLevel extends FrozenLandStrategy {
 }
