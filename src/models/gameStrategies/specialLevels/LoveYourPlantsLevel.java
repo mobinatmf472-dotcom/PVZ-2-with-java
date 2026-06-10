@@ -1,6 +1,6 @@
 package models.gameStrategies.specialLevels;
 
-import models.gameStrategies.AcientEgyptStrategy;
+import models.gameStrategies.AncientEgyptStrategy;
 
-public class LoveYourPlantsLevel extends AcientEgyptStrategy {
+public class LoveYourPlantsLevel extends AncientEgyptStrategy {
 }

@@ -31,4 +31,6 @@ public class Sun extends Entity implements Moveable,GridObject{
     public boolean isRadioactive() {
         return isRadioactive;
     }
+
+    private void update(){}
 }

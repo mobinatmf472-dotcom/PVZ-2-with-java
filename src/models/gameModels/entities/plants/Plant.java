@@ -30,6 +30,8 @@ public class Plant extends Living implements GridObject {
 
     private PlantState state;
 
+    private int sunCost;
+
     private Spect spect;//final //maxHp/ baseDamage/ interVal/
 
 

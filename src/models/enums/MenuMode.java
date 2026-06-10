@@ -2,7 +2,7 @@ package models.enums;
 
 import views.*;
 
-public enum MenuViewMode {
+public enum MenuMode {
     AUTH_MENU(new AuthMenuView()),
     COLLECTION_MENU(new CollectionMenuView()),
     GAME_CHAPTER_MENU(new GameChapterMenuView()),
@@ -19,7 +19,7 @@ public enum MenuViewMode {
 
     private final MenuView menu;
 
-    MenuViewMode( MenuView menu) {
+    MenuMode(MenuView menu) {
         this.menu = menu;
     }
     public MenuView getMenuInstance() {
