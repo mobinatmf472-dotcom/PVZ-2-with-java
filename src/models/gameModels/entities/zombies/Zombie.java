@@ -8,6 +8,7 @@ import models.gameModels.entities.Moveable;
 import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
 import models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.MovementStrategy;
 import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
+import models.gameModels.enums.ArmorType;
 import models.gameModels.enums.LandType;
 import models.gameModels.enums.ZombieState;
 import models.gameModels.enums.ZombieTagType;
@@ -32,6 +33,7 @@ public class Zombie extends Living implements Moveable {
     private int eatDps;//final
     private int hitPoints;//final
     private int wavePointCost;//final
+    private ArrayList<ArmorType> armor;
 
     @Override
     public void changePosition(Vec2 distance) {

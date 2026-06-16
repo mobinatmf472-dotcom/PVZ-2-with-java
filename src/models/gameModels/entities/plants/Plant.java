@@ -38,6 +38,9 @@ public class Plant extends Living implements GridObject {
 
     private int hp;
 
+    private int timesShotByHunter = 0;
+
+
     public void applyFoodEffect(){
 
         plantFoodEffect.applyFoodEffect(this);
