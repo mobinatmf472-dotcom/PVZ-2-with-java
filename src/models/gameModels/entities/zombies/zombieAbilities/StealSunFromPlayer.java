@@ -1,22 +1,100 @@
 package models.gameModels.entities.zombies.zombieAbilities;
 
+import models.GeneralApp;
+import models.gameModels.CurrentGameData;
 import models.gameModels.entities.plants.Plant;
+import java.util.ArrayList;
 
-public class StealSunFromPlayer extends StealSun{
+public class StealSunFromPlayer extends StealSun {
 
-    private int continueTime;//final
+    private int tickCounter = 0;
+    private boolean isStealing = false;
 
-    private Plant findTarget(){return null;}
+    private Plant findTarget() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData == null || gameData.getPlants() == null || stealer == null) {
+            return null;
+        }
 
-    private void stealFromPlant(){}
+        double zombieX = stealer.getPosition().getX();
+        int zombieRow =stealer.getRow();
+
+        for (Plant plant : gameData.getPlants()) {
+            if (plant.getRow() == zombieRow && plant.getPosition().getX() <= zombieX
+                    && (stealer.getColumn()- plant.getColumn() <= 4.0) ){
+                return plant;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void stealSun() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData == null) return;
+
+        if (tickCounter % 10 == 0) {
+            int availableSun = gameData.getSunAmount();
+            int amountToSteal = Math.min(25, availableSun);
+
+            if (amountToSteal > 0) {
+                gameData.decreaseSun(amountToSteal);
+                increaseSunCount(amountToSteal);
+            }
+        }
+    }
+
+    public void shootLaser() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData == null || gameData.getPlants() == null || stealer == null) return;
+
+        double zombieX = stealer.getPosition().getX();
+        int zombieRow = stealer.getRow();
+
+        ArrayList<Plant> plantsToDestroy = new ArrayList<>();
+
+        for (Plant plant : gameData.getPlants()) {
+            if (plant.getRow() == zombieRow && plant.getPosition().getX() <= zombieX
+                    && (stealer.getColumn() - plant.getColumn()) <= 4.0) {
+                plantsToDestroy.add(plant);
+            }
+        }
+
+        for (Plant plant : plantsToDestroy) {
+            gameData.getPlants().remove(plant);
+        }
+    }
 
     @Override
     public void returnSuns() {
-
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData != null) {
+            int sunsToReturn = this.sunCount / 2;
+            gameData.increaseSun(sunsToReturn);
+            this.sunCount = 0;
+        }
     }
 
     @Override
     public void update() {
+        if (!isStealing) {
+            Plant target = findTarget();
+            if (target != null) {
+                isStealing = true;
+                tickCounter = 0;
+            }
+        }
 
+        if (isStealing) {
+            tickCounter++;
+            stealSun();
+
+            if (tickCounter >= 50) {
+                shootLaser();
+
+                isStealing = false;
+                tickCounter = 0;
+            }
+        }
     }
 }

@@ -1,11 +1,20 @@
 package models.gameModels.effects;
 
-public class Hypnotized implements Effect{
+import models.Game;
+import models.gameModels.CurrentGameData;
+import models.gameModels.entities.plants.Plant;
 
-    private int coolDown;
+public class Hypnotized implements Effect{
+    //not sure
+    private final int gotHipnotized;
+
+    public Hypnotized(int gotHypnotized) {
+        this.gotHipnotized = gotHypnotized;
+    }
 
     @Override
-    public void update() {
-
+    public void update(Plant effected) {
+        if (CurrentGameData.getCurrentGameData().getElapsedTick() >= 50)
+            effected.getEffects().remove(this);
     }
 }

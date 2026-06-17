@@ -8,6 +8,7 @@ import models.gameModels.entities.Moveable;
 import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
 import models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.MovementStrategy;
 import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
+import models.gameModels.enums.ArmorType;
 import models.gameModels.enums.LandType;
 import models.gameModels.enums.ZombieState;
 import models.gameModels.enums.ZombieTagType;
@@ -24,10 +25,9 @@ public class Zombie extends Living implements Moveable {
     private List<ZombieTagType> tags;
     private MovementStrategy movementStrategy;
     private AttackStrategy attackStrategy;//final
-    private int row;
     private LandType land;
     private boolean CanSpawnPlantFood;//final
-    private ArrayList<Armor> armors;
+    private ArrayList<ArmorType> armors;
     private int cost;//final
     private int eatDps;//final
     private int hitPoints;//final
@@ -52,14 +52,6 @@ public class Zombie extends Living implements Moveable {
 
     public void setZombieState(ZombieState zombieState) {
         this.zombieState = zombieState;
-    }
-
-    public int getRow() {
-        return row;
-    }
-
-    public void setRow(int row) {
-        this.row = row;
     }
 
     public LandType getLand() {
@@ -102,5 +94,14 @@ public class Zombie extends Living implements Moveable {
         return wavePointCost;
     }
 
+    public String getType() {
+        return type;
+    }
+
+    public ArrayList<ArmorType> getArmors() {
+        return armors;
+    }
+
     public void update(){}
+
 }

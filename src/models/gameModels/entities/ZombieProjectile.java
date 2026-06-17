@@ -2,7 +2,7 @@ package models.gameModels.entities;
 
 import models.gameModels.Vec2;
 
-public class ZombieProjectile implements Moveable{
+public class ZombieProjectile extends Entity implements Moveable{
     private Vec2 speed;
     private double damage;
 

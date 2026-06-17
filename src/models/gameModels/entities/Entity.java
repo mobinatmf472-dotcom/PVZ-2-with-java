@@ -14,4 +14,12 @@ public abstract class Entity {
     public Vec2 getPosition() {
         return position;
     }
+
+    public int getRow(){
+        return (int)(position.getY());
+    }
+
+    public int getColumn(){
+        return (int)(position.getX());
+    }
 }

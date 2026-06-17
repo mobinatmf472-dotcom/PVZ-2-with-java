@@ -1,5 +1,6 @@
 package models;
 import models.gameModels.entities.Sun;
+import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.Wave;
 import models.gameModels.entities.Entity;
@@ -13,10 +14,9 @@ public class Game {
     private List<Zombie> allowedZombies;
     private List<Plant> allowedPlants;
     private List<Sun> gameSuns;
-    private int elapsedTick;
     private List<Wave> waves;
     private GameStrategy gameStrategy;
 
 
-//left;
+    //left;
 }

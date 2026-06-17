@@ -26,7 +26,7 @@ public class Plant extends Living implements GridObject {
 
     private PlantFoodEffect plantFoodEffect;//final
 
-    private  List<Effect> effect;
+    private  List<Effect> effects;
 
     private PlantState state;
 
@@ -34,9 +34,6 @@ public class Plant extends Living implements GridObject {
 
     private Spect spect;//final //maxHp/ baseDamage/ interVal/
 
-
-
-    private int hp;
 
     public void applyFoodEffect(){
 
@@ -55,6 +52,24 @@ public class Plant extends Living implements GridObject {
 
     }
 
+    public List<Effect> getEffects() {
+        return effects;
+    }
 
+    public PlantState getState() {
+        return state;
+    }
+
+    public List<PlantTags> getTags() {
+        return tags;
+    }
+
+    public int getSunCost() {
+        return sunCost;
+    }
+
+    public Spect getSpect() {
+        return spect;
+    }
 
 }
