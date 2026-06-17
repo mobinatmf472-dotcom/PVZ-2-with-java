@@ -32,6 +32,7 @@ public class Zombie extends Living implements Moveable {
     private int eatDps;//final
     private int hitPoints;//final
     private int wavePointCost;//final
+    private ArrayList<ArmorType> armor;
 
     @Override
     public void changePosition(Vec2 distance) {

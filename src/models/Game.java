@@ -1,5 +1,7 @@
 package models;
 import models.gameModels.entities.Sun;
+import models.gameModels.CurrentGameData;
+import models.gameModels.entities.Sun;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.Wave;
@@ -10,13 +12,32 @@ import models.gameModels.entities.zombies.Zombie;
 import java.util.List;
 
 public class Game {
+
+    public Tile[][] getGameplay() {
+        return gameplay;
+    }
+
+    public void setGameplay(Tile[][] gameplay) {
+        this.gameplay = gameplay;
+    }
+
+    private Tile[][] gameplay;
     private int chapterLevel, chapter;
     private List<Zombie> allowedZombies;
     private List<Plant> allowedPlants;
     private List<Sun> gameSuns;
+    private int elapsedTick;
     private List<Wave> waves;
     private GameStrategy gameStrategy;
+    public CurrentGameData getCurrentGameData() {
+        return currentGameData;
+    }
 
+    public void setCurrentGameData(CurrentGameData currentGameData) {
+        this.currentGameData = currentGameData;
+    }
 
-    //left;
+    private CurrentGameData currentGameData;
+
+//left;
 }
