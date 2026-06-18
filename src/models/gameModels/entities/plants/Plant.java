@@ -34,6 +34,8 @@ public class Plant extends Living implements GridObject {
 
     private Spect spect;//final //maxHp/ baseDamage/ interVal/
 
+    private String plantType;
+
 
     public void applyFoodEffect(){
 

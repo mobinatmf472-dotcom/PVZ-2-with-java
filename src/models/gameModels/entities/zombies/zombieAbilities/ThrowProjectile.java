@@ -11,7 +11,7 @@ public class ThrowProjectile implements ZombieAbility {
     private ZombieProjectile projectile;//final
     private ArrayList<Plant> targets;//final
     private Zombie self;
-    private String type= self.getType();
+    private String type = self.getType();
 
     public void addingTarget(){
     switch (type) {

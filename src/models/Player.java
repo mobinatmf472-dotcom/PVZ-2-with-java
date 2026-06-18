@@ -6,8 +6,6 @@ import models.quests.Quest;
 import java.util.ArrayList;
 
 public class Player {
-<<<<<<< HEAD
-=======
     public RamApp getRamApp() {
         return ramApp;
     }
@@ -15,20 +13,15 @@ public class Player {
     public void setRamApp(RamApp ramApp) {
         this.ramApp = ramApp;
     }
-
->>>>>>> 6fb4a13 (ZombiesAbilities has been updated)
     private Chapter currChapter;
     private ArrayList<Zombie> openedZombies;
     private ArrayList<Plant> openedPlants;
     private User user;
     private ArrayList<Quest> quests;
-<<<<<<< HEAD
 
     private void getLockedPlants(){}
-=======
     private RamApp ramApp;
 
     public void getLockedPlants(){}
->>>>>>> 6fb4a13 (ZombiesAbilities has been updated)
     //یه سری اینت برای کوئست ها که قعلا نیاز نیست
 }

@@ -8,25 +8,26 @@ import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
 
 public class CatCurse implements ZombieAbility {
     private int lastTickOfDoingIt;
+    private int coolDown;
     private Zombie self;
     private Plant target;
-    //has problem
 
     private void catCurse () {
         if (CurrentGameData.getCurrentGameData().getElapsedTick() - lastTickOfDoingIt >= 50) {
+            chooseTarget();
+            lastTickOfDoingIt = CurrentGameData.getCurrentGameData().getElapsedTick();
             target.getEffects().add(new models.gameModels.effects.CatCurse(self));
-            //bool to tell that stunned???
         }
 
-        if (GameServices.isColiding(self, target)) {
+        if (GameServices.ZombieReachsAPlant(self, target)) {
             target.getEffects().add(new models.gameModels.effects.CatCurse(self));
-            //bool to tell that stunned
         }
     }
 
     private void chooseTarget(){
+        int index = (int) (Math.random() * 100) % CurrentGameData.getCurrentGameData().getPlants().size();
 
-
+        target = CurrentGameData.getCurrentGameData().getPlants().get(index);
     }
 
     @Override

@@ -39,11 +39,11 @@ public class DefenceSpin implements ZombieAbility{
         isComing();
         if (!isComing) return;
 
-        self.setSpeed(new Vec2(self.getSpeed().getX()*2,self.getSpeed().getY()*2));
+        self.setSpeed(new Vec2(self.getSpeed().getX() * 2,self.getSpeed().getY() * 2));
 
         for(int i = 0; i < comingProjectiles.size(); i++){
             if (GameServices.isCollinding(comingProjectiles.get(i), self)){
-                self.setSpeed(new Vec2(self.getSpeed().getX()*-1,self.getSpeed().getY()*-1));
+                self.setSpeed(new Vec2(self.getSpeed().getX() * -1,self.getSpeed().getY()));
             }
         }
     }//استفاده اش؟

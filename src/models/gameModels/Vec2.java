@@ -1,7 +1,24 @@
 package models.gameModels;
 
 public class Vec2 {
+    public double getX() {
+        return x;
+    }
+
+    public void setX(double x) {
+        this.x = x;
+    }
+
     private double x;
+
+    public double getY() {
+        return y;
+    }
+
+    public void setY(double y) {
+        this.y = y;
+    }
+
     private double y;
 
     public Vec2(double x, double y) {
