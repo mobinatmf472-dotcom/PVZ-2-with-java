@@ -16,22 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Zombie extends Living implements Moveable {
-    public String getType() {
-        return type;
-    }
 
     private String type;//final
     private Vec2 speed;
     private ZombieState zombieState;
-
-    public List<ZombieAbility> getAbilities() {
-        return abilities;
-    }
-
-    public void setAbilities(List<ZombieAbility> abilities) {
-        this.abilities = abilities;
-    }
-
     private List<ZombieAbility> abilities;//final
     private List<Effect> effects;
     private List<ZombieTagType> tags;
@@ -75,11 +63,6 @@ public class Zombie extends Living implements Moveable {
     }
 
     private boolean hasEatenPlant = false;
-
-    @Override
-    public void changePosition(Vec2 distance) {
-
-    }
 
     public Vec2 getSpeed() {
         return speed;
@@ -143,6 +126,23 @@ public class Zombie extends Living implements Moveable {
 
     public int getWavePointCost() {
         return wavePointCost;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public List<ZombieAbility> getAbilities() {
+        return abilities;
+    }
+
+    public void setAbilities(List<ZombieAbility> abilities) {
+        this.abilities = abilities;
+    }
+
+    @Override
+    public void changePosition(Vec2 distance) {
+
     }
 
     public void update(){}

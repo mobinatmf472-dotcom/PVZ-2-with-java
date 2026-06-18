@@ -59,6 +59,7 @@ public class StealSunFromPlayer extends StealSun {
                 plantsToDestroy.add(plant);
             }
         }
+        //add in gameEngine;
 
         for (Plant plant : plantsToDestroy) {
             gameData.getPlants().remove(plant);

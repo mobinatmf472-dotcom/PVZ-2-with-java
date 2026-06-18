@@ -25,6 +25,7 @@ public class BuildGrave implements ZombieAbility{
     public void update () {
         if (CurrentGameData.getCurrentGameData().getElapsedTick() >= 50){
             buildGrave();
+
         }
     }
 }

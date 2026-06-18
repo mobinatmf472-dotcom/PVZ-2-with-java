@@ -11,6 +11,7 @@ public abstract class Tile extends Entity {
     private Plant plant;
     private Zombie zombie;
     private Sun sun;
+    private boolean isFull;
 
     public Plant getPlant() {
         return plant;
@@ -46,5 +47,13 @@ public abstract class Tile extends Entity {
 
     public int getCol() {
         return col;
+    }
+
+    public boolean isFull() {
+        return isFull;
+    }
+
+    public void setFull(boolean full) {
+        isFull = full;
     }
 }

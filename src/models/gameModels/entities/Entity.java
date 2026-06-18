@@ -15,6 +15,8 @@ public abstract class Entity {
         return position;
     }
 
+// should be devided o pixel counts
+
     public int getRow(){
         return (int)(position.getY());
     }
