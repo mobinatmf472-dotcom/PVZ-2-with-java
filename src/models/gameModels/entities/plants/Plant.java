@@ -7,7 +7,7 @@ import models.gameModels.entities.plants.actions.PlantAction;
 import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.PlantState;
-import models.gameModels.enums.PlantTags;
+import models.gameModels.enums.PlantTag;
 
 import java.util.List;
 
@@ -20,7 +20,7 @@ public class Plant extends Living implements GridObject {
     }
 
 
-    private List<PlantTags> tags;//final
+    private List<PlantTag> tags;//final
 
     private  List<PlantAction> actions;//final
 
@@ -62,7 +62,7 @@ public class Plant extends Living implements GridObject {
         return state;
     }
 
-    public List<PlantTags> getTags() {
+    public List<PlantTag> getTags() {
         return tags;
     }
 
