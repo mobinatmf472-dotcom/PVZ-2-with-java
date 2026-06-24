@@ -48,7 +48,7 @@ public class Plant extends Living implements GridObject {
         }
     }
 
-    public void updateProfile(UpdatePlantLevelInfo infoََ){
+    public void updateProfile( ََ){
 
 
 
