@@ -1,0 +1,28 @@
+package models.enums;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public enum LoginMenuCommands {
+    // دستور لاگین با فلگ‌های نام کاربری و پسورد
+    LOGIN("^login\\s+-u\\s+(\\S+)\\s+-p\\s+(\\S+)$"),
+
+    // دستور فراموشی رمز عبور (طبق داکیومنت شریف برای بازیابی رمز با سوال امنیتی)
+    FORGOT_PASSWORD("^forgot\\s+my\\s+password\\s+-u\\s+(\\S+)$"),
+
+    // دستور بازگشت به منوی ثبت نام اولیه
+    ENTER_REGISTER_MENU("^enter\\s+register\\s+menu$"),
+
+    // دستور خروج کلی از برنامه
+    EXIT("^exit$");
+
+    private final String regex;
+
+    LoginMenuCommands(String regex) {
+        this.regex = regex;
+    }
+
+    // متد غیراستاتیک مچر برای تفکیک گروپ‌ها
+    public Matcher getMatcher(String input) {
+        return Pattern.compile(this.regex).matcher(input);
+    }
+}
