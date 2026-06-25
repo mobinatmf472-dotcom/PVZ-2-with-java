@@ -74,4 +74,7 @@ public class Plant extends Living implements GridObject {
         return spect;
     }
 
+    public void setState(PlantState state) {
+        this.state = state;
+    }
 }

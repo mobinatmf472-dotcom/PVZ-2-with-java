@@ -2,7 +2,9 @@ package models.gameModels.enums;
 
 public enum PlantTag {
     DAY,
-    SHOORM,WARM_UP,NIGHT,
+    SHOORM,
+    WARM_UP,
+    NIGHT,
     PEA,
     ICE,
     STACK,
@@ -15,6 +17,11 @@ public enum PlantTag {
     TRAP,
     MOVE_ZOMBIES,
     SUN,
-    EXPLOSIVE
+    EXPLOSIVE,
+    ATTRACT_ZOMBIES,
+    HYPNO_SHROOM,
+    LILY_PAD,
+    IMITATOR,
+    CAN_PLANT_ON_OTHERS;
 
 }

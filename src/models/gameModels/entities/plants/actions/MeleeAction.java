@@ -8,5 +8,10 @@ public class MeleeAction implements PlantAction {
         //منطق قورت دادن و مشت زدن
     }
 
+    @Override
+    public void update() {
+
+    }
+
 
 }
