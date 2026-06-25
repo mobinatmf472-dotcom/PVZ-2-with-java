@@ -16,7 +16,7 @@ public class Player {
     private Chapter currChapter;
     private ArrayList<Zombie> openedZombies;
     private ArrayList<Plant> openedPlants;
-    private User user;
+    private User user;//
     private ArrayList<Quest> quests;
 
     private void getLockedPlants(){}
