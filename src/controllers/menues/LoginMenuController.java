@@ -9,7 +9,7 @@ public class LoginMenuController {
     private final LoginService loginService;
     private static User loggedInUser;
 
-    // انتقال فیلدهای وضعیت از ویو به کنترلر
+    // فیلدهای وضعیت بازیابی رمز عبور در کنترلر
     private boolean isWaitingForPasswordReset = false;
     private String resetUsername = "";
 
@@ -24,24 +24,49 @@ public class LoginMenuController {
         return this.isWaitingForPasswordReset;
     }
 
-    public String handleLogin(String username, String password) {
+    /**
+     * متد اصلی ورود به حساب کاربری با پشتیبانی از فلگ ماندگاری (Stay Logged In)
+     */
+    public String handleLogin(String username, String password, boolean stayLoggedIn) {
+        // ۱. لود کردن کاربر از فایل JSON
         User user = loginService.loadUser(username);
-        if (user == null) return "Error: Username does not exist!";
+        if (user == null) {
+            return "Error: Username does not exist!";
+        }
 
+        // ۲. بررسی وضعیت تاخیر امنیتی
         int remainingDelay = loginService.getRemainingDelaySeconds(username);
         if (remainingDelay > 0) {
             return "Error: Too many wrong password attempts. Please try again in " + remainingDelay + " seconds.";
         }
 
+        // ۳. بررسی صحت رمز عبور
         if (!loginService.isPasswordCorrect(user, password)) {
             loginService.registerWrongPasswordAttempt(username);
             int newDelay = loginService.getRemainingDelaySeconds(username);
             return "Error: Password incorrect! You must wait " + newDelay + " seconds for the next try.";
         }
 
+        // ۴. لاگین موفق: ریست کردن شمارنده‌ی خطاها و ست کردن سشن آنلاین
         loginService.resetWrongPasswordAttempts(username);
         loggedInUser = user;
+
+        // ۵. مدیریت وضعیت لاگین ماندگار روی هارد دیسک
+        if (stayLoggedIn) {
+            loginService.saveStayLoggedIn(username);
+        } else {
+            // اگر تیک را نزده بود، هر وضعیت ماندگاری قبلی (یوزرهای دیگر) از روی هارد پاک شود
+            loginService.clearStayLoggedIn();
+        }
+
         return "SUCCESS";
+    }
+
+    /**
+     * متد ورود خودکار مخصوص استفاده در متد Main هنگام اجرای ابتدایی کل برنامه
+     */
+    public static void handleAutoLogin(User user) {
+        loggedInUser = user;
     }
 
     /**
@@ -89,6 +114,16 @@ public class LoginMenuController {
         return "SUCCESS: Password changed successfully!";
     }
 
-    public static User getLoggedInUser() { return loggedInUser; }
-    public static void logout() { loggedInUser = null; }
+    public static User getLoggedInUser() {
+        return loggedInUser;
+    }
+
+    /**
+     * خروج از حساب کاربری (هم سشن رم و هم فایل هارد دیسک پاک می‌شوند)
+     */
+    public static void logout() {
+        loggedInUser = null;
+        // ساخت سریع نمونه سرویس برای دسترسی به متد غیراستاتیک پاکسازی هارد
+        new LoginService().clearStayLoggedIn();
+    }
 }

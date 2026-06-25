@@ -4,8 +4,8 @@ import java.util.regex.Pattern;
 
 public enum LoginMenuCommands {
     // دستور لاگین با فلگ‌های نام کاربری و پسورد
-    LOGIN("^login\\s+-u\\s+(\\S+)\\s+-p\\s+(\\S+)$"),
-
+// ادیت دستور لاگین در کلاس LoginMenuCommands
+    LOGIN("^login\\s+-u\\s+(\\S+)\\s+-p\\s+(\\S+)(?:\\s+(--stay-logged-in))?$"),
     // دستور فراموشی رمز عبور (طبق داکیومنت شریف برای بازیابی رمز با سوال امنیتی)
     FORGOT_PASSWORD("^forgot\\s+my\\s+password\\s+-u\\s+(\\S+)$"),
 

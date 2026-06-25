@@ -5,12 +5,13 @@ import models.enums.LoginMenuCommands;
 
 import java.util.regex.Matcher;
 
-public class LoginMenuView implements MenuView{
+public class LoginMenuView implements MenuView {
 
-    private LoginMenuController controller = new LoginMenuController();
+    private final LoginMenuController controller = new LoginMenuController();
+
     @Override
     public void show() {
-
+        System.out.println("=== Login Menu ===");
     }
 
     @Override
@@ -54,15 +55,25 @@ public class LoginMenuView implements MenuView{
         // بخش دوم: منوی عادی لاگین
         // =================================================================
         if (loginMatcher.matches()) {
-            String result = controller.handleLogin(loginMatcher.group(1), loginMatcher.group(2));
+            String username = loginMatcher.group(1);
+            String password = loginMatcher.group(2);
+
+            // اگر گروپ ۳ نال نباشد، یعنی کاربر فلگ --stay-logged-in را وارد کرده است
+            boolean stayLoggedIn = loginMatcher.group(3) != null;
+
+            // ارسال سه پارامتر (نام کاربری، رمز، وضعیت ماندگاری) به کنترلر
+            String result = controller.handleLogin(username, password, stayLoggedIn);
             System.out.println(result);
+
             if (result.equals("SUCCESS")) {
                 System.out.println("Entering Main Menu...");
+                // اینجا لایه راهبردی منوهای شما (مثلا MenuManager) متد اجرای MainMenu را صدا می‌زند
             }
 
         } else if (forgotMatcher.matches()) {
             String result = controller.handleForgotPasswordStep1(forgotMatcher.group(1));
             System.out.println(result); // چاپ صورت سوال یا خطا
+
             if (result.startsWith("SECURITY_QUESTION:")) {
                 System.out.println("Format to answer: answer -a <answer> -p <new_password> -c <password_confirm>");
             }

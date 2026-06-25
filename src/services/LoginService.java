@@ -1,10 +1,8 @@
 package services;
+
 import com.google.gson.Gson;
 import models.User;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,10 +10,11 @@ public class LoginService {
 
     private final Gson gson;
     private static final String USERS_DIRECTORY = "users/";
+    // فایل متنی کوچکی که روی هارد دیسک نام کاربر آنلاینِ ماندگار را ذخیره می‌کند
+    private static final String STAY_LOGGED_IN_FILE = "users/stay_logged_in.txt";
 
-    // مپ برای ذخیره تعداد خطاهای متوالی هر کاربر در حافظه (برای سیستم تاخیر)
+    // مپ‌ها برای سیستم تاخیر امنیتی (موقتی در حافظه رم)
     private final Map<String, Integer> wrongPasswordCountMap;
-    // مپ برای ذخیره زمان دقیقِ آخرین تلاش ناموفق کاربر (Timestamp به میلی‌ثانیه)
     private final Map<String, Long> lastWrongPasswordTimeMap;
 
     public LoginService() {
@@ -23,16 +22,61 @@ public class LoginService {
         this.wrongPasswordCountMap = new HashMap<>();
         this.lastWrongPasswordTimeMap = new HashMap<>();
 
-        // اطمینان از وجود پوشه کاربران
+        // ساخت پوشه دیتابیس در صورت عدم وجود
         File directory = new File(USERS_DIRECTORY);
         if (!directory.exists()) {
             directory.mkdirs();
         }
     }
 
+    // =================================================================
+    // بخش اول: مدیریت فایل وضعیت لاگین ماندگار (Stay Logged In) روی هارد
+    // =================================================================
+
     /**
-     * ۱. لود کردن آبجکت یوزر از روی فایل JSON
-     * اگر کاربر وجود نداشته باشد، نال برمی‌گرداند.
+     * نوشتن نام کاربری روی هارد دیسک در صورت فعال بودن تیک ماندگاری
+     */
+    public void saveStayLoggedIn(String username) {
+        try (FileWriter writer = new FileWriter(STAY_LOGGED_IN_FILE)) {
+            writer.write(username);
+        } catch (IOException e) {
+            System.out.println("Error saving stay-logged-in status: " + e.getMessage());
+        }
+    }
+
+    /**
+     * پاک کردن فایل وضعیت ماندگاری از روی هارد (هنگام لوگ‌اوت یا تغییر وضعیت)
+     */
+    public void clearStayLoggedIn() {
+        File file = new File(STAY_LOGGED_IN_FILE);
+        if (file.exists()) {
+            file.delete();
+        }
+    }
+
+    /**
+     * خواندن نام کاربری ماندگار از روی هارد در بدو ورود به برنامه (متد Main)
+     */
+    public String getStayLoggedInUsername() {
+        File file = new File(STAY_LOGGED_IN_FILE);
+        if (!file.exists()) {
+            return null; // هیچ کس تیک ماندگاری را نزده است
+        }
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String username = reader.readLine();
+            return (username != null) ? username.trim() : null;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    // =================================================================
+    // بخش دوم: عملیات‌های عمومی لود و بررسی کاربر
+    // =================================================================
+
+    /**
+     * لود کردن کامل آبجکت یوزر از فایل JSON اختصاصی‌اش
      */
     public User loadUser(String username) {
         File file = new File(USERS_DIRECTORY + username + ".json");
@@ -48,7 +92,7 @@ public class LoginService {
     }
 
     /**
-     * ۲. بررسی مطابقت پسورد ورودی با هش ذخیره شده
+     * سنجش صحت پسورد ورودی با هش دیتابیس
      */
     public boolean isPasswordCorrect(User user, String rawPassword) {
         if (user == null || rawPassword == null) return false;
@@ -57,49 +101,7 @@ public class LoginService {
     }
 
     /**
-     * ۳. محاسبه زمان باقی‌مانده از تاخیر امنیتی (به ثانیه)
-     * اگر کاربر مجاز به تلاش باشد، مقدار 0 برمی‌گرداند.
-     */
-    public int getRemainingDelaySeconds(String username) {
-        if (!wrongPasswordCountMap.containsKey(username) || !lastWrongPasswordTimeMap.containsKey(username)) {
-            return 0;
-        }
-
-        int wrongAttempts = wrongPasswordCountMap.get(username);
-        long lastAttemptTime = lastWrongPasswordTimeMap.get(username);
-
-        // فرمول داکیومنت  برای تاخیر: ۵ ثانیه به ازای هر بار اشتباه (مثلاً ۵ * تعداد خطا)
-        long delayInMillis = wrongAttempts * 5000L;
-        long currentTime = System.currentTimeMillis();
-        long timePassed = currentTime - lastAttemptTime;
-
-        if (timePassed < delayInMillis) {
-            // محاسبه ثانیه‌های باقی‌مانده
-            return (int) ((delayInMillis - timePassed) / 1000);
-        }
-
-        return 0; // زمان تاخیر تمام شده است
-    }
-
-    /**
-     * ۴. ثبت یک تلاش ناموفق برای رمز عبور (بالا بردن شمارنده و سِت کردن زمان)
-     */
-    public void registerWrongPasswordAttempt(String username) {
-        int currentAttempts = wrongPasswordCountMap.getOrDefault(username, 0) + 1;
-        wrongPasswordCountMap.put(username, currentAttempts);
-        lastWrongPasswordTimeMap.put(username, System.currentTimeMillis());
-    }
-
-    /**
-     * ۵. ریست کردن شمارنده‌ی خطاهای کاربر (پس از لاگین موفقیت‌آمیز)
-     */
-    public void resetWrongPasswordAttempts(String username) {
-        wrongPasswordCountMap.remove(username);
-        lastWrongPasswordTimeMap.remove(username);
-    }
-
-    /**
-     * ۶. به‌روزرسانی فایل JSON (مثلاً پس از تغییر رمز در بخش فراموشی رمز عبور)
+     * بازنویسی و آپدیت فایل JSON کاربر (برای بخش فراموشی رمز عبور)
      */
     public void updateUserFile(User user) {
         if (user == null) return;
@@ -109,5 +111,39 @@ public class LoginService {
         } catch (IOException e) {
             throw new RuntimeException("Error updating user JSON file", e);
         }
+    }
+
+    // =================================================================
+    // بخش سوم: سیستم تاخیر امنیتی (Security Delay)
+    // =================================================================
+
+    public int getRemainingDelaySeconds(String username) {
+        if (!wrongPasswordCountMap.containsKey(username) || !lastWrongPasswordTimeMap.containsKey(username)) {
+            return 0;
+        }
+
+        int wrongAttempts = wrongPasswordCountMap.get(username);
+        long lastAttemptTime = lastWrongPasswordTimeMap.get(username);
+
+        long delayInMillis = wrongAttempts * 5000L; // ۵ ثانیه به ازای هر بار اشتباه
+        long currentTime = System.currentTimeMillis();
+        long timePassed = currentTime - lastAttemptTime;
+
+        if (timePassed < delayInMillis) {
+            return (int) ((delayInMillis - timePassed) / 1000);
+        }
+
+        return 0;
+    }
+
+    public void registerWrongPasswordAttempt(String username) {
+        int currentAttempts = wrongPasswordCountMap.getOrDefault(username, 0) + 1;
+        wrongPasswordCountMap.put(username, currentAttempts);
+        lastWrongPasswordTimeMap.put(username, System.currentTimeMillis());
+    }
+
+    public void resetWrongPasswordAttempts(String username) {
+        wrongPasswordCountMap.remove(username);
+        lastWrongPasswordTimeMap.remove(username);
     }
 }
