@@ -2,6 +2,7 @@ package models;
 import models.gameModels.entities.Sun;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Sun;
+import models.gameModels.entities.projectile.Projectile;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.Wave;
@@ -36,6 +37,7 @@ public class Game {
     public void setCurrentGameData(CurrentGameData currentGameData) {
         this.currentGameData = currentGameData;
     }
+
 
     private CurrentGameData currentGameData;
 

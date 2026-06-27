@@ -1,35 +1,58 @@
 package controllers;
 
+import java.util.List;
 import models.Game;
-import models.GeneralApp;
-import models.gameModels.entities.Entity;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.entities.projectile.Projectile; // فرض وجود کلاس تیر
 
-public class GameServices {
+public class CollisionService {
 
-    public static boolean isColliding(Entity objOne,Entity objTwo){
-        return  false;
+    private final Game game;
+
+    public CollisionService(Game game) {
+        this.game = game;
     }
 
-    public static boolean timeToSpawn(Game game){
-        return false;
+    public void updateCollisions() {
+        checkZombieWithPlantCollisions();
+        checkProjectileWithZombieCollisions();
     }
 
-    public static boolean zombieReachsAPlant (Zombie zombie, Plant plant) {
-        Tile[][] tiles = GeneralApp.getCurrentGame().getGameplay();
+    private void checkZombieWithPlantCollisions() {
+        Tile[][] tiles = game.getGameplay();
+        List<Zombie> zombies = game.getCurrentGameData().getZombies();
 
-        if (tiles[zombie.getColumn()][zombie.getRow()].getPlant() != null){
-            plant = tiles[zombie.getColumn()][zombie.getRow()].getPlant();
-            return true;
+        for (Zombie zombie : zombies) {
+            int row = zombie.getRow();
+            int col = zombie.getColumn();
+
+            if (col >= 0 && col < tiles.length && row >= 0 && row < tiles[0].length) {
+                Plant plant = tiles[col][row].getPlant();
+                if (plant != null) {
+                    //zombie.startEating(plant);
+                }
+            }
         }
-        else if (zombie.getColumn() > 0 && tiles[zombie.getColumn() - 1][zombie.getRow()].getPlant() != null){
-            plant = tiles[zombie.getColumn() - 1][zombie.getRow()].getPlant();
-            return true;
-        }
-        plant = null;
-        return false;
     }
 
+    private void checkProjectileWithZombieCollisions() {
+        List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
+        List<Zombie> zombies = game.getCurrentGameData().getZombies();
+
+        for (Projectile projectile : projectiles) {
+            for (Zombie zombie : zombies) {
+                if (projectile.getRow() == zombie.getRow() && isHitting(projectile, zombie)) {
+                    zombie.takeDamage(projectile.getDamage());
+                    //projectile.destroy();
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean isHitting(Projectile projectile, Zombie zombie) {
+        return projectile.getPosition().getX() >= zombie.getPosition().getX();
+    }
 }
