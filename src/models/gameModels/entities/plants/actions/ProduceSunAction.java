@@ -1,7 +1,9 @@
 package models.gameModels.entities.plants.actions;
 
+import models.gameModels.entities.Sun;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.enums.PlantState;
+import models.gameModels.enums.SunType;
 
 public class ProduceSunAction implements PlantAction {
 
@@ -56,7 +58,7 @@ public class ProduceSunAction implements PlantAction {
 
     @Override
     public void executeAction(Plant plant) {
-        spawnSun(plant, currentSunCount);
+        spawnSun(plant, currentSunCount/25);
 
         if (shouldIncrease && currentSunCount < MAX_SUN_COUNT) {
             currentSunCount += 25;
@@ -64,8 +66,8 @@ public class ProduceSunAction implements PlantAction {
     }
 
     private void spawnSun(Plant plant, int amount) {
-
-        // منطق ایجاد خورشید روی زمین
-        // این یه تیکه رو بعد درست کردن منطق خورشید اضافه کنم
+        for (int i=0; i <amount;i++) {
+            new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
+        }
     }
 }

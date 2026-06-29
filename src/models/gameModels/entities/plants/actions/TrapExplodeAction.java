@@ -4,6 +4,7 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.PlantState;
 import models.gameModels.enums.ExplosionPattern;
+import services.TiledService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,6 +72,7 @@ public class TrapExplodeAction implements PlantAction {
     }
 
     private List<Tile> getTargetTiles(Tile centerTile) {
+        TiledService service= TiledService.getInstance();
         List<Tile> targets = new ArrayList<>();
 
         // اگر گیاه روی کاشی نباشد، لیست خالی برمی‌گردد
@@ -82,18 +84,15 @@ public class TrapExplodeAction implements PlantAction {
                 break;
 
             case AREA_3X3:
-                // در اینجا باید از سیستم مپ بازی بخواهید کاشی‌های مجاور را بدهد
-                // targets = MapManager.getTilesInRadius(centerTile, 1);
+                targets=service.getTilesIn3x3Area(centerTile);
                 break;
 
             case ROW:
-                // گرفتن تمام کاشی‌های هم‌ردیف (همان لاین)
-                // targets = MapManager.getRowTiles(centerTile.getY());
+                targets=service.getRowTiles(centerTile);
                 break;
 
             case WHOLE_BOARD:
-                // گرفتن تمام کاشی‌های روی نقشه
-                // targets = MapManager.getAllTiles();
+                targets = service.getAllTiles();
                 break;
         }
 

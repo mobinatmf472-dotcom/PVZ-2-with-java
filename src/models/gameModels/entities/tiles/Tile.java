@@ -56,4 +56,8 @@ public abstract class Tile extends Entity {
     public void setFull(boolean full) {
         isFull = full;
     }
+
+    public boolean isEmpty(){
+        return true;
+    }
 }

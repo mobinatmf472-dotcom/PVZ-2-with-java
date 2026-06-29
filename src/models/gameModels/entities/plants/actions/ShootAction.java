@@ -3,20 +3,20 @@ package models.gameModels.entities.plants.actions;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.enums.PlantState;
 // فرض می‌کنیم یک Enum برای نوع پرتابه داری
-import models.gameModels.enums.ProjectileType;
+import models.gameModels.enums.PlantProjectileType;
 
 public class ShootAction implements PlantAction {
 
     private int coolDownInTicks;
     private int animationDurationTicks;
     private int currentTick = 0;
-    private ProjectileType projectileType;
+    private PlantProjectileType plantProjectileType;
     private int damage;
 
-    public ShootAction(int coolDownInTicks, int animationDurationTicks, ProjectileType projectileType, int damage) {
+    public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType, int damage) {
         this.coolDownInTicks = coolDownInTicks;
         this.animationDurationTicks = animationDurationTicks;
-        this.projectileType = projectileType;
+        this.plantProjectileType = plantProjectileType;
         this.damage = damage;
     }
 
@@ -57,7 +57,7 @@ public class ShootAction implements PlantAction {
     public void executeAction(Plant plant) {
         // این رو بیام
         // اسپاون کردن پرتابه روی نقشه
-        System.out.println(plant.getClass().getSimpleName() + " fired a " + projectileType + " with " + damage + " damage!");
+        System.out.println(plant.getClass().getSimpleName() + " fired a " + plantProjectileType + " with " + damage + " damage!");
 
         // GameWorld.spawnProjectile(plant.getTile(), projectileType, damage);
     }

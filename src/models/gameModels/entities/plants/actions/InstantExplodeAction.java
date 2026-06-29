@@ -4,6 +4,7 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.PlantState;
 import models.gameModels.enums.ExplosionPattern;
+import services.TiledService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,7 @@ public class InstantExplodeAction implements PlantAction {
     private int animationDurationTicks;
     private int currentTick = 0;
 
-    // الگوی انفجار مختص این گیاه
+
     private ExplosionPattern pattern;
 
     public InstantExplodeAction(int damage, int animationDurationTicks, ExplosionPattern pattern) {
@@ -61,6 +62,7 @@ public class InstantExplodeAction implements PlantAction {
     }
 
     private List<Tile> getTargetTiles(Tile centerTile) {
+        TiledService service= TiledService.getInstance();
         List<Tile> targets = new ArrayList<>();
 
         if (centerTile == null) return targets;
@@ -71,15 +73,15 @@ public class InstantExplodeAction implements PlantAction {
                 break;
 
             case AREA_3X3:
-                // targets = MapManager.getTilesInRadius(centerTile, 1);
+                targets=service.getTilesIn3x3Area(centerTile);
                 break;
 
             case ROW:
-                // targets = MapManager.getRowTiles(centerTile.getY());
+                targets=service.getRowTiles(centerTile);
                 break;
 
             case WHOLE_BOARD:
-                // targets = MapManager.getAllTiles();
+              targets = service.getAllTiles();
                 break;
         }
 

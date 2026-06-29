@@ -1,7 +1,9 @@
 package models.gameModels.entities.plants.actions;
 
+import models.gameModels.entities.Sun;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.enums.PlantState;
+import models.gameModels.enums.SunType;
 
 public class WallNutAction implements PlantAction {
 
@@ -87,7 +89,9 @@ public class WallNutAction implements PlantAction {
 
             case DROP_SUN:
                 System.out.println("Sun Bean dropped " + effectValue + " suns!");
-                // منطق دراپ کردن خورشید
+                for (int i=0; i <5;i++) {
+                    new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
+                }
                 break;
 
             default:
