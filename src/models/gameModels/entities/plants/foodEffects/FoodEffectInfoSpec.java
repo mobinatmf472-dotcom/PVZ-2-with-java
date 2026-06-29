@@ -13,4 +13,5 @@ public class FoodEffectInfoSpec {
     public int boostDamage;
     @SerializedName("total_projectiles")
     public int totalProjectiles;
+
 }

@@ -4,6 +4,7 @@ import models.gameModels.effects.ZombieFrozen;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.Sun;
 import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.projectile.Projectile;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 
@@ -14,7 +15,7 @@ import java.util.Map;
 public class CurrentGameData {
     private int sunAmount;
     private int elapsedTick;
-    private ArrayList<Entity> currentLivingThings;
+    private ArrayList<Entity> currentLivingThings;// شاید این لازم نباشه
     private ArrayList<Plant > implantedPlants;
     private Map<Plant,Integer> killsByPlant;
     private int killedZombies;
@@ -26,7 +27,7 @@ public class CurrentGameData {
     private ArrayList<Plant> plants= new ArrayList<>();
     private ArrayList<Zombie> zombies= new ArrayList<>();
     private ArrayList<Sun> sunsOnFloor= new ArrayList<>();
-
+    private List<Projectile> projectiles;
 
     public Tile[][] getGamePlay() {
         return gamePlay;
@@ -78,5 +79,9 @@ public class CurrentGameData {
 
     public ArrayList<Sun> getSunsOnFloor() {
         return sunsOnFloor;
+    }
+
+    public List<Projectile> getProjectiles(){
+        return projectiles;
     }
 }

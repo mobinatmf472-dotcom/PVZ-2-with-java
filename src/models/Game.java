@@ -2,6 +2,7 @@ package models;
 import models.gameModels.entities.Sun;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Sun;
+import models.gameModels.entities.projectile.Projectile;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.Wave;
@@ -37,7 +38,13 @@ public class Game {
         this.currentGameData = currentGameData;
     }
 
+
     private CurrentGameData currentGameData;
+
+    public double getElapsedTime() {
+        return elapsedTick;
+    }
+    public List<Sun> getSuns(){return gameSuns;}
 
 //left;
 }

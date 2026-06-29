@@ -10,6 +10,7 @@ public class PlantActionServices {
     }
 
     public void SunShroomBaseEffect(int SunCountPerInterval) {
+
     }
 
     public void PrimalSunFlowerBaseEffect(int SunCountPerInterval) {
