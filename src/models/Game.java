@@ -41,5 +41,10 @@ public class Game {
 
     private CurrentGameData currentGameData;
 
+    public double getElapsedTime() {
+        return elapsedTick;
+    }
+    public List<Sun> getSuns(){return gameSuns;}
+
 //left;
 }
