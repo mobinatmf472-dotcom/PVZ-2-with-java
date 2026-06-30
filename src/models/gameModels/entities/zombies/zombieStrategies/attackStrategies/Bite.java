@@ -25,7 +25,7 @@ public class Bite implements AttackStrategy {
 
         if (tickCounter >= coolDown) {
             target.decreaseHP(damagePerBite);
-
+            nullPlant(target);
             tickCounter = 0;
         }
     }

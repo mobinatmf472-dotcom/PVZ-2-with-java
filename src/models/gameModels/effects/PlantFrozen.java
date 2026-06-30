@@ -1,4 +1,5 @@
 package models.gameModels.effects;
+import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.plants.Plant;
 
 public class PlantFrozen implements Effect {
@@ -23,7 +24,7 @@ public class PlantFrozen implements Effect {
     }
 
     @Override
-    public void update(Plant effected) {
+    public void update(CombatLivings effected) {
 
     }
 }

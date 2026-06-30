@@ -20,8 +20,8 @@ public class Kill implements AttackStrategy {
 
         tickCounter++;
         if (tickCounter >= animationTicks) {
-
             target.die();
+            nullPlant(target);
             tickCounter = 0;
         }
     }

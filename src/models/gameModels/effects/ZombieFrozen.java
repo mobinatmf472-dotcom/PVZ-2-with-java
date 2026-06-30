@@ -2,6 +2,7 @@ package models.gameModels.effects;
 
 import models.Game;
 import models.gameModels.CurrentGameData;
+import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.plants.Plant;
 
 public class ZombieFrozen implements Effect{
@@ -12,9 +13,9 @@ public class ZombieFrozen implements Effect{
     }
 
     @Override
-    public void update(Plant effected) {
+    public void update(CombatLivings effected) {
 
         if (CurrentGameData.getCurrentGameData().getElapsedTick() >= 50)
-            effected.getEffects().remove(this);
+            effected.removeEffect(this);
     }
 }

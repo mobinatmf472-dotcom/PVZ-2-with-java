@@ -2,8 +2,9 @@ package models.gameModels.entities.zombies;
 
 import models.gameModels.Vec2;
 import models.gameModels.effects.Effect;
-import models.gameModels.entities.Living;
+import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.Moveable;
+import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
 import models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.NormalMovement;
 import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
@@ -15,13 +16,12 @@ import models.gameModels.enums.ZombieTagType;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Zombie extends Living implements Moveable {
+public class Zombie extends CombatLivings implements Moveable {
 
     private String type;//final
     private Vec2 speed;
-    private ZombieState zombieState;
-    private List<ZombieAbility> abilities;//final
-    private List<Effect> effects;
+    private ZombieState zombieState;//come
+    private final List<ZombieAbility> abilities= new ArrayList<>();
     private List<ZombieTagType> tags;
     private NormalMovement movementStrategy;
     private AttackStrategy attackStrategy;//final
@@ -33,6 +33,10 @@ public class Zombie extends Living implements Moveable {
     private int eatDps;//final
     private int hitPoints;//final
     private int wavePointCost;//final
+    private Plant target=null;
+    private ZombieState previousState;
+    private int hitDurationTicks = 10;
+    private int currentHitTick = 0;
 
     public ArrayList<ArmorType> getArmor() {
         return armor;
@@ -136,14 +140,68 @@ public class Zombie extends Living implements Moveable {
         return abilities;
     }
 
-    public void setAbilities(List<ZombieAbility> abilities) {
-        this.abilities = abilities;
+
+    public Plant getTarget() {
+        return target;
     }
 
-    @Override
-    public void changePosition(Vec2 distance) {
-
+    public void prepareForAttacking(Plant target) {
+        this.target = target;
+        zombieState = ZombieState.ATTACKING;
     }
 
-    public void update(){}
+    public boolean hasTag(ZombieTagType tag){
+         return tags.contains(tag);
+    }
+
+    private void updateHit() {
+        if (zombieState == ZombieState.HIT) {
+            currentHitTick++;
+
+            if (currentHitTick >= hitDurationTicks) {
+                if (previousState != null) {
+                    zombieState = previousState;
+                } else {
+                    // استفاده از استیت دقیق شما برای بازگشت به حرکت
+                    zombieState = ZombieState.MOVING;
+                }
+                currentHitTick = 0;
+            }
+        }
+    }
+
+    public void update(){
+        if (zombieState != null && zombieState.toString().equals("DEAD")) {
+            return;
+        }
+
+        // ۲. آپدیت تایمر وضعیت Hit
+        updateHit();
+
+        // ۳. (اختیاری) توقف حرکت و حمله در حین پخش انیمیشن ضربه
+        if (zombieState == ZombieState.HIT) {
+            return; // اگر می‌خواهی زامبی موقع ضربه خوردن هم به حرکتش ادامه بده، این خط رو پاک کن
+        }
+
+        //update speed( if attacking-> 0)
+        for (ZombieAbility ability: abilities){
+            ability.update();
+        }
+
+
+        updateEffects();
+
+        if (zombieState==ZombieState.ATTACKING)
+            attackStrategy.attack(target);
+
+        if ( target==null){
+            // come
+            zombieState= ZombieState.MOVING;
+        }
+        // abilities must be done
+        changePosition(speed);
+    }
+
+    // abilities deleting themselves
+
 }

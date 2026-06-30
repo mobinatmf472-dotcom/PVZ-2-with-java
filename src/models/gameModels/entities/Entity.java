@@ -3,9 +3,18 @@ package models.gameModels.entities;
 import models.gameModels.Vec2;
 
 public abstract class Entity {
-    private int id;//final
+    private final int id;
     private static int nextId=1;
-    private Vec2 position;
+    protected Vec2 position;
+
+    protected Entity(int id) {
+        this.id = id;
+    }
+
+    public  void changePosition(Vec2 distance) {
+        position.x+= distance.x;
+        position.y += distance.y;
+    }
 
     public static int getNextId() {
         return nextId;
@@ -15,13 +24,13 @@ public abstract class Entity {
         return position;
     }
 
-// should be devided o pixel counts
 
     public int getRow(){
-        return (int)(position.getY());
+        return (int)(position.y);
     }
 
     public int getColumn(){
-        return (int)(position.getX());
+        return (int)(position.x);
     }
+
 }

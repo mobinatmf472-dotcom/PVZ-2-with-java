@@ -7,7 +7,7 @@ package factories;
 
 import java.util.HashMap;
 import java.util.Map;
-import models.enums.PlantType;
+import models.gameModels.enums.PlantCategory;
 import models.gameModels.entities.plants.actions.*;
 import models.gameModels.entities.plants.actions.ExploreAction;
 import models.gameModels.entities.plants.actions.HomingAction;
@@ -28,35 +28,35 @@ import models.gameModels.entities.plants.foodEffects.WallNutPlantFoodEffect;
 
 public class PlantActionAndFoodEffectFactory {
 
-    private Map<PlantType, PlantAction> plantActions = new HashMap();
-    private Map<PlantType, PlantFoodEffect> plantFoodEffect = new HashMap();
+    private Map<PlantCategory, PlantAction> plantActions = new HashMap();
+    private Map<PlantCategory, PlantFoodEffect> plantFoodEffect = new HashMap();
 
     public PlantActionAndFoodEffectFactory() {
-        this.plantActions.put(PlantType.EXPLOSIVE, new ExploreAction());
-        this.plantActions.put(PlantType.HOMING, new HomingAction());
-        this.plantActions.put(PlantType.MELEE, new MeleeAction());
-        this.plantActions.put(PlantType.LOBBER, new LobberAction());
-        this.plantActions.put(PlantType.SHOOTER, new ShootAction());
-        this.plantActions.put(PlantType.SUN_PRODUCER, new ProduceSunAction());
+        this.plantActions.put(PlantCategory.EXPLOSIVE, new ExploreAction());
+        this.plantActions.put(PlantCategory.HOMING, new HomingAction());
+        this.plantActions.put(PlantCategory.MELEE, new MeleeAction());
+        this.plantActions.put(PlantCategory.LOBBER, new LobberAction());
+        this.plantActions.put(PlantCategory.SHOOTER, new ShootAction());
+        this.plantActions.put(PlantCategory.SUN_PRODUCER, new ProduceSunAction());
         //this.plantActions.put(PlantType.MODIFIER, new ModifierAction());
-        this.plantActions.put(PlantType.WALL_NUT, new WallNutAction());
+        this.plantActions.put(PlantCategory.WALL_NUT, new WallNutAction());
      //   this.plantActions.put(PlantType.STRIKE_THROUGH, new StrikeThroughAction());
-        this.plantFoodEffect.put(PlantType.EXPLOSIVE, new ExplorePlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.HOMING, new HomingPlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.MELEE, new MeleePlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.LOBBER, new LobberPlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.SHOOTER, new ShooterPlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.SUN_PRODUCER, new SunProducerPlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.MODIFIER, new ModifierPlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.WALL_NUT, new WallNutPlantFoodEffect());
-        this.plantFoodEffect.put(PlantType.STRIKE_THROUGH, new StrikeThroughPlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.EXPLOSIVE, new ExplorePlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.HOMING, new HomingPlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.MELEE, new MeleePlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.LOBBER, new LobberPlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.SHOOTER, new ShooterPlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.SUN_PRODUCER, new SunProducerPlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.MODIFIER, new ModifierPlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.WALL_NUT, new WallNutPlantFoodEffect());
+        this.plantFoodEffect.put(PlantCategory.STRIKE_THROUGH, new StrikeThroughPlantFoodEffect());
     }
 
-    public Map<PlantType, PlantAction> getPlantActions() {
+    public Map<PlantCategory, PlantAction> getPlantActions() {
         return this.plantActions;
     }
 
-    public Map<PlantType, PlantFoodEffect> getPlantFoodEffect() {
+    public Map<PlantCategory, PlantFoodEffect> getPlantFoodEffect() {
         return this.plantFoodEffect;
     }
 }

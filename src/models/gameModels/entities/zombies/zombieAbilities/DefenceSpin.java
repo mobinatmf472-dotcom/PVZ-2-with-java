@@ -1,6 +1,5 @@
 package models.gameModels.entities.zombies.zombieAbilities;
-
-import controllers.GameServices;
+import controllers.CollisionService;
 import models.gameModels.Vec2;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.projectile.Projectile;
@@ -15,6 +14,7 @@ import models.gameModels.entities.zombies.Zombie;
 import java.util.ArrayList;
 
 public class DefenceSpin implements ZombieAbility{
+    // to dooooooooooooooooooooooooooooooooo
     private final Zombie self;
     private boolean isComing = false;
     private ArrayList<Projectile> comingProjectiles;
@@ -27,7 +27,7 @@ public class DefenceSpin implements ZombieAbility{
         for(Entity entity: GeneralApp.getCurrentGameData().getCurrentLivingThings()){
 
             if (entity instanceof PlantProjectile){
-                if(entity.getPosition().getX()- self.getPosition().getX() < 4){
+                if(entity.getPosition().x- self.getPosition().x < 4){
                     isComing = true;
                     comingProjectiles.add((Projectile) entity);
                 }
@@ -39,11 +39,11 @@ public class DefenceSpin implements ZombieAbility{
         isComing();
         if (!isComing) return;
 
-        self.setSpeed(new Vec2(self.getSpeed().getX() * 2,self.getSpeed().getY() * 2));
+        self.setSpeed(new Vec2(self.getSpeed().x * 2,self.getSpeed().x * 2));
 
         for(int i = 0; i < comingProjectiles.size(); i++){
-            if (GameServices.isCollinding(comingProjectiles.get(i), self)){
-                self.setSpeed(new Vec2(self.getSpeed().getX() * -1,self.getSpeed().getY()));
+            if (CollisionService.checkZombieWithProjectile(comingProjectiles.get(i),self)){
+                self.setSpeed(new Vec2(self.getSpeed().x * -1,self.getSpeed().y));
             }
         }
     }//استفاده اش؟

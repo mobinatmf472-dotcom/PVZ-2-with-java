@@ -8,5 +8,6 @@ public enum ZombieTagType {
     POISONED,
     CAN_FLY,
     CAN_GO_UNDER_WATER,
+    IS_JOGGLER,
     HAD_BURNER;
 }

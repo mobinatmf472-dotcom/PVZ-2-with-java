@@ -1,31 +1,17 @@
 package models.gameModels;
 
 public class Vec2 {
-    private double x;
-    private double y;
+   public float x;
+   public float y;
 
-    public Vec2(double x, double y) {
+    public Vec2(float x, float y) {
         this.x = x;
         this.y = y;
     }
 
-    public double getX() {
-        return x;
+
+    public float distanceTo(Vec2 other) {
+        return (float) Math.hypot(other.x - this.x, other.y - this.y);
     }
 
-    public void setX(double x) {
-        this.x = x;
-    }
-
-    public double getY() {
-        return y;
-    }
-
-    public void setY(double y) {
-        this.y = y;
-    }
-
-    public double distanceTo(Vec2 other) {
-        return Math.hypot(other.x - this.x, other.y - this.y);
-    }
 }
