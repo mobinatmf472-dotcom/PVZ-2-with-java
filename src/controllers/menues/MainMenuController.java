@@ -1,4 +1,11 @@
 package controllers.menues;
 
-public class MainMenuController {
+import models.GeneralApp;
+import models.enums.MenuMode;
+
+public class MainMenuController extends Menu{
+    @Override
+    public void exit() {
+        GeneralApp.getCurrentPlayer().getRamApp().setCurrentMenu(MenuMode.REGISTER_MENU);
+    }
 }

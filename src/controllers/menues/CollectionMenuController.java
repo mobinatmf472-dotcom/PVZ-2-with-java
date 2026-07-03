@@ -1,20 +1,23 @@
 package controllers.menues;
 
+import models.GeneralApp;
+import models.Player;
+import models.RamApp;
 import services.CollectionMenuService;
 
 import java.util.List;
 
 public class CollectionMenuController extends Menu{
-    private CollectionMenuService collectionService;
+    private Player player;
 
-    public CollectionMenuController(CollectionMenuService collectionService) {
-        this.collectionService = collectionService;
+    public CollectionMenuController(Player P) {
+        this.player = P;
     }
 
-    public List<String> getOwnedPlants() { return collectionService.getUnlockedPlants(); }
-    public List<String> getAllGamePlants() { return collectionService.getAllPlantsInGame(); }
-    public List<String> getSeenZombies() { return collectionService.getObservedZombies(); }
-    public List<String> getAllGameZombies() { return collectionService.getAllZombiesInGame(); }
+    public List<String> getOwnedPlants() { return player.getOpenedPlants(); }
+    public List<String> getAllGamePlants() { return GeneralApp.getAllPlants(); }
+    public List<String> getSeenZombies() { return player.getOpenedZombies(); }
+    public List<String> getAllGameZombies() { return GeneralApp.getAllZombies(); }
 
     public String getPlantDetails(String plantName) {
         return collectionService.getPlantInfo(plantName);

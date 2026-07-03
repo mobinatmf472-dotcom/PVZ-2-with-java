@@ -2,41 +2,38 @@ package models.gameModels.entities;
 
 import models.gameModels.Vec2;
 import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.SunType;
 
 public class Sun extends Entity implements Moveable,GridObject{
-    private float ComingFromSkySpeed=100.0f;
-    private float speed;
-    private Tile tile;
-    private float remainingLifeTime;
+    private double speed;
 
-    private final SunType sunType;
-    private  Vec2 position;
-    private  boolean isOnGround;
-
-    private int sunCount;
-
-    public Sun(Tile tile, float remainingLifeTime , SunType sunType, boolean isOnGround) {
-        //position in constructor
+    public void setTile(Tile tile) {
         this.tile = tile;
-        this.remainingLifeTime = remainingLifeTime;
-        this.sunType = sunType;
-        this.isOnGround= isOnGround;
-        if(isOnGround)
-            speed= ComingFromSkySpeed;
-        else
-            speed=0;
     }
 
-    public void update(){
-        if (getRow()== tile.getRow()) {
-            speed = 0;
-            isOnGround=true;
-            sunCount= sunType.getSunCountOnGround();
-        }
-        else
-            sunCount= sunType.getSunCountOnAir();
+    private Tile tile;
+
+    public void setValue(int value) {
+        this.value = value;
     }
+
+    private int value;
+    private double remainingLifeTime;
+
+    public void setRadioactive(boolean radioactive) {
+        isRadioactive = radioactive;
+    }
+
+    private boolean isRadioactive = false;
+
+    public boolean isGrounded() {
+        return isGrounded;
+    }
+
+    public void setGrounded(boolean grounded) {
+        isGrounded = grounded;
+    }
+
+    private boolean isGrounded = false;
 
     @Override
     public void changePosition(Vec2 distance) {
@@ -45,16 +42,20 @@ public class Sun extends Entity implements Moveable,GridObject{
 
     @Override
     public Tile getTile() {
-        return null;
+        return tile;
     }
 
+    public int getValue() {
+        return value;
+    }
 
     public double getRemainingLifeTime() {
         return remainingLifeTime;
     }
 
-
-    private void checkDestination(){
-
+    public boolean isRadioactive() {
+        return isRadioactive;
     }
+
+    private void update(){}
 }

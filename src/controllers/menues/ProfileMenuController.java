@@ -11,7 +11,6 @@ public class ProfileMenuController {
     }
 
     public String changeUsername(String newUsername) {
-        // چک کردن اینکه با نام کاربری فعلی یکی نباشه (طبق داک)
         boolean success = profileService.updateUsername(newUsername);
         return success ? "Username updated successfully." : "Error: Username already exists!";
     }
