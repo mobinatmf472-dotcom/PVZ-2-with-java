@@ -33,7 +33,7 @@ public class ThrowImp implements ZombieAbility {
 
         if (gameData.getCurrentLivingThings() != null) {
             gameData.getCurrentLivingThings().add(imp);
-        }
+        }// به لیست زامبی ها اضافش نمیکنیم؟؟؟ زامبی تایلش رو روی این ست نمیکینم؟
     }
 
     @Override

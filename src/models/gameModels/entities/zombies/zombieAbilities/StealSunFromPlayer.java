@@ -3,6 +3,123 @@ package models.gameModels.entities.zombies.zombieAbilities;
 import models.GeneralApp;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.plants.Plant;
+
+import java.util.ArrayList;
+
+public class StealSunFromPlayer extends StealSun {
+
+    // مدت زمان کل ability
+    private static final int STEAL_DURATION_TICKS = 50;
+
+    // هر چند تیک یک بار sun دزدیده شود
+    private static final int STEAL_INTERVAL_TICKS = 10;
+
+    // شمارنده مدت اجرای ability
+    private int tickCounter = 0;
+
+    // آیا ability الان فعال است یا نه
+    private boolean isStealing = false;
+
+    private Plant findTarget() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData == null || gameData.getPlants() == null || stealer == null) {
+            return null;
+        }
+
+        double zombieX = stealer.getPosition().getX();
+        int zombieRow = stealer.getRow();
+
+        for (Plant plant : gameData.getPlants()) {
+            if (plant.getRow() == zombieRow &&
+                plant.getPosition().getX() <= zombieX &&
+                (stealer.getColumn() - plant.getColumn()) <= 4.0) {
+                return plant;
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    public void stealSun() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData == null) return;
+
+        int availableSun = gameData.getSunAmount();
+        int amountToSteal = Math.min(25, availableSun);
+
+        if (amountToSteal > 0) {
+            gameData.decreaseSun(amountToSteal);
+            increaseSunCount(amountToSteal);
+        }
+    }
+
+    public void shootLaser() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData == null || gameData.getPlants() == null || stealer == null) return;
+
+        double zombieX = stealer.getPosition().getX();
+        int zombieRow = stealer.getRow();
+
+        ArrayList<Plant> plantsToDestroy = new ArrayList<>();
+
+        for (Plant plant : gameData.getPlants()) {
+            if (plant.getRow() == zombieRow &&
+                plant.getPosition().getX() <= zombieX &&
+                (stealer.getColumn() - plant.getColumn()) <= 4.0) {
+                plantsToDestroy.add(plant);
+            }
+        }
+
+        for (Plant plant : plantsToDestroy) {
+            gameData.getPlants().remove(plant);
+        }
+    }
+
+    @Override
+    public void returnSuns() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData != null) {
+            int sunsToReturn = this.sunCount / 2;
+            gameData.increaseSun(sunsToReturn);
+            this.sunCount = 0;
+        }
+    }
+
+    @Override
+    public void update() {
+        // اگر ability فعال نیست، سعی کن target پیدا کنی
+        if (!isStealing) {
+            Plant target = findTarget();
+            if (target != null) {
+                isStealing = true;
+                tickCounter = 0;
+            }
+            return;
+        }
+
+        // ability فعال است، پس یک تیک جلو می‌رویم
+        tickCounter++;
+
+        // هر چند تیک یک بار sun بدزد
+        if (tickCounter % STEAL_INTERVAL_TICKS == 0) {
+            stealSun();
+        }
+
+        // وقتی duration تمام شد، laser بزن و ability را ببند
+        if (tickCounter >= STEAL_DURATION_TICKS) {
+            shootLaser();
+            isStealing = false;
+            tickCounter = 0;
+        }
+    }
+}
+
+/*package models.gameModels.entities.zombies.zombieAbilities;
+
+import models.GeneralApp;
+import models.gameModels.CurrentGameData;
+import models.gameModels.entities.plants.Plant;
 import java.util.ArrayList;
 
 public class StealSunFromPlayer extends StealSun {
@@ -99,3 +216,5 @@ public class StealSunFromPlayer extends StealSun {
         }
     }
 }
+
+ */

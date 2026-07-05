@@ -214,6 +214,7 @@ public class FoodEffectService {
     }
 
     public void areaDamage(Plant plant) {
+
         int range = 3;
         int damage = 0;
         int duration = 10; // default

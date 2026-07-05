@@ -11,6 +11,7 @@ public class SpawnService {
     private double timeSinceLastZombieWave; // برای مدیریت موج زامبی‌ها در آینده
 
     public SpawnService(Game game) {
+
         this.game = game;
         this.random = new Random();
         this.timeSinceLastSun = 0;
