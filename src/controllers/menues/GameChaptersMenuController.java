@@ -1,6 +1,7 @@
 package controllers.menues;
 
 import models.GeneralApp;
+import models.Player;
 import models.RamApp;
 import models.enums.MenuMode;
 
@@ -13,17 +14,17 @@ public class GameChaptersMenuController extends Menu{
     @Override
     public String changeMenu(String menuName) {
         if (menuName.equals("coin-wallet")) {
-            return "coin amount " + GeneralApp.getCurrentPlayer().getRamApp().getCoinAmount();
+            return "coin amount " + GeneralApp.getCurrentPlayer().getCoin();
         }
         else if (menuName.equals("gem-wallet")) {
-            return "gem amount " + GeneralApp.getCurrentPlayer().getRamApp().getGemAmount();
+            return "gem amount " + GeneralApp.getCurrentPlayer().getGem();
         }
         super.changeMenu(menuName);
     }
 
     public void GameMenuCheat (String type, int amount) {
-        RamApp ramApp = GeneralApp.getCurrentPlayer().getRamApp();
-        if (type.equals("gem")) ramApp.setGemAmount(ramApp.getGemAmount() + amount);
-        else if (type.equals("coin")) ramApp.setCoinAmount(ramApp.getCoinAmount() + amount);
+        Player player = GeneralApp.getCurrentPlayer();
+        if (type.equals("gem")) player.setGem(player.getGem() + amount);
+        else if (type.equals("coin")) player.setCoin(player.getCoin() + amount);
     }
 }

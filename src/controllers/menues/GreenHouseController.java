@@ -9,7 +9,7 @@ import java.util.List;
 
 public class GreenHouseController {
     // مقداردهی اولیه لیست گلدان‌ها (فرض بر این است که یک گرید ۵x۵ داریم یعنی ۲۵ گلدان)
-    private static List<Pot> pots = new ArrayList<>();
+    public static List<Pot> pots = new ArrayList<>();
 
     static {
         for (int i = 0; i < 20; i++) {

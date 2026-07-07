@@ -3,6 +3,7 @@ package controllers;
 import models.Game;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
+import services.SettingsService;
 
 public class GameEngine {
     Game game;
@@ -43,5 +44,18 @@ public class GameEngine {
 
             tick--;
         }
+    }
+
+    private void affectTheDifficultyInGame () {
+        for (int i = 0; i < game.getCurrentGameData().getZombies().size(); i++) {
+            SettingsService settingsService = new SettingsService();
+            Zombie z = game.getCurrentGameData().getZombies().get(i);
+            z.setHitPoints((int)(z.getHitPoints() * settingsService.getZombieHealthMultiplier()));
+            z.setWavePointCost((int)(z.getWavePointCost() * settingsService.getSunDropRateMultiplier()));
+            z.setHp((int)(z.getHp() * settingsService.getZombieHealthMultiplier()));
+        }
+
+        GameStrategy gameStrategy = game.getGameStrategy();
+
     }
 }

@@ -7,6 +7,7 @@ import models.gameModels.entities.Entity;
 import models.gameModels.entities.Sun;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
+import services.SettingsService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +79,8 @@ public abstract class NormalGame implements GameStrategy {
 
     @Override
     public void sunMaking() {
-        this.spawnSunCooldown = Math.max ((int)(GeneralApp.getCurrentGameData().getElapsedTick() / 20 + 6), 12);
+        SettingsService settingsService = new SettingsService();
+        this.spawnSunCooldown = (int) (Math.max ((int)(GeneralApp.getCurrentGameData().getElapsedTick() / 20 + 6), 12) * settingsService.getSunDropRateMultiplier());
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastSunSpawnTick >= spawnSunCooldown) {
             int x = (int) (Math.random() * 100) % 9;

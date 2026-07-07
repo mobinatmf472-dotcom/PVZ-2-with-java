@@ -31,6 +31,8 @@ public class Zombie extends CombatLivings implements Moveable {
 //    private ArrayList<Armor> armors;
     private int cost;//final
     private int eatDps;//final
+    private int hp;
+
     private int hitPoints;//final
     private int wavePointCost;//final
     private Plant target=null;
@@ -102,8 +104,11 @@ public class Zombie extends CombatLivings implements Moveable {
 
     @Override
     public int getHp(){
-        //toComplete
-        return 0;
+        return hp;
+    }
+
+    public void setHp(int hp) {
+        this.hp = hp;
     }
 
     public void setMovementStrategy(NormalMovement movementStrategy) {
@@ -140,6 +145,13 @@ public class Zombie extends CombatLivings implements Moveable {
         return abilities;
     }
 
+    public void setHitPoints(int hitPoints) {
+        this.hitPoints = hitPoints;
+    }
+
+    public void setWavePointCost(int wavePointCost) {
+        this.wavePointCost = wavePointCost;
+    }
 
     public Plant getTarget() {
         return target;
