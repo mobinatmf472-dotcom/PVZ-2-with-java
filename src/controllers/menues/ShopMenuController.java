@@ -15,6 +15,11 @@ public class ShopMenuController extends Menu{
     private List<Product> temporaryProducts;
     private List<Product> primitiveProducts;
 
+    public void processTheProducts () {
+        //make pot product
+        for (int i = 0; i < )
+    }
+
     public void showShopList (){
         for (int i = 0; i < primitiveProducts.size(); i++) {
             primitiveProducts.get(i).show();
@@ -27,4 +32,7 @@ public class ShopMenuController extends Menu{
         }
     }
 
+    public String buyProduct(int id, int count){
+
+    }
 }

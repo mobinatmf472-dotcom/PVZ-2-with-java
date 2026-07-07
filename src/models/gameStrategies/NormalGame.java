@@ -34,7 +34,8 @@ public abstract class NormalGame implements GameStrategy {
     }
 
     @Override
-    public void spawnZombies() {
+    public String spawnZombies() {
+        String result = "";
         ArrayList<Entity> game1 = this.game.getCurrentGameData().getCurrentLivingThings();
 
         if (currentWave.isAllSpwaned()) {
@@ -43,7 +44,10 @@ public abstract class NormalGame implements GameStrategy {
                 if (game1.get(i) instanceof Zombie) allHp += ((Zombie) game1.get(i)).getHp();
             }
 
-            if (allHp <= currentWave.getAllHp() / 4) currentWave = waves.get(currentWave.getIndex() + 1);
+            if (allHp <= currentWave.getAllHp() / 4) {
+                currentWave = waves.get(currentWave.getIndex() + 1);
+                result = "spawn zombies at wave" + currentWave.getIndex();
+            }
         }
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick >= zombieSpawnCooldown) {
@@ -58,6 +62,8 @@ public abstract class NormalGame implements GameStrategy {
 
             game1.add(zombie);
         }
+
+        return result;
     }
 
     @Override

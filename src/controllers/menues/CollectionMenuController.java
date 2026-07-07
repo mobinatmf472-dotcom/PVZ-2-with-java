@@ -2,40 +2,64 @@ package controllers.menues;
 
 import models.GeneralApp;
 import models.Player;
-import models.RamApp;
+import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.zombies.Zombie;
 import services.CollectionMenuService;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class CollectionMenuController extends Menu{
+public class CollectionMenuController extends Menu {
     private Player player;
 
     public CollectionMenuController(Player P) {
         this.player = P;
     }
 
-    public List<String> getOwnedPlants() { return player.getOpenedPlants(); }
-    public List<String> getAllGamePlants() { return GeneralApp.getAllPlants(); }
-    public List<String> getSeenZombies() { return player.getOpenedZombies(); }
-    public List<String> getAllGameZombies() { return GeneralApp.getAllZombies(); }
+    public List<String> getOwnedPlants() {
+        List<String> owned = new ArrayList<>();
+        for (Plant p : player.getOpenedPlants()) {
+            owned.add(p.getPlantType());
+        }
+        return owned;
+    }
+
+    public List<String> getAllGamePlants() {
+        return GeneralApp.getAllPlants();
+    }
+
+    public List<String> getSeenZombies() {
+        List<String> seen = new ArrayList<>();
+        for (Zombie z : player.getOpenedZombies()) {
+            seen.add(z.getType());
+        }
+        return seen;
+    }
+
+    public List<String> getAllGameZombies() {
+        return GeneralApp.getAllZombies();
+    }
 
     public String getPlantDetails(String plantName) {
-        return collectionService.getPlantInfo(plantName);
+        return CollectionMenuService.getPlantInfo(plantName);
     }
 
     public String getZombieDetails(String zombieName) {
-        return collectionService.getZombieInfo(zombieName);
+        return CollectionMenuService.getZombieInfo(zombieName);
     }
 
     public String upgradePlant(String plantName) {
-        // چک کردن سکه و seed packet کافی طبق داک
-        boolean success = collectionService.processUpgrade(plantName);
+        boolean success = CollectionMenuService.processUpgrade(player, plantName);
         return success ? "Plant upgraded successfully!" : "Error: Insufficient coins or seed packets!";
     }
 
     public String purchasePlant(String plantName) {
-        // چک کردن ۲۰۰۰ سکه برای خرید گیاه جدید طبق داک
-        boolean success = collectionService.processPurchase(plantName, 2000);
-        return success ? "Plant purchased successfully!" : "Error: Not enough coins (Requires 2000)!";
+        boolean success = CollectionMenuService.processPurchase(player, plantName, 2000);
+        return success ? "Plant purchased successfully!" : "Error: Not enough coins (Requires 2000) or already owned!";
+    }
+
+    @Override
+    void exit() {
+
     }
 }

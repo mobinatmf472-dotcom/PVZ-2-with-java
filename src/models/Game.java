@@ -38,13 +38,21 @@ public class Game {
         this.currentGameData = currentGameData;
     }
 
-
     private CurrentGameData currentGameData;
 
     public double getElapsedTime() {
         return elapsedTick;
     }
+
+    public GameStrategy getGameStrategy() {
+        return gameStrategy;
+    }
+
     public List<Sun> getSuns(){return gameSuns;}
 
-//left;
+    public void update () {
+        // call all the updates of all living creatures
+
+        // collision handling due to services
+    }
 }

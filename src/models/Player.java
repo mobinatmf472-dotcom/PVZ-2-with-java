@@ -19,6 +19,39 @@ public class Player {
     private User user;//
     private ArrayList<Quest> quests;
 
+    private int coin = 500;
+    private int gem = 0;
+    private int foodEffectsHave = 0;
+    private ArrayList<Plant> seedPackets;
+
+    public int getCoin() {
+        return coin;
+    }
+
+    public void setCoin(int coin) {
+        this.coin = coin;
+    }
+
+    public int getGem() {
+        return gem;
+    }
+
+    public void setGem(int gem) {
+        this.gem = gem;
+    }
+
+    public void setFoodEffectsHave(int foodEffectsHave) {
+        this.foodEffectsHave = foodEffectsHave;
+    }
+
+    public int getFoodEffectsHave() {
+        return foodEffectsHave;
+    }
+
+    public ArrayList<Plant> getSeedPackets() {
+        return seedPackets;
+    }
+
     private void getLockedPlants(){}
     private RamApp ramApp;
 
