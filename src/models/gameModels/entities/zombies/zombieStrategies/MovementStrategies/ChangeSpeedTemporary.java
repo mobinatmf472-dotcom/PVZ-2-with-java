@@ -2,7 +2,10 @@ package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.entities.zombies.zombieAbilities.DefenceSpin;
+import models.gameModels.enums.EffectType;
 import models.gameModels.enums.ZombieState;
+import models.gameModels.enums.ZombieType;
 
 
 public class ChangeSpeedTemporary extends MovementStrategy {
@@ -18,7 +21,7 @@ public class ChangeSpeedTemporary extends MovementStrategy {
     private static final double DEFAULT_SPEED_X = 50.0;
 
     @Override
-    public void update(Zombie zombie, GameData gameData) {
+    public void update(Zombie zombie, CurrentGameData gameData) {
         // ۱. مدیریت تایمرهای خارجی (رفع اثر کندی بعد از گذشت زمان)
         if (effectDurationTicks > 0) {
             currentTick++;
@@ -29,7 +32,7 @@ public class ChangeSpeedTemporary extends MovementStrategy {
 
         // ۲. مدیریت تایمرهای داخلی زامبی‌ها (آپدیت coolDown برای oldZombie)
         if (zombie.getType().equals("oldZombie")) {
-            if (zombie.getArmor() != null && !zombie.getArmor().isEmpty()) {
+            if (zombie.getArmors().getFirst() != null && !zombie.getArmors().isEmpty()) {
                 coolDown = 10;
             } else if (coolDown > 0) {
                 coolDown--;
@@ -43,7 +46,7 @@ public class ChangeSpeedTemporary extends MovementStrategy {
 
         // ۱. تعیین سرعت پایه بر اساس ذات و وضعیت داخلی خود زامبی (منطق شما)
         switch (zombie.getType()) {
-            case "allStar" -> {
+            case ZombieType.ALLSTAR -> {
                 if (!zombie.isHasEatenPlant()) {
                     currentBaseSpeed = 200; // max speed magnitude
                 } else {
@@ -51,8 +54,8 @@ public class ChangeSpeedTemporary extends MovementStrategy {
                 }
             }
 
-            case "oldZombie" -> {
-                if (zombie.getArmor() != null && !zombie.getArmor().isEmpty()) {
+            case ZombieType.NEWS_PAPER -> {
+                if (zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
                     currentBaseSpeed = 50;
                 } else {
                     if (coolDown <= 0) {
@@ -63,28 +66,28 @@ public class ChangeSpeedTemporary extends MovementStrategy {
                 }
             }
 
-            case "juggler" -> {
-                if (!zombie.getAbilities().isEmpty() && !zombie.getAbilities().getFirst().getIsComing()) {
+            case ZombieType.JUGGLER -> {
+                if (!zombie.getAbilities().isEmpty() && !((DefenceSpin)zombie.getAbilities().getFirst()).isSpinning()){
                     currentBaseSpeed = 50;
                 }
             }
 
             default -> {
                 if (zombie.getSpeed() != null) {
-                    currentBaseSpeed = Math.abs(zombie.getSpeed().getX()) > 0 ? zombie.getSpeed().getX() : DEFAULT_SPEED_X;
+                    currentBaseSpeed = Math.abs(zombie.getSpeed().x) > 0 ? zombie.getSpeed().x : DEFAULT_SPEED_X;
                 }
             }
         }
 
         // ۲. محاسبه ضریب‌های خارجی (مثل فریز بودن)
-        if (zombie.getZombieState() == ZombieState.FROZEN) {
+        if (zombie.hasEffect(EffectType.FROZEN)) {
             speedMultiplier = 0.0; // توقف کامل
         } else if (speedMultiplier == 0.0 && effectDurationTicks == 0) {
             speedMultiplier = 1.0; // بازگشت به حالت عادی پس از اتمام فریز
         }
 
         // ۳. اعمال سرعت نهایی (سرعت پایه × ضریب خارجی)
-        zombie.getSpeed().setX((float) (currentBaseSpeed * speedMultiplier));
+        zombie.getSpeed().x =((float) (currentBaseSpeed * speedMultiplier));
     }
 
     // متدی برای اعمال تأثیرات خارجی (از سمت کلاس‌های PlantProjectile فراخوانی می‌شود)

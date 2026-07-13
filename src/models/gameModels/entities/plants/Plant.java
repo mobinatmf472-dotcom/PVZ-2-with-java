@@ -1,72 +1,231 @@
 package models.gameModels.entities.plants;
 
+import models.enums.messages.GameMechanismMessages;
 import models.gameModels.effects.Effect;
+import models.gameModels.effects.PlantFrozen;
+import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.GridObject;
 import models.gameModels.entities.Living;
 import models.gameModels.entities.plants.actions.PlantAction;
 import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.PlantState;
-import models.gameModels.enums.PlantTags;
+import models.gameModels.enums.PlantTag;
+import models.gameModels.enums.PlantType;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class Plant extends Living implements GridObject {
+public class Plant extends CombatLivings implements GridObject {
     private Tile tile;
+    private final List<PlantTag> tags;
+    private final PlantAction action;
+    private final PlantFoodEffect plantFoodEffect;
+    private List<Effect> effects = new ArrayList<>(); // مقداردهی اولیه برای جلوگیری از ارور NullPointer
+    private PlantState state = PlantState.IDLE; // استیت پیش‌فرض
+    private int sunCost;
+    private Spect spect;
+    private final PlantType plantType;
+
+    // لول فعلی گیاه (ارتقاها به صورت تجمعی از لول ۲ به بعد اعمال می‌شوند)
+    private int level = 1;
+    // مجموع تغییرات recharge ناشی از ارتقاها (بر حسب ثانیه)
+    private double rechargeModifier = 0;
+    // طول عمر محدود بر حسب تیک (-1 یعنی نامحدود؛ مثل Puff-shroom / Sea-shroom)
+    private int lifespanTicks = -1;
+    private int ageTicks = 0;
+    // شانس اضافه دراپ Plant Food (ارتقای Mega Gatling Pea)
+    private int plantFoodChanceBonus = 0;
+
+    // متغیرهای مدیریت وضعیت دریافت ضربه (Hit)
+    private PlantState previousState;
+    private int hitDurationTicks = 10;
+    private int currentHitTick = 0;
+    private int armorPoints = 0; // متغیر جدید برای زره
+
+    public Plant(int firstHp,PlantAction action, PlantType plantType, List<PlantTag> tags) {
+        super(firstHp);
+        this.action = action;
+        this.plantFoodEffect = plantType.createFoodEffect();
+        this.plantType = plantType;
+        this.tags=tags;
+        // 🌟 هزینه کاشت از ستون Cost فایل اکسل (داخل اینام PlantType)
+        this.sunCost = plantType.getSunCost();
+    }
 
     @Override
     public Tile getTile() {
-        return null;
+        return tile; // اصلاح شده تا به جای null، تایل خودش رو برگردونه
     }
 
 
-    private List<PlantTags> tags;//final
-
-    private  List<PlantAction> actions;//final
-
-    private PlantFoodEffect plantFoodEffect;//final
-
-    private  List<Effect> effects;
-
-    private PlantState state;
-
-    private int sunCost;
-
-    private Spect spect;//final //maxHp/ baseDamage/ interVal/
-
-    public String getPlantType() {
-        return plantType;
+    public void addArmor(int armorValue) {
+        this.armorPoints += armorValue;
+        // اینجا می‌تونی بگی که گرافیک گیاه هم به حالت زره‌دار تغییر کنه
     }
 
-    private String plantType;
+    // آپدیت کردن متد دریافت دمیج
+    public void takeDamage(int damage) {
+        if (state != null && state == PlantState.DEAD) {
+            return;
+        }
 
+        // ۱. اول دمیج رو از زره کم می‌کنیم
+        if (this.armorPoints > 0) {
+            if (damage >= this.armorPoints) {
+                damage -= this.armorPoints; // باقی‌مانده دمیج بعد از شکستن زره
+                this.armorPoints = 0;
+                // اینجا می‌تونی گرافیک رو به حالت بدون زره برگردونی
+            } else {
+                this.armorPoints -= damage;
+                damage = 0; // زره همه دمیج رو جذب کرد
+            }
+        }
 
-    public void applyFoodEffect(){
+        // ۲. اگر هنوز دمیجی باقی مونده بود، از جان اصلی کم می‌کنیم
+        if (damage > 0) {
+            this.hp -= damage;
+        }
 
-        plantFoodEffect.applyFoodEffect(this);
+        // ۳. بررسی مرگ و اجرای انیمیشن ضربه
+        if (this.hp <= 0) {
+            return;
+        } else {
+            if (this.state != PlantState.HIT) {
+                this.previousState = this.state;
+            }
+            this.state = PlantState.HIT;
+            this.currentHitTick = 0;
+        }
+    }
+    // متد مرگ گیاه
+    public void dying() {
+        die();
+        this.state = PlantState.DEAD;
+
+        // شمارش گیاهان از دست رفته (برای مرحله ویژه «از دست نده»)
+        // هر نوع از بین رفتن (خورده شدن، غرق شدن، پایان عمر شروم‌ها) حساب می‌شود // to complete
+        if (models.gameModels.CurrentGameData.getCurrentGameData() != null) {
+            models.gameModels.CurrentGameData.getCurrentGameData().increasePlantsLost();
+        }
+
+        // خبر دادن به اکشن گیاه (Explode-o-nut / Torchwood AoE on Death)
+        if (action != null) {
+            action.onPlantDeath(this);
+        }
+        // لاجیک‌های اضافی مثل پاک شدن از روی تایل رو اینجا می‌تونید بنویسید
     }
 
-    public void executeAction(){
-        for(PlantAction a : actions){
-            a.executeAction(this);
+    // متد مدیریت زمان‌بندی انیمیشن ضربه
+    private void updateHit() {
+        if (state == PlantState.HIT) {
+            currentHitTick++;
+
+            if (currentHitTick >= hitDurationTicks) {
+                // برگشت به استیت قبلی یا استیت پیش‌فرض (IDLE)
+                if (previousState != null) {
+                    state = previousState;
+                } else {
+                    state = PlantState.IDLE;
+                }
+                currentHitTick = 0;
+            }
         }
     }
 
-    public void updateProfile(UpdatePlantLevelInfo infoََ){
+    public String update() {
+        // پیر شدن گیاه و مرگ در پایان طول عمر (شروم‌ها)
+        ageTicks++;
+        if (lifespanTicks > 0 && ageTicks >= lifespanTicks && state != PlantState.DEAD) {
+            dying();
+            return "";
+        }
 
+        StringBuilder stringBuilder= new StringBuilder();
+        if (state != null && state == PlantState.DEAD) return null;
 
+        updateHit();
+        updateEffects();
+         if (hp <=0){
+             dying();
+             stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
+                     getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
+         }
 
+        // ۱. اگر در حالت پلنت فود است، فقط فود افکت را آپدیت کن
+        // گیاه کاملا یخ‌زده (فصل غارهای یخی) تا وقتی یخش از بین نرود هیچ کاری نمی‌کند
+        if (isFullyFrozen()) {
+            return stringBuilder.toString();
+        }
+
+        if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect != null) {
+            String effectOutput=plantFoodEffect.update(this);
+            if (effectOutput != null)
+                stringBuilder.append(effectOutput);
+
+            // پایان فود افکت و بازگشت به حالت عادی
+            if (plantFoodEffect.isFinished()) {
+                this.state = PlantState.IDLE;
+                plantFoodEffect.reset();
+            }
+        }
+        // ۲. فریز کردن اکشن‌های عادی در حین انیمیشن ضربه
+        else if (this.state == PlantState.HIT) {
+            return stringBuilder.toString();
+        }
+        // ۳. اجرای اکشن عادی
+        else if (action != null) {
+            String actionOutput=action.update(this);
+            if (actionOutput != null)
+                stringBuilder.append(actionOutput);
+        }
+
+        return  stringBuilder.toString();
+    }
+
+    public void updateProfile(){
     }
 
     public List<Effect> getEffects() {
         return effects;
     }
 
+    // ==================== یخ‌زدگی گیاه (فصل غارهای یخی) ====================
+
+    /** افکت یخ‌زدگی فعلی گیاه (null یعنی اصلا یخ‌زدگی ندارد) */
+    public PlantFrozen getFrozenEffect() {
+        for (Effect effect : effects) {
+            if (effect instanceof PlantFrozen) return (PlantFrozen) effect;
+        }
+        return null;
+    }
+
+    /** آیا گیاه کاملا یخ زده است؟ (سطح ۳ یخ‌زدگی) */
+    public boolean isFullyFrozen() {
+        PlantFrozen frozen = getFrozenEffect();
+        return frozen != null && frozen.isFullyFrozen();
+    }
+
+    /** باد یخی / زامبی شکارچی: یک سطح به یخ‌زدگی اضافه می‌کند (گیاهان آتشین یخ نمی‌زنند) */
+    public void increaseFreezeLevel() {
+        if (hasTag(PlantTag.FIRE)) return;
+        PlantFrozen frozen = getFrozenEffect();
+        if (frozen == null) {
+            frozen = new PlantFrozen();
+            effects.add(frozen);
+        }
+        frozen.increaseLevel();
+    }
+
     public PlantState getState() {
         return state;
     }
 
-    public List<PlantTags> getTags() {
+    public void setState(PlantState state) {
+        this.state = state;
+    }
+
+    public List<PlantTag> getTags() {
         return tags;
     }
 
@@ -78,4 +237,123 @@ public class Plant extends Living implements GridObject {
         return spect;
     }
 
+    public boolean hasTag(PlantTag plantTag){
+        return  tags.contains(plantTag);
+    }
+
+    public void setTile(Tile tile) {
+        this.tile = tile;
+        // 🌟 همگام‌سازی مختصات با تایل تا getRow/getColumn گیاه درست کار کند
+        if (tile != null) {
+            this.position = new models.gameModels.Vec2(tile.getCol() * 100, tile.getRow() * 100);
+        }
+    }
+
+    public PlantAction getNormalAction() {
+        return action;
+    }
+
+    public void activatePlantFood() {
+        if (this.state != null && this.state == PlantState.DEAD) {
+            return;
+        }
+
+        if (this.plantFoodEffect != null) {
+            // تغییر استیت گیاه به حالت پلنت فود
+            this.state = PlantState.FOOD_EFFECTING;
+        }
+    }
+
+    public PlantType getPlantType() {
+        return plantType;
+    }
+
+    // ================== منطق لول و ارتقا (Upgrades) ==================
+
+    public int getLevel() {
+        return level;
+    }
+
+    /**
+     * یک لول بالا بردن گیاه.
+     */
+    public void levelUp() {
+        setLevel(level + 1);
+    }
+
+    /**
+     * ست کردن لول گیاه و اعمال تجمعی همه ارتقاهای بین لول فعلی تا لول جدید.
+     * چون هر Plant نمونه اکشن مخصوص خودش را دارد، باید روی هر نمونه کاشته‌شده صدا زده شود.
+     */
+    public void setLevel(int newLevel) {
+        if (newLevel <= this.level) {
+            this.level = Math.max(1, newLevel);
+            return;
+        }
+        for (int lv = this.level + 1; lv <= newLevel; lv++) {
+            UpgradeSpec upgrade = (spect != null) ? spect.getUpgradeForLevel(lv) : null;
+            if (upgrade != null) {
+                applyUpgradeSpec(upgrade);
+            }
+        }
+        this.level = newLevel;
+    }
+
+    /**
+     * اعمال تغییرات یک لول روی فیلدهای خود گیاه؛
+     * تغییرات مربوط به اکشن (dmg/interval/special) به خود اکشن پاس داده می‌شود.
+     */
+    private void applyUpgradeSpec(UpgradeSpec upgrade) {
+        // جان بیشتر (HP +X)
+        if (upgrade.hp_chg != 0) {
+            this.hp += upgrade.hp_chg;
+        }
+        // هزینه کاشت (Cost -X)
+        if (upgrade.cost_chg != 0) {
+            this.sunCost = Math.max(0, this.sunCost + upgrade.cost_chg);
+        }
+        // ریچارج کارت (Cooldown -Xs)
+        if (upgrade.recharge_chg != 0) {
+            this.rechargeModifier += upgrade.recharge_chg;
+        }
+        // dmg_chg / interval_chg / special_modifier مربوط به فیلدهای اکشن هستند
+        if (this.action != null) {
+            this.action.applyLevelUpgrade(this, upgrade);
+        }
+    }
+
+    /**
+     * ریچارج موثر کارت با احتساب ارتقاها؛
+     * به جای plant.getSpect().getRecharge() از این استفاده شود.
+     */
+    public double getEffectiveRecharge() {
+        double base = (spect != null) ? spect.getRecharge() : 0;
+        return Math.max(0, base + rechargeModifier);
+    }
+
+    // ================== طول عمر محدود و شانس Plant Food ==================
+
+    public int getLifespanTicks() {
+        return lifespanTicks;
+    }
+
+    public void setLifespanTicks(int lifespanTicks) {
+        this.lifespanTicks = lifespanTicks;
+    }
+
+    // فقط وقتی طول عمر محدود فعال باشد اثر دارد (Lifespan +10s)
+    public void addLifespanTicks(int bonusTicks) {
+        if (this.lifespanTicks > 0) {
+            this.lifespanTicks += bonusTicks;
+        }
+    }
+
+    public void addPlantFoodChanceBonus(int percent) {
+        this.plantFoodChanceBonus += percent;
+    }
+
+    // هنگام کشتن زامبی، شانس دراپ Plant Food باید با این مقدار جمع شود
+    public int getPlantFoodChanceBonus() {
+        return plantFoodChanceBonus;
+    }
 }

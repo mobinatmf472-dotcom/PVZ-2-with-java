@@ -1,8 +1,13 @@
 package models.gameModels;
 
+import factories.ZombieFactory;
+import models.Chapter;
 import models.GeneralApp;
+import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.enums.ZombieType;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Wave {
@@ -29,6 +34,7 @@ public class Wave {
     public void setZombies(List<Zombie> zombies) {
         this.zombies = zombies;
     }
+
     public boolean isAllSpwaned() {
         return allSpwaned;
     }
@@ -37,16 +43,30 @@ public class Wave {
         this.allSpwaned = allSpwaned;
     }
 
+    public Wave (int waveCost, int index) {
+        setWaveCost(waveCost);
+        setIndex(index);
+        determineTheZombies();
+    }
+
 
     private int index;
     private int WaveCost; //the difficulty
-    private List<Zombie> zombies;
+    private List<Zombie> zombies = new ArrayList<>();
 
     private boolean allSpwaned = false;
+    private int allHp=0;
 
     public void determineTheZombies() {
         int cost = this.WaveCost;
-        List<Zombie> zombies1 = GeneralApp.getCurrentGame().getAllowedZombies();
+
+        // اطمینان از اینکه دیتای بازی وجود دارد
+        if (GeneralApp.getInstance().getCurrentGameData() == null ||
+                GeneralApp.getInstance().getCurrentGameData().getCurrGame() == null) {
+            return;
+        }
+
+        List<ZombieType> zombies1 = GeneralApp.getCurrentGameData().getCurrGame().getAllowedZombies();
 
         while (cost > 0) {
             int rand = (int) (Math.random() * 100) % zombies1.size();
@@ -54,18 +74,46 @@ public class Wave {
             if (cost < 200) {
                 int count = cost / 50;
                 for (int i = 0; i < count; i++) {
-                    zombies.add(factory simple zombie);
+                    int spawnRow = index % 5;
+                    Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
+                    Zombie zombie=ZombieFactory.createNewZombie(ZombieType.DEFAULT,tile);
+                    zombies.add(zombie);
+                    // 🌟 ست کردن مختصات و ردیف زامبی قبل از ورود به بازی
+                    if (zombie.getPosition() != null) {
+                        zombie.getPosition().x = 9*100 + 50; // آخرین ستون زمین
+                        zombie.getPosition().y = spawnRow * 100 + 50;
+                    }
+                    zombie.setRow(spawnRow);
+
+                    allHp += 60;// come
                 }
                 break;
             }
+            int spawnRow = index % 5;
+            Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
+            Zombie zombie = tile != null ? ZombieFactory.createNewZombie(zombies1.get(rand), tile) : null;
 
-            if (cost - zombies1.get(rand).getCost() >= 0) {
-                this.zombies.add(zombies1.get(rand));
-                cost -= zombies1.get(rand).getCost();
-            } else {
+            if (zombie != null && cost - zombie.getCost() >= 0) {
+                this.zombies.add(zombie);
+                allHp += zombie.getHp();
+                cost -= zombie.getCost();
+
+                if (zombie.getPosition() != null) {
+                    zombie.getPosition().x = 9*100 + 50; // آخرین ستون زمین
+                    zombie.getPosition().y = spawnRow * 100 + 50;
+                }
+            }
+            else {
                 continue;
             }
         }
     }
 
+    public int getAllHp() {
+        return allHp;
+    }
+
+    public void setAllHp(int allHp) {
+        this.allHp = allHp;
+    }
 }

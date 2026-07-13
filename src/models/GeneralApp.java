@@ -1,31 +1,59 @@
 package models;
 
 import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.enums.PlantType;
+import models.gameModels.enums.ZombieType;
 import models.quests.Quest;
 
 import java.util.List;
 
 public class GeneralApp {
-    private static Chapter firstChapter;
-    private static List<Plant> allPlants;
-    private static List<Zombie> allZombies;
-    private static List<Quest> allQuest;
-    private static Player currentPlayer;
-    private static Game currentGame;
-    private static CurrentGameData currentGameData;
-    public static Game getCurrentGame() {
-        return currentGame;
+    private  Chapter firstChapter;
+    // \u06cc\u06a9 \u0633\u062a\u0627\u0631\u0647: \u0627\u06cc\u0646\u0627\u0645 \u0628\u0647 \u062c\u0627\u06cc \u0622\u0628\u062c\u06a9\u062a \u2014 \u0628\u0631\u0627\u06cc \u0644\u06cc\u0633\u062a \u0647\u0645\u0647 \u06af\u06cc\u0627\u0647\u0627\u0646/\u0632\u0627\u0645\u0628\u06cc\u200c\u0647\u0627\u06cc \u0628\u0627\u0632\u06cc \u0646\u06cc\u0627\u0632\u06cc \u0628\u0647 \u0633\u0627\u062e\u062a Plant/Zombie \u0646\u06cc\u0633\u062a
+    private final List<PlantType> allPlants = List.of(PlantType.values());
+    private final List<ZombieType> allZombies = List.of(ZombieType.values());
+    private  List<Quest> allQuest;
+    private  Player currentPlayer;
+    private  CurrentGameData currentGameData;
+    private static GeneralApp instance=  new GeneralApp();
+
+    private GeneralApp() {
     }
 
     public static Player getCurrentPlayer() {
-        return currentPlayer;
+        return instance.currentPlayer;
+    }
+
+    public void setCurrentPlayer(Player player) {
+        this.currentPlayer = player;
     }
 
     public static CurrentGameData getCurrentGameData() {
-        return currentGameData;
+        return instance.currentGameData;
     }
 
-    private static void createChapters(){}
+    public void setCurrentGameData(CurrentGameData currentGameData) {
+        this.currentGameData = currentGameData;
+    }
+
+    private void createChapters() {
+        this.firstChapter = AdventureManager.getInstance().getChapters().get(0);
+    }
+
+    public Chapter getFirstChapter() {
+        if (firstChapter == null) createChapters();
+        return firstChapter;
+    }
+
+    public static GeneralApp getInstance() {
+        return instance;
+    }
+
+    public List<ZombieType> getAllZombies() {
+        return allZombies;
+    }
+
+    public List<PlantType> getAllPlants() {
+        return allPlants;
+    }
 }

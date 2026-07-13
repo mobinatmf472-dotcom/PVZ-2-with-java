@@ -6,6 +6,6 @@ import models.enums.MenuMode;
 public class LeaderBoardMenuController extends Menu {
     @Override
     public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrentMenu(MenuMode.REGISTER_MENU);
+        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.REGISTER_MENU);
     }
 }

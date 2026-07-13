@@ -1,12 +1,23 @@
 package models.gameModels.entities;
 
 import models.gameModels.effects.Effect;
+import models.gameModels.enums.EffectType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CombatLivings extends Living{
     protected final List<Effect> effects= new ArrayList<>();
+
+    protected CombatLivings(int firstHp) {
+        super(firstHp);
+    }
+
+    @Override
+    public String update() {
+        return "";
+    }
+
 
     public List<Effect> getEffects() {
         return effects;
@@ -27,4 +38,14 @@ public class CombatLivings extends Living{
             }
         }
     }
+    public boolean hasEffect(EffectType effectType){
+        for(Effect effect : effects){
+            if(effect.getEffectType().equals(effectType)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 }

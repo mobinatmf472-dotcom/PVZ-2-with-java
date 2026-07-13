@@ -1,8 +1,9 @@
 package services;
 
+import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.tiles.WaterTile;
+import models.gameModels.enums.TileType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,7 @@ public class TiledService {
 
     private CurrentGameData gameData;
     private static TiledService instance;
+
 
     public static TiledService getInstance() {
         if (instance == null) {
@@ -23,7 +25,6 @@ public class TiledService {
         this.gameData = gameData;
     }
 
-    // متد پایه: دریافت کل تایل‌های بازی به صورت یک لیست یک‌بعدی
     public List<Tile> getAllTiles() {
         List<Tile> result = new ArrayList<>();
         Tile[][] grid = gameData.getGamePlay();
@@ -40,7 +41,6 @@ public class TiledService {
         return result;
     }
 
-    // ۱. دریافت یک لاین کامل بر اساس تایل گیاه (برای Jalapeno)
     public List<Tile> getRowTiles(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -58,7 +58,6 @@ public class TiledService {
         return result;
     }
 
-    // ۲. دریافت تایل‌های جلوی گیاه در همان لاین (برای Peashooter و Strike-throughها)
     public List<Tile> getTilesAheadInRow(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -75,7 +74,6 @@ public class TiledService {
         return result;
     }
 
-    // ۳. دریافت تایل‌های پشت گیاه در همان لاین (برای بخش شلیک به عقب Split Pea)
     public List<Tile> getTilesBehindInRow(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -92,7 +90,6 @@ public class TiledService {
         return result;
     }
 
-    // ۴. دریافت مساحت ۳x۳ اطراف تایل گیاه (برای Cherry Bomb و Phat Beet)
     public List<Tile> getTilesIn3x3Area(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -113,7 +110,6 @@ public class TiledService {
         return result;
     }
 
-    // ۵. دریافت خانه‌های جلو و عقب به صورت چسبیده (برای Bonk Choy و Wasabi Whip)
     public List<Tile> getAdjacentFrontAndBackTiles(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -129,7 +125,6 @@ public class TiledService {
         return result;
     }
 
-    // ۶. دریافت ۳ لاین موازی شامل لاین خود گیاه، بالا و پایین (برای Threepeater)
     public List<Tile> getThreeRowsTiles(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -139,8 +134,6 @@ public class TiledService {
 
         if (grid == null) return result;
 
-        // فراخوانی مستقیم از متد getRowTiles با ایجاد آبجکت موقت تایل نیاز نداریم
-        // پس بهتره لاجیک رو سریع اینجا تکرار کنیم یا همونطور که نوشتی پیش بریم:
         if (x - 1 >= 0) addRowToList(grid, x - 1, result);
         addRowToList(grid, x, result);
         if (x + 1 < grid.length) addRowToList(grid, x + 1, result);
@@ -154,7 +147,6 @@ public class TiledService {
         }
     }
 
-    // ۷. دریافت الگوی ۴ جهت اریب به صورت ضربدری (برای Rotobaga)
     public List<Tile> getDiagonalTiles(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -182,7 +174,6 @@ public class TiledService {
         return result;
     }
 
-    // ۸. دریافت الگوی ستاره‌ای شامل ۵ جهت (برای Starfruit)
     public List<Tile> getStarPatternTiles(Tile centerTile) {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
@@ -209,7 +200,6 @@ public class TiledService {
         return result;
     }
 
-    // ۹. دریافت تایل‌های خالی آب (برای Lily Pad)
     public List<Tile> getEmptyWaterTiles() {
         List<Tile> result = new ArrayList<>();
         Tile[][] grid = gameData.getGamePlay();
@@ -219,12 +209,37 @@ public class TiledService {
         for (int x = 0; x < grid.length; x++) {
             for (int y = 0; y < grid[x].length; y++) {
                 if (grid[x][y] != null) {
-                    if (grid[x][y] instanceof WaterTile && grid[x][y].isEmpty()) {
+                    // 🌟 معماری جدید تایل: چک نوع با enum به جای instanceof
+                    // 🌟 ستون آخر (ایندکس 9) فرضی است؛ تایل آبِ قابل استفاده فقط در ستون‌های واقعی
+                    if (y < Game.PLAYABLE_COLS && grid[x][y].getType() == TileType.WATER && grid[x][y].isEmpty()) {
                         result.add(grid[x][y]);
                     }
                 }
             }
         }
+        return result;
+    }
+
+    public List<Tile> getTilesInRadius(Tile centerTile, int radius) {
+        List<Tile> result = new ArrayList<>();
+
+        if (centerTile == null) {
+            return result;
+        }
+
+        int centerRow = centerTile.getRow();
+        int centerCol = centerTile.getColumn(); // اگر اسم متد ستون در کلاس شما فرق دارد (مثلا getCol) آن را تغییر دهید
+
+        for (Tile tile : getAllTiles()) { // فرض بر این است که متد getAllTiles در این کلاس وجود دارد
+            int rowDiff = Math.abs(tile.getRow() - centerRow);
+            int colDiff = Math.abs(tile.getColumn() - centerCol);
+
+            // اگر فاصله ردیف و ستون هر دو کمتر یا مساوی شعاع باشند، تایل داخل محوطه است
+            if (rowDiff <= radius && colDiff <= radius) {
+                result.add(tile);
+            }
+        }
+
         return result;
     }
 }

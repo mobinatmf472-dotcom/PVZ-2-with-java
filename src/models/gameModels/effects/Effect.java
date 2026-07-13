@@ -3,7 +3,17 @@ package models.gameModels.effects;
 import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.plants.Plant;
+import models.gameModels.enums.EffectType;
 
-public interface Effect {
-    void update(CombatLivings effected);
+public abstract  class Effect {
+    public abstract void update(CombatLivings effected);
+      private EffectType effectType;
+
+    public EffectType getEffectType() {
+        return effectType;
+    }
+
+    public void setEffectType(EffectType effectType) {
+        this.effectType = effectType;
+    }
 }

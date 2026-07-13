@@ -3,6 +3,7 @@ package models.gameModels.entities.zombies.zombieAbilities;
 import models.GeneralApp;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.enums.ZombieType;
 
 public class ThrowImp implements ZombieAbility {
 
@@ -17,23 +18,18 @@ public class ThrowImp implements ZombieAbility {
 
     private void throwImp() {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
-        if (gameData == null) return;
+        if (gameData == null || self == null) return;
 
-        int targetCol = 2;
         int targetRow = self.getRow();
+        // ایمپ سه خانه جلوتر از گارگانتوا پرت می‌شود (داخل محدوده زمین)
+        int targetCol = Math.max(0, Math.min(self.getColumn() - 3, 8));
 
-        Zombie imp = new Zombie();
-        // set fields
+        // کانستراکتور Zombie خودش position را بر اساس row/col ست می‌کند
+        // موقعیت پیکسلی به کانستراکتور داده می‌شود (x = col*100, y = row*100)
+        Zombie imp = new Zombie(ZombieType.IMP, targetCol * 100f, targetRow * 100f);
 
-        imp.setRow(targetRow);
-        if (imp.getPosition() != null) {
-            imp.getPosition().setX(targetCol);
-            imp.getPosition().setY(targetRow);
-        }
-
-        if (gameData.getCurrentLivingThings() != null) {
-            gameData.getCurrentLivingThings().add(imp);
-        }// به لیست زامبی ها اضافش نمیکنیم؟؟؟ زامبی تایلش رو روی این ست نمیکینم؟
+        // 🌟 ورود ایمپ به بازی فقط با یک متد؛ ثبت در همه لیست‌ها + تایل خودکار است
+        gameData.spawnZombie(imp);
     }
 
     @Override
@@ -42,6 +38,7 @@ public class ThrowImp implements ZombieAbility {
             return;
         }
 
+        // وقتی جان گارگانتوا به نصف رسید، ایمپ پرت می‌شود
         if (self.getHp() <= (maxHp / 2)) {
             throwImp();
             hasThrownImp = true;

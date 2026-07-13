@@ -1,9 +1,11 @@
 package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
+import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.gameData.GameData;
+import models.gameModels.enums.ZombieType;
+
 
 public class FlyingMovement extends MovementStrategy {
 
@@ -16,10 +18,10 @@ public class FlyingMovement extends MovementStrategy {
     private static final int PROSPECTOR_ACTIVATION_DELAY = 10;
 
     @Override
-    public void update(Zombie zombie, GameData gameData) {
+    public void update(Zombie zombie, CurrentGameData gameData) {
         switch (zombie.getType()) {
-            case "dodoRider" -> updateDodoRiderState(zombie, gameData);
-            case "prospectorZombie" -> updateProspectorState(gameData);
+            case ZombieType.DODO -> updateDodoRiderState(zombie,gameData );
+            case ZombieType.PROSPECTOR -> updateProspectorState(gameData);
             default -> onGround = true;
         }
     }
@@ -27,13 +29,13 @@ public class FlyingMovement extends MovementStrategy {
     @Override
     public void applyMovement(Zombie zombie) {
         switch (zombie.getType()) {
-            case "dodoRider" -> applyDodoRiderMovement(zombie);
-            case "prospectorZombie" -> applyProspectorMovement(zombie);
-            default -> zombie.getSpeed().setX(NORMAL_SPEED_X);
+            case ZombieType.DODO -> applyDodoRiderMovement(zombie);
+            case ZombieType.PROSPECTOR -> applyProspectorMovement(zombie);
+            default -> zombie.getSpeed().x= (NORMAL_SPEED_X);
         }
     }
 
-    private void updateDodoRiderState(Zombie zombie, GameData gameData) {
+    private void updateDodoRiderState(Zombie zombie, CurrentGameData gameData) {
         onGround = true;
 
         for (Entity entity : gameData.getCurrentLivingThings()) {
@@ -41,18 +43,18 @@ public class FlyingMovement extends MovementStrategy {
                 continue;
             }
 
-            if (plant.getPosition().getY() != zombie.getPosition().getY()) {
+            if (plant.getPosition().y != zombie.getPosition().y) {
                 continue;
             }
 
-            if (isTriggerPlant(plant.getType())) {
+            if (isTriggerPlant(plant.getSpect().getName())) {
                 onGround = false;
                 break;
             }
         }
     }
 
-    private void updateProspectorState(GameData gameData) {
+    private void updateProspectorState(CurrentGameData gameData) {
         if (!dynamiteActive) {
             onGround = true;
             return;
@@ -67,28 +69,28 @@ public class FlyingMovement extends MovementStrategy {
 
     private void applyDodoRiderMovement(Zombie zombie) {
         if (onGround) {
-            zombie.getSpeed().setX(NORMAL_SPEED_X);
+            zombie.getSpeed().x= (NORMAL_SPEED_X);
         } else {
-            zombie.getSpeed().setX(FLYING_SPEED_X);
+            zombie.getSpeed().x= (FLYING_SPEED_X);
         }
     }
 
     private void applyProspectorMovement(Zombie zombie) {
         if (!dynamiteActive) {
-            zombie.getSpeed().setX(NORMAL_SPEED_X);
+            zombie.getSpeed().x=(NORMAL_SPEED_X);
             return;
         }
 
         if (!onGround) {
-            zombie.getSpeed().setX(FLYING_SPEED_X);
+            zombie.getSpeed().x= (FLYING_SPEED_X);
 
-            if (zombie.getPosition().getX() <= 0) {
+            if (zombie.getPosition().x <= 0) {
                 onGround = true;
                 dynamiteActive = false;
-                zombie.getSpeed().setX(NORMAL_SPEED_X);
+                zombie.getSpeed().x = (NORMAL_SPEED_X);
             }
         } else {
-            zombie.getSpeed().setX(NORMAL_SPEED_X);
+            zombie.getSpeed().x= (NORMAL_SPEED_X);
         }
     }
 

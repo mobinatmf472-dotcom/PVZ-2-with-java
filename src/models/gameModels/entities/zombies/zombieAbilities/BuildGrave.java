@@ -1,75 +1,79 @@
 package models.gameModels.entities.zombies.zombieAbilities;
 
-import models.GeneralApp;
+import models.Game;
 import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.tiles.GraveTile;
+import models.gameModels.entities.Grave;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * ساخت قبر توسط Tomb Raiser:
+ * روی خانه‌های خالیِ تصادفی (بدون گیاه، زامبی یا قبر قبلی) قبر می‌سازد.
+ */
 public class BuildGrave implements ZombieAbility {
 
     private static final int GRAVES_TO_BUILD = 2;
     private static final int CAST_DURATION_TICKS = 20;
     private static final int COOLDOWN_TICKS = 50;
+    private static final int MAX_TRIES = 40;
 
+    private final Zombie self;
     private boolean isCasting = false;
-    private int castStartTick = -1;
-    private int lastTickOfDoingIt = -9999;
+    private int castCounter = 0;
+    private int lastCastTick = -COOLDOWN_TICKS;
 
-    private void buildGrave() {
-        for (int i = 0; i < GRAVES_TO_BUILD; i++) {
-            int x = ThreadLocalRandom.current().nextInt(1, 10);
-            int y = ThreadLocalRandom.current().nextInt(1, 6);
+    public BuildGrave(Zombie self) {
+        this.self = self;
+    }
 
-            Tile[][] gamePlay = GeneralApp.getCurrentGameData().getGamePlay();
-            Tile currentTile = gamePlay[y][x];
+    private void buildGraves() {
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null) return;
 
+        Tile[][] gamePlay = gameData.getGamePlay();
+        int built = 0;
+        int tries = 0;
 
-            // اگر خانه خالی/مناسب نبود، قبر نساز
-            if (currentTile == null || currentTile instanceof GraveTile) {
-                i--;
-                continue;
-            }
+        while (built < GRAVES_TO_BUILD && tries < MAX_TRIES) {
+            tries++;
+            // محدوده درست زمین: row از 0 تا 4 و col از 0 تا 8 (ایندکس به شکل [row][col])
+            // 🌟 ستون آخر (ایندکس 9) فرضی و فقط جای ورود زامبی‌هاست؛ قبر فقط در ستون‌های واقعی ساخته می‌شود
+            int row = ThreadLocalRandom.current().nextInt(0, gamePlay.length);
+            int col = ThreadLocalRandom.current().nextInt(0, Game.PLAYABLE_COLS);
 
-            // اگر روی خانه چیزی هست، اینجا باید طبق منطق بازی تصمیم بگیری:
-            // مثلا یا ردش کنی، یا گیاه را حذف کنی، یا اجازه ساخت ندهی.
-            boolean occupied = false;
-            for (Entity entity : GeneralApp.getCurrentGameData().getCurrentLivingThings()) {
-                if (entity.getPosition().x == x && entity.getPosition().y == y) {
-                    occupied = true;
-                    break;
-                }
-            }
+            Tile currentTile = gamePlay[row][col];
+            if (currentTile == null || currentTile.hasGrave()) continue;
+            if (!currentTile.getPlants().isEmpty() || !currentTile.getZombies().isEmpty()) continue;
 
-            if (occupied) {
-                i--;
-                continue;// اگر موجودیتی اونجا بود قبر نمیزاریم براش
-            }
-
-            GeneralApp.getCurrentGameData().setTile(x, y, new GraveTile());
+            // 🌟 معماری جدید: تایل عوض نمی‌شود، فقط قبر روی همان تایل گذاشته می‌شود
+            currentTile.setGrave(new Grave());
+            built++;
         }
     }
 
     @Override
     public void update() {
-        int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null) return;
 
-        // شروع کست
-        if (!isCasting && currentTick - lastTickOfDoingIt >= COOLDOWN_TICKS) {
-            isCasting = true;
-            castStartTick = currentTick;
+        int currentTick = gameData.getElapsedTick();
+
+        if (!isCasting) {
+            if (currentTick - lastCastTick >= COOLDOWN_TICKS) {
+                isCasting = true;
+                castCounter = 0;
+                lastCastTick = currentTick;
+            }
+            return;
         }
 
-        // در حال کست
-        if (isCasting) {
-            if (currentTick - castStartTick >= CAST_DURATION_TICKS) {
-                buildGrave();
-                isCasting = false;
-                lastTickOfDoingIt = currentTick;
-            }
+        castCounter++;
+        if (castCounter >= CAST_DURATION_TICKS) {
+            buildGraves();
+            isCasting = false;
+            castCounter = 0;
         }
     }
 }

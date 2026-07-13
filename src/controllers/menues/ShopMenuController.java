@@ -2,67 +2,57 @@ package controllers.menues;
 
 import models.GeneralApp;
 import models.Player;
-import models.Product;
 import models.Pot;
+import models.Product;
 import models.enums.MenuMode;
-import models.gameModels.entities.plants.Plant;
+import models.gameModels.enums.PlantType;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ShopMenuController extends Menu {
-    private boolean temporaryIsUsed = false;
-    private List<Product> temporaryProducts = new ArrayList<>();
     private List<Product> primitiveProducts = new ArrayList<>();
 
-    @Override
-    void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrentMenu(MenuMode.GREEN_HOUSE_MENU);
+    // متغیرهای استاتیک برای پیشنهاد روزانه تا در کل برنامه ثابت بماند
+    private static Product dailyOffer;
+    private static LocalDate lastDailyDate;
+    private static boolean isDailyBought = false;
+    private static String dailyPlantName = "";
+
+    public ShopMenuController() {
+        // ساخت کالاهای دائمی طبق جدول داکیومنت
+        primitiveProducts.add(new Product(1, "pot", "Unlock Greenhouse Slot", 1, 2000, 0));
+        primitiveProducts.add(new Product(2, "plant food", "Plant Food", 1, 0, 3));
+        primitiveProducts.add(new Product(3, "random seed", "Random Seed Packets", 5, 1000, 0));
+        primitiveProducts.add(new Product(4, "chosen seed", "Chosen Seed Packets", 10, 0, 5));
+        primitiveProducts.add(new Product(5, "exchange", "Gem to Coin", 500, 0, 5));
     }
 
-    public void processTheProducts(Plant chosenPlantType) {
-        primitiveProducts.clear();
-        temporaryProducts.clear();
-        int id = 1;
+    @Override
+    public void exit() {
+        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.GREEN_HOUSE_MENU);
+    }
 
-        // 1. Make Pot Product (یافتن اولین گلدان غیرفعال و قرار دادن در فروشگاه)
-        // فرض بر این است که GreenHouseController.pots پابلیک است
-        for (int i = 0; i < GreenHouseController.pots.size(); i++) {
-            Pot currentPot = GreenHouseController.pots.get(i);
-            if (!currentPot.isActive()) {
-                // قیمت فرضی گلدان: 1000 سکه و 0 جم
-                primitiveProducts.add(new Product("pot", id++, currentPot, 1, 1000, 0));
-                break; // فقط یک گلدان در هر بار نمایش داده شود
-            }
-        }
-
-        // 2. Food Effect (قیمت فرضی: 0 سکه، 10 جم)
-        primitiveProducts.add(new Product("food effect", id++, null, 1, 0, 10));
-
+    // این متد هر بار که شاپ باز می‌شود تاریخ را چک می‌کند تا در صورت نیاز پیشنهاد روزانه را ریست کند
+    private void checkAndUpdateDaily() {
+        LocalDate today = LocalDate.now();
         Player player = GeneralApp.getCurrentPlayer();
 
-        // 3. Random Seed & Special Seed
-        if (!player.getOpenedPlants().isEmpty()) {
-            int rand = (int) (Math.random() * player.getOpenedPlants().size());
-            Plant randomPlant = player.getOpenedPlants().get(rand);
+        if (lastDailyDate == null || !lastDailyDate.equals(today)) {
+            lastDailyDate = today;
+            isDailyBought = false;
 
-            // قیمت فرضی بذر تصادفی: 500 سکه
-            primitiveProducts.add(new Product("random seed", id++, randomPlant, 1, 500, 0));
-
-            // Temporary Seed
-            Plant specialPlant = player.getOpenedPlants().get(Math.max(0, rand - 1));
-            // قیمت فرضی بذر ویژه: 5 جم
-            temporaryProducts.add(new Product("special seed", id++, specialPlant, 1, 0, 5));
+            // انتخاب یک گیاه تصادفی از بین گیاهان آنلاک شده برای پیشنهاد روزانه
+            if (player.getOpenedPlants() != null && !player.getOpenedPlants().isEmpty()) {
+                int rand = (int) (Math.random() * player.getOpenedPlants().size());
+                dailyPlantName = player.getOpenedPlants().get(rand).getPlantName();
+                // 2000 سکه پایه با 20% تخفیف = 1600 سکه
+                dailyOffer = new Product(6, "daily offer", "Daily Special: " + dailyPlantName, 10, 1600, 0);
+            } else {
+                dailyOffer = null; // اگر گیاهی ندارد، آفر روزانه هم ندارد
+            }
         }
-
-        // 4. Chosen Seed
-        if (chosenPlantType != null) {
-            // قیمت فرضی بذر انتخابی: 800 سکه
-            primitiveProducts.add(new Product("chosen seed", id++, chosenPlantType, 1, 800, 0));
-        }
-
-        // 5. Exchange (مثال: خرید 1000 سکه با 20 جم)
-        primitiveProducts.add(new Product("exchange", id++, null, 1000, 0, 20));
     }
 
     public void showShopList() {
@@ -72,87 +62,149 @@ public class ShopMenuController extends Menu {
     }
 
     public void showDailyShop() {
-        for (Product p : temporaryProducts) {
-            System.out.println(p.show());
+        checkAndUpdateDaily();
+        if (dailyOffer == null) {
+            System.out.println("No daily offer available (No unlocked plants).");
+        } else if (isDailyBought) {
+            System.out.println("Daily offer already bought today!");
+        } else {
+            System.out.println(dailyOffer.show());
         }
     }
 
-    public String buyProduct(int id, int count, String plantType) {
-        Product product = giveProductById(id);
+    public String buyProduct(int id, int count, String targetPlantType) {
+        checkAndUpdateDaily(); // آپدیت پیشنهاد روزانه
         Player player = GeneralApp.getCurrentPlayer();
+        Product product = getProductById(id);
 
-        if (product == null) return "Error: Wrong ID.";
+        if (product == null) return "Error: Wrong item ID.";
 
-        int coinCost = count * product.getCoinCost();
-        int gemCost = count * product.getGemCost();
-
-        if (player.getGem() < gemCost || player.getCoin() < coinCost) {
-            return "Error: You do not have enough money.";
+        if (id == 6 && isDailyBought) {
+            return "Error: You can only buy the daily offer once per day.";
         }
 
-        // اگر نوع گیاه از ورودی مشخص شده بود (برای Chosen Seed) صحت آن را چک می‌کنیم
-        Plant targetPlant = null;
-        if (plantType != null && !plantType.isEmpty()) {
-            for (Plant x : player.getOpenedPlants()) {
-                if (x.getPlantType().equals(plantType)) {
-                    targetPlant = x;
-                    break;
+        int totalCoinCost = count * product.getCoinCost();
+        int totalGemCost = count * product.getGemCost();
+
+        if (player.getGem() < totalGemCost || player.getCoin() < totalCoinCost) {
+            return "Error: You do not have enough coins or gems.";
+        }
+
+        // بررسی شرایط خاص هر محصول
+        switch (product.getType()) {
+            case "pot":
+                int inactivePotsCount = getInactivePotsCount();
+                if (count > inactivePotsCount) {
+                    return "Error: Reached maximum greenhouse slots capacity (Max 20). You can only buy " + inactivePotsCount + " more.";
                 }
-            }
-            if (targetPlant == null) return "Error: Wrong plant type or you don't own it.";
+                break;
+            case "plant food":
+                if (player.getFoodEffectsHave() + count > 3) {
+                    return "Error: Reached maximum plant food capacity (Max 3).";
+                }
+                break;
+            case "chosen seed":
+                if (targetPlantType == null || targetPlantType.isEmpty()) {
+                    return "Error: You must provide a plant type (-t) for chosen seeds.";
+                }
+                if (!hasUnlockedPlant(player, targetPlantType)) {
+                    return "Error: You haven't unlocked this plant yet or invalid plant name.";
+                }
+                break;
+            case "random seed":
+                if (player.getOpenedPlants() == null || player.getOpenedPlants().isEmpty()) {
+                    return "Error: You haven't unlocked any plants yet.";
+                }
+                break;
         }
 
         // کسر هزینه
-        player.setGem(player.getGem() - gemCost);
-        player.setCoin(player.getCoin() - coinCost);
+        player.setGem(player.getGem() - totalGemCost);
+        player.setCoin(player.getCoin() - totalCoinCost);
 
         // اعمال خرید
         switch (product.getType()) {
             case "pot":
-                Pot pot = (Pot) product.getObject();
-                pot.setActive(true); // اکتیو کردن گلدان خریداری شده
-                return "Pot purchased and activated successfully!";
+                activatePots(count);
+                return count + " Greenhouse slot(s) purchased and activated!";
 
-            case "food effect":
+            case "plant food":
                 player.setFoodEffectsHave(player.getFoodEffectsHave() + count);
-                return count + " Food Effect(s) purchased!";
+                return count + " Plant Food(s) purchased! Total: " + player.getFoodEffectsHave();
 
             case "random seed":
-            case "special seed":
-                Plant p = (Plant) product.getObject();
-                for (int i = 0; i < count; i++) {
-                    player.getSeedPackets().add(p);
+                int totalRandomPackets = count * product.getCountOfProducts();
+                for (int i = 0; i < totalRandomPackets; i++) {
+                    PlantType randomPlant = player.getOpenedPlants().get((int) (Math.random() * player.getOpenedPlants().size()));
+                    player.getSeedPackets().add(randomPlant); // افزودن به موجودی پلیر
                 }
-                return count + " Seed packets of " + p.getPlantType() + " purchased!";
+                return totalRandomPackets + " Random Seed packets purchased!";
 
             case "chosen seed":
-                // اگر از طریق منو گیاهی انتخاب شده بود آن را می‌دهیم، در غیر این صورت گیاه پیش‌فرض محصول
-                Plant chosen = (targetPlant != null) ? targetPlant : (Plant) product.getObject();
-                for (int i = 0; i < count; i++) {
-                    player.getSeedPackets().add(chosen);
+                int totalChosenPackets = count * product.getCountOfProducts();
+                PlantType chosenPlant = getUnlockedPlantByName(player, targetPlantType);
+                for (int i = 0; i < totalChosenPackets; i++) {
+                    player.getSeedPackets().add(chosenPlant);
                 }
-                return count + " Chosen seed packets purchased!";
+                return totalChosenPackets + " Seed packets for '" + targetPlantType + "' purchased!";
 
             case "exchange":
-                // اضافه کردن سکه به پلیر (تعداد محصول = مقدار سکه)
                 int gainedCoins = count * product.getCountOfProducts();
                 player.setCoin(player.getCoin() + gainedCoins);
-                return "Exchange successful! Gained " + gainedCoins + " coins.";
+                return "Exchange successful! Spent " + totalGemCost + " gems, gained " + gainedCoins + " coins.";
+
+            case "daily offer":
+                isDailyBought = true; // علامت گذاری به عنوان خریداری شده
+                int dailyPackets = count * product.getCountOfProducts(); // count اینجا همیشه 1 است
+                PlantType dailyPlant = getUnlockedPlantByName(player, dailyPlantName);
+                for (int i = 0; i < dailyPackets; i++) {
+                    player.getSeedPackets().add(dailyPlant);
+                }
+                return "Daily offer bought successfully! " + dailyPackets + " packets of " + dailyPlantName + " added.";
 
             default:
-                return "Unknown product.";
+                return "Error: Unknown product.";
         }
     }
 
-    private Product giveProductById(int id) {
-        // جستجو در لیست دائمی
+    private Product getProductById(int id) {
         for (Product p : primitiveProducts) {
             if (p.getId() == id) return p;
         }
-        // جستجو در لیست موقت
-        for (Product p : temporaryProducts) {
-            if (p.getId() == id) return p;
+        if (dailyOffer != null && dailyOffer.getId() == id) return dailyOffer;
+        return null;
+    }
+
+    private int getInactivePotsCount() {
+        int count = 0;
+        for (Pot pot : GreenHouseController.pots) {
+            if (!pot.isActive()) count++;
         }
-        return null; // پیدا نشد
+        return count;
+    }
+
+    private void activatePots(int count) {
+        int activated = 0;
+        for (Pot pot : GreenHouseController.pots) {
+            if (!pot.isActive()) {
+                pot.setActive(true);
+                activated++;
+                if (activated == count) break;
+            }
+        }
+    }
+
+    private boolean hasUnlockedPlant(Player player, String plantName) {
+        return getUnlockedPlantByName(player, plantName) != null;
+    }
+
+    private PlantType getUnlockedPlantByName(Player player, String plantName) {
+        if (player.getOpenedPlants() == null) return null;
+        for (PlantType p : player.getOpenedPlants()) {
+            if (p.getPlantName().equalsIgnoreCase(plantName.trim())) {
+                return p;
+            }
+        }
+        return null;
     }
 }

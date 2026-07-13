@@ -20,4 +20,9 @@ public enum SunType {
     public int getSunCountOnGround() {
         return sunCountOnGround;
     }
+
+    @Override
+    public String toString() {
+        return name().toLowerCase();
+    }
 }

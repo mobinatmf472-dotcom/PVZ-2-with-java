@@ -9,8 +9,8 @@ public class VaseBreaker implements models.gameStrategies.GameStrategy {
     }
 
     @Override
-    public void spawnZombies() {
-
+    public String spawnZombies() {
+        return null;
     }
 
     @Override
@@ -19,8 +19,8 @@ public class VaseBreaker implements models.gameStrategies.GameStrategy {
     }
 
     @Override
-    public void sunMaking() {
-
+    public String sunMaking() {
+        return null;
     }
 
     @Override
@@ -32,8 +32,4 @@ public class VaseBreaker implements models.gameStrategies.GameStrategy {
     public void handleSurroundingEffect() {
 
     }
-}
-
-class vase extends Entity {
-
 }

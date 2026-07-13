@@ -4,7 +4,7 @@ import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 
-public class CatCurse implements Effect{
+public class CatCurse extends Effect{
     private final Zombie wizard;
 
     public CatCurse(Zombie wizard) {

@@ -5,8 +5,8 @@
 
 package factories;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
+//import com.google.gson.Gson;
+//import com.google.gson.reflect.TypeToken;
 import java.io.FileReader;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -17,9 +17,11 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.plants.Spect;
 import models.gameModels.entities.plants.actions.PlantAction;
 import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
+import models.gameModels.entities.tiles.Tile;
+import models.gameModels.enums.PlantType;
 
 public class PlantFactory {
-    private PlantActionAndFoodEffectFactory plantActionAndFoodEffectFactory = new PlantActionAndFoodEffectFactory();
+   /* private PlantActionAndFoodEffectFactory plantActionAndFoodEffectFactory = new PlantActionAndFoodEffectFactory();
     private static final Map<String, Spect> plantRegistry = new HashMap();
     private static final Gson gson = new Gson();
 
@@ -54,5 +56,11 @@ public class PlantFactory {
         plant.setPlantAction(actions);
         plant.setPlantFoodEffect(plantFoodEffect);
         return plant;
+    }
+
+    */
+
+    public Plant createNewPlant( PlantType plantType){
+        return new Plant(plantType.getFirstHp(),plantType.createAction(), plantType, plantType.getTags());
     }
 }

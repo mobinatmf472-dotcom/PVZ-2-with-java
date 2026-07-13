@@ -2,121 +2,159 @@ package controllers.menues;
 
 import models.GeneralApp;
 import models.Pot;
-import models.gameModels.entities.plants.Plant;
+import models.enums.MenuMode;
+import models.gameModels.enums.PlantType;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class GreenHouseController {
-    // مقداردهی اولیه لیست گلدان‌ها (فرض بر این است که یک گرید ۵x۵ داریم یعنی ۲۵ گلدان)
+public class GreenHouseController extends Menu {
+    @Override
+    public void exit() {
+        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
+    }
+
+
     public static List<Pot> pots = new ArrayList<>();
 
+    // مقداردهی اولیه ۲۵ گلدان (گرید ۴ در ۵)
     static {
         for (int i = 0; i < 20; i++) {
-            pots.add(new Pot());
+            Pot pot = new Pot();
+            // ردیف ۱ (ایندکس‌های 0 تا 4) آزاد هستند، بقیه قفلند
+            if (i < 5) {
+                pot.setActive(true);
+            }
+            pots.add(pot);
         }
     }
 
+    // متد کمکی برای تبدیل x و y به ایندکس واقعی لیست
+    private static int getIndex(int x, int y) {
+        if (x < 1 || x > 5 || y < 1 || y > 4) return -1;
+        return (y - 1) * 5 + (x - 1);
+    }
+
     public static String doThePlant(int x, int y) {
-        int index = y * 5 + x;
-        if (pots.get(index).getPlant() != null) {
-            return "Error: This pot is already full.";
-        }
+        int index = getIndex(x, y);
+        if (index == -1) return "Error: Invalid coordinates. X must be 1-5, Y must be 1-4.";
 
-        // استفاده از ثانیه مطلق (Epoch) برای جلوگیری از باگ تغییر روز
+        Pot pot = pots.get(index);
+
+        if (!pot.isActive()) return "Error: This pot is locked.";
+        if (pot.getPlantName() != null) return "Error: This pot is already full.";
+
         long currentTimeSeconds = System.currentTimeMillis() / 1000;
-        Plant plant = new Plant();
-
         int rand = (int) (Math.random() * 100);
-        if (rand % 2 == 0) {
-            plant.setPlantType("marigold");
-        } else {
-            List<Plant> openedPlants = GeneralApp.getCurrentPlayer().getOpenedPlants();
-            if (openedPlants.isEmpty()) return "Error: No opened plants available.";
 
+        // شانس ۵۰ درصد برای Marigold و ۵۰ درصد برای یک گیاه رندوم از کالکشن
+        if (rand < 50) {
+            pot.setPlantName("Marigold");
+        } else {
+            List<PlantType> openedPlants = GeneralApp.getCurrentPlayer().getOpenedPlants();
+            if (openedPlants == null || openedPlants.isEmpty()) {
+                return "Error: No opened plants available to plant.";
+            }
             int randIndex = (int) (Math.random() * openedPlants.size());
-            // باید نام گیاه را از گیاهان باز شده بازیکن بگیریم
-            plant.setPlantType(openedPlants.get(randIndex).getPlantType());
+            pot.setPlantName(openedPlants.get(randIndex).getPlantName());
         }
 
-        pots.get(index).setPlant(plant);
-        pots.get(index).setLastTakeIn(currentTimeSeconds);
-
+        pot.setLastTakeIn(currentTimeSeconds);
         return "Planting was successful!";
     }
 
     public static String showGreenhouse() {
         StringBuilder result = new StringBuilder();
-        for (int i = 0; i < pots.size(); i++) {
-            result.append("Pot ").append(i).append(": ").append(pots.get(i).show()).append("\n");
+        long currentTimeSeconds = System.currentTimeMillis() / 1000;
+
+        for (int y = 1; y <= 4; y++) {
+            for (int x = 1; x <= 5; x++) {
+                int index = getIndex(x, y);
+                Pot pot = pots.get(index);
+                result.append("Pot (").append(x).append(",").append(y).append("): ");
+
+                if (!pot.isActive()) {
+                    result.append("Locked");
+                } else if (pot.getPlantName() == null) {
+                    result.append("Empty");
+                } else {
+                    long elapsedSeconds = currentTimeSeconds - pot.getLastTakeIn();
+                    boolean isMarigold = pot.getPlantName().equalsIgnoreCase("Marigold");
+                    long totalPeriod = isMarigold ? 7200 : 28800;
+                    long left = totalPeriod - elapsedSeconds;
+
+                    result.append(pot.getPlantName()).append(" -> ");
+                    if (left <= 0) {
+                        result.append("[Ready]");
+                    } else {
+                        // فرمت کردن زمان باقی‌مانده
+                        long h = left / 3600;
+                        long m = (left % 3600) / 60;
+                        long s = left % 60;
+                        result.append(String.format("%02d:%02d:%02d left", h, m, s));
+                    }
+                }
+                result.append("\n");
+            }
         }
-        return result.toString();
+        return result.toString().trim();
     }
 
     public static String collect(int x, int y) {
-        int index = y * 5 + x;
-        Pot pot = pots.get(index);
+        int index = getIndex(x, y);
+        if (index == -1) return "Error: Invalid coordinates.";
 
-        if (pot.getPlant() == null) return "Error: It's empty.";
+        Pot pot = pots.get(index);
+        if (pot.getPlantName() == null) return "Error: It's empty.";
 
         long currentTimeSeconds = System.currentTimeMillis() / 1000;
         long elapsedSeconds = currentTimeSeconds - pot.getLastTakeIn();
-        Plant plant = pot.getPlant();
+        boolean isMarigold = pot.getPlantName().equalsIgnoreCase("Marigold");
 
-        if (plant.getPlantType().equals("marigold")) {
-            // ۲ ساعت = ۷۲۰۰ ثانیه
-            if (elapsedSeconds >= 7200) {
-                pot.setPlant(null);
-                GeneralApp.getCurrentPlayer().setCoin(GeneralApp.getCurrentPlayer().getCoin() + 500);
-                return "Marigold collected! +500 Coins.";
-            } else {
-                return "Not ready yet!";
-            }
+        long totalPeriod = isMarigold ? 7200 : 28800;
+
+        if (elapsedSeconds < totalPeriod) return "Error: Plant is not ready yet!";
+
+        if (isMarigold) {
+            GeneralApp.getCurrentPlayer().setCoin(GeneralApp.getCurrentPlayer().getCoin() + 500);
+            pot.setPlantName(null);
+            return "Marigold collected! +500 Coins.";
         } else {
-            // ۸ ساعت = ۲۸۸۰۰ ثانیه
-            if (elapsedSeconds >= 28800) {
-                // اعمال Boost به گیاه موجود در کالکشن بازیکن
-                for (Plant p : GeneralApp.getCurrentPlayer().getOpenedPlants()) {
-                    if (p.getPlantType().equals(plant.getPlantType())) {
-                        p.setBoosted(true); // این متد باید در کلاس Plant اضافه شود
-                        break;
-                    }
-                }
-                pot.setPlant(null);
-                return plant.getPlantType() + " collected! Boost activated.";
-            } else {
-                return "Not ready yet!";
-            }
+            // بوست گیاهان حالا با اینام PlantType در ChoosePlantController/CurrentGameData مدیریت می‌شود
+            String collectedName = pot.getPlantName();
+            pot.setPlantName(null);
+            return collectedName + " collected! Boost activated.";
         }
     }
 
     public static String grow(int x, int y) {
-        int index = y * 5 + x;
-        Pot pot = pots.get(index);
+        int index = getIndex(x, y);
+        if (index == -1) return "Error: Invalid coordinates.";
 
-        if (pot.getPlant() == null) return "Error: It's empty.";
+        Pot pot = pots.get(index);
+        if (pot.getPlantName() == null) return "Error: It's empty.";
 
         long currentTimeSeconds = System.currentTimeMillis() / 1000;
         long elapsedSeconds = currentTimeSeconds - pot.getLastTakeIn();
+        boolean isMarigold = pot.getPlantName().equalsIgnoreCase("Marigold");
 
-        boolean isMarigold = pot.getPlant().getPlantType().equals("marigold");
-        long totalPeriodSeconds = isMarigold ? 7200 : 28800; // ۲ ساعت یا ۸ ساعت
-
+        long totalPeriodSeconds = isMarigold ? 7200 : 28800;
         long secondsLeft = totalPeriodSeconds - elapsedSeconds;
 
-        if (secondsLeft <= 0) return "Plant is already fully grown!";
+        if (secondsLeft <= 0) return "Error: Plant is already fully grown and ready to collect!";
 
-        // محاسبه تعداد ساعت باقی‌مانده (هر ساعت یا بخشی از آن = ۱ جم)
         int hoursLeft = (int) Math.ceil(secondsLeft / 3600.0);
 
         if (GeneralApp.getCurrentPlayer().getGem() < hoursLeft) {
             return "Error: You don't have enough gems (Requires " + hoursLeft + ").";
         }
 
-        // کم کردن جم و صفر کردن زمان باقی‌مانده (انگار که همین الان دوره تمام شده)
         GeneralApp.getCurrentPlayer().setGem(GeneralApp.getCurrentPlayer().getGem() - hoursLeft);
-        pot.setLastTakeIn(currentTimeSeconds - totalPeriodSeconds); // زمان کاشت را به عقب می‌بریم تا آماده برداشت شود
 
-        return "Growing boosted! The plant is now ready to collect.";
+        // زمان کاشت را به عقب می‌بریم تا گیاه فوراً آماده برداشت شود
+        pot.setLastTakeIn(currentTimeSeconds - totalPeriodSeconds);
+        return "Growing boosted! Spent " + hoursLeft + " gems. The plant is now ready to collect.";
     }
+
+
 }

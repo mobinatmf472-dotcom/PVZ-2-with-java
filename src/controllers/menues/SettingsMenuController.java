@@ -7,7 +7,8 @@ import services.SettingsService;
 public class SettingsMenuController extends Menu{
     @Override
     public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrentMenu(MenuMode.MAIN_MENU);
+       // GeneralApp.getCurrentPlayer().getRamApp().setCurrentMenu(MenuMode.MAIN_MENU);
+
     }
 
     private SettingsService settingsService;

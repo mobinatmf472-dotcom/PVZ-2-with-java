@@ -15,13 +15,10 @@ public enum PlantTag {
     WATER,
     AOE,
     TRAP,
-    MOVE_ZOMBIES,
     SUN,
     EXPLOSIVE,
-    ATTRACT_ZOMBIES,
-    HYPNO_SHROOM,
     LILY_PAD,
     IMITATOR,
+    CAN_OTHERS_PLANT_ON_THIS,
     CAN_PLANT_ON_OTHERS;
-
 }

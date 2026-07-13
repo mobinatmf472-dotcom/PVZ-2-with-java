@@ -2,32 +2,54 @@ package models.gameStrategies;
 
 import models.Game;
 import models.GeneralApp;
+import models.enums.messages.GameMechanismMessages;
+import models.gameModels.CurrentGameData;
 import models.gameModels.Wave;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.Sun;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
-import services.SettingsService;
+import models.gameModels.enums.SpecialLevelType;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class NormalGame implements GameStrategy {
-    private Game game;
-    private List<Wave> waves;
-    private int zombieSpawnCooldown;
-    private int spawnSunCooldown;
-    private Wave currentWave;
-    private int rowsCount = 5;
+public class NormalGame implements GameStrategy {
+    // 🌟 فیلدها protected هستند تا استراتژی فصل‌ها (مثل AncientEgyptStrategy) بتوانند ارث ببرند
+    protected Game game;
+    protected ArrayList<Entity> livingThings;
+    protected Tile[][] gamePlay;
+    protected List<Wave> waves;
+    // 🎨 سلیقه‌ای: فاصله ورود دو زامبی از یک موج (تیک). ۲۰ تیک = ۲ ثانیه
+    protected int zombieSpawnCooldown = 20;
+    protected int spawnSunCooldown;
+    protected Wave currentWave;
+    protected int rowsCount = Game.ROWS;
 
     private int lastZombieSpawnTick = 50;
     private int lastSunSpawnTick = 0;
 
-    NormalGame(Game game) {
+    /** آیا هوک شروع موج برای موج اول اجرا شده؟ */
+    private boolean firstWaveStarted = false;
+
+    public NormalGame(Game game) {
+        // 🌟 معماری جدید: استراتژی داخل کانستراکتور Game (با this) ساخته می‌شود؛ در آن لحظه
+        // هنوز CurrentGameData ست نشده و Wave ها به لیست اضافه نشده‌اند. پس اینجا فقط
+        // رفرنس‌ها نگه داشته می‌شوند و بقیه در اولین استفاده (ensureInitialized) پر می‌شوند.
         this.game = game;
+        this.gamePlay = game.getGameplay();
         this.waves = game.getWaves();
     }
 
+    /** داده‌هایی که هنگام ساخت Game هنوز آماده نبودند را در اولین استفاده می‌گیرد */
+    protected void ensureInitialized() {
+        if (livingThings == null && game.getCurrentGameData() != null) {
+            livingThings = game.getCurrentGameData().getCurrentLivingThings();
+        }
+        if (currentWave == null && waves != null && !waves.isEmpty()) {
+            currentWave = waves.get(0);
+        }
+    }
 
     @Override
     public void setUpSurrounding() {
@@ -36,39 +58,101 @@ public abstract class NormalGame implements GameStrategy {
 
     @Override
     public String spawnZombies() {
-        String result = "";
-        ArrayList<Entity> game1 = this.game.getCurrentGameData().getCurrentLivingThings();
+        ensureInitialized();
+        if (currentWave == null || livingThings == null) return "";
+
+        StringBuilder resultSpawn = new StringBuilder();
+
+        // هوک شروع موج برای موج اول (موج‌های بعدی هنگام تعویض موج صدا زده می‌شوند)
+        if (!firstWaveStarted) {
+            firstWaveStarted = true;
+            String firstWaveMessage = onWaveStart();
+            if (firstWaveMessage != null) resultSpawn.append(firstWaveMessage);
+        }
+        ArrayList<Entity> game1 = livingThings;
 
         if (currentWave.isAllSpwaned()) {
+            // just for debugging...
+            resultSpawn.append("wave is camed");
+
             int allHp = 0;
             for (int i = 0; i < game1.size(); i++) {
                 if (game1.get(i) instanceof Zombie) allHp += ((Zombie) game1.get(i)).getHp();
             }
 
-            if (allHp <= currentWave.getAllHp() / 4) {
-                currentWave = waves.get(currentWave.getIndex() + 1);
-                result = "spawn zombies at wave" + currentWave.getIndex();
+            // 🌟 گارد اضافه شد: اگر موج آخر باشد موج بعدی وجود ندارد (قبلا اینجا کرش می‌کرد)
+            if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
+              currentWave = waves.get(currentWave.getIndex() + 1);
+              currentWave.setWaveCost(waves.get(currentWave.getIndex() - 1).getWaveCost() + 500);
+
+              resultSpawn.append("Wave " + currentWave.getIndex() + " is coming");
+
+              // هوک شروع موج جدید (باد یخی، تغییر سطح آب، قبرهای تصادفی و...)
+              String waveStartMessage = onWaveStart();
+              if (waveStartMessage != null) resultSpawn.append(waveStartMessage);
             }
         }
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick >= zombieSpawnCooldown) {
-            int index = (int) (Math.random() * 100) % currentWave.getZombies().size();
-            Zombie zombie = currentWave.getZombies().get(index);
-            int x = 9 * 100; int y = index % rowsCount * 100;
-            // set the position by y and x
 
-            currentWave.getZombies().remove(zombie);
+            lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
 
             if (currentWave.getZombies().size() == 0) currentWave.setAllSpwaned(true);
 
-            game1.add(zombie);
-        }
+            else {
 
-        return result;
+                int index = (int) (Math.random() * 100) % currentWave.getZombies().size();
+
+                Zombie zombie = currentWave.getZombies().get(index);
+                currentWave.getZombies().remove(zombie);
+
+                // 🌟 هوک فصل‌ها: قبل از ثبت زامبی در زمین (مثلا گردباد مصر باستان جایش را عوض می‌کند)
+                String enterMessage = onZombieEntering(zombie);
+                if (enterMessage != null && !enterMessage.isEmpty()) resultSpawn.append(enterMessage);
+
+                this.game.getCurrentGameData().spawnZombie(zombie);
+
+            }
+
+            // 🌟 ورود زامبی به بازی فقط با یک متد؛ ثبت در همه لیست‌ها + تایل خودکار است
+
+        }
+        return resultSpawn.toString();
+    }
+
+    /** آیا موج فعلی موج آخر است؟ (برای ویژگی‌هایی مثل گردباد مصر باستان) */
+    protected boolean isLastWave() {
+        ensureInitialized();
+        return currentWave != null && currentWave.getIndex() + 1 == waves.size();
+    }
+
+    /**
+     * 🌟 هوک برای فصل‌ها: درست قبل از ورود هر زامبی به زمین صدا زده می‌شود.
+     * کلاس فرزند می‌تواند مختصات زامبی را تغییر دهد؛ پیام برگشتی به خروجی همان تیک اضافه می‌شود.
+     */
+    /**
+     * هوک برای فصل‌ها: در شروع هر موج (از جمله موج اول) صدا زده می‌شود.
+     * مثال: باد یخی غارهای یخی، تغییر سطح آب ساحل، قبرهای تصادفی و نکرومنسی عصر تاریکی.
+     */
+    protected String onWaveStart() {
+        return "";
+    }
+
+    protected String onZombieEntering(Zombie zombie) {
+        return "";
     }
 
     @Override
     public boolean checkWining() {
+        ensureInitialized();
+
+        // ⏱️ نبرد زمان‌دار (نوع اول): برد = کشتن تعداد هدف زامبی قبل از پایان تایمر
+        if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
+            CurrentGameData gameData = game.getCurrentGameData();
+            return gameData != null && gameData.getKilledZombies() >= game.getTimedWarTargetKills();
+        }
+
+        if (currentWave == null) return false;
         if (currentWave.getIndex() + 1 == waves.size() && currentWave.isAllSpwaned()) {
             if (currentWave.getAllHp() <= 0) {
                 return true;
@@ -77,14 +161,45 @@ public abstract class NormalGame implements GameStrategy {
         return false;
     }
 
+    /**
+     * شرط باخت مرحله‌های ویژه — از GameEngine در هر تیک صدا زده می‌شود.
+     */
     @Override
-    public void sunMaking() {
-        SettingsService settingsService = new SettingsService();
-        this.spawnSunCooldown = (int) (Math.max ((int)(GeneralApp.getCurrentGameData().getElapsedTick() / 20 + 6), 12) * settingsService.getSunDropRateMultiplier());
+    public String checkLosing() {
+        ensureInitialized();
+        CurrentGameData gameData = game.getCurrentGameData();
+        if (gameData == null) return null;
+
+        // ⏳ نبرد زمان‌دار: تایمر تمام شد و تعداد هدف کشته نشده ← باخت
+        if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
+                && gameData.getElapsedTick() >= game.getTimedWarDurationTicks()
+                && gameData.getKilledZombies() < game.getTimedWarTargetKills()) {
+            return "Timed War failed! you killed " + gameData.getKilledZombies()
+                    + "/" + game.getTimedWarTargetKills() + " zombies in time";
+        }
+
+        // 💔 از دست نده: تعداد گیاهان از دست رفته به سقف رسید ← باخت
+        if (game.getSpecialLevelType() == SpecialLevelType.LOVE_YOUR_PLANTS
+                && gameData.getPlantsLostCount() >= game.getMaxPlantLosses()) {
+            return "you lost " + gameData.getPlantsLostCount() + " plants";
+        }
+
+        return null;
+    }
+
+    @Override
+    public String sunMaking() {
+        // 🌙 شب عملیات: هیچ خورشیدی از آسمان نمی‌بارد؛ فقط خورشید تولیدی گیاهان (مثل گل آفتاب‌گردان)
+        if (game.getSpecialLevelType() == SpecialLevelType.NIGHT_OPS) {
+            return "";
+        }
+
+        this.spawnSunCooldown = Math.max ((int)(GeneralApp.getCurrentGameData().getElapsedTick() / 20 + 6), 12);
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastSunSpawnTick >= spawnSunCooldown) {
-            int x = (int) (Math.random() * 100) % 9;
-            int y = (int) (Math.random() * 100) % rowsCount;
+            // 🌟 ستون آخر (ایندکس 9) فرضی است؛ خورشید فقط روی ستون‌های واقعی (0 تا 8) می‌افتد
+            int y = (int) (Math.random() * 100) % Game.PLAYABLE_COLS;
+            int x = (int) (Math.random() * 100) % rowsCount;
             Tile[][] tiles = game.getGameplay();
 
             int type = (int) (Math.random() * 1000) % 20;
@@ -101,7 +216,10 @@ public abstract class NormalGame implements GameStrategy {
                 default:
                     sun.setValue(25);
             }
+            return GameMechanismMessages.NEW_SUN_DROPPING.getFormatted
+                    (sun.getSunType().toString(),sun.getTile().getColumn(),sun.getTile().getRow());
         }
+        return "";
     }
 
     @Override

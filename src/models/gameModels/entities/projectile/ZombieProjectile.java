@@ -1,18 +1,56 @@
 package models.gameModels.entities.projectile;
 
 import models.gameModels.Vec2;
-import models.gameModels.entities.Moveable;
+import models.gameModels.entities.zombies.Zombie;
 
-public class ZombieProjectile implements Projectile {
-    private double damage;
+/**
+ * پرتابه زامبی‌ها (مثل Hunter و Octopus).
+ * به سمت چپ (سمت گیاهان) حرکت می‌کند؛ سرعت x منفی است.
+ * ثبت/حذف خودکار در CurrentGameData از طریق کلاس پایه Projectile انجام می‌شود.
+ */
+public class ZombieProjectile extends Projectile {
 
-    public double getDamage() {
-        return damage;
+    private static final float STRAIGHT_SPEED = -8f; // تیر مستقیم
+    private static final float LOBBED_SPEED = -5f;   // تیر منجنیقی
+
+    private final Zombie thrower;
+    private float targetX = -1; // نقطه فرود برای تیر منجنیقی (-1 یعنی تعیین نشده)
+
+    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed) {
+        super(thrower.getRow(),
+                thrower.getPosition() != null
+                        ? thrower.getPosition()
+                        : new Vec2(8 * TILE_SIZE, thrower.getRow() * TILE_SIZE),
+                damage,
+                lobbed);
+        this.thrower = thrower;
+        setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 
-    public Vec2 getSpeed() {
-        return speed;
+    /** برای پرتابه منجنیقی: تعیین نقطه فرود روی x مشخص */
+    public void setTargetX(float targetX) {
+        this.targetX = targetX;
     }
 
-    private Vec2 speed;
+    public float getTargetX() {
+        return targetX;
+    }
+
+    public Zombie getThrower() {
+        return thrower;
+    }
+
+    @Override
+    public String update() {
+        String output = updatePhysics();
+
+        // تیر منجنیقی: وقتی به x هدف رسید، همان‌جا فرود بیاید
+        if (!isDestroyed() && isLobbed() && targetX >= 0
+                && getPosition() != null && getPosition().x <= targetX) {
+            getPosition().x = targetX;
+            z = Z_GROUND;
+            speedZ = 0f;
+        }
+        return output;
+    }
 }

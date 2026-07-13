@@ -1,9 +1,9 @@
 package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
+import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.game.GameData;
 
 public class LaneChangingMovement extends MovementStrategy {
     private static final int TOP_ROW = 0;
@@ -15,7 +15,7 @@ public class LaneChangingMovement extends MovementStrategy {
     private boolean changingLane = false;
 
     @Override
-    public void update(Zombie zombie, GameData gameData) {
+    public void update(Zombie zombie, CurrentGameData gameData) {
         int currentRow = zombie.getRow();
 
         int currentRowPlantCount = countPlantsInRow(gameData, currentRow);
@@ -33,41 +33,41 @@ public class LaneChangingMovement extends MovementStrategy {
     @Override
     public void applyMovement(Zombie zombie) {
         if (!changingLane) {
-            zombie.getSpeed().setY(0);
+            zombie.getSpeed().y = (0);
             return;
         }
 
         int currentRow = zombie.getRow();
 
         if (targetRow < currentRow) {
-            zombie.getSpeed().setY(-LANE_CHANGE_SPEED_Y);
+            zombie.getSpeed().y = (-LANE_CHANGE_SPEED_Y);
 
-            if (zombie.getPosition().getY() <= targetRow) {
+            if (zombie.getPosition().y <= targetRow) {
                 zombie.setRow(targetRow);
-                zombie.getPosition().setY(targetRow);
-                zombie.getSpeed().setY(0);
+                zombie.getPosition().y = (targetRow);
+                zombie.getSpeed().y = 0;
                 changingLane = false;
             }
         } else if (targetRow > currentRow) {
-            zombie.getSpeed().setY(LANE_CHANGE_SPEED_Y);
+            zombie.getSpeed().y = (LANE_CHANGE_SPEED_Y);
 
-            if (zombie.getPosition().getY() >= targetRow) {
+            if (zombie.getPosition().y >= targetRow) {
                 zombie.setRow(targetRow);
-                zombie.getPosition().setY(targetRow);
-                zombie.getSpeed().setY(0);
+                zombie.getPosition().y = (targetRow);
+                zombie.getSpeed().y = (0);
                 changingLane = false;
             }
         } else {
-            zombie.getSpeed().setY(0);
+            zombie.getSpeed().y = (0);
             changingLane = false;
         }
     }
 
-    private int countPlantsInRow(GameData gameData, int row) {
+    private int countPlantsInRow(CurrentGameData gameData, int row) {
         int count = 0;
 
         for (Entity entity : gameData.getCurrentLivingThings()) {
-            if (entity instanceof Plant && entity.getPosition().getY() == row) {
+            if (entity instanceof Plant && entity.getPosition().y == row) {
                 count++;
             }
         }

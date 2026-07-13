@@ -2,42 +2,44 @@ package controllers.menues;
 
 import models.GeneralApp;
 import models.Player;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import models.enums.MenuMode;
+import models.gameModels.enums.PlantType;
+import models.gameModels.enums.ZombieType;
 import services.CollectionMenuService;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CollectionMenuController extends Menu {
-    private Player player;
 
-    public CollectionMenuController(Player P) {
-        this.player = P;
+    // فیلد player را حذف کردیم تا مقدار null کش (Cache) نشود.
+    public CollectionMenuController() {
     }
 
-    public List<String> getOwnedPlants() {
-        List<String> owned = new ArrayList<>();
-        for (Plant p : player.getOpenedPlants()) {
-            owned.add(p.getPlantType());
-        }
-        return owned;
+    // 🌟 یک متد کمکی ساختیم تا هر زمان به پلیر نیاز داشتیم، نسخه جدید و آپدیت شده را بدهد
+    private Player getPlayer() {
+        return GeneralApp.getCurrentPlayer();
     }
 
-    public List<String> getAllGamePlants() {
-        return GeneralApp.getAllPlants();
+    // 🌟 لیست‌ها حالا مستقیما از نوع اینام هستند؛ دیگر تبدیل Plant/Zombie لازم نیست
+    public List<PlantType> getOwnedPlants() {
+        if (getPlayer().getOpenedPlants() == null) return new ArrayList<>();
+        return new ArrayList<>(getPlayer().getOpenedPlants());
     }
 
-    public List<String> getSeenZombies() {
-        List<String> seen = new ArrayList<>();
-        for (Zombie z : player.getOpenedZombies()) {
-            seen.add(z.getType());
-        }
-        return seen;
+    public List<PlantType> getAllGamePlants() {
+        if (GeneralApp.getInstance().getAllPlants() == null) return new ArrayList<>();
+        return new ArrayList<>(GeneralApp.getInstance().getAllPlants());
     }
 
-    public List<String> getAllGameZombies() {
-        return GeneralApp.getAllZombies();
+    public List<ZombieType> getSeenZombies() {
+        if (getPlayer().getOpenedZombies() == null) return new ArrayList<>();
+        return new ArrayList<>(getPlayer().getOpenedZombies());
+    }
+
+    public List<ZombieType> getAllGameZombies() {
+        if (GeneralApp.getInstance().getAllZombies() == null) return new ArrayList<>();
+        return new ArrayList<>(GeneralApp.getInstance().getAllZombies());
     }
 
     public String getPlantDetails(String plantName) {
@@ -49,17 +51,17 @@ public class CollectionMenuController extends Menu {
     }
 
     public String upgradePlant(String plantName) {
-        boolean success = CollectionMenuService.processUpgrade(player, plantName);
+        boolean success = CollectionMenuService.processUpgrade(getPlayer(), plantName);
         return success ? "Plant upgraded successfully!" : "Error: Insufficient coins or seed packets!";
     }
 
     public String purchasePlant(String plantName) {
-        boolean success = CollectionMenuService.processPurchase(player, plantName, 2000);
+        boolean success = CollectionMenuService.processPurchase(getPlayer(), plantName, 2000);
         return success ? "Plant purchased successfully!" : "Error: Not enough coins (Requires 2000) or already owned!";
     }
 
     @Override
-    void exit() {
-
+    public void exit() {
+        getPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
     }
 }

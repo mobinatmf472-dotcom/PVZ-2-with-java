@@ -1,169 +1,225 @@
 package models.gameModels.entities.zombies;
 
+import models.enums.messages.GameMechanismMessages;
+import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
-import models.gameModels.effects.Effect;
+import models.gameModels.effects.Hypnotized;
 import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.Moveable;
-import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
 import models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.NormalMovement;
 import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
-import models.gameModels.enums.ArmorType;
-import models.gameModels.enums.LandType;
-import models.gameModels.enums.ZombieState;
-import models.gameModels.enums.ZombieTagType;
+import models.gameModels.enums.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Zombie extends CombatLivings implements Moveable {
 
-    private String type;//final
+    private final ZombieType type; // final
     private Vec2 speed;
-    private ZombieState zombieState;//come
-    private final List<ZombieAbility> abilities= new ArrayList<>();
+    private ZombieState zombieState;
+    private final List<ZombieAbility> abilities = new ArrayList<>();
     private List<ZombieTagType> tags;
     private NormalMovement movementStrategy;
-    private AttackStrategy attackStrategy;//final
+    private AttackStrategy attackStrategy; // final
     private int row;
     private LandType land;
-    private boolean CanSpawnPlantFood;//final
-//    private ArrayList<Armor> armors;
-    private int cost;//final
-    private int eatDps;//final
-    private int hp;
+    private boolean CanSpawnPlantFood; // final
+    private int cost; // final
+    private int eatDps; // final
+    private int hp; // جایگزین hitPoints شد
+    private int wavePointCost; // final
 
-    private int hitPoints;//final
-    private int wavePointCost;//final
-    private Plant target=null;
+    private CombatLivings target = null;
+
     private ZombieState previousState;
     private int hitDurationTicks = 10;
     private int currentHitTick = 0;
 
-    public ArrayList<ArmorType> getArmor() {
-        return armor;
-    }
-
-    public void setArmor(ArrayList<ArmorType> armor) {
-        this.armor = armor;
-    }
-
-    private ArrayList<ArmorType> armor;
-
-    public boolean isUnderWater() {
-        return isUnderWater;
-    }
-
-    public void setUnderWater(boolean underWater) {
-        isUnderWater = underWater;
-    }
+    private ArrayList<ArmorType> armors;
+    private ArrayList<Integer> armorsHp; // لیست موازی برای نگه داشتن جان هر آرمور
 
     private boolean isUnderWater = false;
-
-    public void setHasEatenPlant(boolean hasEatenPlant) {
-        this.hasEatenPlant = hasEatenPlant;
-    }
-
-    public boolean isHasEatenPlant() {
-        return hasEatenPlant;
-    }
-
     private boolean hasEatenPlant = false;
+    private boolean isHypnotized;
 
-    public Vec2 getSpeed() {
-        return speed;
+    // کانستراکتور اصلی برای ساخت زامبی از روی دیتای ZombieType
+    /**
+     * کانستراکتور اصلی: زامبی با موقعیت دقیق پیکسلی (x,y) ساخته می‌شود.
+     * ردیف از y مشتق می‌شود (row = y / 100).
+     * برای ساخت روی تایل از ZombieFactory.createNewZombie استفاده کنید.
+     */
+    public Zombie(ZombieType type, float x, float y) {
+        super(type.getFirstHp()); // مقداردهی HP اولیه
+        this.type = type;         // استفاده از اینام ZombieType
+        this.hp = type.getFirstHp();
+        // ردیف از مختصات y مشتق می‌شود
+        this.row = (int)(y / 100);
+
+        // 🌟 مقادیر پایه از فایل اکسل (داخل اینام ZombieType)
+        this.cost = type.getWaveCost();          // هزینه‌ای که از بودجه موج مصرف می‌شود
+        this.wavePointCost = type.getWaveCost();
+        this.eatDps = type.getEatDps();
+
+        // مقداردهی استراتژی حمله
+        this.attackStrategy = type.createAttackStrategy();
+
+        // مقداردهی تگ‌ها
+        this.tags = new ArrayList<>(type.getTags());
+
+        // مقداردهی قابلیت‌های ویژه (Ability)
+        ZombieAbility ability = type.createAbility(this);
+        if (ability != null) {
+            this.abilities.add(ability);
+        }
+
+        // مقداردهی آرمورهای پیش‌فرض
+        this.armors = new ArrayList<>(type.getDefaultArmors());
+        this.armorsHp = new ArrayList<>();
+        syncArmors(); // همگام‌سازی لیست جان زره‌ها با آرمورهای اضافه شده
+
+        // مقداردهی اولیه وضعیت
+        this.zombieState = ZombieState.MOVING;
+        this.movementStrategy= new NormalMovement();
+
+        // موقعیت دقیق پیکسلی که از بیرون داده شده
+        this.position = new Vec2(x, y);
+        this.speed = new Vec2(-type.getSpeedPerTick(), 0);
+        this.isHypnotized = false;
     }
 
-    public void setSpeed(Vec2 speed) {
-        this.speed = speed;
+    // ==========================================
+    // متدهای مدیریت آرمور
+    // ==========================================
+
+    // این متد جادویی باعث میشه حتی اگر از کلاس‌های دیگه با getArmors().add زره اضافه کردید،
+    // جان زره به طور خودکار به لیست armorsHp اضافه بشه تا ارور نگیرید!
+    private void syncArmors() {
+        if (armors == null) armors = new ArrayList<>();
+        if (armorsHp == null) armorsHp = new ArrayList<>();
+
+        while (armorsHp.size() < armors.size()) {
+            armorsHp.add(armors.get(armorsHp.size()).getHp());
+        }
+        while (armorsHp.size() > armors.size()) {
+            armorsHp.remove(armorsHp.size() - 1);
+        }
     }
 
-    public ZombieState getZombieState() {
-        return zombieState;
+    public ArrayList<ArmorType> getArmors() {
+        syncArmors();
+        return armors;
     }
 
-    public void setZombieState(ZombieState zombieState) {
-        this.zombieState = zombieState;
+    public void setArmors(ArrayList<ArmorType> armors) {
+        this.armors = armors;
+        this.armorsHp = new ArrayList<>();
+        syncArmors();
     }
 
-    public int getRow() {
-        return row;
+    // ==========================================
+    // متدهای مدیریت دریافت دمیج (عادی و مستقیم)
+    // ==========================================
+
+    // دریافت دمیج عادی (اول زره‌ها دمیج می‌خورند)
+    public void takeDamage(int damage) {
+        if (zombieState != null && zombieState == ZombieState.DEAD) return;
+
+        syncArmors();
+        int remainingDamage = damage;
+
+        // دمیج اول به بیرونی‌ترین زره (آخرین عضو لیست) می‌خورد
+        for (int i = armors.size() - 1; i >= 0; i--) {
+            if (remainingDamage <= 0) break;
+
+            int currentArmorHp = armorsHp.get(i);
+            if (currentArmorHp > remainingDamage) {
+                armorsHp.set(i, currentArmorHp - remainingDamage);
+                remainingDamage = 0;
+            } else {
+                remainingDamage -= currentArmorHp;
+                armors.remove(i);
+                armorsHp.remove(i);
+            }
+        }
+
+        // اگر دمیجی از زره‌ها عبور کرد، از جان خود زامبی کم می‌شود
+        if (remainingDamage > 0) {
+            this.hp -= remainingDamage;
+        }
+
+        checkOrHit();
     }
 
-    public void setRow(int row) {
-        this.row = row;
+    // دریافت دمیج مستقیم (بای‌پس کردن زره‌ها، مناسب برای سم و قارچ‌های بنفش)
+    public void takeDamageDirectly(int damage) {
+        if (zombieState != null && zombieState == ZombieState.DEAD) return;
+
+        this.hp -= damage;
+        checkOrHit();
     }
 
-    public LandType getLand() {
-        return land;
+    private void checkOrHit() {
+
+            if (this.zombieState != ZombieState.HIT) {
+                this.previousState = this.zombieState;
+            }
+            this.zombieState = ZombieState.HIT;
+            this.currentHitTick = 0;
     }
 
-    public boolean isCanSpawnPlantFood() {
-        return CanSpawnPlantFood;
+    public String dying() {
+        // 🌟 die() به صورت خودکار زامبی را از تمام لیست‌های CurrentGameData و تایلش حذف می‌کند
+        die();
+        this.zombieState = ZombieState.DEAD;
+
+        // شمارش زامبی‌های کشته‌شده در این مرحله (برای مرحله ویژه نبرد زمان‌دار و آمار)
+        if (models.gameModels.CurrentGameData.getCurrentGameData() != null) {
+            models.gameModels.CurrentGameData.getCurrentGameData().increaseKilledZombies();
+        }
+
+        // برگرداندن خورشیدهای دزدیده‌شده هنگام مرگ
+        for (ZombieAbility ability : abilities) {
+            if (ability instanceof models.gameModels.entities.zombies.zombieAbilities.StealSun stealSunAbility) {
+                stealSunAbility.returnSuns();
+            }
+        }
+
+        System.out.println(type + " died!");
+
+        // 🌟 طبق داک: با کشته شدن زامبی ۱۰٪ شانس درپ آیتم وجود دارد
+        return rollItemDrop();
     }
 
-    @Override
-    public int getHp(){
-        return hp;
-    }
+    /**
+     * طبق داک: هر زامبی که کشته می‌شود با شانس ۱۰٪ یکی از این‌ها را درپ می‌کند:
+     * ۱ الماس یا ۵۰ سکه یا ۱ گلدان (به صورت تصادفی). آیتم مستقیم به دارایی یوزر اضافه می‌شود.
+     * پیام درپ برگردانده می‌شود (رشته خالی یعنی چیزی درپ نشده).
+     */
+    private String rollItemDrop() {
+        java.util.Random random = new java.util.Random();
+        if (random.nextInt(100) >= 10) return ""; // فقط ۱۰٪ مواقع
 
-    public void setHp(int hp) {
-        this.hp = hp;
-    }
+        models.Player player = models.GeneralApp.getCurrentPlayer();
+        if (player == null || player.getUser() == null) return "";
+        models.User user = player.getUser();
 
-    public void setMovementStrategy(NormalMovement movementStrategy) {
-        this.movementStrategy = movementStrategy;
-    }
-
-    public void destroyPushingObj(){}
-
-    public void removeArmor(){}
-
-    public void addArmor(){}
-
-    public int getCost() {
-        return cost;
-    }
-
-    public int getEatDps() {
-        return eatDps;
-    }
-
-    public int getHitPoints() {
-        return hitPoints;
-    }
-
-    public int getWavePointCost() {
-        return wavePointCost;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public List<ZombieAbility> getAbilities() {
-        return abilities;
-    }
-
-    public void setHitPoints(int hitPoints) {
-        this.hitPoints = hitPoints;
-    }
-
-    public void setWavePointCost(int wavePointCost) {
-        this.wavePointCost = wavePointCost;
-    }
-
-    public Plant getTarget() {
-        return target;
-    }
-
-    public void prepareForAttacking(Plant target) {
-        this.target = target;
-        zombieState = ZombieState.ATTACKING;
-    }
-
-    public boolean hasTag(ZombieTagType tag){
-         return tags.contains(tag);
+        switch (random.nextInt(3)) {
+            case 0 -> {
+                user.addCoins(50);
+                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("coin", user.getCoins(), "coin");
+            }
+            case 1 -> {
+                user.addDiamonds(1);
+                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("diamond", user.getDiamonds(), "diamond");
+            }
+            default -> {
+                user.addPots(1);
+                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("pot", user.getPots(), "pot");
+            }
+        }
     }
 
     private void updateHit() {
@@ -174,7 +230,6 @@ public class Zombie extends CombatLivings implements Moveable {
                 if (previousState != null) {
                     zombieState = previousState;
                 } else {
-                    // استفاده از استیت دقیق شما برای بازگشت به حرکت
                     zombieState = ZombieState.MOVING;
                 }
                 currentHitTick = 0;
@@ -182,38 +237,146 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    public void update(){
-        if (zombieState != null && zombieState.toString().equals("DEAD")) {
-            return;
+    // ==========================================
+    // متد اصلی آپدیت
+    // ==========================================
+
+    public String update() {
+        StringBuilder output= new StringBuilder();
+        if (zombieState != null && zombieState == ZombieState.DEAD) {
+            return "";
+        }
+        if (this.hp <= 0) {
+            String dropMessage = dying();
+            output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getRow(), getColumn()));
+            if (dropMessage != null && !dropMessage.isEmpty()) {
+                output.append(dropMessage);
+            }
+            return output.toString();
         }
 
-        // ۲. آپدیت تایمر وضعیت Hit
+        movementStrategy.update(this,CurrentGameData.getCurrentGameData());
         updateHit();
 
-        // ۳. (اختیاری) توقف حرکت و حمله در حین پخش انیمیشن ضربه
         if (zombieState == ZombieState.HIT) {
-            return; // اگر می‌خواهی زامبی موقع ضربه خوردن هم به حرکتش ادامه بده، این خط رو پاک کن
+            return output.toString();
         }
 
-        //update speed( if attacking-> 0)
-        for (ZombieAbility ability: abilities){
-            ability.update();
+        for (int i = abilities.size() - 1; i >= 0; i--) {
+            abilities.get(i).update();
         }
-
 
         updateEffects();
 
-        if (zombieState==ZombieState.ATTACKING)
-            attackStrategy.attack(target);
-
-        if ( target==null){
-            // come
-            zombieState= ZombieState.MOVING;
+        if (target != null && target.getHp() <= 0) {
+            target = null;
+            zombieState = ZombieState.MOVING;
         }
-        // abilities must be done
-        changePosition(speed);
+
+        if (zombieState == ZombieState.ATTACKING && target != null) {
+            attackStrategy.attack(target);
+        }
+
+        if (target == null) {
+            zombieState = ZombieState.MOVING;
+            changePosition(speed);
+        }
+        return output.toString();
     }
 
-    // abilities deleting themselves
+    // ==========================================
+    // گترها و سترها
+    // ==========================================
 
+    public boolean isUnderWater() { return isUnderWater; }
+    public void setUnderWater(boolean underWater) { this.isUnderWater = underWater; }
+
+    public boolean isHasEatenPlant() { return hasEatenPlant; }
+    public void setHasEatenPlant(boolean hasEatenPlant) { this.hasEatenPlant = hasEatenPlant; }
+
+    public Vec2 getSpeed() { return speed; }
+    public void setSpeed(Vec2 speed) { this.speed = speed; }
+
+    public ZombieState getZombieState() { return zombieState; }
+    public void setZombieState(ZombieState zombieState) { this.zombieState = zombieState; }
+
+    public int getRow() { return row; }
+    public void setRow(int row) { this.row = row; }
+
+    public ZombieType getType() { return type; }
+
+    public LandType getLand() { return land; }
+
+    public boolean isCanSpawnPlantFood() { return CanSpawnPlantFood; }
+
+    @Override
+    public int getHp() { return hp; }
+
+    public void setMovementStrategy(NormalMovement movementStrategy) { this.movementStrategy = movementStrategy; }
+
+    public void destroyPushingObj() {}
+    public void removeArmor() {} // این‌ها را در آینده می‌توانید با منطق جدید هماهنگ کنید
+    public void addArmor() {}
+
+    public int getCost() { return cost; }
+    public int getEatDps() { return eatDps; }
+    public int getWavePointCost() { return wavePointCost; }
+    public List<ZombieAbility> getAbilities() { return abilities; }
+
+    public CombatLivings getTarget() { return target; }
+
+    public void prepareForAttacking(CombatLivings target) {
+        this.target = target;
+        zombieState = ZombieState.ATTACKING;
+    }
+
+    public boolean hasTag(ZombieTagType tag) {
+        if (tags == null) return false;
+        return tags.contains(tag);
+    }
+
+    public boolean isHypnotized() { return isHypnotized; }
+    public void setHypnotized(boolean hypnotized) {
+        effects.add(new Hypnotized());
+        this.isHypnotized = hypnotized;
+    }
+
+    // ==========================================
+    // جابجایی بین لاین‌ها (Garlic / Sweet Potato)
+    // ==========================================
+
+    public void moveToRow(int newRow) {
+        if (newRow < 0 || newRow > 4 || newRow == this.row) return;
+        if (zombieState != null && zombieState == ZombieState.DEAD) return;
+
+        Tile oldTile = getTile();
+        if (oldTile != null) {
+            oldTile.removeZombie(this);
+        }
+
+        if (getPosition() != null) {
+            getPosition().y += (newRow - this.row) * 100;
+        }
+        this.row = newRow;
+
+        Tile newTile = getTile();
+        if (newTile != null && !newTile.getZombies().contains(this)) {
+            newTile.addZombie(this);
+        }
+
+        this.target = null;
+        this.zombieState = ZombieState.MOVING;
+    }
+
+    public void shiftLane() {
+        int delta = new java.util.Random().nextBoolean() ? 1 : -1;
+        if (this.row + delta < 0 || this.row + delta > 4) {
+            delta = -delta;
+        }
+        moveToRow(this.row + delta);
+    }
+
+    public Tile getTile(){
+        return CurrentGameData.getCurrentGameData().findTile(getRow(), getColumn());
+    }
 }

@@ -6,6 +6,12 @@ import models.enums.MenuMode;
 public class MainMenuController extends Menu{
     @Override
     public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrentMenu(MenuMode.REGISTER_MENU);
+        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.REGISTER_MENU);
+    }
+
+    @Override
+    public String changeMenu(String menuName) {
+        // error
+        return super.changeMenu(menuName);
     }
 }

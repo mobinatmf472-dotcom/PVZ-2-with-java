@@ -1,7 +1,6 @@
 
 
 package models.gameModels.entities.zombies.zombieAbilities;
-import controllers.CollisionService;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
 import models.gameModels.entities.plants.Plant;
@@ -13,16 +12,20 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.projectile.PlantProjectile;
 import models.gameModels.entities.projectile.Projectile;
 import models.gameModels.entities.zombies.Zombie;
+import services.CollisionService;
 
 import java.util.ArrayList;
 
 public class DefenceSpin implements ZombieAbility {
 
-    private static final float DETECTION_RANGE = 4.0f; // فاصله‌ای که زامبی متوجه خطر می‌شود
+    private static final float DETECTION_RANGE = 400f; // فاصله تشخیص بر حسب پیکسل (چهار خانه)
     private static final int SPIN_DURATION_TICKS = 15;  // چرخش چند تیک طول می‌کشد
     private static final int COOLDOWN_TICKS = 40;       // زمان استراحت بین دو چرخش
 
     private final Zombie self;
+
+
+
     private boolean isSpinning = false;
     private int spinStartTick = -1;
     private int lastSpinTick = -9999;
@@ -80,7 +83,7 @@ public class DefenceSpin implements ZombieAbility {
     private void deflectProjectiles() {
         for (Projectile projectile : comingProjectiles) {
             // اگر تیری که به سمت زامبی می‌آمد با بدنه زامبی برخورد فیزیکی داشت
-            if (CollisionService.checkZombieWithProjectile(projectile, self)) {
+            if (CollisionService.checkZombieCollisionWithProjectile(projectile, self)) {
 
                 // قرینه کردن سرعت افقی تیر پرتاب شده برای بازگشت به سمت گیاهان
                 if (projectile.getSpeed().x > 0) {
@@ -128,6 +131,9 @@ public class DefenceSpin implements ZombieAbility {
         if (currentTick - spinStartTick >= SPIN_DURATION_TICKS) {
             stopSpin(currentTick);
         }
+    }
+    public boolean isSpinning() {
+        return isSpinning;
     }
 }
 /*

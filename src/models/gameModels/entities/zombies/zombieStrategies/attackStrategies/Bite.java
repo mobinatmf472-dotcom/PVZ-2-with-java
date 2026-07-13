@@ -1,5 +1,6 @@
 package models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
 
+import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 
@@ -8,13 +9,13 @@ public class Bite implements AttackStrategy {
     private int damagePerBite;
     private int tickCounter = 0;
 
-    public Bite( int coolDown, int damagePerBite) {
+    public Bite(int coolDown, int damagePerBite) {
         this.coolDown = coolDown;
         this.damagePerBite = damagePerBite;
     }
 
     @Override
-    public void attack(Plant target) {
+    public void attack(CombatLivings target) {
 
         if (target == null || target.getHp() <= 0) {
             tickCounter = 0;
@@ -24,8 +25,16 @@ public class Bite implements AttackStrategy {
         tickCounter++;
 
         if (tickCounter >= coolDown) {
-            target.decreaseHP(damagePerBite);
-            nullPlant(target);
+
+            // اگر هدف زامبی باشد (مثل زمانی که زامبی هیپنوتیزم شده است)
+            if (target instanceof Zombie) {
+                ((Zombie) target).takeDamage(damagePerBite);
+            }
+            // اگر هدف گیاه باشد
+            else if (target instanceof Plant) {
+                ((Plant) target).decreaseHP(damagePerBite);
+            }
+
             tickCounter = 0;
         }
     }

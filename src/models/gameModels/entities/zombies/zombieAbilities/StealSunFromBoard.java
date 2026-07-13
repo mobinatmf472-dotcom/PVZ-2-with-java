@@ -3,6 +3,8 @@ package models.gameModels.entities.zombies.zombieAbilities;
 import models.GeneralApp;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Sun;
+import models.gameModels.entities.zombies.Zombie;
+
 import java.util.ArrayList;
 
 public class StealSunFromBoard extends StealSun {
@@ -12,6 +14,9 @@ public class StealSunFromBoard extends StealSun {
 
     private static final int TICKS_REQUIRED_TO_STEAL = 30;
 
+    public StealSunFromBoard(Zombie stealer) {
+        super(stealer);
+    }
 
     private Sun findAvailableSun() {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
@@ -48,9 +53,11 @@ public class StealSunFromBoard extends StealSun {
 
         stealingProgressTicks++;
         if (stealingProgressTicks >= TICKS_REQUIRED_TO_STEAL) {
-            gameData.getSunsOnFloor().remove(targetSun);
+            int sunValue = targetSun.getValue();
 
-            int sunValue = 25;
+            // 🌟 حذف خورشید از بازی فقط از طریق سیستم مرکزی چرخه حیات
+            gameData.unregisterEntity(targetSun);
+
             increaseSunCount(sunValue);
 
             targetSun = null;
@@ -59,8 +66,12 @@ public class StealSunFromBoard extends StealSun {
     }
 
     @Override
-    public  void returnSuns(){
-        GeneralApp.getCurrentGameData().increaseSun(sunCount);
+    public void returnSuns() {
+        CurrentGameData gameData = GeneralApp.getCurrentGameData();
+        if (gameData != null) {
+            gameData.increaseSun(sunCount);
+            sunCount = 0;
+        }
     }
 
     @Override

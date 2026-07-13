@@ -3,10 +3,16 @@ package models.gameModels.entities.zombies.zombieAbilities;
 import models.GeneralApp;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.zombies.Zombie;
 
 import java.util.ArrayList;
 
 public class StealSunFromPlayer extends StealSun {
+
+    /** کانستراکتور: زامبیِ دزد موقع ساخت پاس داده می‌شود */
+    public StealSunFromPlayer(Zombie stealer) {
+        super(stealer);
+    }
 
     // مدت زمان کل ability
     private static final int STEAL_DURATION_TICKS = 50;
@@ -26,12 +32,12 @@ public class StealSunFromPlayer extends StealSun {
             return null;
         }
 
-        double zombieX = stealer.getPosition().getX();
+        double zombieX = stealer.getPosition().x;
         int zombieRow = stealer.getRow();
 
         for (Plant plant : gameData.getPlants()) {
             if (plant.getRow() == zombieRow &&
-                plant.getPosition().getX() <= zombieX &&
+                plant.getPosition().x <= zombieX &&
                 (stealer.getColumn() - plant.getColumn()) <= 4.0) {
                 return plant;
             }
@@ -58,21 +64,21 @@ public class StealSunFromPlayer extends StealSun {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData == null || gameData.getPlants() == null || stealer == null) return;
 
-        double zombieX = stealer.getPosition().getX();
+        double zombieX = stealer.getPosition().x;
         int zombieRow = stealer.getRow();
 
         ArrayList<Plant> plantsToDestroy = new ArrayList<>();
 
         for (Plant plant : gameData.getPlants()) {
             if (plant.getRow() == zombieRow &&
-                plant.getPosition().getX() <= zombieX &&
+                plant.getPosition().x <= zombieX &&
                 (stealer.getColumn() - plant.getColumn()) <= 4.0) {
                 plantsToDestroy.add(plant);
             }
         }
 
         for (Plant plant : plantsToDestroy) {
-            gameData.getPlants().remove(plant);
+            plant.dying(); // 🌟 حذف از همه لیست‌ها و تایل به صورت خودکار انجام می‌شود
         }
     }
 
@@ -124,6 +130,11 @@ import java.util.ArrayList;
 
 public class StealSunFromPlayer extends StealSun {
 
+
+    public StealSunFromPlayer(models.gameModels.entities.zombies.Zombie stealer) {
+        super(stealer);
+    }
+
     private int tickCounter = 0;
     private boolean isStealing = false;
 
@@ -133,11 +144,11 @@ public class StealSunFromPlayer extends StealSun {
             return null;
         }
 
-        double zombieX = stealer.getPosition().getX();
+        double zombieX = stealer.getPosition().x;
         int zombieRow =stealer.getRow();
 
         for (Plant plant : gameData.getPlants()) {
-            if (plant.getRow() == zombieRow && plant.getPosition().getX() <= zombieX
+            if (plant.getRow() == zombieRow && plant.getPosition().x <= zombieX
                     && (stealer.getColumn()- plant.getColumn() <= 4.0) ){
                 return plant;
             }
@@ -165,13 +176,13 @@ public class StealSunFromPlayer extends StealSun {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData == null || gameData.getPlants() == null || stealer == null) return;
 
-        double zombieX = stealer.getPosition().getX();
+        double zombieX = stealer.getPosition().x;
         int zombieRow = stealer.getRow();
 
         ArrayList<Plant> plantsToDestroy = new ArrayList<>();
 
         for (Plant plant : gameData.getPlants()) {
-            if (plant.getRow() == zombieRow && plant.getPosition().getX() <= zombieX
+            if (plant.getRow() == zombieRow && plant.getPosition().x <= zombieX
                     && (stealer.getColumn() - plant.getColumn()) <= 4.0) {
                 plantsToDestroy.add(plant);
             }
@@ -179,7 +190,7 @@ public class StealSunFromPlayer extends StealSun {
         //add in gameEngine;
 
         for (Plant plant : plantsToDestroy) {
-            gameData.getPlants().remove(plant);
+            plant.dying(); // 🌟 حذف از همه لیست‌ها و تایل به صورت خودکار انجام می‌شود
         }
     }
 
@@ -214,7 +225,4 @@ public class StealSunFromPlayer extends StealSun {
                 tickCounter = 0;
             }
         }
-    }
-}
-
- */
+    }*/

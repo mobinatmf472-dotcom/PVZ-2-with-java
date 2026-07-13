@@ -33,16 +33,15 @@ public class RamApp {
 
     private Game currentGame;
     private ArrayList<Quest> quests;
+    private MenuMode currMenu= MenuMode.MAIN_MENU;
 
-    public void setCurrentMenu(MenuMode currentMenu) {
-        this.currentMenu = currentMenu;
+    public MenuMode getCurrMenu() {
+        return currMenu;
     }
 
-    public MenuMode getCurrentMenu() {
-        return currentMenu;
+    public void setCurrMenu(MenuMode currMenu) {
+        this.currMenu = currMenu;
     }
-
-    private MenuMode currentMenu;
 
     //hold ramMemory
 }

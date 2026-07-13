@@ -6,7 +6,7 @@ import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.plants.Plant;
 
-public class Octopus implements Effect{
+public class Octopus extends Effect{
     private final int gotOctopused;
 
     public Octopus(int gotOctopused) {

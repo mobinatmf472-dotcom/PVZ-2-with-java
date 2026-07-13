@@ -33,15 +33,15 @@ public class FishPlant implements ZombieAbility {
         ArrayList<Plant> validPlants = new ArrayList<>();
 
         for (Plant plant : gameData.getPlants()) {
-            if (plant.getRow() == zombieRow && plant.getPosition().getX() < zombieX) {
-                int plantX = (int) plant.getPosition().getX();
+            if (plant.getRow() == zombieRow && plant.getColumn() < zombieX) {
+                int plantX = plant.getColumn();
 
                 if (plantX == zombieX - 1) {
                     validPlants.add(plant);
                 }
                 else {
-                    Tile rightTile = gameData.findTile(plantX + 1, zombieRow);
-                    if (rightTile != null && !rightTile.isFull() && rightTile.getPlant() == null) {
+                    Tile rightTile = gameData.findTile(zombieRow, plantX + 1); // (row, col)
+                    if (rightTile != null && !rightTile.isFull() && rightTile.getPlants().isEmpty()) {
                         validPlants.add(plant);
                     }
                 }
@@ -71,19 +71,17 @@ public class FishPlant implements ZombieAbility {
         int row = target.getRow();
 
         if (plantX == zombieX - 1) {
-            target.die();
+            target.dying(); // 🌟 حذف از همه لیست‌ها و تایل به صورت خودکار انجام می‌شود
         }
         else {
-            Tile currentTile = gameData.findTile(plantX, row);
-            Tile rightTile = gameData.findTile(plantX + 1, row);
+            Tile currentTile = gameData.findTile(row, plantX);
+            Tile rightTile = gameData.findTile(row, plantX + 1);
 
-            if (currentTile != null && rightTile != null) {
-                currentTile.setPlant(null);
-                currentTile.setFull(false);
-
-                target.getPosition().setX(plantX + 1);
-                rightTile.setPlant(target);
-                rightTile.setFull(true);
+            if (currentTile != null && rightTile != null && rightTile.getPlants().isEmpty()) {
+                // جابه‌جایی گیاه یک خانه به سمت زامبی؛ مختصات گیاه در setTile خودکار آپدیت می‌شود
+                currentTile.removePlant(target);
+                target.setTile(rightTile);
+                rightTile.addPlant(target);
             }
         }
     }
@@ -150,15 +148,15 @@ public class FishPlant implements ZombieAbility {
         ArrayList<Plant> validPlants = new ArrayList<>();
 
         for (Plant plant : gameData.getPlants()) {
-            if (plant.getRow() == zombieRow && plant.getPosition().getX() < zombieX) {
-                int plantX = (int) plant.getPosition().getX();
+            if (plant.getRow() == zombieRow && plant.getColumn() < zombieX) {
+                int plantX = plant.getColumn();
 
                 if (plantX == zombieX - 1) {
                     validPlants.add(plant);
                 }
                 else {
-                    Tile rightTile = gameData.findTile(plantX + 1, zombieRow);
-                    if (rightTile != null && !rightTile.isFull() && rightTile.getPlant() == null) {
+                    Tile rightTile = gameData.findTile(zombieRow, plantX + 1); // (row, col)
+                    if (rightTile != null && !rightTile.isFull() && rightTile.getPlants().isEmpty()) {
                         validPlants.add(plant);
                     }
                 }
@@ -182,7 +180,7 @@ public class FishPlant implements ZombieAbility {
         int row = target.getRow();
 
         if (plantX == zombieX - 1) {
-            target.die();
+            target.dying(); // 🌟 حذف از همه لیست‌ها و تایل به صورت خودکار انجام می‌شود
         }
         else {
             CurrentGameData gameData = GeneralApp.getCurrentGameData();

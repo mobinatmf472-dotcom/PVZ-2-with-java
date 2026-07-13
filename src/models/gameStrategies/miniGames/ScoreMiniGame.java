@@ -9,8 +9,8 @@ public class ScoreMiniGame implements GameStrategy {
     }
 
     @Override
-    public void spawnZombies() {
-
+    public String spawnZombies() {
+        return null;
     }
 
     @Override
@@ -19,8 +19,8 @@ public class ScoreMiniGame implements GameStrategy {
     }
 
     @Override
-    public void sunMaking() {
-
+    public String sunMaking() {
+        return null;
     }
 
     @Override

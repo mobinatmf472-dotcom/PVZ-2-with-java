@@ -1,0 +1,56 @@
+package models.gameModels.entities.plants.foodEffects;
+
+import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.tiles.Tile;
+import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.enums.ZombieState;
+import services.TiledService;
+import java.util.List;
+
+public class AreaDamageFoodEffect implements PlantFoodEffect {
+    private int damage;
+    private int radius;
+    private int animationTicks;
+    private int currentTick = 0;
+    private boolean finished = false;
+
+    public AreaDamageFoodEffect(int damage, int radius, int animationTicks) {
+        this.damage = damage;
+        this.radius = radius;
+        this.animationTicks = animationTicks;
+    }
+
+    @Override
+    public String update(Plant plant) {
+        if (finished) return "";
+        currentTick++;
+        if (currentTick >= animationTicks) {
+            executeEffect(plant);
+            finished = true;
+        }
+        return  null;
+    }
+
+    @Override
+    public void executeEffect(Plant plant) {
+        Tile centerTile = plant.getTile();
+        List<Tile> areaTiles = TiledService.getInstance().getTilesInRadius(centerTile, radius);
+        for (Tile tile : areaTiles) {
+            // دمیج به «همه» زامبی‌های خانه نه فقط اولین زامبی
+            for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
+                if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
+                    zombie.takeDamage(damage);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void reset() {
+        this.currentTick = 0;
+        this.finished = false;
+    }
+
+    @Override
+    public boolean isFinished() { return finished; }
+}

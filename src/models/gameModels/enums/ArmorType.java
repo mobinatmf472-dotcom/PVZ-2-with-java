@@ -1,10 +1,26 @@
 package models.gameModels.enums;
 
 public enum ArmorType {
-    CONE,
-    HELMET,
-    BUCKET,
-    CHAIN_MAIL,
-    NEWSPAPER,
-    BLOCK;
+    CONE(370, false),               // مخروط (غیر فلزی)
+    BUCKET(1100, true),             // سطل (فلزی)
+    BLOCK(2200, false),             // آجر / بلوک (غیر فلزی)
+    CHAIN_MAIL(1600, true),         // زره شانه‌ای / زره شوالیه (فلزی)
+    HELMET(1600, true),             // تاج یا کلاهخود شوالیه (فلزی)
+    NEWSPAPER(800, false);          // روزنامه (غیر فلزی)
+
+    private final int hp;
+    private final boolean isMetallic;
+
+    ArmorType(int hp, boolean isMetallic) {
+        this.hp = hp;
+        this.isMetallic = isMetallic;
+    }
+
+    public int getHp() {
+        return hp;
+    }
+
+    public boolean isMetallic() {
+        return isMetallic;
+    }
 }
