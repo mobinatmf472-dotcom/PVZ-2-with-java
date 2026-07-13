@@ -55,4 +55,15 @@ public class Game {
 
         // collision handling due to services
     }
+
+    /** آیا بازی باخته شده؟ (زامبی بعد از مصرف ماشین چمن‌زنی به انتهای ردیف برسد) */
+    private boolean gameOver = false;
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public void setGameOver(boolean gameOver) {
+        this.gameOver = gameOver;
+    }
 }

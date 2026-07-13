@@ -8,7 +8,7 @@ import models.enums.MenuMode;
 public class GameChaptersMenuController extends Menu{
     @Override
     public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrentMenu(MenuMode.MAIN_MENU);
+        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
     }
 
     @Override
@@ -19,7 +19,7 @@ public class GameChaptersMenuController extends Menu{
         else if (menuName.equals("gem-wallet")) {
             return "gem amount " + GeneralApp.getCurrentPlayer().getGem();
         }
-        super.changeMenu(menuName);
+        return super.changeMenu(menuName);
     }
 
     public void GameMenuCheat (String type, int amount) {
