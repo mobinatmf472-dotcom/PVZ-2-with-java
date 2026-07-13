@@ -1,5 +1,6 @@
 package models.gameModels.entities;
 
+import ObjectDTO.SunDTO;
 import models.enums.messages.GameMechanismMessages;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
@@ -162,5 +163,45 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     public int getSunCount() {
         return sunCount;
+    }
+
+    /**
+     * تبدیل وضعیت فعلی خورشید به یک DTO سبک جهت ذخیره در JSON.
+     */
+    public SunDTO toDTO() {
+        SunDTO dto = new SunDTO();
+
+        dto.row = (this.tile != null) ? this.tile.getRow() : -1;
+        dto.col = (this.tile != null) ? this.tile.getCol() : -1;
+
+        if (this.position != null) {
+            dto.x = this.position.x;
+            dto.y = this.position.y;
+        }
+
+        dto.speed = this.speed;
+        dto.isOnGround = this.isOnGround;
+        dto.sunType = this.sunType;
+        dto.value = this.value;
+        dto.remainingLifeTime = this.remainingLifeTime;
+
+        return dto;
+    }
+
+    /**
+     * بازگردانی ویژگی‌های فیزیکی خورشید از روی اطلاعات DTO.
+     */
+    public void restoreFromDTO(SunDTO dto) {
+        this.speed = dto.speed;
+        this.isOnGround = dto.isOnGround;
+        this.sunType = dto.sunType;
+        this.value = dto.value;
+        this.remainingLifeTime = dto.remainingLifeTime;
+
+        // بازنویسی دقیق مختصات پیکسلی زمان سیو
+        if (this.position != null) {
+            this.position.x = dto.x;
+            this.position.y = dto.y;
+        }
     }
 }

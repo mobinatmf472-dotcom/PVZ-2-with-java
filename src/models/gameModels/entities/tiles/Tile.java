@@ -1,5 +1,6 @@
 package models.gameModels.entities.tiles;
 
+import ObjectDTO.TileDTO;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.Grave;
@@ -263,5 +264,51 @@ public class Tile extends Entity {
     public  int getColumn(){
         return this.col;
     }
+
+    // ================== متدهای سیستم ذخیره‌سازی و بازیابی (Save/Load) ==================
+
+    /**
+     * وضعیت تایل، نوع زمین و قبر آن را به یک DTO سبک تبدیل می‌کند.
+     */
+    public TileDTO toDTO() {
+        TileDTO dto = new TileDTO();
+
+        dto.row = this.row;
+        dto.col = this.col;
+        dto.type = this.type;
+        dto.slipDirection = this.slipDirection;
+        dto.leafy = this.leafy;
+
+        // اگر تایل قبر دارد، دیتای حیاتی قبر را هم ذخیره می‌کنیم
+        if (this.grave != null) {
+            dto.hasGrave = true;
+            dto.graveHp = this.grave.getHp();
+        } else {
+            dto.hasGrave = false;
+        }
+
+        return dto;
+    }
+
+    /**
+     * ویژگی‌های خوانده شده از فایل سیو را روی این تایل خام اعمال می‌کند.
+     */
+    public void restoreFromDTO(TileDTO dto) {
+        this.type = dto.type;
+        this.slipDirection = dto.slipDirection;
+        this.leafy = dto.leafy;
+
+        // بازسازی قبر در صورت وجود در فایل سیو
+        if (dto.hasGrave) {
+            // توجه: سازنده Grave را بسته به ساختار کلاس خودت تنظیم کن
+            // معمولا قبر به صورت new Grave(hp) ساخته می‌شود
+            this.grave = new models.gameModels.entities.Grave();
+            this.grave.setHp(dto.graveHp);
+        } else {
+            this.grave = null;
+        }
+    }
+
+
 
 }

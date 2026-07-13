@@ -1,5 +1,6 @@
 package models.gameModels.entities.plants;
 
+import ObjectDTO.PlantDTO;
 import models.enums.messages.GameMechanismMessages;
 import models.gameModels.effects.Effect;
 import models.gameModels.effects.PlantFrozen;
@@ -36,6 +37,8 @@ public class Plant extends CombatLivings implements GridObject {
     private int ageTicks = 0;
     // شانس اضافه دراپ Plant Food (ارتقای Mega Gatling Pea)
     private int plantFoodChanceBonus = 0;
+    private int savedRow = -1;
+    private int savedCol = -1;
 
     // متغیرهای مدیریت وضعیت دریافت ضربه (Hit)
     private PlantState previousState;
@@ -355,5 +358,61 @@ public class Plant extends CombatLivings implements GridObject {
     // هنگام کشتن زامبی، شانس دراپ Plant Food باید با این مقدار جمع شود
     public int getPlantFoodChanceBonus() {
         return plantFoodChanceBonus;
+    }
+
+    /**
+     * تبدیل وضعیت فعلی گیاه به یک شیء سبک DTO برای ذخیره در فایل JSON.
+     * @return ساختار داده‌ای تفکیک شده گیاه
+     */
+    public PlantDTO toDTO() {
+        PlantDTO dto = new PlantDTO();
+
+        dto.plantType = this.plantType;
+        // ذخیره موقعیت سطر و ستون از روی تایلی که گیاه روی آن قرار دارد
+        dto.row = (this.tile != null) ? this.tile.getRow() : -1;
+        dto.col = (this.tile != null) ? this.tile.getCol() : -1;
+
+        // ذخیره متغیرهای وضعیت عددی و انام‌ها
+        dto.hp = this.getHp(); // گرفتن اچ پی فعلی (نه لزوماً maxHp اولیه)
+        dto.level = this.level;
+        dto.state = this.state;
+        dto.sunCost = this.sunCost;
+
+        // ذخیره متغیرهای زمانی و مودیفایرها
+        dto.ageTicks = this.ageTicks;
+        dto.lifespanTicks = this.lifespanTicks;
+        dto.rechargeModifier = this.rechargeModifier;
+        dto.plantFoodChanceBonus = this.plantFoodChanceBonus;
+
+        return dto;
+    }
+
+    /**
+     * بازگردانی ویژگی‌های گیاه لود شده از روی اطلاعات DTO.
+     * @param dto اطلاعات لود شده از JSON
+     */
+    public void restoreFromDTO(PlantDTO dto) {
+        this.savedRow = dto.row;
+        this.savedCol = dto.col;
+        this.state = dto.state;
+        this.sunCost = dto.sunCost;
+        this.ageTicks = dto.ageTicks;
+        this.lifespanTicks = dto.lifespanTicks;
+        this.rechargeModifier = dto.rechargeModifier;
+        this.plantFoodChanceBonus = dto.plantFoodChanceBonus;
+
+        /* ابتدا لول گیاه را اعمال می‌کنیم تا اگر اکشن‌ها نیاز به آپدیت بر اساس لول دارند انجام شود.
+         این کار باعث می‌شود متد setLevel داخلی شما اجرا شده و مودیفایرهای اکشن ست شوند.
+        */
+        if (dto.level > 1) {
+            this.setLevel(dto.level);
+        }
+
+        /*
+         در نهایت مقدار دقیق hp زمان سیو را ست می‌کنیم.
+         چون متد setLevel ممکن است مقدار hp را افزایش تجمعی داده باشد،
+         با این خط مطمئن می‌شویم گیاه دقیقاً با همان میزان جانی که موقع سیو داشته لود می‌شود.
+        */
+        this.setHp(dto.hp);
     }
 }

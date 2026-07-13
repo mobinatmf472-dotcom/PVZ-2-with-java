@@ -1,5 +1,6 @@
 package models.gameModels.entities.projectile;
 
+import ObjectDTO.ProjectileDTO;
 import models.gameModels.Vec2;
 import models.gameModels.entities.zombies.Zombie;
 
@@ -52,5 +53,46 @@ public class ZombieProjectile extends Projectile {
             speedZ = 0f;
         }
         return output;
+    }
+
+    // ================== متدهای سیستم ذخیره‌سازی و بازیابی (Save/Load) ==================
+
+    public ProjectileDTO toDTO() {
+        ProjectileDTO dto = new ProjectileDTO();
+        dto.isPlantProjectile = false;
+
+        // مقادیر کلاس پدر
+        dto.row = this.row;
+        dto.x = this.position.x;
+        dto.y = this.position.y;
+        dto.z = this.z;
+        dto.speedZ = this.speedZ;
+        dto.speedX = this.speed.x;
+        dto.speedY = this.speed.y;
+        dto.damage = this.damage;
+        dto.lobbed = this.lobbed;
+        dto.startX = this.startX;
+        dto.maxTravelTiles = this.maxTravelTiles;
+
+        // مقادیر مخصوص زامبی
+        dto.targetX = this.targetX;
+
+        return dto;
+    }
+
+    public void restoreFromDTO(ProjectileDTO dto) {
+        this.row = dto.row;
+        this.position.x = dto.x;
+        this.position.y = dto.y;
+        this.z = dto.z;
+        this.speedZ = dto.speedZ;
+        this.speed.x = dto.speedX;
+        this.speed.y = dto.speedY;
+        this.damage = dto.damage;
+        this.lobbed = dto.lobbed;
+        this.startX = dto.startX;
+        this.maxTravelTiles = dto.maxTravelTiles;
+
+        this.targetX = dto.targetX;
     }
 }

@@ -1,5 +1,6 @@
 package models.gameModels.entities.zombies;
 
+import ObjectDTO.ZombieDTO;
 import models.enums.messages.GameMechanismMessages;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
@@ -378,5 +379,62 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public Tile getTile(){
         return CurrentGameData.getCurrentGameData().findTile(getRow(), getColumn());
+    }
+
+
+    /**
+     * تبدیل وضعیت فعلی زامبی به یک شیء سبک DTO جهت ذخیره در فایل JSON.
+     * @return داده‌های تفکیک‌شده زامبی
+     */
+    public ZombieDTO toDTO() {
+        ZombieDTO dto = new ZombieDTO();
+
+        dto.zombieType = this.type;
+        dto.hp = this.hp;
+        dto.zombieState = this.zombieState;
+        dto.row = this.row;
+
+        // ذخیره موقعیت دقیق پیکسلی زامبی
+        if (this.position != null) {
+            dto.x = this.position.x;
+            dto.y = this.position.y;
+        }
+
+        dto.isUnderWater = this.isUnderWater;
+        dto.hasEatenPlant = this.hasEatenPlant;
+        dto.isHypnotized = this.isHypnotized;
+
+        // شبیه‌سازی و کپی عمیق زره‌ها و جان آن‌ها
+        dto.armors = (this.armors != null) ? new ArrayList<>(this.armors) : new ArrayList<>();
+        dto.armorsHp = (this.armorsHp != null) ? new ArrayList<>(this.armorsHp) : new ArrayList<>();
+
+        return dto;
+    }
+
+    /**
+     * اعمال اطلاعات فایل سیو و بازگردانی وضعیت زامبی روی آبجکت خام.
+     * @param dto اطلاعات لود شده زامبی از فایل JSON
+     */
+    public void restoreFromDTO(ZombieDTO dto) {
+        this.hp = dto.hp;
+        this.zombieState = dto.zombieState;
+        this.isUnderWater = dto.isUnderWater;
+        this.hasEatenPlant = dto.hasEatenPlant;
+        this.row = dto.row;
+
+        // استفاده از متد داخلی خودت برای فعال‌سازی ویژگی هیپنوتیزم
+        if (dto.isHypnotized) {
+            this.setHypnotized(true);
+        }
+
+        // بازنویسی مستقیم موقعیت پیکسلی روی شیء پوزیشن اصلی زامبی
+        if (this.position != null) {
+            this.position.x = dto.x;
+            this.position.y = dto.y;
+        }
+
+        // بازیابی وضعیت دقیق زره‌ها و جان باقی‌مانده آن‌ها در لحظه سیو
+        this.armors = (dto.armors != null) ? new ArrayList<>(dto.armors) : new ArrayList<>();
+        this.armorsHp = (dto.armorsHp != null) ? new ArrayList<>(dto.armorsHp) : new ArrayList<>();
     }
 }

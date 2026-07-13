@@ -1,5 +1,6 @@
 package models.gameModels.entities.projectile;
 
+import ObjectDTO.ProjectileDTO;
 import models.gameModels.Vec2;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.PlantProjectileType;
@@ -92,5 +93,52 @@ public class PlantProjectile extends Projectile {
 
     public void markHit(Object target) {
         hitTargets.add(target);
+    }
+
+    // ================== متدهای سیستم ذخیره‌سازی و بازیابی (Save/Load) ==================
+
+    public ProjectileDTO toDTO() {
+        ProjectileDTO dto = new ProjectileDTO();
+        dto.isPlantProjectile = true;
+
+        // مقادیر کلاس پدر
+        dto.row = this.row;
+        dto.x = this.position.x;
+        dto.y = this.position.y;
+        dto.z = this.z;
+        dto.speedZ = this.speedZ;
+        dto.speedX = this.speed.x;
+        dto.speedY = this.speed.y;
+        dto.damage = this.damage;
+        dto.lobbed = this.lobbed;
+        dto.startX = this.startX;
+        dto.maxTravelTiles = this.maxTravelTiles;
+
+        // مقادیر مخصوص گیاه
+        dto.plantProjectileType = this.type;
+        dto.pierceRemaining = this.pierceRemaining;
+        dto.splashDamage = this.splashDamage;
+        dto.effectDurationTicks = this.effectDurationTicks;
+
+        return dto;
+    }
+
+    public void restoreFromDTO(ProjectileDTO dto) {
+        this.row = dto.row;
+        this.position.x = dto.x;
+        this.position.y = dto.y;
+        this.z = dto.z;
+        this.speedZ = dto.speedZ;
+        this.speed.x = dto.speedX;
+        this.speed.y = dto.speedY;
+        this.damage = dto.damage;
+        this.lobbed = dto.lobbed;
+        this.startX = dto.startX;
+        this.maxTravelTiles = dto.maxTravelTiles;
+
+        this.type = dto.plantProjectileType;
+        this.pierceRemaining = dto.pierceRemaining;
+        this.splashDamage = dto.splashDamage;
+        this.effectDurationTicks = dto.effectDurationTicks;
     }
 }
