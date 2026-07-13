@@ -13,7 +13,8 @@ import java.util.List;
 
 public class RamApp {
 
-    private int hardness;
+    /** درجه سختی بازی (۱ تا ۵) — پیش‌فرض طبق داک ۳؛ فقط از منوی تنظیمات تغییر می‌کند */
+    private int hardness = 3;
     private int sunAmount;
     private List<Zombie> allowedZombies;
     private List<Plant> allowedPlants;
@@ -41,6 +42,15 @@ public class RamApp {
 
     public void setCurrMenu(MenuMode currMenu) {
         this.currMenu = currMenu;
+    }
+
+    /** سختی فعلی (۱ تا ۵) — کوئست «برد پشت برد» و ضریب‌های بازی از همین مقدار می‌خوانند */
+    public int getHardness() {
+        return hardness;
+    }
+
+    public void setHardness(int hardness) {
+        if (hardness >= 1 && hardness <= 5) this.hardness = hardness;
     }
 
     //hold ramMemory

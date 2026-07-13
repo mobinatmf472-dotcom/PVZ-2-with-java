@@ -8,6 +8,7 @@ public class SettingMenuView implements MenuView {
     @Override
     public void show() {
         System.out.println("--- Settings Menu ---");
+        System.out.println("Current difficulty: " + controller.getCurrentDifficulty() + " (1 = easiest, 5 = hardest)");
         System.out.println("Available commands:");
         System.out.println("- change difficulty [1-5]");
         System.out.println("- exit");

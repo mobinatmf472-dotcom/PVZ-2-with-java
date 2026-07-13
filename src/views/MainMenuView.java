@@ -15,6 +15,8 @@ public class MainMenuView implements MenuView {
         System.out.println("- GAME_CHAPTERS_MENU");
         System.out.println("- SETTINGS_MENU");
         System.out.println("- NEWS_MENU");
+        System.out.println("- TRAVEL_LOG_MENU");
+        System.out.println("- LEADER_BOARD_MENU");
         System.out.println("Command format: enter menu [MENU_NAME]");
     }
 

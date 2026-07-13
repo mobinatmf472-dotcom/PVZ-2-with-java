@@ -35,6 +35,8 @@ public class GameEngine {
             // 1. بررسی شرط برد
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
+                // ارزیابی کوئست‌های شرطی برد (تقارن، ستون خالی، استاد دفاع و...) + اعمال پاداش‌ها
+                result.append(services.QuestService.onLevelWon(game));
                 return result.toString();
             }
 
@@ -44,6 +46,7 @@ public class GameEngine {
                 if (loseReason != null) {
                     result.append(loseReason).append("\n");
                     result.append("you lose\n");
+                    services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
                     return result.toString();
                 }
             }
@@ -81,6 +84,7 @@ public class GameEngine {
             result.append(collisionService.updateLawnMowers());
             if (game.isGameOver()) {
                 result.append("you lose\n");
+                services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
                 return result.toString();
             }
 

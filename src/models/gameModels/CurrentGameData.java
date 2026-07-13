@@ -46,6 +46,11 @@ public class CurrentGameData {
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
     private final Map<String, Integer> lastPlantingTicks = new HashMap<>();
 
+    // ردیابی کاشت‌های این مرحله برای کوئست‌ها (نوع گیاهان کاشته‌شده و سطر/ستون‌های استفاده‌شده)
+    private final List<PlantType> plantedPlantTypes = new ArrayList<>();
+    private final Set<Integer> plantedRows = new HashSet<>();
+    private final Set<Integer> plantedCols = new HashSet<>();
+
     public CurrentGameData(Game game) {
         this.currGame = game;
         for (PlantType type : PlantType.values()) {
@@ -356,4 +361,21 @@ public class CurrentGameData {
     public void increaseZombiesKilledWithLawnMover() {
         ZombiesKilledWithLawnMover++;
     }
+
+    // ================== متدهای آماری کوئست‌ها ==================
+
+    /** ثبت هر کاشت گیاه (برای کوئست‌های تقارن، ستون/سطر خالی، خانواده‌ها و...) */
+    public void recordPlanting(PlantType type, int row, int col) {
+        if (type != null) plantedPlantTypes.add(type);
+        plantedRows.add(row);
+        plantedCols.add(col);
+    }
+
+    public List<PlantType> getPlantedPlantTypes() { return plantedPlantTypes; }
+    public Set<Integer> getPlantedRows() { return plantedRows; }
+    public Set<Integer> getPlantedCols() { return plantedCols; }
+
+    /** کشتن زامبی در ستون اول ردیفی که چمن‌زن ندارد (کوئست «تقریبا پیروز») */
+    public int getZombiesKilledInFirstColumn() { return ZombiesKilledInFirstColumn; }
+    public void increaseZombiesKilledInFirstColumn() { ZombiesKilledInFirstColumn++; }
 }

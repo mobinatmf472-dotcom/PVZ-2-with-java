@@ -102,11 +102,14 @@ public class Sun extends Entity implements Moveable, GridObject {
         if (collected) return "";
         collected = true;
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        String questMessages = "";
         if (gameData != null) {
             gameData.increaseSun(getValue());
+            // پیشرفت کوئست «آفتاب گیر روزانه»
+            questMessages = services.QuestService.onSunCollected(getValue());
         }
         removeFromGame(); // حذف از sunsOnFloor و currentLivingThings و تایل
-        return "";
+        return questMessages;
     }
 
     /** پایان عمر خورشید بدون جمع شدن */

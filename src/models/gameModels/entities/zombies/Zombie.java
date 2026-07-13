@@ -191,7 +191,9 @@ public class Zombie extends CombatLivings implements Moveable {
         System.out.println(type + " died!");
 
         // 🌟 طبق داک: با کشته شدن زامبی ۱۰٪ شانس درپ آیتم وجود دارد
-        return rollItemDrop();
+        // آپدیت پیشرفت کوئست‌ها (شکارچی chapter، سرعت عمل، تقریبا پیروز)
+        String questMessages = services.QuestService.onZombieKilled(this);
+        return questMessages + rollItemDrop();
     }
 
     /**

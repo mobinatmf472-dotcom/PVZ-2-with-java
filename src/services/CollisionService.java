@@ -396,7 +396,7 @@ public class CollisionService {
                     // dying() زامبی را از تایل و همه لیست‌های CurrentGameData حذف می‌کند
                     sb.append("Lawn mower in row ").append(mowerRow).append(" killed: ")
                             .append(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName()).append("\n");
-                    game.getCurrentGameData().increaseZombiesKilledWithLawnMover();
+                    game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); services.QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
                     zombie.dying();
                 }
             }
@@ -474,7 +474,7 @@ public class CollisionService {
             if (isBossZombie(z)) continue; // زامبی رئیس با ماشین چمن‌زنی کشته نمی‌شود
 
             sb.append("- ").append(z.getType() != null ? z.getType().getZombieName() : z.getClass().getSimpleName()).append("\n");
-            game.getCurrentGameData().increaseZombiesKilledWithLawnMover();
+            game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); services.QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
             z.dying();
         }
         return sb.toString();

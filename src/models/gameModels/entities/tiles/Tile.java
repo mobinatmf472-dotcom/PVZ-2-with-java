@@ -223,6 +223,7 @@ public class Tile extends Entity {
             // عصر تاریکی: بعضی قبرها محتوا دارند که با نابود شدن قبر به بازیکن می‌رسد
             if (grave.getBonus() == Grave.GraveBonus.SUN_50) {
                 CurrentGameData.getCurrentGameData().increaseSun(50);
+                services.QuestService.onSunCollected(50); // خورشید قبر هم برای کوئست آفتاب‌گیر حساب می‌شود
             } else if (grave.getBonus() == Grave.GraveBonus.PLANT_FOOD) {
                 // اضافه شدن یک غذای گیاه به اینونتوری بازیکن
                 CurrentGameData.getCurrentGameData().increasePlantFood();

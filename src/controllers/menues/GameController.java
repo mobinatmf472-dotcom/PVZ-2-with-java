@@ -32,6 +32,7 @@ public class GameController {
 
         ArrayList<Sun> suns = currentGameData.getSunsOnFloor();
         boolean collected = false;
+        String questMessages = "";
 
         if (suns != null) {
             for (int i = 0; i < suns.size(); i++) {
@@ -39,6 +40,8 @@ public class GameController {
                 if (sun.getColumn() == x && sun.getRow() == y) {
                     suns.remove(i);
                     currentGameData.increaseSun(25);
+                    // پیشرفت کوئست «آفتاب‌گیر روزانه» — مسیر واقعی جمع خورشید در این نسخه همین‌جاست
+                    questMessages = services.QuestService.onSunCollected(25);
                     collected = true;
                     break;
                 }
@@ -46,7 +49,7 @@ public class GameController {
         }
 
         if (collected) {
-            return "Sun collected successfully.";
+            return "Sun collected successfully." + (questMessages.isEmpty() ? "" : "\n" + questMessages);
         }
         return "No sun found at this location.";
     }
@@ -191,6 +194,9 @@ public class GameController {
 
         // آپدیت زمان کاشت این گیاه برای سیستم کول‌داون
         currentGameData.getLastPlantingTicks().put(type.getPlantName(), currentGameData.getElapsedTick());
+
+        // ثبت کاشت برای کوئست‌ها (تقارن، ستون/سطر خالی، خانواده گیاهان و...)
+        currentGameData.recordPlanting(type, tile.getRow(), tile.getCol());
 
         return GameMechanismMessages.PLANT_PLANTED.getFormatted();
     }
