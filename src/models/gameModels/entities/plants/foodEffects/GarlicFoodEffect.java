@@ -17,6 +17,12 @@ public class GarlicFoodEffect implements PlantFoodEffect {
     private boolean effectApplied = false;
     private boolean finished = false;
 
+    @Override
+    public void extendDuration(int ticks) {
+        // Duration +1s ← استان طولانی‌تر زامبی‌ها
+        this.stunDurationTicks += ticks;
+    }
+
     public GarlicFoodEffect(int extraArmor, int stunDurationTicks, int animationDurationTicks) {
         this.extraArmor = extraArmor;
         this.stunDurationTicks = stunDurationTicks;

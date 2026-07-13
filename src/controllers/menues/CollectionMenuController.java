@@ -51,8 +51,7 @@ public class CollectionMenuController extends Menu {
     }
 
     public String upgradePlant(String plantName) {
-        boolean success = CollectionMenuService.processUpgrade(getPlayer(), plantName);
-        return success ? "Plant upgraded successfully!" : "Error: Insufficient coins or seed packets!";
+        return CollectionMenuService.processUpgrade(getPlayer(), plantName);
     }
 
     public String purchasePlant(String plantName) {

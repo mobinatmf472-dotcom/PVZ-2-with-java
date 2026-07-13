@@ -182,7 +182,7 @@ public class GameController {
 
         // 🌟 چک کردن کول‌داون کارت گیاه (ستون Recharge فایل اکسل)
         int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(type.getPlantName(), -100000);
-        if (!service.isCooldownFinished(currentGameData.getElapsedTick(), lastPlantedTick, type.getRechargeTicks()))
+        if (!service.isCooldownFinished(currentGameData.getElapsedTick(), lastPlantedTick, effectiveRechargeTicks(type)))
             return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
 
         boolean canPlant = service.checkCanPlant(newPlant, tile);
@@ -197,6 +197,9 @@ public class GameController {
 
         // ثبت کاشت برای کوئست‌ها (تقارن، ستون/سطر خالی، خانواده گیاهان و...)
         currentGameData.recordPlanting(type, tile.getRow(), tile.getCol());
+
+        // مینت: اعمال پلنت فود روی هم‌خانواده‌ها در لحظه کاشت (+ آپگرید لول ۲/۴)
+        newPlant.onPlanted();
 
         return GameMechanismMessages.PLANT_PLANTED.getFormatted();
     }
@@ -237,12 +240,22 @@ public class GameController {
         return sb.toString();
     }
 
+    /** ریچارج مؤثر کارت با احتساب آپگرید لول ۳ مینت‌ها (Cooldown -5s) */
+    private int effectiveRechargeTicks(PlantType type) {
+        int ticks = type.getRechargeTicks();
+        models.Player player = GeneralApp.getCurrentPlayer();
+        if (player != null && type.isMint() && player.getPlantLevel(type) >= 3) {
+            ticks = Math.max(0, ticks - 50); // -5 ثانیه
+        }
+        return ticks;
+    }
+
     private String buildPlantStatusText(PlantType plantType, int currentSun, int currentTick) {
         StringBuilder sb = new StringBuilder();
         String typeName = plantType.getPlantName();
         // 🌟 مقادیر واقعی از اینام PlantType (فایل اکسل)
         int sunCost = plantType.getSunCost();
-        int cooldownDurationTicks = plantType.getRechargeTicks();
+        int cooldownDurationTicks = effectiveRechargeTicks(plantType); // لول ۳ مینت: Cooldown -5s
 
         int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(typeName, -9999);
 

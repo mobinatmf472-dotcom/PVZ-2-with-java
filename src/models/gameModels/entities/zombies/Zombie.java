@@ -193,7 +193,13 @@ public class Zombie extends CombatLivings implements Moveable {
         // 🌟 طبق داک: با کشته شدن زامبی ۱۰٪ شانس درپ آیتم وجود دارد
         // آپدیت پیشرفت کوئست‌ها (شکارچی chapter، سرعت عمل، تقریبا پیروز)
         String questMessages = services.QuestService.onZombieKilled(this);
-        return questMessages + rollItemDrop();
+        String dropMessage = rollItemDrop();
+        String result = questMessages + dropMessage;
+        // چون صداکننده‌های dying() خروجی را چاپ نمی‌کنند، پیام دراپ/کوئست همین‌جا چاپ می‌شود
+        if (!result.isEmpty()) {
+            System.out.print(result.endsWith("\n") ? result : result + "\n");
+        }
+        return result;
     }
 
     /**
@@ -206,21 +212,20 @@ public class Zombie extends CombatLivings implements Moveable {
         if (random.nextInt(100) >= 10) return ""; // فقط ۱۰٪ مواقع
 
         models.Player player = models.GeneralApp.getCurrentPlayer();
-        if (player == null || player.getUser() == null) return "";
-        models.User user = player.getUser();
+        if (player == null) return "";
 
         switch (random.nextInt(3)) {
             case 0 -> {
-                user.addCoins(50);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("coin", user.getCoins(), "coin");
+                player.addCoins(50);
+                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("coin", player.getCoins(), "coin");
             }
             case 1 -> {
-                user.addDiamonds(1);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("diamond", user.getDiamonds(), "diamond");
+                player.addDiamonds(1);
+                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("diamond", player.getDiamonds(), "diamond");
             }
             default -> {
-                user.addPots(1);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("pot", user.getPots(), "pot");
+                player.addPots(1);
+                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted("pot", player.getPots(), "pot");
             }
         }
     }

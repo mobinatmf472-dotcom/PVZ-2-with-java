@@ -173,24 +173,47 @@ public enum PlantType {
     public PlantCategory getFamily() {
         switch (this) {
             case SUNFLOWER: case TWIN_SUNFLOWER: case SUN_SHROOM: case PRIMAL_SUNFLOWER: case GOLD_BLOOM:
+            case ENLIGHTEN_MINT:
                 return PlantCategory.SUN_PRODUCER;
             case PEASHOOTER: case REPEATER: case THREEPEATER: case SNOW_PEA: case ROTOBAGA:
-            case PEA_POD: case SPLIT_PEA: case CITRON: case CAULIPOWER: case ELECTRIC_BLUEBERRY:
-            case BOWLING_BULB: case CACTUS: case FIRE_PEASHOOTER: case STARFRUIT: case GOO_PEASHOOTER:
-            case MEGA_GATLING_PEA: case SEA_SHROOM: case PUFF_SHROOM: case FUME_SHROOM:
+            case PEA_POD: case SPLIT_PEA: case CITRON: case BOWLING_BULB: case FIRE_PEASHOOTER:
+            case STARFRUIT: case GOO_PEASHOOTER: case MEGA_GATLING_PEA: case SEA_SHROOM: case PUFF_SHROOM:
+            case APPEASE_MINT:
                 return PlantCategory.SHOOTER;
+            case CAULIPOWER: case ELECTRIC_BLUEBERRY: case MAGNET_SHROOM: case CAT_TAIL:
+            case CAT_TAIL_MINT:
+                return PlantCategory.HOMING;
+            case CACTUS: case FUME_SHROOM:
+            case PIERCE_MINT:
+                return PlantCategory.STRIKE_THROUGH;
             case CABBAGE_PULT: case KERNEL_PULT: case MELON_PULT: case WINTER_MELON: case PEPPER_PULT:
+            case ARMA_MINT:
                 return PlantCategory.LOBBER;
             case POTATO_MINE: case PRIMAL_POTATO_MINE: case CHERRY_BOMB: case SQUASH: case GRAPESHOT:
-            case JALAPENO: case DOOM_SHROOM: case TANGLE_KELP: case ICEBERG_LETTUCE:
+            case JALAPENO: case DOOM_SHROOM: case TANGLE_KELP: case ICEBERG_LETTUCE: case ICE_SHROOM:
+            case HOT_POTATO: case GRAVE_BUSTER:
+            case BOMBARD_MINT:
                 return PlantCategory.EXPLOSIVE;
             case BONK_CHOY: case PHAT_BEET: case CHOMPER: case WASABI_WHIP: case KIWIBEAST:
+            case ENFORCE_MINT:
                 return PlantCategory.MELEE;
             case WALL_NUT: case TALL_NUT: case ENDURIAN: case GARLIC: case SWEET_POTATO:
             case EXPLODE_O_NUT: case PUMPKIN: case SUN_BEAN:
+            case REINFORCE_MINT:
                 return PlantCategory.WALL_NUT;
             default:
-                return PlantCategory.MODIFIER; // مینت‌ها و گیاهان پشتیبان (Torchwood، Lily Pad، ...)
+                return PlantCategory.MODIFIER; // Torchwood، Hypno-shroom، Imitater، Lily Pad، Enchant-mint
+        }
+    }
+
+    /** آیا این گیاه مینت است؟ (ردیف‌های ۶۱ تا ۶۹ فایل اکسل) */
+    public boolean isMint() {
+        switch (this) {
+            case ENLIGHTEN_MINT: case APPEASE_MINT: case ARMA_MINT: case BOMBARD_MINT: case ENFORCE_MINT:
+            case REINFORCE_MINT: case ENCHANT_MINT: case PIERCE_MINT: case CAT_TAIL_MINT:
+                return true;
+            default:
+                return false;
         }
     }
 }

@@ -16,6 +16,12 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
     private Vec2 customSpeed;
     private boolean finished = false;
 
+    @Override
+    public void extendDuration(int ticks) {
+        // Duration +1s ← شلیک گلوله‌های بیشتر در زمان اضافه
+        this.totalProjectilesToShoot += Math.max(1, ticks / Math.max(1, ticksBetweenShots));
+    }
+
     public GatlingShootFoodEffect(int totalProjectilesToShoot, int ticksBetweenShots, PlantProjectileType type, int damage, Vec2 customSpeed) {
         this.totalProjectilesToShoot = totalProjectilesToShoot;
         this.ticksBetweenShots = ticksBetweenShots;

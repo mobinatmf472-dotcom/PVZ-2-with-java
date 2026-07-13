@@ -5,17 +5,38 @@ import models.gameModels.enums.ZombieType;
 import models.quests.Quest;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 
 public class Player {
     public Player(){
         ramApp = new RamApp();
     }
+
+    // ادغام User در Player: سازنده ثبت‌نام با اطلاعات حساب
+    public Player(String username, String passwordHash, String nickname, String email, String gender) {
+        this();
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.nickname = nickname;
+        this.email = email;
+        this.gender = gender;
+    }
+
     private RamApp ramApp;
     private Chapter currChapter;
     // \u06cc\u06a9 \u0633\u062a\u0627\u0631\u0647: \u0627\u06cc\u0646\u0627\u0645 \u0628\u0647 \u062c\u0627\u06cc \u0622\u0628\u062c\u06a9\u062a \u2014 \u0632\u0627\u0645\u0628\u06cc/\u06af\u06cc\u0627\u0647 \u0648\u0627\u0642\u0639\u06cc \u0641\u0642\u0637 \u0645\u0648\u0642\u0639 \u0648\u0631\u0648\u062f \u0628\u0647 \u0632\u0645\u06cc\u0646 \u0633\u0627\u062e\u062a\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f
     private ArrayList<ZombieType> openedZombies = new ArrayList<>();
     private ArrayList<PlantType> openedPlants = new ArrayList<>();
-    private User user;
+    // ================== اطلاعات حساب (ادغام‌شده از کلاس User) ==================
+    private String username;
+    private String passwordHash;
+    private String nickname;
+    private String email;
+    private String gender;
+    private int securityQuestionNumber;
+    private String securityAnswer;
+    private int pots = 0; // گلدان‌هایی که زامبی‌ها دراپ می‌کنند
     private ArrayList<Quest> quests = new ArrayList<>();
 
     private int coin = 500;
@@ -43,11 +64,86 @@ public class Player {
 
     public void getLockedPlants() {}
 
-    public User getUser() {
-        return user;
+    // ================== لول انواع گیاهان (ویژگی نوع، نه شی کاشته‌شده) ==================
+    // لول در منوی کلکسیون روی «نوع گیاه» قرار می‌گیرد؛ هر گیاه تازه‌کاشته‌شده با لول فعلی نوعش به دنیا می‌آید
+    private HashMap<PlantType, Integer> plantLevels = new HashMap<>();
+
+    public int getPlantLevel(PlantType type) {
+        if (type == null) return 1;
+        return plantLevels.getOrDefault(type, 1);
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setPlantLevel(PlantType type, int level) {
+        if (type == null) return;
+        plantLevels.put(type, Math.max(1, Math.min(4, level)));
+    }
+
+    public HashMap<PlantType, Integer> getPlantLevels() { return plantLevels; }
+
+    /** تعداد seed packet های موجود از یک نوع گیاه */
+    public int countSeedPackets(PlantType type) {
+        int count = 0;
+        for (PlantType p : seedPackets) {
+            if (p == type) count++;
+        }
+        return count;
+    }
+
+    /** مصرف seed packet؛ اگر کافی نباشد false برمی‌گرداند و چیزی کم نمی‌شود */
+    public boolean spendSeedPackets(PlantType type, int amount) {
+        if (countSeedPackets(type) < amount) return false;
+        int removed = 0;
+        for (Iterator<PlantType> it = seedPackets.iterator(); it.hasNext() && removed < amount; ) {
+            if (it.next() == type) {
+                it.remove();
+                removed++;
+            }
+        }
+        return true;
+    }
+
+    // ================== متدهای حساب (ادغام‌شده از کلاس User) ==================
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public String getNickname() { return nickname; }
+    public void setNickname(String nickname) { this.nickname = nickname; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getGender() { return gender; }
+    public int getSecurityQuestionNumber() { return securityQuestionNumber; }
+    public void setSecurityQuestionNumber(int num) { this.securityQuestionNumber = num; }
+    public String getSecurityAnswer() { return securityAnswer; }
+    public void setSecurityAnswer(String answer) { this.securityAnswer = answer; }
+
+    // ---- سکه: همان کیف پول coin (دیگر دو کیف پول جدا نداریم) ----
+    public int getCoins() { return coin; }
+    public void setCoins(int coins) { this.coin = Math.max(0, coins); }
+    public void addCoins(int amount) { if (amount > 0) this.coin += amount; }
+    public boolean spendCoins(int amount) {
+        if (amount < 0 || coin < amount) return false;
+        this.coin -= amount;
+        return true;
+    }
+
+    // ---- الماس: همان gem ----
+    public int getDiamonds() { return gem; }
+    public void setDiamonds(int diamonds) { this.gem = Math.max(0, diamonds); }
+    public void addDiamonds(int amount) { if (amount > 0) this.gem += amount; }
+    public boolean spendDiamonds(int amount) {
+        if (amount < 0 || gem < amount) return false;
+        this.gem -= amount;
+        return true;
+    }
+
+    // ---- گلدان (Pot) ----
+    public int getPots() { return pots; }
+    public void setPots(int pots) { this.pots = Math.max(0, pots); }
+    public void addPots(int amount) { if (amount > 0) this.pots += amount; }
+    public boolean spendPots(int amount) {
+        if (amount < 0 || pots < amount) return false;
+        this.pots -= amount;
+        return true;
     }
 }

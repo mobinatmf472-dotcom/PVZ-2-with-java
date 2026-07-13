@@ -54,6 +54,11 @@ public class Plant extends CombatLivings implements GridObject {
         this.tags=tags;
         // 🌟 هزینه کاشت از ستون Cost فایل اکسل (داخل اینام PlantType)
         this.sunCost = plantType.getSunCost();
+
+        // مینت‌ها طول عمر کوتاهی دارند (۵ ثانیه) و بعد از آن خودشان از بین می‌روند
+        if (plantType.isMint()) {
+            this.lifespanTicks = 50;
+        }
     }
 
     @Override
@@ -117,6 +122,58 @@ public class Plant extends CombatLivings implements GridObject {
             action.onPlantDeath(this);
         }
         // لاجیک‌های اضافی مثل پاک شدن از روی تایل رو اینجا می‌تونید بنویسید
+    }
+
+    /**
+     * فعال کردن پلنت فود روی این گیاه؛ ادامه کار را حلقه update انجام می‌دهد
+     * (مثل AreaDamageFoodEffect که خود update در پایان انیمیشن executeEffect را صدا می‌زند).
+     */
+    public void activateFoodEffect(int bonusDurationTicks) {
+        if (state == PlantState.DEAD || plantFoodEffect == null) return;
+        plantFoodEffect.reset();
+        if (bonusDurationTicks > 0) {
+            plantFoodEffect.extendDuration(bonusDurationTicks); // لول ۲ مینت: Duration +1s
+        }
+        this.state = PlantState.FOOD_EFFECTING;
+    }
+
+    /**
+     * اثر مینت: اعمال پلنت فود روی تمام گیاهان هم‌خانواده (ستون Category فایل اکسل) در زمین.
+     */
+    /**
+     * هوک لحظه کاشته شدن؛ مینت: اعمال پلنت فود روی خانواده + آپگرید لول ۲ و ۴.
+     */
+    public void onPlanted() {
+        if (plantType == null || !plantType.isMint()) return;
+
+        // لول ۲ مینت: Duration +1s (۱۰ تیک)
+        int bonusTicks = (level >= 2) ? 10 : 0;
+        applyMintEffectToFamily(bonusTicks);
+
+        // لول ۴ مینت: ریست کول‌داون کارت همه گیاهان هم‌خانواده
+        if (level >= 4) {
+            models.gameModels.CurrentGameData data = models.gameModels.CurrentGameData.getCurrentGameData();
+            if (data != null) {
+                for (PlantType t : PlantType.values()) {
+                    if (!t.isMint() && t.getFamily() == plantType.getFamily()) {
+                        data.getLastPlantingTicks().remove(t.getPlantName());
+                    }
+                }
+            }
+        }
+    }
+
+    private void applyMintEffectToFamily(int bonusDurationTicks) {
+        models.gameModels.CurrentGameData data = models.gameModels.CurrentGameData.getCurrentGameData();
+        if (data == null) return;
+        for (Plant p : new ArrayList<>(data.getPlants())) {
+            if (p == this || p.getPlantType() == null) continue;
+            if (p.getPlantType().isMint()) continue;
+            if (p.getState() == PlantState.DEAD) continue;
+            if (p.getPlantType().getFamily() == this.plantType.getFamily()) {
+                p.activateFoodEffect(bonusDurationTicks);
+            }
+        }
     }
 
     // متد مدیریت زمان‌بندی انیمیشن ضربه
@@ -294,12 +351,27 @@ public class Plant extends CombatLivings implements GridObject {
             return;
         }
         for (int lv = this.level + 1; lv <= newLevel; lv++) {
-            UpgradeSpec upgrade = (spect != null) ? spect.getUpgradeForLevel(lv) : null;
+            UpgradeSpec upgrade = (spect != null) ? spect.getUpgradeForLevel(lv) : defaultUpgradeSpec(lv);
             if (upgrade != null) {
                 applyUpgradeSpec(upgrade);
             }
         }
         this.level = newLevel;
+    }
+
+    /**
+     * وقتی Spect (دیتای JSON ارتقاها) لود نشده باشد، از این ارتقای پیش‌فرض استفاده می‌شود:
+     * هر لول: جان +۵۰٪ جان پایه و دمیج +۱۰.
+     * (طبق داک، جزئیات عددی ارتقا به عهده خودمان است؛ در صورت نیاز همین‌جا تغییر بدهید.)
+     */
+    private UpgradeSpec defaultUpgradeSpec(int targetLevel) {
+        // آپگرید مینت‌ها جداگانه هندل می‌شود (onPlanted / effectiveRechargeTicks)
+        if (plantType != null && plantType.isMint()) return null;
+        UpgradeSpec spec = new UpgradeSpec();
+        spec.level = targetLevel;
+        spec.hp_chg = Math.max(25, plantType.getFirstHp() / 2);
+        spec.dmg_chg = 10;
+        return spec;
     }
 
     /**

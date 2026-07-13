@@ -1,6 +1,6 @@
 package controllers.menues;
 
-import models.User;
+import models.Player;
 import models.enums.SecurityQuestion;
 import services.AuthService;
 import services.SecurityUtils;
@@ -8,7 +8,7 @@ import services.SecurityUtils;
 public class AuthMenuController {
 
     private final AuthService authService;
-    private User tempUser; // نگهداری موقت یوزر تا قبل از پاسخ به سوال امنیتی
+    private Player tempUser; // نگهداری موقت یوزر تا قبل از پاسخ به سوال امنیتی
 
     public AuthMenuController() {
         this.authService = new AuthService();
@@ -70,7 +70,7 @@ public class AuthMenuController {
 
         // عبور از تمامی مراحل ➔ هش کردن و ساخت کاربر موقت (بدون ذخیره در فایل)
         String safePasswordHash = SecurityUtils.hashPassword(password);
-        this.tempUser = new User(username, safePasswordHash, nickname, email, gender);
+        this.tempUser = new Player(username, safePasswordHash, nickname, email, gender);
 
         // چراغ سبز به ویو برای نمایش سوالات امنیتی
         return "SHOW_SECURITY_QUESTIONS";

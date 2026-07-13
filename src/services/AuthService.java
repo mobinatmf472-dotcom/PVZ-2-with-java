@@ -1,6 +1,6 @@
 package services;
 
-import models.User;
+import models.Player;
 import java.io.File;
 
 public class AuthService {
@@ -91,7 +91,7 @@ public class AuthService {
         return extension.length() >= 2 && ValidationPattern.DOMAIN_EXTENSION.matches(extension);
     }
 
-    public void saveUserToRepository(User user) {
+    public void saveUserToRepository(Player player) {
         // اینجا کدهای لود/پر شدن جیسون با استفاده از Gson یا فایلهای محلی قرار می‌گیرد
 
     }

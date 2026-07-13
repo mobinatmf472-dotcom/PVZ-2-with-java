@@ -25,15 +25,53 @@ public class CollectionMenuService {
                 + " | Wave Cost: " + zombie.getWaveCost();
     }
 
-    public static boolean processUpgrade(Player player, String plantName) {
-        // هزینه فرضی آپگرید لول: ۱۰۰۰ سکه
-        int upgradeCost = 1000;
-        if (player.getCoin() >= upgradeCost) {
-            player.setCoin(player.getCoin() - upgradeCost);
-            System.out.println(plantName + " upgraded to next level!");
-            return true;
+    // ================== ارتقای گیاه (طبق داک) ==================
+    // سکه: لول 1→2 بیست درصد cost، لول 2→3 سی درصد cost
+    // بذر: لول 1→2 پانزده درصد cost، لول 2→3 بیست درصد cost
+    public static final int MAX_PLANT_LEVEL = 4;
+
+    public static String processUpgrade(Player player, String plantName) {
+        PlantType type = PlantType.fromString(plantName);
+        if (type == null) return "Error: Plant '" + plantName + "' does not exist.";
+
+        boolean owned = false;
+        for (PlantType p : player.getOpenedPlants()) {
+            if (p == type) { owned = true; break; }
         }
-        return false;
+        if (!owned) return "Error: You don't own this plant.";
+
+        int currentLevel = player.getPlantLevel(type);
+        if (currentLevel >= MAX_PLANT_LEVEL) {
+            return "Error: " + type.getPlantName() + " is already at max level (" + MAX_PLANT_LEVEL + ").";
+        }
+
+        int cost = type.getSunCost();
+        int coinsNeeded;
+        int seedsNeeded;
+        if (type.isMint()) {
+            // مینت‌ها (cost صفر): سکه از ۲۰ شروع، هر مرحله +۱۰ ← 20/30/40
+            coinsNeeded = 20 + (currentLevel - 1) * 10;
+            // بذر از ۱۵ شروع، هر مرحله +۱۰ ← 15/25/35
+            seedsNeeded = 15 + (currentLevel - 1) * 10;
+        } else {
+            // سکه: 1→2: 20٪ / 2→3: 30٪ / 3→4: 40٪ از cost
+            coinsNeeded = (int) Math.round(cost * (currentLevel == 1 ? 0.20 : currentLevel == 2 ? 0.30 : 0.40));
+            // بذر: 1→2: 15٪ / 2→3: 20٪ / 3→4: 25٪ از cost
+            seedsNeeded = (int) Math.round(cost * (currentLevel == 1 ? 0.15 : currentLevel == 2 ? 0.20 : 0.25));
+        }
+        int seedsHave = player.countSeedPackets(type);
+
+        if (player.getCoin() < coinsNeeded || seedsHave < seedsNeeded) {
+            return "Error: Insufficient coins or seed packets! (need " + coinsNeeded + " coins & "
+                    + seedsNeeded + " seed packets of " + type.getPlantName()
+                    + "; you have " + player.getCoin() + " coins & " + seedsHave + " seed packets)";
+        }
+
+        player.setCoin(player.getCoin() - coinsNeeded);
+        player.spendSeedPackets(type, seedsNeeded);
+        player.setPlantLevel(type, currentLevel + 1);
+        return type.getPlantName() + " upgraded to level " + (currentLevel + 1)
+                + "! (-" + coinsNeeded + " coins, -" + seedsNeeded + " seed packets)";
     }
 
     public static boolean processPurchase(Player player, String plantName, int cost) {

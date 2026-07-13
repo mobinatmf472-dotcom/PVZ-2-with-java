@@ -9,7 +9,6 @@ public class GameChapterMenuView implements MenuView {
     public void show() {
         System.out.println("--- Game Chapters Menu ---");
     }
-
     @Override
     public void handleCommand(String command) {
         String[] parts = command.split(" ");
