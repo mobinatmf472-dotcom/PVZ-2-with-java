@@ -1,0 +1,96 @@
+package services;
+
+import ObjectDTO.*;
+import factories.*;
+import models.*;
+import models.gameModels.CurrentGameData;
+import models.gameModels.entities.*;
+import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.projectile.*;
+import models.gameModels.entities.tiles.Tile;
+import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.enums.GameStrategyType;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+public class GameSaveService {
+    public static GameSaveDTO createDTO(CurrentGameData data, String chapterName) {
+        if (data == null || data.getCurrGame() == null) return null;
+        Game game = data.getCurrGame();
+        GameSaveDTO dto = new GameSaveDTO();
+        dto.saveId = UUID.randomUUID().toString();
+        dto.savedAt = LocalDateTime.now().toString();
+        dto.chapterName = chapterName;
+        dto.chapterNumber = game.getChapter();
+        dto.chapterLevel = game.getChapterLevel();
+        dto.strategyType = game.getStrategyType();
+        dto.specialLevelType = game.getSpecialLevelType();
+        dto.timedWarTargetKills = game.getTimedWarTargetKills();
+        dto.timedWarDurationTicks = game.getTimedWarDurationTicks();
+        dto.maxPlantLosses = game.getMaxPlantLosses();
+        dto.gameOver = game.isGameOver();
+        dto.sunAmount = data.getSunAmount();
+        dto.plantFoodCount = data.getPlantFoodCount();
+        dto.elapsedTick = data.getElapsedTick();
+        dto.killedZombies = data.getKilledZombies();
+        dto.plantsLostCount = data.getPlantsLostCount();
+        dto.zombiesKilledWithLawnMover = data.getZombiesKilledWithLawnMover();
+        dto.zombiesKilledInFirstColumn = data.getZombiesKilledInFirstColumn();
+        dto.allowedPlants = new ArrayList<>(game.getAllowedPlants());
+        dto.allowedZombies = new ArrayList<>(game.getAllowedZombies());
+        if (data.getChosenPlants() != null) dto.chosenPlants = new ArrayList<>(data.getChosenPlants());
+        if (data.getBoostedPlantTypes() != null) dto.boostedPlantTypes = new ArrayList<>(data.getBoostedPlantTypes());
+        dto.lastPlantingTicks = new HashMap<>(data.getLastPlantingTicks());
+        for (Tile[] row : data.getGamePlay()) for (Tile tile : row) if (tile != null) dto.tiles.add(tile.toDTO());
+        for (Plant plant : data.getPlants()) dto.plants.add(plant.toDTO());
+        for (Zombie zombie : data.getZombies()) dto.zombies.add(zombie.toDTO());
+        for (Sun sun : data.getSunsOnFloor()) dto.suns.add(sun.toDTO());
+        for (Projectile p : data.getProjectiles()) {
+            if (p instanceof PlantProjectile pp) dto.projectiles.add(pp.toDTO());
+            else if (p instanceof ZombieProjectile zp) dto.projectiles.add(zp.toDTO());
+        }
+        for (LawnMover m : data.getLawnMovers()) dto.lawnMovers.add(m.toDTO());
+        return dto;
+    }
+
+    public static CurrentGameData restore(GameSaveDTO dto) {
+        if (dto == null) return null;
+        Game game = new Game(dto.allowedZombies, dto.allowedPlants, new ArrayList<>(), dto.chapterNumber, dto.chapterLevel,
+                dto.strategyType != null ? dto.strategyType : GameStrategyType.NORMAL);
+        game.setSpecialLevelType(dto.specialLevelType);
+        game.setTimedWarTargetKills(dto.timedWarTargetKills);
+        game.setTimedWarDurationTicks(dto.timedWarDurationTicks);
+        game.setMaxPlantLosses(dto.maxPlantLosses);
+        game.setGameOver(dto.gameOver);
+        CurrentGameData data = new CurrentGameData(game);
+        game.setCurrentGameData(data);
+        data.setCurrGame(game);
+        Tile[][] map = new TileSaveLoader().createRestoredMap(dto.tiles, Game.ROWS, Game.TOTAL_COLS);
+        for (int r = 0; r < map.length; r++) for (int c = 0; c < map[0].length; c++) data.setTile(r, c, map[r][c]);
+        data.clearLawnMovers();
+        data.setElapsedTick(dto.elapsedTick);
+        data.setSunAmount(dto.sunAmount);
+        data.setPlantFoodCount(dto.plantFoodCount);
+        data.setKilledZombies(dto.killedZombies);
+        data.setPlantsLostCount(dto.plantsLostCount);
+        data.setZombiesKilledWithLawnMover(dto.zombiesKilledWithLawnMover);
+        data.setZombiesKilledInFirstColumn(dto.zombiesKilledInFirstColumn);
+        data.setChosenPlants(dto.chosenPlants);
+        data.setBoostedPlantTypes(dto.boostedPlantTypes);
+        data.getLastPlantingTicks().clear();
+        if (dto.lastPlantingTicks != null) data.getLastPlantingTicks().putAll(dto.lastPlantingTicks);
+        PlantSaveLoader plantLoader = new PlantSaveLoader(new PlantFactory());
+        for (Plant plant : plantLoader.createRestoredPlants(dto.plants)) {
+            Tile tile = data.findTile(plant.getSavedRow(), plant.getSavedCol());
+            if (tile != null) plant.setTile(tile);
+            data.spawnPlant(plant);
+        }
+        for (Zombie zombie : new ZombieSaveLoader().createRestoredZombies(dto.zombies)) data.spawnZombie(zombie);
+        new SunSaveLoader().createRestoredSuns(dto.suns, data);
+        new ProjectileSaveLoader().createRestoredProjectiles(dto.projectiles, data);
+        for (LawnMover mover : new LawnMoverSaveLoader().createRestoredLawnMovers(dto.lawnMovers)) data.registerEntity(mover);
+        GeneralApp.getInstance().setCurrentGameData(data);
+        return data;
+    }
+}

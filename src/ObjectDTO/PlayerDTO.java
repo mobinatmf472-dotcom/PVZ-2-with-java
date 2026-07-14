@@ -1,0 +1,28 @@
+package ObjectDTO;
+
+import models.gameModels.enums.PlantType;
+import models.gameModels.enums.ZombieType;
+import java.util.*;
+
+public class PlayerDTO {
+    public String username;
+    public String passwordHash;
+    public String nickname;
+    public String email;
+    public String gender;
+    public int securityQuestionNumber;
+    public String securityAnswer;
+    public int coins;
+    public int diamonds;
+    public int pots;
+    public int foodEffectsHave;
+    public int gamesPlayed;
+    public int levelsPassed;
+    public int highestMewpoint;
+    public int hardness = 3;
+    public List<PlantType> openedPlants = new ArrayList<>();
+    public List<ZombieType> openedZombies = new ArrayList<>();
+    public List<PlantType> seedPackets = new ArrayList<>();
+    public Map<PlantType, Integer> plantLevels = new HashMap<>();
+    public List<GameSaveDTO> activeGameSaves = new ArrayList<>();
+}
