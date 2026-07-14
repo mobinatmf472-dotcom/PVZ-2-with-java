@@ -20,6 +20,12 @@ public class Poisoned extends Effect {
     }
 
     @Override
+    public String getInfoLabel(int currentTick) {
+        double remainingSeconds = Math.max(0, durationTicks - (currentTick - gotPoisonedTick)) / 10.0;
+        return "poisoned: " + remainingSeconds + "s";
+    }
+
+    @Override
     public void update(CombatLivings effected) {
         if (effected instanceof Zombie) {
             Zombie zombie = (Zombie) effected;

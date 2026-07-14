@@ -2,6 +2,7 @@ package views;
 
 import controllers.menues.GameController;
 import models.enums.commands.GameMenuCommands;
+import models.enums.messages.GameMenuMessages;
 import models.enums.messages.MenuMessages;
 import java.util.Scanner;
 
@@ -27,6 +28,12 @@ public class GameMenuView implements MenuView {
         else if (GameMenuCommands.RELEASE_NUKE.matches(input)) {
             controller.releaseNuke();
             System.out.println("Nuke released! All zombies on the board have been destroyed.");
+        }
+        else if (GameMenuCommands.ZOMBIES_INFO.matches(input)) {
+            System.out.println(controller.zombiesInfo());
+        }
+        else if (GameMenuCommands.CHEAT_SPAWN_ZOMBIE.matches(input)) {
+            System.out.println(controller.cheatSpawnZombie(input));
         }
         else if (GameMenuCommands.PLANT_PLANT.matches(input)) {
             System.out.println(controller.plantPlant(input));
@@ -70,6 +77,9 @@ public class GameMenuView implements MenuView {
         else if (GameMenuCommands.SHOW_TILE_STATUS.matches(input)) {
             System.out.println(controller.showTileStatus(input));
         }
+        else if (GameMenuCommands.SHOW.matches(input)) {
+            show();
+        }
         else {
             System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
@@ -77,7 +87,7 @@ public class GameMenuView implements MenuView {
 
     @Override
     public void show() {
-
+        System.out.println(GameMenuMessages.HELP.getFormatted());
     }
 
 }

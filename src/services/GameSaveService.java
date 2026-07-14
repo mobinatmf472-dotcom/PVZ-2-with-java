@@ -62,6 +62,7 @@ public class GameSaveService {
         game.setTimedWarDurationTicks(dto.timedWarDurationTicks);
         game.setMaxPlantLosses(dto.maxPlantLosses);
         game.setGameOver(dto.gameOver);
+        game.setSurroundingSetUp(true); // بازی ذخیره‌شده محیطش (آب، زامبی یخ‌زده و...) را از قبل دارد
         CurrentGameData data = new CurrentGameData(game);
         game.setCurrentGameData(data);
         data.setCurrGame(game);

@@ -2,6 +2,7 @@ package controllers.menues;
 
 import controllers.GameEngine;
 import factories.PlantFactory;
+import factories.ZombieFactory;
 import models.AdventureManager;
 import models.Chapter;
 import models.GeneralApp;
@@ -15,7 +16,10 @@ import models.gameModels.entities.Sun;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.effects.Effect;
+import models.gameModels.enums.ArmorType;
 import models.gameModels.enums.PlantType;
+import models.gameModels.enums.ZombieType;
 import services.GameMechanismServices;
 import services.PlayerSessionService;
 import models.Player;
@@ -72,11 +76,12 @@ public class GameController {
 
     public String cheatRemoveCooldown() {
         if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
-        // not completed
+        // Cheat: cooldowns stay at 0 for the whole game round (not just a one-time reset)
+        currentGameData.setCooldownsRemoved(true);
         if (currentGameData.getLastPlantingTicks() != null) {
             currentGameData.getLastPlantingTicks().clear();
         }
-        return "All plant cooldowns have been removed (Cheat activated).";
+        return "All plant cooldowns have been removed for this game (Cheat activated).";
     }
 
     public String cheatAddPlantFood() {
@@ -86,6 +91,73 @@ public class GameController {
         }
         int pfTotal = (currentGameData != null) ? currentGameData.getPlantFoodCount() : 0;
         return "1 Plant Food added. Total: " + pfTotal + " (Cheat activated).";
+    }
+
+    // ==================== zombies info & cheat spawn-zombie ====================
+
+    /** Shows info of all zombies currently on the lawn (per the doc format). */
+    public String zombiesInfo() {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        ArrayList<Zombie> zombies = currentGameData.getZombies();
+        if (zombies == null || zombies.isEmpty()) return "No zombies on the ground.";
+
+        int currentTick = currentGameData.getElapsedTick();
+        StringBuilder sb = new StringBuilder();
+        for (Zombie zombie : new ArrayList<>(zombies)) {
+            if (zombie == null) continue;
+            sb.append(zombie.getType().getZombieName()).append(":\n");
+            sb.append("position: ").append(zombie.getColumn()).append(", ").append(zombie.getRow()).append("\n");
+            sb.append("health: ").append(zombie.getHp()).append("\n");
+            sb.append("armor:\n");
+            java.util.List<ArmorType> armors = zombie.getArmors();
+            java.util.List<Integer> armorsHp = zombie.getArmorsHp();
+            if (armors != null && armorsHp != null) {
+                for (int i = 0; i < armors.size() && i < armorsHp.size(); i++) {
+                    sb.append(armors.get(i).name().toLowerCase()).append(": ").append(armorsHp.get(i)).append("\n");
+                }
+            }
+            sb.append("effects:\n");
+            for (Effect effect : zombie.getEffects()) {
+                if (effect == null) continue;
+                sb.append(effect.getInfoLabel(currentTick)).append("\n");
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    /** Cheat: cheat spawn-zombie -t <zombie-type> -l <x, y> -- spawns the zombie at column x, row y. */
+    public String cheatSpawnZombie(String input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        String typeName = GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "type").trim();
+        int x = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "x"));
+        int y = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "y"));
+
+        ZombieType type = ZombieType.fromString(typeName);
+        if (type == null) return "Error: Zombie type '" + typeName + "' does not exist.";
+
+        Tile tile = currentGameData.findTile(y, x);
+        if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
+
+        Zombie zombie = ZombieFactory.createNewZombie(type, tile);
+        if (zombie.getPosition() != null) {
+            zombie.getPosition().x = tile.getCol() * 100 + 50;
+            zombie.getPosition().y = tile.getRow() * 100 + 50;
+        }
+        zombie.setRow(tile.getRow());
+        currentGameData.spawnZombie(zombie);
+        return "Zombie '" + type.getZombieName() + "' spawned at (" + x + ", " + y + ") (Cheat activated).";
+    }
+
+    /** Sun marker for show map: "[ * ] " = landed, "[^* ] " = still falling; null = no sun on this tile. */
+    private String sunMarkAt(Tile tile) {
+        if (tile == null || tile.getSuns() == null || tile.getSuns().isEmpty()) return null;
+        boolean hasFallingSun = false;
+        for (Sun sun : tile.getSuns()) {
+            if (sun == null) continue;
+            if (sun.isOnGround()) return " * ";
+            hasFallingSun = true;
+        }
+        return hasFallingSun ? "^* " : null;
     }
 
     // ==================== Adventure: تغییر فصل و مرحله ====================
@@ -163,29 +235,36 @@ public class GameController {
 
         mapBuilder.append("Current Game Map:\n");
         mapBuilder.append("(M = lawn mower ready | ~M = mower moving | X = mower used)\n");
+        mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
         for (int row = 0; row < grid.length; row++) {
             mapBuilder.append(getLawnMowerMark(row)); // \ud83c\udf1f وضعیت ماشین چمن‌زنی این ردیف (طبق داک باید در show map مشخص باشد)
             for (int col = 0; col < grid[row].length; col++) {
                 Tile tile = grid[row][col];
+                String cell;
 
                 if (tile == null) {
-                    mapBuilder.append("[   ] ");
+                    cell = "   ";
                 } else if (tile.hasGrave()) {
-                    // طبق داک عصر تاریکی: نوع قبر هم نمایش داده می‌شود (G$ = دارای ۵۰ خورشید، GF = دارای غذای گیاه)
+                    // Dark Ages doc: grave type is shown too (G$ = holds 50 sun, GF = holds plant food)
                     switch (tile.getGrave().getBonus()) {
-                        case SUN_50: mapBuilder.append("[G$ ] "); break;
-                        case PLANT_FOOD: mapBuilder.append("[GF ] "); break;
-                        default: mapBuilder.append("[ G ] "); break;
+                        case SUN_50: cell = "G$ "; break;
+                        case PLANT_FOOD: cell = "GF "; break;
+                        default: cell = " G "; break;
                     }
                 } else if (tile.getPlant() != null) {
-                    mapBuilder.append("[ P ] "); // P نشانه گیاه
+                    cell = " P ";
                 } else if (!tile.getZombies().isEmpty()) {
-                    mapBuilder.append("[ Z ] "); // Z نشانه زامبی
-                } else if (tile.getSun() != null) { // اگر متد hasSun در تایل دارید
-                    mapBuilder.append("[ * ] "); // * نشانه خورشید
+                    cell = " Z ";
+                } else if (sunMarkAt(tile) != null) {
+                    cell = sunMarkAt(tile);
                 } else {
-                    mapBuilder.append("[ _ ] "); // خانه خالی
+                    cell = " _ ";
                 }
+
+                // The rightmost column is the zombie spawn column (not a real gameplay tile).
+                // Like the mower column on the left, it is rendered with ( ) instead of [ ].
+                if (col >= models.Game.PLAYABLE_COLS) mapBuilder.append("(").append(cell).append(") ");
+                else mapBuilder.append("[").append(cell).append("] ");
             }
             mapBuilder.append("\n");
         }
@@ -301,6 +380,8 @@ public class GameController {
 
     /** ریچارج مؤثر کارت با احتساب آپگرید لول ۳ مینت‌ها (Cooldown -5s) */
     private int effectiveRechargeTicks(PlantType type) {
+        // Cheat remove-cooldown: all cooldowns are always 0 for this game round
+        if (currentGameData != null && currentGameData.isCooldownsRemoved()) return 0;
         int ticks = type.getRechargeTicks();
         Player player = GeneralApp.getCurrentPlayer();
         if (player != null && type.isMint() && player.getPlantLevel(type) >= 3) {
@@ -402,14 +483,14 @@ public class GameController {
 
     /** وضعیت ماشین چمن‌زنی هر ردیف برای show map */
     private String getLawnMowerMark(int row) {
-        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "[?  ] ";
+        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?  ) ";
         for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
             if (mower != null && mower.getLine() == row) {
-                if (mower.isDestroyed()) return "[X  ] ";
-                return mower.isActive() ? "[~M ] " : "[M  ] ";
+                if (mower.isDestroyed()) return "(X  ) ";
+                return mower.isActive() ? "(~M ) " : "(M  ) ";
             }
         }
-        return "[X  ] "; // ماشین از لیست حذف شده = مصرف‌شده
+        return "(X  ) "; // ماشین از لیست حذف شده = مصرف‌شده
     }
 
     public String saveGame() {

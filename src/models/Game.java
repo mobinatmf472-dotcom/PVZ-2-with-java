@@ -5,6 +5,7 @@ import models.gameModels.Wave;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.Sun;
 import models.gameModels.entities.tiles.Tile;
+import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.GameStrategyType;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameModels.enums.TileType;
@@ -59,6 +60,13 @@ public class Game {
     public int getMaxPlantLosses() { return maxPlantLosses; }
     public void setMaxPlantLosses(int maxPlantLosses) { this.maxPlantLosses = maxPlantLosses; }
     private GameStrategy gameStrategy;
+
+    /** آیا آماده‌سازی اولیه محیط فصل (setUpSurrounding) انجام شده؟ گارد برای جلوگیری از اجرای دوباره */
+    private boolean surroundingSetUp = false;
+
+    public boolean isSurroundingSetUp() { return surroundingSetUp; }
+
+    public void setSurroundingSetUp(boolean surroundingSetUp) { this.surroundingSetUp = surroundingSetUp; }
 
     private CurrentGameData currentGameData;
 
@@ -136,7 +144,32 @@ public class Game {
                 }
             }
         }
+        // Re-sync tile membership after all entities moved this tick.
+        // Without this, zombies stay in the spawn tile's list forever and
+        // show map / plant attacks / lawn mowers never see them advance.
+        if (gameData != null) syncZombieTiles(gameData);
+
         return stringBuilder.toString();
+    }
+
+    /**
+     * Keeps each tile's zombie list in sync with the zombies' real positions.
+     * Tiles never own zombies between ticks; the zombie list + position is the
+     * source of truth and tiles are refilled from it every tick.
+     */
+    private void syncZombieTiles(CurrentGameData gameData) {
+        Tile[][] grid = gameData.getGamePlay();
+        if (grid == null) return;
+        for (Tile[] rowTiles : grid) {
+            for (Tile tile : rowTiles) {
+                if (tile != null && tile.getZombies() != null) tile.getZombies().clear();
+            }
+        }
+        for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
+            if (zombie == null || zombie.getHp() <= 0) continue;
+            Tile tile = gameData.findTile(zombie.getRow(), zombie.getColumn());
+            if (tile != null && !tile.getZombies().contains(zombie)) tile.addZombie(zombie);
+        }
     }
 
     public List<ZombieType> getAllowedZombies() {

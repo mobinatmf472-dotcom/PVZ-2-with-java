@@ -2,7 +2,7 @@ package models.enums.messages;
 
 public enum AuthMenuMessages {
     HELP("--- Auth Menu ---\n"
-            + "user register -u <username> -p <password> -c <password_confirm> -n <nickname> -e <email> [-g <gender>]\n"
+            + "login -u <username> -p <password> -c <password_confirm> -n <nickname> -e <email> [-g <gender>]\n"
             + "menu enter login\n"
             + "exit"),
     EXIT_PROGRAM("Exiting program. Goodbye!"),

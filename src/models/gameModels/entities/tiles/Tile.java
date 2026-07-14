@@ -253,7 +253,10 @@ public class Tile extends Entity {
         }
 
         for (Sun sun : currentGameData.getSunsOnFloor()) {
-            if (sun.getRow() == row && sun.getColumn() == col) {
+            Tile target = sun.getTile();
+            boolean matchesTargetTile = (target != null && target.getRow() == row && target.getCol() == col);
+            boolean matchesPosition = (target == null && sun.getRow() == row && sun.getColumn() == col);
+            if (matchesTargetTile || matchesPosition) {
                 suns.add(sun);
             }
         }

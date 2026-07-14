@@ -114,6 +114,12 @@ public class Zombie extends CombatLivings implements Moveable {
         return armors;
     }
 
+    /** HP of each armor (parallel to getArmors()); used by the zombies info command. */
+    public ArrayList<Integer> getArmorsHp() {
+        syncArmors();
+        return armorsHp;
+    }
+
     public void setArmors(ArrayList<ArmorType> armors) {
         this.armors = armors;
         this.armorsHp = new ArrayList<>();

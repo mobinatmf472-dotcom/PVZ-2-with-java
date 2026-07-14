@@ -13,7 +13,12 @@ import models.gameModels.enums.SunType;
  * و با collect() یا expire() خودش را از همه لیست‌ها حذف می‌کند.
  */
 public class Sun extends Entity implements Moveable, GridObject {
-    private static final float FALL_SPEED_PER_TICK = 10f;
+    /** مدت سقوط خورشید آسمانی تا رسیدن به زمین (تیک) */
+    private static final int MIDDLE_ROW_FALL_TICKS = 20;
+    /** Pixel fall speed tuned so landing on the MIDDLE row (row 2, y=200) takes ~20 ticks; other rows scale naturally. */
+    private static final float FALL_SPEED_PER_TICK = (2 * 100f) / MIDDLE_ROW_FALL_TICKS; // = 10 px per tick
+    /** مدت ماندن خورشید آسمانی روی زمین قبل از نابودی (تیک) */
+    private static final int GROUND_LIFETIME_TICKS = 10;
 
     private float ComingFromSkySpeed = 100.0f;
     private float speed;
@@ -25,6 +30,15 @@ public class Sun extends Entity implements Moveable, GridObject {
     private int sunCount;
     private int value = 25;
     private boolean collected = false;
+
+    /** شمارنده تیک‌های باقی‌مانده تا فرود */
+    /** شمارنده تیک‌های باقی‌مانده روی زمین */
+    private int groundTicksRemaining = GROUND_LIFETIME_TICKS;
+    /**
+     * فقط خورشیدهای آسمانی بعد از فرود عمر محدود دارند؛
+     * خورشید تولیدی گیاهان طبق داک نامتناهی روی گیاه می‌ماند.
+     */
+    private boolean expiresOnGround = false;
 
     public Sun(Tile tile, float remainingLifeTime, SunType sunType, boolean isOnGround) {
         super();
@@ -71,6 +85,10 @@ public class Sun extends Entity implements Moveable, GridObject {
         if (gameData != null) {
             gameData.registerEntity(this);
         }
+        // As soon as a sun spawns (falling OR landed), it is added to its target tile's sun list
+        if (tile != null && !tile.getSuns().contains(this)) {
+            tile.addSun(this);
+        }
     }
 
     @Override
@@ -80,16 +98,28 @@ public class Sun extends Entity implements Moveable, GridObject {
         if (tile == null || position == null) return "";
 
         if (!isOnGround) {
-            // سقوط به سمت زمین (مبدا بالا-چپ: y زیاد می‌شود)
-            position.y = Math.min(position.y + FALL_SPEED_PER_TICK, tile.getRow() * 100);
+            // 🌟 خورشید آسمانی: سقوط با شمارنده تیک — حدودا FALL_DURATION_TICKS تیک تا زمین طول می‌کشد
+            expiresOnGround = true;
 
-            if (getRow() == tile.getRow()) {
+            // سقوط به سمت زمین (مبدا بالا-چپ: y زیاد می‌شود) — درون‌یابی خطی بر اساس تیک‌های سپری‌شده
+            float targetY = tile.getRow() * 100f;
+            position.y = Math.min(position.y + FALL_SPEED_PER_TICK, targetY);
+
+            if (position.y >= targetY) {
+                position.y = targetY;
                 speed = 0;
                 isOnGround = true;
+                groundTicksRemaining = GROUND_LIFETIME_TICKS;
                 sunCount = sunType.getSunCountOnGround();
                 return GameMechanismMessages.SUN_REACHED_GROUND.getFormatted(tile.getCol(), tile.getRow());
             }
             sunCount = sunType.getSunCountOnAir();
+        } else if (expiresOnGround) {
+            // 🌟 بعد از فرود، خورشید فقط GROUND_LIFETIME_TICKS تیک روی زمین می‌ماند و بعد نابود می‌شود
+            groundTicksRemaining--;
+            if (groundTicksRemaining <= 0) {
+                expire();
+            }
         }
         return "";
     }
@@ -129,7 +159,11 @@ public class Sun extends Entity implements Moveable, GridObject {
     }
 
     public void setTile(Tile tile) {
+        if (this.tile != null) this.tile.removeSun(this);
         this.tile = tile;
+        if (tile != null && !tile.getSuns().contains(this)) {
+            tile.addSun(this);
+        }
         initPosition();
     }
 

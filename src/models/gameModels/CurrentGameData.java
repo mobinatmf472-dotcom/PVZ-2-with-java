@@ -327,6 +327,17 @@ public class CurrentGameData {
         return lastPlantingTicks;
     }
 
+    // 🌟 چیت remove-cooldown: وقتی true باشد، در کل این دور بازی کول‌داون گیاهان صفر می‌ماند (نه فقط یک بار ریست)
+    private boolean cooldownsRemoved = false;
+
+    public boolean isCooldownsRemoved() {
+        return cooldownsRemoved;
+    }
+
+    public void setCooldownsRemoved(boolean cooldownsRemoved) {
+        this.cooldownsRemoved = cooldownsRemoved;
+    }
+
     public List<LawnMover> getLawnMovers() {
         return lawnMovers;
     }

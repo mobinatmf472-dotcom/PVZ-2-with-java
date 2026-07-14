@@ -32,6 +32,12 @@ public class Chilled extends Effect {
     }
 
     @Override
+    public String getInfoLabel(int currentTick) {
+        double remainingSeconds = Math.max(0, durationTicks - (currentTick - gotChilled)) / 10.0;
+        return "chilled: " + remainingSeconds + "s";
+    }
+
+    @Override
     public void update(CombatLivings effected) {
         if (effected instanceof Zombie) {
             Zombie zombie = (Zombie) effected;

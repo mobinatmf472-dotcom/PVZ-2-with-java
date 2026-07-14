@@ -51,21 +51,20 @@ public class ChoosePlantController extends Menu {
 
     public String showAllPlants() {
         Player player = GeneralApp.getCurrentPlayer();
-        List<PlantType> opened = player.getOpenedPlants();
+        List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
 
-        if (opened == null || opened.isEmpty()) {
-            return "Error: You haven't unlocked any plants yet!";
-        }
-
-        StringBuilder sb = new StringBuilder("--- All Unlocked Plants ---\n");
-        for (PlantType p : opened) {
+        // Show ALL plants (locked and unlocked). Unlocked = present in the player's opened plants.
+        StringBuilder sb = new StringBuilder("--- All Plants ---\n");
+        for (PlantType p : PlantType.values()) {
+            boolean unlocked = opened != null && opened.contains(p);
             sb.append("- ").append(p.getPlantName())
-                    .append(" (Sun: ").append(p.getSunCost()).append(")");
+                    .append(" (Sun: ").append(p.getSunCost()).append(")")
+                    .append(unlocked ? " [UNLOCKED]" : " [LOCKED]");
 
             // 🌟 گیاهان زندانی: نمایش قفل بودن اعضای خانواده‌ای که قبلا ازش انتخاب شده
-            PlantType locker = getFamilyLocker(p);
+            PlantType locker = unlocked ? getFamilyLocker(p) : null;
             if (locker != null) {
-                sb.append(" [LOCKED - ").append(p.getFamily())
+                sb.append(" [").append(p.getFamily())
                         .append(" family taken by '").append(locker.getPlantName()).append("']");
             }
             sb.append("\n");
@@ -74,14 +73,19 @@ public class ChoosePlantController extends Menu {
     }
 
     public String showAvailablePlants() {
-        if (selectedPlants.isEmpty()) {
-            return "No plants selected yet. (0/" + maxSlots + " slots used)";
+        // Available plants = the player's unlocked plants
+        Player player = GeneralApp.getCurrentPlayer();
+        List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
+
+        if (opened == null || opened.isEmpty()) {
+            return "Error: You haven't unlocked any plants yet!";
         }
 
-        StringBuilder sb = new StringBuilder("--- Selected Plants for this Level (" + selectedPlants.size() + "/" + maxSlots + ") ---\n");
-        for (int i = 0; i < selectedPlants.size(); i++) {
-            PlantType p = selectedPlants.get(i);
-            sb.append(i + 1).append(". ").append(p.getPlantName());
+        StringBuilder sb = new StringBuilder("--- Available (Unlocked) Plants ---\n");
+        for (PlantType p : opened) {
+            sb.append("- ").append(p.getPlantName())
+                    .append(" (Sun: ").append(p.getSunCost()).append(")");
+            if (selectedPlants.contains(p)) sb.append(" [SELECTED]");
 
             // نمایش برچسب بوست در صورت فعال بودن
             if (boostedPlantTypes.contains(p)) {
@@ -89,7 +93,8 @@ public class ChoosePlantController extends Menu {
             }
             sb.append("\n");
         }
-        return sb.toString().trim();
+        sb.append("Selected: ").append(selectedPlants.size()).append("/").append(maxSlots).append(" slots used");
+        return sb.toString();
     }
 
     public String addPlant(String type) {
@@ -188,8 +193,13 @@ public class ChoosePlantController extends Menu {
             return "Error: No level selected. Please go back to map.";
         }
 
-        // 🌟 ساخت دیتای بازی جدید برای این مرحله
-        CurrentGameData gameData = new CurrentGameData(currGame);
+        // 🌟 Reuse the CurrentGameData built in Chapter.buildLevel — waves, tiles and zombies are wired to it.
+        // Creating a second instance here made zombies spawn on an invisible copy of the board!
+        CurrentGameData gameData = currGame.getCurrentGameData();
+        if (gameData == null) {
+            gameData = new CurrentGameData(currGame);
+            currGame.setCurrentGameData(gameData);
+        }
 
         // 🌟 تزریق گیاهان انتخاب‌شده و بوست‌شده به قلب بازی
         gameData.setChosenPlants(new ArrayList<>(selectedPlants));

@@ -11,6 +11,8 @@ public enum GameMenuCommands implements Commands {
 
     // زامبی‌ها
     RELEASE_NUKE("\\s*release\\s+the\\s+nuke\\s*"),
+    ZOMBIES_INFO("\\s*zombies\\s+info\\s*"),
+    CHEAT_SPAWN_ZOMBIE("\\s*cheat\\s+spawn-zombie\\s+-t\\s+(?<type>.+?)\\s+-l\\s+\\(?\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)?\\s*"),
 
     // کاشتن و برداشتن گیاه
     PLANT_PLANT("\\s*plant\\s+plant\\s+-t\\s+(?<type>\\S+)\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
@@ -32,7 +34,10 @@ public enum GameMenuCommands implements Commands {
     // وضعیت و مپ
     SHOW_MAP("\\s*show\\s+map\\s*"),
     SHOW_PLANTS_STATUS("\\s*show\\s+plants\\s+status\\s*"),
-    SHOW_TILE_STATUS("\\s*show\\s+tile\\s+status\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*");
+    SHOW_TILE_STATUS("\\s*show\\s+tile\\s+status\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
+
+    // نمایش راهنمای منو (مثل بقیه منوها)
+    SHOW("\\s*show\\s*");
 
     private final String pattern;
 

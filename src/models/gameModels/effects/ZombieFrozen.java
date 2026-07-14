@@ -29,6 +29,12 @@ public class ZombieFrozen extends Effect {
     }
 
     @Override
+    public String getInfoLabel(int currentTick) {
+        double remainingSeconds = Math.max(0, durationTicks - elapsedTicks) / 10.0;
+        return "frozen: " + remainingSeconds + "s";
+    }
+
+    @Override
     public void update(CombatLivings effected) {
         if (!(effected instanceof Zombie)) return;
         Zombie zombie = (Zombie) effected;

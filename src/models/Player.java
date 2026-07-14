@@ -44,7 +44,7 @@ public class Player {
     private int pots = 0; // گلدان‌هایی که زامبی‌ها دراپ می‌کنند
     private ArrayList<Quest> quests = new ArrayList<>();
 
-    private int coin = 500;
+    private int coin = 100;
     private int gem = 0;
     private int foodEffectsHave = 0;
     private int gamesPlayed = 0;

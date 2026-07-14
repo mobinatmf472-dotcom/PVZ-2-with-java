@@ -100,6 +100,7 @@ public abstract class Chapter {
         if (game.getGameStrategy() != null) {
             game.getGameStrategy().setUpSurrounding();
         }
+        game.setSurroundingSetUp(true);
 
         gamesChapter.add(game);
         return game;

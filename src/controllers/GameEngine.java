@@ -20,8 +20,12 @@ public class GameEngine {
     }
 
     public void setUpSurround() {
-        if (game.getGameStrategy() != null) {
-            game.getGameStrategy().setUpSurrounding();
+        // ۱۰۰٪ یک‌باره در طول هر بازی — آماده‌سازی اولیه محیط فصل اگر مسیری آن را جا انداخته باشد
+        if (game != null && !game.isSurroundingSetUp()) {
+            if (game.getGameStrategy() != null) {
+                game.getGameStrategy().setUpSurrounding();
+            }
+            game.setSurroundingSetUp(true);
         }
     }
 
@@ -30,6 +34,8 @@ public class GameEngine {
 
         while (tick > 0) {
             //System.out.println(tick);
+            // 🌟 آماده‌سازی محیط فصل در لوپ اصلی (گارد داخلی فقط یک بار اجازه اجرا می‌دهد)
+            setUpSurround();
             GameStrategy gameStrategy = game.getGameStrategy();
 
             // 1. بررسی شرط برد

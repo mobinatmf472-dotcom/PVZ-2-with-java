@@ -26,7 +26,8 @@ public class NormalGame implements GameStrategy {
     protected Wave currentWave;
     protected int rowsCount = Game.ROWS;
 
-    private int lastZombieSpawnTick = 50;
+    // 🌟 اولین زامبیِ موج اول باید در تیک ۲۵ بعد از شروع بازی وارد شود (5 + zombieSpawnCooldown = 25)
+    private int lastZombieSpawnTick = 5;
     private int lastSunSpawnTick = 0;
 
     /** آیا هوک شروع موج برای موج اول اجرا شده؟ */
@@ -66,15 +67,13 @@ public class NormalGame implements GameStrategy {
         // هوک شروع موج برای موج اول (موج‌های بعدی هنگام تعویض موج صدا زده می‌شوند)
         if (!firstWaveStarted) {
             firstWaveStarted = true;
+            resultSpawn.append("Wave 1 is coming\n");
             String firstWaveMessage = onWaveStart();
             if (firstWaveMessage != null) resultSpawn.append(firstWaveMessage);
         }
         ArrayList<Entity> game1 = livingThings;
 
         if (currentWave.isAllSpwaned()) {
-            // just for debugging...
-            resultSpawn.append("wave is camed");
-
             int allHp = 0;
             for (int i = 0; i < game1.size(); i++) {
                 if (game1.get(i) instanceof Zombie) allHp += ((Zombie) game1.get(i)).getHp();
@@ -85,7 +84,7 @@ public class NormalGame implements GameStrategy {
               currentWave = waves.get(currentWave.getIndex() + 1);
               currentWave.setWaveCost(waves.get(currentWave.getIndex() - 1).getWaveCost() + 500);
 
-              resultSpawn.append("Wave " + currentWave.getIndex() + " is coming");
+              resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
 
               // هوک شروع موج جدید (باد یخی، تغییر سطح آب، قبرهای تصادفی و...)
               String waveStartMessage = onWaveStart();
@@ -132,7 +131,7 @@ public class NormalGame implements GameStrategy {
      */
     /**
      * هوک برای فصل‌ها: در شروع هر موج (از جمله موج اول) صدا زده می‌شود.
-     * مثال: باد یخی غارهای یخی، تغییر سطح آب ساحل، قبرهای تصادفی و نکرومنسی عصر تاریکی.
+     * مثال: باد یخی غ��رهای یخی، تغییر سطح آب ساحل، قبرهای تصادفی و نکرومنسی عصر تاریکی.
      */
     protected String onWaveStart() {
         return "";
@@ -194,13 +193,19 @@ public class NormalGame implements GameStrategy {
             return "";
         }
 
-        this.spawnSunCooldown = Math.max ((int)(GeneralApp.getCurrentGameData().getElapsedTick() / 20 + 6), 12);
+        // 📄 طبق داک: هر x «ثانیه» یک خورشید می‌افتد که x = max(6 + 0.05t, 12) و t ثانیه‌های سپری‌شده است.
+        // هر ثانیه = ۱۰ تیک، پس بر حسب تیک: interval = max(60 + elapsedTick/20, 120)
+        int elapsedTick = GeneralApp.getCurrentGameData().getElapsedTick();
+        this.spawnSunCooldown = (int) Math.max(60 + elapsedTick / 20.0, 120);
 
-        if (GeneralApp.getCurrentGameData().getElapsedTick() - lastSunSpawnTick >= spawnSunCooldown) {
+        if (elapsedTick - lastSunSpawnTick >= spawnSunCooldown) {
+            // 🌟 باگ قبلی: lastSunSpawnTick هیچ‌وقت آپدیت نمی‌شد و بعد از اولین اسپاون، هر تیک یک خورشید می‌افتاد
+            lastSunSpawnTick = elapsedTick;
             // 🌟 ستون آخر (ایندکس 9) فرضی است؛ خورشید فقط روی ستون‌های واقعی (0 تا 8) می‌افتد
             int y = (int) (Math.random() * 100) % Game.PLAYABLE_COLS;
             int x = (int) (Math.random() * 100) % rowsCount;
-            Tile[][] tiles = game.getGameplay();
+            // show map گرید CurrentGameData را نشان می‌دهد؛ خورشید هم باید روی همان تایل‌ها بیفتد
+            Tile[][] tiles = GeneralApp.getCurrentGameData().getGamePlay();
 
             int type = (int) (Math.random() * 1000) % 20;
             Sun sun = new Sun();
