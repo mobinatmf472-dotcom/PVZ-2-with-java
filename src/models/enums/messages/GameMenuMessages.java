@@ -22,6 +22,7 @@ public enum GameMenuMessages {
             + "menu enter chapter -c <chaptername> -l <level>\n"
             + "enter level -l <level>\n"
             + "save game | menu save\n"
+            + "save exit | menu save exit\n"
             + "show\n"
             + "exit | menu exit");
 
