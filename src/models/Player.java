@@ -24,6 +24,11 @@ public class Player {
     }
 
     private RamApp ramApp;
+
+    public Chapter getCurrChapter() {
+        return currChapter;
+    }
+
     private Chapter currChapter;
     // \u06cc\u06a9 \u0633\u062a\u0627\u0631\u0647: \u0627\u06cc\u0646\u0627\u0645 \u0628\u0647 \u062c\u0627\u06cc \u0622\u0628\u062c\u06a9\u062a \u2014 \u0632\u0627\u0645\u0628\u06cc/\u06af\u06cc\u0627\u0647 \u0648\u0627\u0642\u0639\u06cc \u0641\u0642\u0637 \u0645\u0648\u0642\u0639 \u0648\u0631\u0648\u062f \u0628\u0647 \u0632\u0645\u06cc\u0646 \u0633\u0627\u062e\u062a\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f
     private ArrayList<ZombieType> openedZombies = new ArrayList<>();
@@ -42,6 +47,9 @@ public class Player {
     private int coin = 500;
     private int gem = 0;
     private int foodEffectsHave = 0;
+    private int gamesPlayed = 0;
+    private int levelsPassed = 0;
+    private int highestMewpoint = 0;
     private ArrayList<PlantType> seedPackets = new ArrayList<>();
 
     public RamApp getRamApp() { return ramApp; }
@@ -145,5 +153,29 @@ public class Player {
         if (amount < 0 || pots < amount) return false;
         this.pots -= amount;
         return true;
+    }
+
+
+    public void unlockPlant(PlantType type) {
+        if (type != null && !openedPlants.contains(type)) openedPlants.add(type);
+    }
+
+    public void unlockZombie(ZombieType type) {
+        if (type != null && !openedZombies.contains(type)) openedZombies.add(type);
+    }
+
+    public int getGamesPlayed() { return gamesPlayed; }
+    public void setGamesPlayed(int gamesPlayed) { this.gamesPlayed = Math.max(0, gamesPlayed); }
+    public void increaseGamesPlayed() { this.gamesPlayed++; }
+
+    public int getLevelsPassed() { return levelsPassed; }
+    public void setLevelsPassed(int levelsPassed) { this.levelsPassed = Math.max(0, levelsPassed); }
+    public void increaseLevelsPassed() { this.levelsPassed++; }
+
+    public int getHighestMewpoint() { return highestMewpoint; }
+    public void setHighestMewpoint(int highestMewpoint) { this.highestMewpoint = Math.max(0, highestMewpoint); }
+
+    public void setCurrChapter(Chapter headChapter) {
+        currChapter = headChapter;
     }
 }

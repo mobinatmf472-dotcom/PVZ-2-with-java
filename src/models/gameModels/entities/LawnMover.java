@@ -1,5 +1,6 @@
 package models.gameModels.entities;
 
+import ObjectDTO.LawnMoverDTO;
 import models.gameModels.Vec2;
 
 /**
@@ -78,5 +79,45 @@ public class LawnMover extends Entity implements Moveable {
 
     public double getSpeed() {
         return speed;
+    }
+
+    // ================== متدهای سیستم ذخیره‌سازی و بازیابی (Save/Load) ==================
+
+    /**
+     * تبدیل وضعیت ماشین چمن‌زنی به یک DTO سبک جهت ذخیره در فایل JSON.
+     */
+    public LawnMoverDTO toDTO() {
+        LawnMoverDTO dto = new LawnMoverDTO();
+
+        dto.line = this.line;
+        dto.speed = this.speed;
+        dto.isActive = this.isActive;
+        dto.isDestroyed = this.isDestroyed;
+
+        // ذخیره پوزیشن پیکسلی دقیق ماشین در صفحه
+        if (this.position != null) {
+            dto.x = this.position.x;
+            dto.y = this.position.y;
+        }
+
+        return dto;
+    }
+
+    /**
+     * بازگردانی ویژگی‌ها و مختصات دقیق پیکسلی ماشین چمن‌زنی از روی DTO لود شده.
+     */
+    public void restoreFromDTO(LawnMoverDTO dto) {
+        this.line = dto.line;
+        this.speed = dto.speed;
+        this.isActive = dto.isActive;
+        this.isDestroyed = dto.isDestroyed;
+
+        // احیای دقیق پوزیشن پیکسلی ماشین در لحظه سیو
+        if (this.position == null) {
+            this.position = new Vec2(dto.x, dto.y);
+        } else {
+            this.position.x = dto.x;
+            this.position.y = dto.y;
+        }
     }
 }

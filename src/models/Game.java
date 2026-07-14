@@ -166,6 +166,8 @@ public class Game {
         return chapterLevel;
     }
 
+    public int getChapter() { return chapter; }
+
     public List<Wave> getWaves() {
         return waves;
     }

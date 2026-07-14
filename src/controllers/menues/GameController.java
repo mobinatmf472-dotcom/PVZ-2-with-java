@@ -3,6 +3,7 @@ package controllers.menues;
 import controllers.GameEngine;
 import factories.PlantFactory;
 import models.AdventureManager;
+import models.Chapter;
 import models.GeneralApp;
 import models.enums.commands.GameMenuCommands;
 import models.enums.messages.GameMechanismErrors;
@@ -14,19 +15,27 @@ import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.PlantType;
 import services.GameMechanismServices;
+import services.PlayerSessionService;
+import models.Player;
+import models.enums.MenuMode;
 
 import java.util.ArrayList;
 
 public class GameController {
 
-    private CurrentGameData currentGameData = GeneralApp.getInstance().getCurrentGameData();
+    private CurrentGameData currentGameData;
     private PlantFactory plantFactory = new PlantFactory();
     private GameMechanismServices service = new GameMechanismServices();
-    GameEngine gameEngine = new GameEngine(currentGameData.getCurrGame());
+    private GameEngine gameEngine;
+    private boolean ensureActiveGame() {
+        refreshCurrentGame();
+        return currentGameData != null && currentGameData.getCurrGame() != null;
+    }
 
 
 
     public String collectSun(String input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         int x = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "y"));
 
@@ -35,13 +44,11 @@ public class GameController {
         String questMessages = "";
 
         if (suns != null) {
-            for (int i = 0; i < suns.size(); i++) {
-                Sun sun = suns.get(i);
+            for (Sun sun : new ArrayList<>(suns)) {
                 if (sun.getColumn() == x && sun.getRow() == y) {
-                    suns.remove(i);
-                    currentGameData.increaseSun(25);
-                    // پیشرفت کوئست «آفتاب‌گیر روزانه» — مسیر واقعی جمع خورشید در این نسخه همین‌جاست
-                    questMessages = services.QuestService.onSunCollected(25);
+                    int value = sun.getValue();
+                    sun.collect();
+                    questMessages = services.QuestService.onSunCollected(value);
                     collected = true;
                     break;
                 }
@@ -55,12 +62,14 @@ public class GameController {
     }
 
     public String cheatAddSun(String input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         int count = Integer.parseInt(GameMenuCommands.CHEAT_ADD_SUN.getGroup(input, "count"));
         currentGameData.increaseSun(count);
         return count + " suns added to your balance (Cheat activated).";
     }
 
     public String cheatRemoveCooldown() {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         // not completed
         if (currentGameData.getLastPlantingTicks() != null) {
             currentGameData.getLastPlantingTicks().clear();
@@ -69,6 +78,7 @@ public class GameController {
     }
 
     public String cheatAddPlantFood() {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         if (currentGameData != null) {
             currentGameData.increasePlantFood();
         }
@@ -87,6 +97,11 @@ public class GameController {
         String name = GameMenuCommands.ENTER_CHAPTER.getGroup(input, "chaptername");
         String result = AdventureManager.getInstance().enterChapter(name);
         refreshCurrentGame();
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        if (chapter != null && result.startsWith("Entered ")) {
+            String loadMessage = tryLoadSavedGame(chapter.getChapterName(), chapter.getCurrentLevel());
+            if (!loadMessage.isEmpty()) result += "\n" + loadMessage;
+        }
         return result;
     }
 
@@ -95,23 +110,40 @@ public class GameController {
         int level = Integer.parseInt(GameMenuCommands.ENTER_LEVEL.getGroup(input, "level"));
         String result = AdventureManager.getInstance().enterLevel(level);
         refreshCurrentGame();
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        if (chapter != null && result.startsWith("Entered ")) {
+            String loadMessage = tryLoadSavedGame(chapter.getChapterName(), level);
+            if (!loadMessage.isEmpty()) result += "\n" + loadMessage;
+        }
         return result;
     }
 
     /** ثبت برد مرحله فعلی (فعلا چیت؛ بعدا باید هنگام برد واقعی مرحله هم صدا زده شود) */
     public String completeLevelCheat() {
-        return AdventureManager.getInstance().completeCurrentLevel();
+        Player player = GeneralApp.getCurrentPlayer();
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        int level = chapter != null ? chapter.getCurrentLevel() : -1;
+        if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), level);
+        if (player != null) { player.increaseGamesPlayed(); player.increaseLevelsPassed(); }
+        String result = AdventureManager.getInstance().completeCurrentLevel();
+        new PlayerSessionService().persistCurrentPlayer();
+        refreshCurrentGame();
+        return result;
     }
 
     /** بعد از ساخته شدن مرحله جدید، رفرنس کنترلر و انجین باید به بازی جدید وصل شود */
     private void refreshCurrentGame() {
         this.currentGameData = GeneralApp.getInstance().getCurrentGameData();
         if (currentGameData != null && currentGameData.getCurrGame() != null) {
-            gameEngine.setGame(currentGameData.getCurrGame());
+            if (gameEngine == null) gameEngine = new GameEngine(currentGameData.getCurrGame());
+            else gameEngine.setGame(currentGameData.getCurrGame());
+            Player player = GeneralApp.getCurrentPlayer();
+            if (player != null) player.getRamApp().setCurrentGame(currentGameData.getCurrGame());
         }
     }
 
     public String showMap() {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
         // not completed
@@ -151,10 +183,12 @@ public class GameController {
 
 
     public int ShowSunAmount() {
+        if (!ensureActiveGame()) return 0;
         return currentGameData.getSunAmount();
     }
 
     public void releaseNuke() {
+        if (!ensureActiveGame()) return;
         ArrayList<Zombie> zombies = currentGameData.getZombies();
         for (int i = zombies.size() - 1; i >= 0; i--) {
             zombies.get(i).dying();
@@ -162,6 +196,7 @@ public class GameController {
     }
 
     public String plantPlant(String input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         String name = GameMenuCommands.PLANT_PLANT.getGroup(input, "type");
         int x = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "y"));
@@ -205,6 +240,7 @@ public class GameController {
     }
 
     public String pluckPlant(String input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         int x = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "y"));
 
@@ -224,6 +260,7 @@ public class GameController {
     }
 
     public String showPlantsStatus() {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         StringBuilder sb = new StringBuilder();
 
         int currentSun = currentGameData.getSunAmount();
@@ -243,7 +280,7 @@ public class GameController {
     /** ریچارج مؤثر کارت با احتساب آپگرید لول ۳ مینت‌ها (Cooldown -5s) */
     private int effectiveRechargeTicks(PlantType type) {
         int ticks = type.getRechargeTicks();
-        models.Player player = GeneralApp.getCurrentPlayer();
+        Player player = GeneralApp.getCurrentPlayer();
         if (player != null && type.isMint() && player.getPlantLevel(type) >= 3) {
             ticks = Math.max(0, ticks - 50); // -5 ثانیه
         }
@@ -289,6 +326,7 @@ public class GameController {
     }
 
     public String showTileStatus(String Input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         int x = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "x"));
         int y = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "y"));
         Tile tile = currentGameData.findTile(x, y);
@@ -299,6 +337,7 @@ public class GameController {
     }
 
     public String feedPlant(String input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         //left
         int x = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "y"));
@@ -325,10 +364,17 @@ public class GameController {
     }
 
     public String advanceTime(String input) {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         int tick = Integer.parseInt(GameMenuCommands.ADVANCE_TIME.getGroup(input, "count"));
         gameEngine.setTick(tick);
         currentGameData.getCurrGame().setElapsedTick(currentGameData.getElapsedTick() + tick);
         String result = gameEngine.run();
+        if (currentGameData.getCurrGame().isGameOver()) {
+            Player player = GeneralApp.getCurrentPlayer();
+            Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+            if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), currentGameData.getCurrGame().getChapterLevel());
+            if (player != null) { player.increaseGamesPlayed(); new PlayerSessionService().persistCurrentPlayer(); }
+        }
         return result;
     }
 
@@ -343,4 +389,28 @@ public class GameController {
         }
         return "[X  ] "; // ماشین از لیست حذف شده = مصرف‌شده
     }
+
+    public String saveGame() {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        return new PlayerSessionService().saveCurrentGame();
+    }
+
+    public String exitGameMenu() {
+        String saveMessage = saveGame();
+        Player player = GeneralApp.getCurrentPlayer();
+        if (player != null) player.getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
+        return saveMessage + "\nReturning to Main Menu.";
+    }
+
+    private String tryLoadSavedGame(String chapterName, int level) {
+        Player player = GeneralApp.getCurrentPlayer();
+        if (player == null) return "";
+        PlayerSessionService sessionService = new PlayerSessionService();
+        if (!sessionService.hasSavedGame(player, chapterName, level)) return "No saved game found. Starting a new game.";
+        CurrentGameData loaded = sessionService.loadSavedGame(player, chapterName, level);
+        if (loaded == null) return "Saved game could not be loaded. Starting a new game.";
+        refreshCurrentGame();
+        return "Saved game loaded for " + chapterName + " level " + level + ".";
+    }
+
 }

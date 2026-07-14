@@ -30,8 +30,7 @@ public class AuthService {
 
     // چک کردن تکراری نبودن نام کاربری با بررسی وجود فایل JSON آن
     public boolean isUsernameTaken(String username) {
-        File file = new File("users/" + username + ".json");
-        return file.exists();
+        return new dataBase.UserLoader().playerExists(username);
     }
 
     public boolean isPasswordLengthValid(String password) {
@@ -92,7 +91,6 @@ public class AuthService {
     }
 
     public void saveUserToRepository(Player player) {
-        // اینجا کدهای لود/پر شدن جیسون با استفاده از Gson یا فایلهای محلی قرار می‌گیرد
-
+        new PlayerSessionService().createNewPlayer(player);
     }
 }

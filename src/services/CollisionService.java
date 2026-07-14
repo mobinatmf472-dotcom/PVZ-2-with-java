@@ -68,7 +68,7 @@ public class CollisionService {
         }
 
         if (plantProj.getType() == PlantProjectileType.FIRE_PEA) {
-            for (Effect effect : new java.util.ArrayList<>(zombie.getEffects())) {
+            for (Effect effect : new ArrayList<>(zombie.getEffects())) {
                 if (effect instanceof Chilled) {
                     ((Chilled) effect).expireNow();
                 }
@@ -177,10 +177,10 @@ public class CollisionService {
                 }
 
                 // تیر آتشی (Torchwood): برخورد آن یخ‌زدگی و سرمازدگی زامبی را آب می‌کند
-                if (plantProj.getType() == models.gameModels.enums.PlantProjectileType.FIRE_PEA) {
-                    for (models.gameModels.effects.Effect effect : new java.util.ArrayList<>(hitTarget.getEffects())) {
+                if (plantProj.getType() == PlantProjectileType.FIRE_PEA) {
+                    for (Effect effect : new ArrayList<>(hitTarget.getEffects())) {
                         if (effect instanceof Chilled) ((Chilled) effect).expireNow();
-                        if (effect instanceof models.gameModels.effects.ZombieFrozen) ((models.gameModels.effects.ZombieFrozen) effect).expireNow();
+                        if (effect instanceof ZombieFrozen) ((ZombieFrozen) effect).expireNow();
                     }
                 }
 
@@ -396,7 +396,7 @@ public class CollisionService {
                     // dying() زامبی را از تایل و همه لیست‌های CurrentGameData حذف می‌کند
                     sb.append("Lawn mower in row ").append(mowerRow).append(" killed: ")
                             .append(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName()).append("\n");
-                    game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); services.QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
+                    game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
                     zombie.dying();
                 }
             }
@@ -474,7 +474,7 @@ public class CollisionService {
             if (isBossZombie(z)) continue; // زامبی رئیس با ماشین چمن‌زنی کشته نمی‌شود
 
             sb.append("- ").append(z.getType() != null ? z.getType().getZombieName() : z.getClass().getSimpleName()).append("\n");
-            game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); services.QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
+            game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
             z.dying();
         }
         return sb.toString();

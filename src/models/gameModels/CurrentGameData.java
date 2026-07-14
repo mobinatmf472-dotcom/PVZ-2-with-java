@@ -330,6 +330,16 @@ public class CurrentGameData {
     public void setElapsedTick(int elapsedTick) {
         this.elapsedTick = elapsedTick;
     }
+    public void setSunAmount(int sunAmount) { this.sunAmount = Math.max(0, sunAmount); }
+    public void setPlantFoodCount(int plantFoodCount) { this.plantFoodCount = Math.max(0, plantFoodCount); }
+    public void setKilledZombies(int killedZombies) { this.killedZombies = Math.max(0, killedZombies); }
+    public void setPlantsLostCount(int plantsLostCount) { this.plantsLostCount = Math.max(0, plantsLostCount); }
+    public void setZombiesKilledWithLawnMover(int count) { this.ZombiesKilledWithLawnMover = Math.max(0, count); }
+    public void setZombiesKilledInFirstColumn(int count) { this.ZombiesKilledInFirstColumn = Math.max(0, count); }
+    public void clearLawnMovers() {
+        for (LawnMover mover : new ArrayList<>(lawnMovers)) unregisterEntity(mover);
+    }
+
 
     public void setChosenPlants(List<PlantType> chosenPlants) {
         this.chosenPlants = chosenPlants;

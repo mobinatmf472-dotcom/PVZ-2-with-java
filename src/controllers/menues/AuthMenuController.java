@@ -1,11 +1,13 @@
 package controllers.menues;
 
+import models.GeneralApp;
 import models.Player;
+import models.enums.MenuMode;
 import models.enums.SecurityQuestion;
 import services.AuthService;
 import services.SecurityUtils;
 
-public class AuthMenuController {
+public class AuthMenuController extends Menu {
 
     private final AuthService authService;
     private Player tempUser; // نگهداری موقت یوزر تا قبل از پاسخ به سوال امنیتی
@@ -108,6 +110,15 @@ public class AuthMenuController {
 
         return "SUCCESS";
     }
+
+    @Override
+    void exit() {// qiut game
+
     // void change menu
 
+}
+    public String enterLoginMenu(){
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.LOGIN_MENU);
+         return "Navigating to Login Menu...";
+    }
 }

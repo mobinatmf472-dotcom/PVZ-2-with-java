@@ -60,7 +60,7 @@ public class QuestManager {
     /** کوئست‌های ماندگار (اصلی و چالشی) - فقط یک بار ساخته می‌شوند */
     private void buildPermanentQuests() {
         // شکارچی chapter | اصلی | بالا | پاداش: 10 پک دانه
-        java.util.List<models.Chapter> allChapters = models.AdventureManager.getInstance().getChapters();
+        List<models.Chapter> allChapters = models.AdventureManager.getInstance().getChapters();
         String chapterName = allChapters.isEmpty() ? "Dark Ages"
                 : allChapters.get(random.nextInt(allChapters.size())).getChapterName();
         quests.add(new Quest("Chapter Hunter", QuestCategory.MAIN, QuestPriority.HIGH,

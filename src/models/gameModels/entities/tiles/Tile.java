@@ -303,7 +303,7 @@ public class Tile extends Entity {
         if (dto.hasGrave) {
             // توجه: سازنده Grave را بسته به ساختار کلاس خودت تنظیم کن
             // معمولا قبر به صورت new Grave(hp) ساخته می‌شود
-            this.grave = new models.gameModels.entities.Grave();
+            this.grave = new Grave();
             this.grave.setHp(dto.graveHp);
         } else {
             this.grave = null;

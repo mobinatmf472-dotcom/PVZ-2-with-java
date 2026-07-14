@@ -55,6 +55,12 @@ public class GameMenuView implements MenuView {
         else if (GameMenuCommands.CHEAT_COMPLETE_LEVEL.matches(input)) {
             System.out.println(controller.completeLevelCheat());
         }
+        else if (GameMenuCommands.SAVE_GAME.matches(input)) {
+            System.out.println(controller.saveGame());
+        }
+        else if (GameMenuCommands.EXIT_GAME.matches(input)) {
+            System.out.println(controller.exitGameMenu());
+        }
         else if (GameMenuCommands.SHOW_MAP.matches(input)) {
             System.out.println(controller.showMap());
         }

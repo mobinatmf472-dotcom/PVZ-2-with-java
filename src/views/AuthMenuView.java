@@ -2,6 +2,8 @@ package views;
 
 import controllers.menues.AuthMenuController;
 import models.enums.AuthMenuCommands;
+import models.GeneralApp;
+import models.enums.MenuMode;
 
 import java.util.regex.Matcher;
 
@@ -21,6 +23,7 @@ public class AuthMenuView implements MenuView{
         Matcher questionMatcher = AuthMenuCommands.PICK_QUESTION.getMatcher(command);
         Matcher loginMenuMatcher = AuthMenuCommands.ENTER_LOGIN_MENU.getMatcher(command);
         Matcher exitMatcher = AuthMenuCommands.EXIT.getMatcher(command);
+        Matcher showCurrentMatcher = AuthMenuCommands.SHOW_CURRENT.getMatcher(command);
 
         // =================================================================
         // بخش اول: مدیریت قفلِ وضعیت (وقتی سیستم منتظر پاسخ به سوال امنیتی است)
@@ -36,6 +39,10 @@ public class AuthMenuView implements MenuView{
                 // ارسال به کنترلر و چاپ مستقیم نتیجه (چه SUCCESS چه متن خطا)
                 String result = controller.handleSecurityQuestion(questionNum, answer, answerConfirm);
                 System.out.println(result);
+                if (result.equals("SUCCESS")) {
+                    GeneralApp.getInstance().setCurrentMenu(MenuMode.LOGIN_MENU);
+                    System.out.println("Navigating to Login Menu...");
+                }
             }
             // اگر وسط فرآیند خواست کلاً از برنامه خارج شود
             else if (exitMatcher.matches()) {
@@ -76,9 +83,9 @@ public class AuthMenuView implements MenuView{
             }
 
         } else if (loginMenuMatcher.matches()) {
-            System.out.println("Navigating to Login Menu...");
-            // اینجا جابجایی بین منوها یا اتمام حلقه منوی فعلی رو هندل می‌کنی
-
+            System.out.println(controller.enterLoginMenu());
+        } else if (showCurrentMatcher.matches()) {
+            System.out.println("current menu is " + GeneralApp.getCurrentMenu().name());
         } else if (exitMatcher.matches()) {
             System.out.println("Exiting program. Goodbye!");
             System.exit(0);

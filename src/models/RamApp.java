@@ -10,6 +10,7 @@ import models.quests.Quest;
 
 import java.util.ArrayList;
 import java.util.List;
+import ObjectDTO.GameSaveDTO;
 
 public class RamApp {
 
@@ -22,7 +23,11 @@ public class RamApp {
     private int elapsedTick;
     private List<Wave> waves;
     private GameStrategy gameStrategy;
+    private int coinAmount;
 
+    public int getCoinAmount() {
+        return coinAmount;
+    }
 
     public Game getCurrentGame() {
         return currentGame;
@@ -35,6 +40,7 @@ public class RamApp {
     private Game currentGame;
     private ArrayList<Quest> quests;
     private MenuMode currMenu= MenuMode.MAIN_MENU;
+    private List<GameSaveDTO> activeGameSaves = new ArrayList<>();
 
     public MenuMode getCurrMenu() {
         return currMenu;
@@ -53,5 +59,26 @@ public class RamApp {
         if (hardness >= 1 && hardness <= 5) this.hardness = hardness;
     }
 
+    public List<GameSaveDTO> getActiveGameSaves() { return activeGameSaves; }
+
+    public GameSaveDTO findActiveGameSave(String chapterName, int level) {
+        if (chapterName == null) return null;
+        for (GameSaveDTO save : activeGameSaves) {
+            if (save != null && save.chapterLevel == level && chapterName.equalsIgnoreCase(save.chapterName)) return save;
+        }
+        return null;
+    }
+
+    public void putActiveGameSave(GameSaveDTO save) {
+        if (save == null) return;
+        removeActiveGameSave(save.chapterName, save.chapterLevel);
+        activeGameSaves.add(save);
+    }
+
+    public boolean removeActiveGameSave(String chapterName, int level) {
+        return activeGameSaves.removeIf(s -> s != null && s.chapterLevel == level && chapterName != null && chapterName.equalsIgnoreCase(s.chapterName));
+    }
+
+    public void setCoinAmount(int coinAmount) { this.coinAmount = Math.max(0, coinAmount); }
     //hold ramMemory
 }

@@ -26,6 +26,8 @@ public enum GameMenuCommands implements Commands {
     ENTER_CHAPTER("\\s*menu\\s+enter\\s+chapter\\s+-c\\s+(?<chaptername>.+?)\\s*"),
     ENTER_LEVEL("\\s*enter\\s+level\\s+-l\\s+(?<level>\\d+)\\s*"),
     CHEAT_COMPLETE_LEVEL("\\s*cheat\\s+complete\\s+level\\s*"),
+    SAVE_GAME("\\s*(?:save\\s+game|menu\\s+save)\\s*"),
+    EXIT_GAME("\\s*(?:exit|menu\\s+exit)\\s*"),
 
     // وضعیت و مپ
     SHOW_MAP("\\s*show\\s+map\\s*"),

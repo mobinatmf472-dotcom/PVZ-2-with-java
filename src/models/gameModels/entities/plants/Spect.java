@@ -3,6 +3,8 @@ package models.gameModels.entities.plants;
 //import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.google.gson.annotations.SerializedName;
 import models.gameModels.entities.plants.actions.ActionInfoSpec;
 import models.gameModels.enums.PlantTag;
 
@@ -12,21 +14,21 @@ public class Spect {
     private String category;
 
     // ۱. دیتای خام را به صورت String از JSON لود می‌کنیم تا مچ نشدن نام‌ها ارور ندهد
-//    @SerializedName("tags")
+   @SerializedName("tags")
     private List<String> rawTags;
 
     private int cost;
-//    @SerializedName("base_hp")
+    @SerializedName("base_hp")
     private int maxHp;
-//    @SerializedName("damage")
+   @SerializedName("damage")
     private int baseDamage;
-//    @SerializedName("action_interval")
+    @SerializedName("action_interval")
     private double interVal;
     private double recharge;
-//    @SerializedName("base_ability")
+    @SerializedName("base_ability")
     private ActionInfoSpec baseAbilityInfo;
 
-//    @SerializedName("upgrades")
+    @SerializedName("upgrades")
     private List<UpgradeSpec> upgrades;
 
     public int getId() { return this.id; }

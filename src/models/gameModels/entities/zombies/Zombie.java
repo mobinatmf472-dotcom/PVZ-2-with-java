@@ -177,8 +177,8 @@ public class Zombie extends CombatLivings implements Moveable {
         this.zombieState = ZombieState.DEAD;
 
         // شمارش زامبی‌های کشته‌شده در این مرحله (برای مرحله ویژه نبرد زمان‌دار و آمار)
-        if (models.gameModels.CurrentGameData.getCurrentGameData() != null) {
-            models.gameModels.CurrentGameData.getCurrentGameData().increaseKilledZombies();
+        if (CurrentGameData.getCurrentGameData() != null) {
+            CurrentGameData.getCurrentGameData().increaseKilledZombies();
         }
 
         // برگرداندن خورشیدهای دزدیده‌شده هنگام مرگ

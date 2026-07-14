@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Plant extends CombatLivings implements GridObject {
+
     private Tile tile;
     private final List<PlantTag> tags;
     private final PlantAction action;
@@ -457,6 +458,18 @@ public class Plant extends CombatLivings implements GridObject {
         dto.plantFoodChanceBonus = this.plantFoodChanceBonus;
 
         return dto;
+    }
+
+    public PlantAction getAction() {
+        return action;
+    }
+
+    public int getSavedRow() {
+        return savedRow;
+    }
+
+    public int getSavedCol() {
+        return savedCol;
     }
 
     /**

@@ -18,13 +18,19 @@ public class ZombieProjectile extends Projectile {
     private float targetX = -1; // نقطه فرود برای تیر منجنیقی (-1 یعنی تعیین نشده)
 
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed) {
-        super(thrower.getRow(),
-                thrower.getPosition() != null
+        super(thrower != null ? thrower.getRow() : 0,
+                thrower != null && thrower.getPosition() != null
                         ? thrower.getPosition()
-                        : new Vec2(8 * TILE_SIZE, thrower.getRow() * TILE_SIZE),
+                        : new Vec2(8 * TILE_SIZE, thrower != null ? thrower.getRow() * TILE_SIZE : 0),
                 damage,
                 lobbed);
         this.thrower = thrower;
+        setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
+    }
+
+    public ZombieProjectile(int row, Vec2 startPosition, int damage, boolean lobbed) {
+        super(row, startPosition != null ? startPosition : new Vec2(8 * TILE_SIZE, row * TILE_SIZE), damage, lobbed);
+        this.thrower = null;
         setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 

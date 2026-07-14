@@ -1,5 +1,6 @@
 package models;
 
+import models.enums.MenuMode;
 import models.gameModels.CurrentGameData;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
@@ -55,5 +56,14 @@ public class GeneralApp {
 
     public List<PlantType> getAllPlants() {
         return allPlants;
+    }
+    private MenuMode currentMenu = MenuMode.AUTH_MENU;
+
+    public static MenuMode getCurrentMenu() {
+        return instance.currentMenu;
+    }
+
+    public void setCurrentMenu(MenuMode currentMenu) {
+        this.currentMenu = currentMenu;
     }
 }
