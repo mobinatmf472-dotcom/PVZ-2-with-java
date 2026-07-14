@@ -69,7 +69,6 @@ public class PlayerSessionService {
     }
 
     public void saveAndLogout() {
-        saveCurrentGame();
         persistCurrentPlayer();
         GeneralApp.getInstance().setCurrentPlayer(null);
         GeneralApp.getInstance().setCurrentGameData(null);

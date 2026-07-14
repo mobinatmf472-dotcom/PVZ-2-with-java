@@ -508,7 +508,15 @@ public class GameController {
     }
 
     public String exitGameMenu() {
+        new PlayerSessionService().persistCurrentPlayer();
+        GeneralApp.getInstance().setCurrentGameData(null);
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
+        return MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
+    }
+
+    public String saveAndExitGameMenu() {
         String saveMessage = saveGame();
+        GeneralApp.getInstance().setCurrentGameData(null);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
     }

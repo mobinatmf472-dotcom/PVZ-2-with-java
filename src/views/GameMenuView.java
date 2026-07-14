@@ -65,6 +65,9 @@ public class GameMenuView implements MenuView {
         else if (GameMenuCommands.SAVE_GAME.matches(input)) {
             System.out.println(controller.saveGame());
         }
+        else if (GameMenuCommands.SAVE_EXIT_GAME.matches(input)) {
+            System.out.println(controller.saveAndExitGameMenu());
+        }
         else if (GameMenuCommands.EXIT_GAME.matches(input)) {
             System.out.println(controller.exitGameMenu());
         }
