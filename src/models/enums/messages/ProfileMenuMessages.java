@@ -8,7 +8,8 @@ public enum ProfileMenuMessages {
             + "menu profile change-email -e <email>\n"
             + "menu profile change-password -p <new_password> -o <old_password>\n"
             + "menu show current\n"
-            + "exit");
+            + "exit"),
+    USER_NAME_CHANGE_PASS("username changed successfully");
 
     private final String pattern;
 
