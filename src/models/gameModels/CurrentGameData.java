@@ -140,6 +140,10 @@ public class CurrentGameData {
     /** ورود زامبی به زمین (اسپان): ثبت در لیست‌ها + قرار گرفتن روی تایل، همه یکجا */
     public void spawnZombie(Zombie zombie) {
         if (zombie == null) return;
+        // Seeing a zombie unlocks it for the player's menus (list of zombies the player has seen)
+        if (models.GeneralApp.getCurrentPlayer() != null) {
+            models.GeneralApp.getCurrentPlayer().unlockZombie(zombie.getType());
+        }
         registerEntity(zombie);
         if (zombie.getPosition() != null) {
             Tile tile = findTile(zombie.getRow(), zombie.getColumn());

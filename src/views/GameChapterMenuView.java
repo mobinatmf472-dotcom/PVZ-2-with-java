@@ -9,7 +9,7 @@ public class GameChapterMenuView implements MenuView {
     @Override
     public void show() {
         System.out.println("--- Game Chapters Menu ---");
-        System.out.println("Commands: menu enter chapter -c <chaptername> | menu coin-wallet | menu gem-wallet | menu cheat add <n> <coin/diamond> | menu exit");
+        System.out.println("Commands: show chapters | menu enter chapter -c <chaptername> -l <level> | menu coin-wallet | menu gem-wallet | menu cheat add <n> <coin/diamond> | menu exit");
     }
 
     @Override

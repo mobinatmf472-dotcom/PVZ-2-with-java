@@ -16,6 +16,7 @@ public enum MenuMode {
     SHOP_MENU(new ShopMenuView()),
     TRAVEL_LOG_MENU(new TravelLogMenuView()),
     GAME_PLAY(new GameMenuView()),
+    CHOOSE_PLANT_MENU(new ChoosePlantView()),
     LOGIN_MENU(new LoginMenuView()),
     EXIT_MENU(null);
 

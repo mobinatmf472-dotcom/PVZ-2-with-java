@@ -22,7 +22,6 @@ public class GameSaveDTO {
     public int plantsLostCount;
     public int zombiesKilledWithLawnMover;
     public int zombiesKilledInFirstColumn;
-    public List<PlantType> allowedPlants = new ArrayList<>();
     public List<ZombieType> allowedZombies = new ArrayList<>();
     public List<PlantType> chosenPlants = new ArrayList<>();
     public List<PlantType> boostedPlantTypes = new ArrayList<>();

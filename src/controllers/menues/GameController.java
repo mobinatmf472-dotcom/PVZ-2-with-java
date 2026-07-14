@@ -95,12 +95,21 @@ public class GameController {
     /** تغییر adventure (فصل): menu enter chapter -c <chaptername> */
     public String enterChapter(String input) {
         String name = GameMenuCommands.ENTER_CHAPTER.getGroup(input, "chaptername");
-        String result = AdventureManager.getInstance().enterChapter(name);
+        int level = Integer.parseInt(GameMenuCommands.ENTER_CHAPTER.getGroup(input, "level"));
+        String result = AdventureManager.getInstance().enterChapter(name, level);
         refreshCurrentGame();
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         if (chapter != null && result.startsWith("Entered ")) {
-            String loadMessage = tryLoadSavedGame(chapter.getChapterName(), chapter.getCurrentLevel());
-            if (!loadMessage.isEmpty()) result += "\n" + loadMessage;
+            Player player = GeneralApp.getCurrentPlayer();
+            String loadMessage = tryLoadSavedGame(chapter.getChapterName(), level);
+            if (!loadMessage.isEmpty()) {
+                // A save for this level was loaded -> continue that game right away
+                result += "\n" + loadMessage;
+                if (player != null) player.getRamApp().setCurrMenu(MenuMode.GAME_PLAY);
+            } else if (player != null) {
+                // Level is unlocked -> go pick plants and start the game
+                player.getRamApp().setCurrMenu(MenuMode.CHOOSE_PLANT_MENU);
+            }
         }
         return result;
     }
@@ -236,6 +245,11 @@ public class GameController {
         // مینت: اعمال پلنت فود روی هم‌خانواده‌ها در لحظه کاشت (+ آپگرید لول ۲/۴)
         newPlant.onPlanted();
 
+        // Boost (choose-plant menu): boosted plant types trigger their plant food effect on planting
+        if (currentGameData.isBoosted(type)) {
+            newPlant.activateFoodEffect(0);
+        }
+
         return GameMechanismMessages.PLANT_PLANTED.getFormatted();
     }
 
@@ -270,8 +284,14 @@ public class GameController {
         sb.append("Current Game Tick: ").append(currentTick).append("\n");
         sb.append("----------------------------\n");
 
-        for (PlantType plantType : currentGameData.getCurrGame().getAllowedPlants()) {
-            sb.append(buildPlantStatusText(plantType, currentSun, currentTick));
+        // Show status for the plants chosen in the choose-plant menu (no per-game allowed plants)
+        java.util.List<PlantType> chosenPlants = currentGameData.getChosenPlants();
+        if (chosenPlants == null || chosenPlants.isEmpty()) {
+            sb.append("No plants chosen for this level.\n");
+        } else {
+            for (PlantType plantType : chosenPlants) {
+                sb.append(buildPlantStatusText(plantType, currentSun, currentTick));
+            }
         }
 
         return sb.toString();

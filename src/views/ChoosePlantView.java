@@ -11,6 +11,7 @@ public class ChoosePlantView implements MenuView {
     @Override
     public void show() {
         System.out.println("--- Choose Your Plants ---");
+        System.out.println("Commands: show all plants | show available plants | add plant -t <type> | remove plant -t <type> | boost plant -t <type> | start game | exit");
         // راهنمای منو می‌تواند در اینجا چاپ شود
     }
 
@@ -52,6 +53,7 @@ public class ChoosePlantView implements MenuView {
         }
         else if (command.equalsIgnoreCase("exit") || command.equalsIgnoreCase("menu exit")) {
             // در صورتی که دکمه بازگشت در نظر گرفته باشید
+            models.GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(models.enums.MenuMode.GAME_CHAPTER_MENU);
             System.out.println("Exiting Choose Plant Menu...");
         }
         else {

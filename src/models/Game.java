@@ -7,7 +7,6 @@ import models.gameModels.entities.Sun;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.GameStrategyType;
 import models.gameModels.enums.SpecialLevelType;
-import models.gameModels.enums.PlantType;
 import models.gameModels.enums.TileType;
 import models.gameModels.enums.ZombieType;
 import models.gameStrategies.GameStrategy;
@@ -32,7 +31,6 @@ public class Game {
     private Tile[][] gameplay;
     private int chapterLevel, chapter;
     private List<ZombieType> allowedZombies;
-    private List<PlantType> allowedPlants;
     private List<Sun> gameSuns = new ArrayList<>();
     private int elapsedTick;
     private List<Wave> waves;
@@ -64,7 +62,7 @@ public class Game {
 
     private CurrentGameData currentGameData;
 
-    public Game(List<ZombieType> allowedZombies, List<PlantType> allowedPlants, List<Wave> waves,
+    public Game(List<ZombieType> allowedZombies, List<Wave> waves,
                 int chapter, int chapterLevel, GameStrategyType strategyType) {
         gameplay = new Tile[ROWS][TOTAL_COLS];
 
@@ -78,7 +76,6 @@ public class Game {
         this.elapsedTick = 0;
         this.chapter = chapter;
         this.chapterLevel = chapterLevel;
-        this.allowedPlants = allowedPlants;
         this.allowedZombies = allowedZombies;
         this.waves = waves;
 
@@ -140,10 +137,6 @@ public class Game {
             }
         }
         return stringBuilder.toString();
-    }
-
-    public List<PlantType> getAllowedPlants() {
-        return allowedPlants;
     }
 
     public List<ZombieType> getAllowedZombies() {

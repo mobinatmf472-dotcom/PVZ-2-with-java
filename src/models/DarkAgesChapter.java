@@ -74,17 +74,6 @@ public class DarkAgesChapter extends Chapter {
     private static final int[] WAVE_COSTS_LEVEL_2 = {1400, 1900, 2400, 3000}; // to complete
     private static final int[] WAVE_COSTS_LEVEL_3 = {1600, 2100, 2700, 3300}; // to complete
 
-    /** شب است و خورشید آسمانی نداریم؛ گیاهان تولیدکننده خورشید (مخصوصا شروم‌ها) ضروری‌اند */
-    private static final List<PlantType> ALLOWED_PLANTS = List.of( // to complete
-            PlantType.SUNFLOWER,
-            PlantType.SUN_SHROOM,
-            PlantType.PUFF_SHROOM,
-            PlantType.FUME_SHROOM,
-            PlantType.PEASHOOTER,
-            PlantType.WALL_NUT,
-            PlantType.HYPNO_SHROOM
-    );
-
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Knight، Juggler، Wizard، King، Imp Dragon) */
     private static final List<ZombieType> ALLOWED_ZOMBIES = List.of( // to complete
             ZombieType.DEFAULT,
@@ -105,11 +94,6 @@ public class DarkAgesChapter extends Chapter {
         super("Dark Ages", 4, false);
     }
 
-    @Override
-    protected List<PlantType> getAllowedPlants(int level) {
-        checkLevelImplemented(level);
-        return ALLOWED_PLANTS;
-    }
 
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {

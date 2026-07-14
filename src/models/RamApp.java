@@ -3,8 +3,6 @@ package models;
 import models.enums.MenuMode;
 import models.gameModels.Wave;
 import models.gameModels.entities.Sun;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.quests.Quest;
 
@@ -17,8 +15,6 @@ public class RamApp {
     /** درجه سختی بازی (۱ تا ۵) — پیش‌فرض طبق داک ۳؛ فقط از منوی تنظیمات تغییر می‌کند */
     private int hardness = 3;
     private int sunAmount;
-    private List<Zombie> allowedZombies;
-    private List<Plant> allowedPlants;
     private List<Sun> gameSuns;
     private int elapsedTick;
     private List<Wave> waves;

@@ -201,6 +201,11 @@ public class ChoosePlantController extends Menu {
         // انتقال به منوی گیم‌پلی
         player.getRamApp().setCurrMenu(MenuMode.GAME_PLAY);
 
-        return "Game started successfully with " + selectedPlants.size() + " plants!";
+        // Selections and boosts belong to this single game only
+        int selectedCount = selectedPlants.size();
+        selectedPlants = new ArrayList<>();
+        boostedPlantTypes = new ArrayList<>();
+
+        return "Game started successfully with " + selectedCount + " plants!";
     }
 }

@@ -89,16 +89,6 @@ public class FrozenCavesChapter extends Chapter {
     /** نبرد زمان‌دار: طول تایمر بر حسب تیک (۱۲۰۰ تیک = ۱۲۰ ثانیه) */
     public static final int TIMED_WAR_DURATION_TICKS = 1200; // to complete
 
-    private static final List<PlantType> ALLOWED_PLANTS = List.of( // to complete
-            PlantType.SUNFLOWER,
-            PlantType.PEASHOOTER,
-            PlantType.SNOW_PEA,
-            PlantType.FIRE_PEASHOOTER,
-            PlantType.TORCHWOOD,
-            PlantType.WALL_NUT,
-            PlantType.CHERRY_BOMB
-    );
-
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Dodo، Hunter، Troglobite) */
     private static final List<ZombieType> ALLOWED_ZOMBIES = List.of( // to complete
             ZombieType.DEFAULT,
@@ -118,11 +108,6 @@ public class FrozenCavesChapter extends Chapter {
         super("Frozen Caves", 2, false);
     }
 
-    @Override
-    protected List<PlantType> getAllowedPlants(int level) {
-        checkLevelImplemented(level);
-        return ALLOWED_PLANTS;
-    }
 
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {

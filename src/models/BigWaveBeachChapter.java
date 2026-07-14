@@ -65,16 +65,6 @@ public class BigWaveBeachChapter extends Chapter {
     /** cost موج‌های مرحله ۳ (ویژه — از دست نده) */
     private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 1900, 2500, 3000}; // to complete
 
-    private static final List<PlantType> ALLOWED_PLANTS = List.of( // to complete
-            PlantType.SUNFLOWER,
-            PlantType.PEASHOOTER,
-            PlantType.REPEATER,
-            PlantType.LILY_PAD,
-            PlantType.TANGLE_KELP,
-            PlantType.WALL_NUT,
-            PlantType.CABBAGE_PULT
-    );
-
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Snorkel، Fisherman، Octopus) */
     private static final List<ZombieType> ALLOWED_ZOMBIES = List.of( // to complete
             ZombieType.DEFAULT,
@@ -94,11 +84,6 @@ public class BigWaveBeachChapter extends Chapter {
         super("Big Wave Beach", 3, false);
     }
 
-    @Override
-    protected List<PlantType> getAllowedPlants(int level) {
-        checkLevelImplemented(level);
-        return ALLOWED_PLANTS;
-    }
 
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {

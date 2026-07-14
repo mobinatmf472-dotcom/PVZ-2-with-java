@@ -73,6 +73,17 @@ public class AdventureManager {
         return enterLevel(chapter.getCurrentLevel());
     }
 
+    /** Enter a chapter at a specific level; errors if that level is locked (win the previous level to unlock it). */
+    public String enterChapter(String name, int level) {
+        Chapter chapter = findChapter(name);
+        if (chapter == null) return "No chapter found with name: " + name;
+        if (!chapter.isUnlocked())
+            return "Chapter \"" + chapter.getChapterName() + "\" is locked! Finish the previous chapter first.";
+
+        currentChapter = chapter;
+        return enterLevel(level);
+    }
+
     /** تغییر مرحله داخل فصل فعلی: مرحله جدید ساخته و جایگزین بازی فعلی می‌شود */
     public String enterLevel(int level) {
         if (currentChapter == null) return "No chapter selected!";

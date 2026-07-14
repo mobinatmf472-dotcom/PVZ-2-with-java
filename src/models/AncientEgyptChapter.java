@@ -60,16 +60,6 @@ public class AncientEgyptChapter extends Chapter {
     /** شانس اینکه یک زامبی موج آخر با گردباد بیاید (درصد، ۰ تا ۱۰۰) */
     public static final int TORNADO_CHANCE_PERCENT = 30;
 
-    /** گیاهان مجاز این فصل (فصل معرفی بازی است، گیاهان پایه) */
-    private static final List<PlantType> ALLOWED_PLANTS = List.of(
-            PlantType.SUNFLOWER,
-            PlantType.PEASHOOTER,
-            PlantType.REPEATER,
-            PlantType.WALL_NUT,
-            PlantType.POTATO_MINE,
-            PlantType.CHERRY_BOMB
-    );
-
     /** زامبی‌های مجاز این فصل — زامبی‌های عمومی + زامبی‌های مخصوص مصر طبق داک (Ra، Explorer، Tomb Raiser) */
     private static final List<ZombieType> ALLOWED_ZOMBIES = List.of(
             ZombieType.DEFAULT,
@@ -89,11 +79,6 @@ public class AncientEgyptChapter extends Chapter {
         super("Ancient Egypt", 1, true);
     }
 
-    @Override
-    protected List<PlantType> getAllowedPlants(int level) {
-        checkLevelImplemented(level);
-        return ALLOWED_PLANTS;
-    }
 
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {

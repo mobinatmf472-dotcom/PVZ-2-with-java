@@ -37,7 +37,6 @@ public class GameSaveService {
         dto.plantsLostCount = data.getPlantsLostCount();
         dto.zombiesKilledWithLawnMover = data.getZombiesKilledWithLawnMover();
         dto.zombiesKilledInFirstColumn = data.getZombiesKilledInFirstColumn();
-        dto.allowedPlants = new ArrayList<>(game.getAllowedPlants());
         dto.allowedZombies = new ArrayList<>(game.getAllowedZombies());
         if (data.getChosenPlants() != null) dto.chosenPlants = new ArrayList<>(data.getChosenPlants());
         if (data.getBoostedPlantTypes() != null) dto.boostedPlantTypes = new ArrayList<>(data.getBoostedPlantTypes());
@@ -56,7 +55,7 @@ public class GameSaveService {
 
     public static CurrentGameData restore(GameSaveDTO dto) {
         if (dto == null) return null;
-        Game game = new Game(dto.allowedZombies, dto.allowedPlants, new ArrayList<>(), dto.chapterNumber, dto.chapterLevel,
+        Game game = new Game(dto.allowedZombies, new ArrayList<>(), dto.chapterNumber, dto.chapterLevel,
                 dto.strategyType != null ? dto.strategyType : GameStrategyType.NORMAL);
         game.setSpecialLevelType(dto.specialLevelType);
         game.setTimedWarTargetKills(dto.timedWarTargetKills);

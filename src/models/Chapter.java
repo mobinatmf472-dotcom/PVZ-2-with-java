@@ -2,7 +2,6 @@ package models;
 
 import models.gameModels.CurrentGameData;
 import models.gameModels.Wave;
-import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 import models.gameModels.enums.GameStrategyType;
 
@@ -73,7 +72,6 @@ public abstract class Chapter {
         // ۱) ساخت بازی — 🌟 فقط «نوع» استراتژی پاس داده می‌شود؛ خود Game در کانستراکتورش آن را با this می‌سازد
         Game game = new Game(
                 new ArrayList<>(getAllowedZombies(level)),
-                new ArrayList<>(getAllowedPlants(level)),
                 new ArrayList<>(),
                 chapterNumber,
                 level,
@@ -110,9 +108,6 @@ public abstract class Chapter {
     // ==========================================================
     // تنظیماتی که هر فصل باید مشخص کند
     // ==========================================================
-
-    /** گیاهان مجاز این مرحله */
-    protected abstract List<PlantType> getAllowedPlants(int level);
 
     /** زامبی‌های مجاز این مرحله (زامبی‌های مخصوص هر فصل طبق داک) */
     protected abstract List<ZombieType> getAllowedZombies(int level);
