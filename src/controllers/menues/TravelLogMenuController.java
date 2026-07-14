@@ -1,6 +1,5 @@
 package controllers.menues;
 
-import models.GeneralApp;
 import models.enums.MenuMode;
 import models.enums.QuestCategory;
 import services.TravelLogMenuService;
@@ -41,7 +40,7 @@ public class TravelLogMenuController extends Menu {
     }
 
     @Override
-    public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
+    public String exit() {
+        return exitTo(MenuMode.MAIN_MENU);
     }
 }

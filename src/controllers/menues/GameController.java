@@ -6,8 +6,10 @@ import models.AdventureManager;
 import models.Chapter;
 import models.GeneralApp;
 import models.enums.commands.GameMenuCommands;
+import models.enums.messages.GameChapterMenuMessages;
 import models.enums.messages.GameMechanismErrors;
 import models.enums.messages.GameMechanismMessages;
+import models.enums.messages.MenuMessages;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Sun;
 import models.gameModels.entities.plants.Plant;
@@ -97,18 +99,18 @@ public class GameController {
         String name = GameMenuCommands.ENTER_CHAPTER.getGroup(input, "chaptername");
         int level = Integer.parseInt(GameMenuCommands.ENTER_CHAPTER.getGroup(input, "level"));
         String result = AdventureManager.getInstance().enterChapter(name, level);
-        refreshCurrentGame();
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        refreshCurrentGame();
         if (chapter != null && result.startsWith("Entered ")) {
-            Player player = GeneralApp.getCurrentPlayer();
             String loadMessage = tryLoadSavedGame(chapter.getChapterName(), level);
             if (!loadMessage.isEmpty()) {
                 // A save for this level was loaded -> continue that game right away
                 result += "\n" + loadMessage;
-                if (player != null) player.getRamApp().setCurrMenu(MenuMode.GAME_PLAY);
-            } else if (player != null) {
-                // Level is unlocked -> go pick plants and start the game
-                player.getRamApp().setCurrMenu(MenuMode.CHOOSE_PLANT_MENU);
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
+            } else {
+                // No saved game -> go pick plants before starting the game
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
+                result += "\n" + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
             }
         }
         return result;
@@ -417,18 +419,17 @@ public class GameController {
 
     public String exitGameMenu() {
         String saveMessage = saveGame();
-        Player player = GeneralApp.getCurrentPlayer();
-        if (player != null) player.getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
-        return saveMessage + "\nReturning to Main Menu.";
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
+        return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
     }
 
     private String tryLoadSavedGame(String chapterName, int level) {
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null) return "";
         PlayerSessionService sessionService = new PlayerSessionService();
-        if (!sessionService.hasSavedGame(player, chapterName, level)) return "No saved game found. Starting a new game.";
+        if (!sessionService.hasSavedGame(player, chapterName, level)) return "";
         CurrentGameData loaded = sessionService.loadSavedGame(player, chapterName, level);
-        if (loaded == null) return "Saved game could not be loaded. Starting a new game.";
+        if (loaded == null) return "";
         refreshCurrentGame();
         return "Saved game loaded for " + chapterName + " level " + level + ".";
     }

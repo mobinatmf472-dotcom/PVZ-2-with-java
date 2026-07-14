@@ -2,33 +2,42 @@ package views;
 
 import controllers.menues.MainMenuController;
 import models.enums.commands.MainMenuCommands;
+import models.enums.messages.MainMenuMessages;
+import models.enums.messages.MenuMessages;
 
 public class MainMenuView implements MenuView {
-    private MainMenuController controller = new MainMenuController();
+
+    private final MainMenuController controller = new MainMenuController();
 
     @Override
     public void show() {
-        System.out.println("--- Main Menu ---");
-        System.out.println("Commands:");
-        System.out.println("menu enter game | settings | news | profile | greenhouse | travel-log | leaderboard | collection | shop");
-        System.out.println("menu show current");
-        System.out.println("menu logout");
+        System.out.println(MainMenuMessages.HELP.getFormatted());
     }
 
     @Override
-    public void handleCommand(String command) {
-        command = command.trim();
-        if (MainMenuCommands.MENU_ENTER.matches(command)) {
-            String menuName = MainMenuCommands.MENU_ENTER.getGroup(command, "menuName");
-            System.out.println(controller.changeMenu(menuName));
-        } else if (MainMenuCommands.MENU_SHOW_CURRENT.matches(command)) {
+    public void handleCommand(String input) {
+        input = input.trim();
+
+        if (MainMenuCommands.MENU_SHOW_CURRENT.matches(input)) {
             System.out.println(controller.showCurrentMenu());
-        } else if (MainMenuCommands.MENU_LOGOUT.matches(command)) {
+        }
+        else if (MainMenuCommands.MENU_ENTER.matches(input)) {
+            System.out.println(controller.changeMenu(MainMenuCommands.MENU_ENTER.getGroup(input, "menuName")));
+        }
+        else if (MainMenuCommands.SHOW_LEADERBOARD.matches(input)) {
+            System.out.println(controller.showLeaderboard());
+        }
+        else if (MainMenuCommands.MENU_LOGOUT.matches(input)) {
             System.out.println(controller.logout());
-        } else if (MainMenuCommands.SHOW.matches(command)) {
+        }
+        else if (MainMenuCommands.SHOW.matches(input)) {
             show();
-        } else {
-            System.out.println("Invalid command. Use: menu enter <menu_name> | menu show current | menu logout");
+        }
+        else if (MainMenuCommands.EXIT.matches(input)) {
+            System.out.println(controller.exit());
+        }
+        else {
+            System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
     }
 }

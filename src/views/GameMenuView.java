@@ -2,6 +2,7 @@ package views;
 
 import controllers.menues.GameController;
 import models.enums.commands.GameMenuCommands;
+import models.enums.messages.MenuMessages;
 import java.util.Scanner;
 
 public class GameMenuView implements MenuView {
@@ -10,7 +11,6 @@ public class GameMenuView implements MenuView {
 
     @Override
     public void handleCommand(String input) {
-        System.out.println(" check input is calling");
 
         if (GameMenuCommands.ADVANCE_TIME.matches(input)) {
             System.out.println(controller.advanceTime(input));
@@ -71,7 +71,7 @@ public class GameMenuView implements MenuView {
             System.out.println(controller.showTileStatus(input));
         }
         else {
-            System.out.println("Invalid Command!");
+            System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
     }
 

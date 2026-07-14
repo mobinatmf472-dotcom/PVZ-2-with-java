@@ -1,0 +1,18 @@
+package models.enums.messages;
+
+public enum SettingsMenuMessages {
+    DIFFICULTY_CHANGED("Difficulty successfully changed to level %d."),
+    DIFFICULTY_OUT_OF_RANGE("Error: Difficulty level must be between 1 and 5."),
+    NOT_A_NUMBER("Error: Please enter a valid number."),
+    CURRENT_DIFFICULTY("Current difficulty: %d"),
+    HELP("--- Settings Menu ---\n"
+            + "change difficulty <1-5>\n"
+            + "menu show current\n"
+            + "exit");
+
+    private final String pattern;
+
+    SettingsMenuMessages(String pattern) { this.pattern = pattern; }
+
+    public String getFormatted(Object... args) { return String.format(pattern, args); }
+}

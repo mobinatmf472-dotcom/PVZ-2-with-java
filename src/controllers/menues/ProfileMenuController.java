@@ -1,10 +1,15 @@
 package controllers.menues;
 
+import models.enums.MenuMode;
 import services.ProfileService;
 
-public class ProfileMenuController {
+public class ProfileMenuController extends Menu {
 
-    private ProfileService profileService;
+    private final ProfileService profileService;
+
+    public ProfileMenuController() {
+        this(new ProfileService());
+    }
 
     public ProfileMenuController(ProfileService profileService) {
         this.profileService = profileService;
@@ -26,12 +31,15 @@ public class ProfileMenuController {
     }
 
     public String changePassword(String oldPassword, String newPassword) {
-        // بررسی ضعیف نبودن رمز و یکسان نبودن با رمز قبلی طبق داک
         return profileService.updatePassword(oldPassword, newPassword);
     }
 
     public String getUserInfoString() {
-        // گرفتن آمار کاربر از سرویس و فرمت کردن آن برای چاپ در ویو
         return profileService.fetchUserStats();
+    }
+
+    @Override
+    public String exit() {
+        return exitTo(MenuMode.MAIN_MENU);
     }
 }

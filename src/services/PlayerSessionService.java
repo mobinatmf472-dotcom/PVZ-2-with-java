@@ -8,7 +8,6 @@ import models.gameModels.entities.Entity;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
 
 import java.util.List;
 
@@ -17,9 +16,9 @@ public class PlayerSessionService {
 
     public Player createNewPlayer(Player player) {
         if (player == null) return null;
+        // بعد از ثبت‌نام فقط این دو گیاه باز هستند؛ همه زامبی‌ها قفل و دیده‌نشده می‌مانند
         player.unlockPlant(PlantType.SUNFLOWER);
         player.unlockPlant(PlantType.PEASHOOTER);
-        player.unlockZombie(ZombieType.DEFAULT);
         userLoader.savePlayer(player);
         GeneralApp.getInstance().setCurrentPlayer(player);
         return player;

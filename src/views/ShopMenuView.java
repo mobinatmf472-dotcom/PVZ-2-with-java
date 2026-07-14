@@ -1,53 +1,49 @@
 package views;
 
 import controllers.menues.ShopMenuController;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import models.enums.commands.ShopMenuCommands;
+import models.enums.messages.MenuMessages;
+import models.enums.messages.ShopMenuMessages;
 
 public class ShopMenuView implements MenuView {
-    private ShopMenuController controller = new ShopMenuController();
+
+    private final ShopMenuController controller = new ShopMenuController();
 
     @Override
     public void show() {
-        System.out.println("--- Shop ---");
-        controller.showShopList();
-        System.out.println("--- Daily Shop ---");
-        controller.showDailyShop();
+        System.out.println(ShopMenuMessages.HELP.getFormatted());
     }
 
     @Override
-    public void handleCommand(String command) {
-        command = command.trim();
+    public void handleCommand(String input) {
+        input = input.trim();
 
-        if (command.equalsIgnoreCase("shop list")) {
-            System.out.println("--- Permanent Shop ---");
-            controller.showShopList();
+        if (ShopMenuCommands.SHOP_LIST.matches(input)) {
+            System.out.println(controller.showShopList());
         }
-        else if (command.equalsIgnoreCase("shop daily")) {
-            System.out.println("--- Daily Offer ---");
-            controller.showDailyShop();
+        else if (ShopMenuCommands.SHOP_DAILY.matches(input)) {
+            System.out.println(controller.showDailyShop());
         }
-        // رگکس برای هندل کردن دستور خرید با و بدون نام گیاه (پشتیبانی از نام‌های چند کلمه‌ای)
-        else if (command.startsWith("shop buy")) {
-            Pattern pattern = Pattern.compile("^shop buy -i\\s+(\\d+)\\s+-n\\s+(\\d+)(?:\\s+-t\\s+(.+))?$", Pattern.CASE_INSENSITIVE);
-            Matcher matcher = pattern.matcher(command);
-
-            if (matcher.matches()) {
-                int id = Integer.parseInt(matcher.group(1));
-                int count = Integer.parseInt(matcher.group(2));
-                String plantName = matcher.group(3); // اگر -t نباشد، این مقدار null می‌شود
-
-                System.out.println(controller.buyProduct(id, count, plantName));
-            } else {
-                System.out.println("Invalid buy command format. Use: shop buy -i <item_id> -n <count> [-t <plant_type>]");
-            }
+        else if (ShopMenuCommands.SHOP_BUY.matches(input)) {
+            int id = Integer.parseInt(ShopMenuCommands.SHOP_BUY.getGroup(input, "id"));
+            int count = Integer.parseInt(ShopMenuCommands.SHOP_BUY.getGroup(input, "count"));
+            String type = ShopMenuCommands.SHOP_BUY.getGroup(input, "type");
+            System.out.println(controller.buyProduct(id, count, type));
         }
-        else if (command.equalsIgnoreCase("exit") || command.equalsIgnoreCase("menu exit")) {
-            controller.exit();
+        else if (ShopMenuCommands.SHOP_BUY_ANY.matches(input)) {
+            System.out.println(ShopMenuMessages.BUY_FORMAT.getFormatted());
+        }
+        else if (ShopMenuCommands.SHOW_CURRENT.matches(input)) {
+            System.out.println(controller.showCurrentMenu());
+        }
+        else if (ShopMenuCommands.SHOW.matches(input)) {
+            show();
+        }
+        else if (ShopMenuCommands.EXIT.matches(input)) {
+            System.out.println(controller.exit());
         }
         else {
-            System.out.println("Invalid command in Shop.");
+            System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
     }
 }

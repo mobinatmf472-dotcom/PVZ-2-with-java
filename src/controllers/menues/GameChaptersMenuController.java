@@ -1,74 +1,42 @@
 package controllers.menues;
 
-import models.*;
+import models.GeneralApp;
+import models.Player;
 import models.enums.MenuMode;
+import models.enums.messages.GameChapterMenuMessages;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-public class GameChaptersMenuController extends Menu{
-    private Chapter headChapter;
-
-    private void initializeChaptersChain(Player player) {
-        // ۱. نیو کردن فرزندان چپتر
-        AncientEgyptChapter egypt = new AncientEgyptChapter();
-        FrozenCavesChapter frozen = new FrozenCavesChapter();
-        BigWaveBeachChapter beach = new BigWaveBeachChapter();
-        DarkAgesChapter dark = new DarkAgesChapter();
-
-        // ۲. اتصال گره‌ها به یکدیگر با متد setNextChapter خودتان
-        egypt.setNextChapter(frozen);
-        frozen.setNextChapter(beach);
-        beach.setNextChapter(dark);
-
-        // ۳. تعیین سرپوش (Head) لیست
-        this.headChapter = egypt;
-
-        // ۴. همگام‌سازی با پلیر: اگر پلیر از قبل چپتری دارد، آن را به زنجیره متصل می‌کنیم
-        if (player.getCurrChapter() != null) {
-            Chapter playerCurr = player.getCurrChapter();
-            Chapter temp = headChapter;
-            while (temp != null) {
-                if (temp.getChapterNumber() == playerCurr.getChapterNumber()) {
-                    temp.setCompletedLevels(playerCurr.getCompletedLevels());
-                    temp.setCurrentLevel(playerCurr.getCurrentLevel());
-                    temp.setUnlocked(playerCurr.isUnlocked());
-                    player.setCurrChapter(temp); // ارجاع پلیر به گره متصل در زنجیره
-                    break;
-                }
-                temp = temp.getNextChapter();
-            }
-        } else {
-            player.setCurrChapter(headChapter);
-        }
-    }
-    @Override
-    public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
-    }
-
-    @Override
-    public String changeMenu(String menuName) {
-        if (menuName.equals("coin-wallet")) {
-            return "coin amount " + GeneralApp.getCurrentPlayer().getCoin();
-        }
-        else if (menuName.equals("gem-wallet")) {
-            return "gem amount " + GeneralApp.getCurrentPlayer().getGem();
-        }
-        return super.changeMenu(menuName);
-    }
-
-    public void GameMenuCheat (String type, int amount) {
-        Player player = GeneralApp.getCurrentPlayer();
-        if (type.equals("gem")) player.setGem(player.getGem() + amount);
-        else if (type.equals("coin")) player.setCoin(player.getCoin() + amount);
-    }
+public class GameChaptersMenuController extends Menu {
 
     public String showChapters() {
         return new GameController().showChapters();
     }
 
+    /** ورود به چپتر/مرحله — منطق اصلی در GameController است */
     public String enterChapter(String command) {
         return new GameController().enterChapter(command);
+    }
+
+    public String showCoinWallet() {
+        return GameChapterMenuMessages.COIN_AMOUNT.getFormatted(GeneralApp.getCurrentPlayer().getCoin());
+    }
+
+    public String showGemWallet() {
+        return GameChapterMenuMessages.GEM_AMOUNT.getFormatted(GeneralApp.getCurrentPlayer().getGem());
+    }
+
+    public String cheatAddCurrency(String type, int amount) {
+        Player player = GeneralApp.getCurrentPlayer();
+        if (type.equalsIgnoreCase("coin")) {
+            player.setCoin(player.getCoin() + amount);
+        } else {
+            // gem و diamond هر دو به جم اضافه می‌شوند
+            player.setGem(player.getGem() + amount);
+        }
+        return GameChapterMenuMessages.CHEAT_APPLIED.getFormatted(amount, type);
+    }
+
+    @Override
+    public String exit() {
+        return exitTo(MenuMode.MAIN_MENU);
     }
 }

@@ -1,76 +1,58 @@
 package views;
 
 import controllers.menues.CollectionMenuController;
-import models.GeneralApp;
+import models.enums.commands.CollectionMenuCommands;
+import models.enums.messages.CollectionMenuMessages;
+import models.enums.messages.MenuMessages;
 
 public class CollectionMenuView implements MenuView {
-    private CollectionMenuController controller;
 
-    public CollectionMenuView() {
-        this.controller = new CollectionMenuController();
-    }
+    private final CollectionMenuController controller = new CollectionMenuController();
 
     @Override
     public void show() {
-        System.out.println("--- Collection Menu ---");
-        System.out.println("Owned Plants: " + controller.getOwnedPlants());
+        System.out.println(CollectionMenuMessages.HELP.getFormatted());
     }
 
     @Override
-    public void handleCommand(String command) {
-        command = command.trim();
+    public void handleCommand(String input) {
+        input = input.trim();
 
-        // نمایش لیست گیاهان کسب شده
-        if (command.equalsIgnoreCase("menu collection show-plants")) {
+        if (CollectionMenuCommands.SHOW_PLANTS.matches(input)) {
             System.out.println(controller.getOwnedPlants());
         }
-
-        // نمایش لیست تمام گیاهان تعریف شده در بازی
-        else if (command.equalsIgnoreCase("menu collection show-all-plants")) {
+        else if (CollectionMenuCommands.SHOW_ALL_PLANTS.matches(input)) {
             System.out.println(controller.getAllGamePlants());
         }
-
-        // نمایش لیست زامبی‌های مشاهده‌شده
-        else if (command.equalsIgnoreCase("menu collection show-zombies")) {
+        else if (CollectionMenuCommands.SHOW_ZOMBIES.matches(input)) {
             System.out.println(controller.getSeenZombies());
         }
-
-        // نمایش لیست تمام زامبی‌های تعریف شده در بازی
-        else if (command.equalsIgnoreCase("menu collection show-all-zombies")) {
+        else if (CollectionMenuCommands.SHOW_ALL_ZOMBIES.matches(input)) {
             System.out.println(controller.getAllGameZombies());
         }
-
-        // نمایش مشخصات یک گیاه
-        else if (command.startsWith("menu collection show-plant -p ")) {
-            String plantName = command.substring("menu collection show-plant -p ".length()).trim();
-            System.out.println(controller.getPlantDetails(plantName));
+        else if (CollectionMenuCommands.SHOW_PLANT.matches(input)) {
+            System.out.println(controller.getPlantDetails(CollectionMenuCommands.SHOW_PLANT.getGroup(input, "plant")));
         }
-
-        // نمایش مشخصات یک زامبی
-        else if (command.startsWith("menu collection show-zombie -z ")) {
-            String zombieName = command.substring("menu collection show-zombie -z ".length()).trim();
-            System.out.println(controller.getZombieDetails(zombieName));
+        else if (CollectionMenuCommands.SHOW_ZOMBIE.matches(input)) {
+            System.out.println(controller.getZombieDetails(CollectionMenuCommands.SHOW_ZOMBIE.getGroup(input, "zombie")));
         }
-
-        // ارتقای گیاه
-        else if (command.startsWith("menu collection upgrade-plant -p ")) {
-            String plantName = command.substring("menu collection upgrade-plant -p ".length()).trim();
-            System.out.println(controller.upgradePlant(plantName));
+        else if (CollectionMenuCommands.UPGRADE_PLANT.matches(input)) {
+            System.out.println(controller.upgradePlant(CollectionMenuCommands.UPGRADE_PLANT.getGroup(input, "plant")));
         }
-
-        // خرید گیاه
-        else if (command.startsWith("menu collection purchase-plant -p ")) {
-            String plantName = command.substring("menu collection purchase-plant -p ".length()).trim();
-            System.out.println(controller.purchasePlant(plantName));
+        else if (CollectionMenuCommands.PURCHASE_PLANT.matches(input)) {
+            System.out.println(controller.purchasePlant(CollectionMenuCommands.PURCHASE_PLANT.getGroup(input, "plant")));
         }
-
-        // خروج از منو (این مورد برای هندلینگ داخلی خودت است)
-        else if (command.equalsIgnoreCase("exit") || command.equalsIgnoreCase("menu exit")) {
-            controller.exit();
+        else if (CollectionMenuCommands.SHOW_CURRENT.matches(input)) {
+            System.out.println(controller.showCurrentMenu());
         }
-
+        else if (CollectionMenuCommands.SHOW.matches(input)) {
+            show();
+        }
+        else if (CollectionMenuCommands.EXIT.matches(input)) {
+            System.out.println(controller.exit());
+        }
         else {
-            System.out.println("Invalid command in Collection.");
+            System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
     }
 }

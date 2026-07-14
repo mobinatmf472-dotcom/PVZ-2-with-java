@@ -1,41 +1,51 @@
 package views;
 
 import controllers.menues.GameChaptersMenuController;
-import models.enums.commands.GameMenuCommands;
+import models.enums.commands.GameChapterMenuCommands;
+import models.enums.messages.GameChapterMenuMessages;
+import models.enums.messages.MenuMessages;
 
 public class GameChapterMenuView implements MenuView {
-    private GameChaptersMenuController controller = new GameChaptersMenuController();
+
+    private final GameChaptersMenuController controller = new GameChaptersMenuController();
 
     @Override
     public void show() {
-        System.out.println("--- Game Chapters Menu ---");
-        System.out.println("Commands: show chapters | menu enter chapter -c <chaptername> -l <level> | menu coin-wallet | menu gem-wallet | menu cheat add <n> <coin/diamond> | menu exit");
+        System.out.println(GameChapterMenuMessages.HELP.getFormatted());
     }
 
     @Override
-    public void handleCommand(String command) {
-        command = command.trim();
-        if (GameMenuCommands.SHOW_CHAPTERS.matches(command)) {
+    public void handleCommand(String input) {
+        input = input.trim();
+
+        if (GameChapterMenuCommands.SHOW_CHAPTERS.matches(input)) {
             System.out.println(controller.showChapters());
-        } else if (GameMenuCommands.ENTER_CHAPTER.matches(command)) {
-            System.out.println(controller.enterChapter(command));
-        } else if (command.equalsIgnoreCase("menu coin-wallet")) {
-            System.out.println(controller.changeMenu("coin-wallet"));
-        } else if (command.equalsIgnoreCase("menu gem-wallet")) {
-            System.out.println(controller.changeMenu("gem-wallet"));
-        } else if (command.matches("(?i)^\\s*menu\\s+cheat\\s+add\\s+\\d+\\s+(coin|diamond|gem)\\s*$")) {
-            String[] parts = command.split("\\s+");
-            int amount = Integer.parseInt(parts[3]);
-            String type = parts[4];
-            controller.GameMenuCheat(type, amount);
-            System.out.println("Cheat activated: " + amount + " " + type + " added.");
-        } else if (GameMenuCommands.EXIT_GAME.matches(command)) {
-            controller.exit();
-            System.out.println("Exited to Main Menu.");
-        } else if (command.equalsIgnoreCase("show")) {
+        }
+        else if (GameChapterMenuCommands.ENTER_CHAPTER.matches(input)) {
+            System.out.println(controller.enterChapter(input));
+        }
+        else if (GameChapterMenuCommands.COIN_WALLET.matches(input)) {
+            System.out.println(controller.showCoinWallet());
+        }
+        else if (GameChapterMenuCommands.GEM_WALLET.matches(input)) {
+            System.out.println(controller.showGemWallet());
+        }
+        else if (GameChapterMenuCommands.CHEAT_ADD_CURRENCY.matches(input)) {
+            int amount = Integer.parseInt(GameChapterMenuCommands.CHEAT_ADD_CURRENCY.getGroup(input, "amount"));
+            String type = GameChapterMenuCommands.CHEAT_ADD_CURRENCY.getGroup(input, "type");
+            System.out.println(controller.cheatAddCurrency(type, amount));
+        }
+        else if (GameChapterMenuCommands.SHOW_CURRENT.matches(input)) {
+            System.out.println(controller.showCurrentMenu());
+        }
+        else if (GameChapterMenuCommands.SHOW.matches(input)) {
             show();
-        } else {
-            System.out.println("Invalid command in Game Chapter Menu.");
+        }
+        else if (GameChapterMenuCommands.EXIT.matches(input)) {
+            System.out.println(controller.exit());
+        }
+        else {
+            System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
     }
 }

@@ -1,22 +1,22 @@
 package views;
 
 import models.GeneralApp;
-import models.enums.MenuMode;
 
 import java.util.Scanner;
 
 public class AppView {
     public static void run() {
-        System.out.println("run is calling!");
         Scanner scanner = new Scanner(System.in);
+        models.enums.MenuMode previousMenu = null;
 
         while (true) {
-            MenuView view;
+            models.enums.MenuMode currentMenu = GeneralApp.getCurrentMenu();
+            MenuView view = currentMenu.getMenuInstance();
 
-            if (GeneralApp.getCurrentPlayer() == null) {
-                view = GeneralApp.getInstance().getCurrentMenu().getMenuInstance();
-            } else {
-                view = GeneralApp.getCurrentPlayer().getRamApp().getCurrMenu().getMenuInstance();
+            // اگه منو تغییر کرده بود، پیام خوش‌آمد/راهنما رو چاپ کن
+            if (currentMenu != previousMenu) {
+                view.show();
+                previousMenu = currentMenu;
             }
 
             String input = scanner.nextLine().trim();

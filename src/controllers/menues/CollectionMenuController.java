@@ -60,7 +60,7 @@ public class CollectionMenuController extends Menu {
     }
 
     @Override
-    public void exit() {
-        getPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
+    public String exit() {
+        return exitTo(MenuMode.MAIN_MENU);
     }
 }
