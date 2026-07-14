@@ -90,13 +90,57 @@ public class FrozenCavesChapter extends Chapter {
     public static final int TIMED_WAR_DURATION_TICKS = 1200; // to complete
 
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Dodo، Hunter، Troglobite) */
-    private static final List<ZombieType> ALLOWED_ZOMBIES = List.of( // to complete
+    // Allowed zombies PER LEVEL - adjust each level list freely
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.DODO
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.BUCKET_HEAD,
+            ZombieType.DODO,
+            ZombieType.HUNTER
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
             ZombieType.DODO,
             ZombieType.HUNTER,
             ZombieType.TROGLOBITE
+    );
+
+    // Allowed plants PER LEVEL - "available plants" in the choose plant menu =
+    // (this list) AND (plants the player has unlocked). Adjust freely.
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.FIRE_PEASHOOTER,
+            PlantType.POTATO_MINE
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.FIRE_PEASHOOTER,
+            PlantType.PEPPER_PULT,
+            PlantType.BONK_CHOY,
+            PlantType.ICEBERG_LETTUCE,
+            PlantType.POTATO_MINE
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.TWIN_SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.REPEATER,
+            PlantType.FIRE_PEASHOOTER,
+            PlantType.PEPPER_PULT,
+            PlantType.BONK_CHOY,
+            PlantType.ICEBERG_LETTUCE,
+            PlantType.JALAPENO,
+            PlantType.MELON_PULT,
+            PlantType.POTATO_MINE
     );
 
     // ==========================================================
@@ -112,7 +156,17 @@ public class FrozenCavesChapter extends Chapter {
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {
         checkLevelImplemented(level);
-        return ALLOWED_ZOMBIES;
+        if (level == 1) return ALLOWED_ZOMBIES_LEVEL_1;
+        if (level == 2) return ALLOWED_ZOMBIES_LEVEL_2;
+        return ALLOWED_ZOMBIES_LEVEL_3;
+    }
+
+    @Override
+    protected List<PlantType> getAllowedPlants(int level) {
+        checkLevelImplemented(level);
+        if (level == 1) return ALLOWED_PLANTS_LEVEL_1;
+        if (level == 2) return ALLOWED_PLANTS_LEVEL_2;
+        return ALLOWED_PLANTS_LEVEL_3;
     }
 
     @Override

@@ -7,6 +7,7 @@ import models.gameModels.entities.Sun;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.GameStrategyType;
+import models.gameModels.enums.PlantType;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameModels.enums.TileType;
 import models.gameModels.enums.ZombieType;
@@ -32,6 +33,9 @@ public class Game {
     private Tile[][] gameplay;
     private int chapterLevel, chapter;
     private List<ZombieType> allowedZombies;
+    // Allowed plants of THIS level (defined per chapter+level in Chapter subclasses).
+    // Choose-plant menu: "available plants" = this list AND the player's unlocked plants.
+    private List<PlantType> allowedPlants = new ArrayList<>();
     private List<Sun> gameSuns = new ArrayList<>();
     private int elapsedTick;
     private List<Wave> waves;
@@ -174,6 +178,14 @@ public class Game {
 
     public List<ZombieType> getAllowedZombies() {
         return allowedZombies;
+    }
+
+    public List<PlantType> getAllowedPlants() {
+        return allowedPlants;
+    }
+
+    public void setAllowedPlants(List<PlantType> allowedPlants) {
+        this.allowedPlants = (allowedPlants != null) ? allowedPlants : new ArrayList<>();
     }
 
     public List<Sun> getGameSuns() {

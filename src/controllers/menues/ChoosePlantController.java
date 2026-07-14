@@ -49,31 +49,29 @@ public class ChoosePlantController extends Menu {
         return null;
     }
 
-    public String showAllPlants() {
+    /** Allowed plant list of the CURRENT level (defined per chapter+level in the Chapter subclasses) */
+    private List<PlantType> getLevelAllowedPlants() {
         Player player = GeneralApp.getCurrentPlayer();
-        List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
-
-        // Show ALL plants (locked and unlocked). Unlocked = present in the player's opened plants.
-        StringBuilder sb = new StringBuilder("--- All Plants ---\n");
-        for (PlantType p : PlantType.values()) {
-            boolean unlocked = opened != null && opened.contains(p);
-            sb.append("- ").append(p.getPlantName())
-                    .append(" (Sun: ").append(p.getSunCost()).append(")")
-                    .append(unlocked ? " [UNLOCKED]" : " [LOCKED]");
-
-            // 🌟 گیاهان زندانی: نمایش قفل بودن اعضای خانواده‌ای که قبلا ازش انتخاب شده
-            PlantType locker = unlocked ? getFamilyLocker(p) : null;
-            if (locker != null) {
-                sb.append(" [").append(p.getFamily())
-                        .append(" family taken by '").append(locker.getPlantName()).append("']");
-            }
-            sb.append("\n");
-        }
-        return sb.toString().trim();
+        if (player == null || player.getRamApp() == null) return new ArrayList<>();
+        Game game = player.getRamApp().getCurrentGame();
+        if (game == null || game.getAllowedPlants() == null) return new ArrayList<>();
+        return game.getAllowedPlants();
     }
 
-    public String showAvailablePlants() {
-        // Available plants = the player's unlocked plants
+    /** Available = allowed in this level AND unlocked by the player */
+    private List<PlantType> getAvailablePlants() {
+        Player player = GeneralApp.getCurrentPlayer();
+        List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
+        List<PlantType> available = new ArrayList<>();
+        if (opened == null) return available;
+        List<PlantType> allowed = getLevelAllowedPlants();
+        for (PlantType p : opened) {
+            if (allowed.contains(p)) available.add(p);
+        }
+        return available;
+    }
+
+    public String showAllPlants() {
         Player player = GeneralApp.getCurrentPlayer();
         List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
 
@@ -81,15 +79,37 @@ public class ChoosePlantController extends Menu {
             return "Error: You haven't unlocked any plants yet!";
         }
 
-        StringBuilder sb = new StringBuilder("--- Available (Unlocked) Plants ---\n");
+        // "All plants" = every plant the PLAYER has unlocked so far
+        List<PlantType> allowed = getLevelAllowedPlants();
+        StringBuilder sb = new StringBuilder("--- All Plants (Unlocked) ---\n");
         for (PlantType p : opened) {
             sb.append("- ").append(p.getPlantName())
                     .append(" (Sun: ").append(p.getSunCost()).append(")");
-            if (selectedPlants.contains(p)) sb.append(" [SELECTED]");
+            if (!allowed.contains(p)) sb.append(" [NOT ALLOWED IN THIS LEVEL]");
+            sb.append("\n");
+        }
+        return sb.toString().trim();
+    }
 
-            // نمایش برچسب بوست در صورت فعال بودن
-            if (boostedPlantTypes.contains(p)) {
-                sb.append(" [BOOSTED]");
+    public String showAvailablePlants() {
+        // "Available plants" = allowed in this level AND unlocked by the player
+        List<PlantType> available = getAvailablePlants();
+
+        if (available.isEmpty()) {
+            return "Error: None of your unlocked plants are allowed in this level!";
+        }
+
+        StringBuilder sb = new StringBuilder("--- Available Plants (Allowed In This Level & Unlocked) ---\n");
+        for (PlantType p : available) {
+            sb.append("- ").append(p.getPlantName())
+                    .append(" (Sun: ").append(p.getSunCost()).append(")");
+            if (selectedPlants.contains(p)) sb.append(" [SELECTED]");
+            if (boostedPlantTypes.contains(p)) sb.append(" [BOOSTED]");
+
+            PlantType locker = getFamilyLocker(p);
+            if (locker != null) {
+                sb.append(" [").append(p.getFamily())
+                        .append(" family taken by '").append(locker.getPlantName()).append("']");
             }
             sb.append("\n");
         }
@@ -102,29 +122,23 @@ public class ChoosePlantController extends Menu {
             return "Error: Your seed slots are full! (Maximum " + maxSlots + " slots)";
         }
 
-        Player player = GeneralApp.getCurrentPlayer();
+        // The player may ONLY pick plants that are allowed in this level AND unlocked
         PlantType targetPlant = null;
-
-        // بررسی اینکه گیاه وجود دارد و آنلاک شده است
-        if (player.getOpenedPlants() != null) {
-            for (PlantType p : player.getOpenedPlants()) {
-                if (p.getPlantName().equalsIgnoreCase(type.trim())) {
-                    targetPlant = p;
-                    break;
-                }
+        for (PlantType p : getAvailablePlants()) {
+            if (p.getPlantName().equalsIgnoreCase(type.trim())) {
+                targetPlant = p;
+                break;
             }
         }
 
         if (targetPlant == null) {
-            return "Error: Plant '" + type + "' does not exist or is locked.";
+            return "Error: Plant '" + type + "' is not available! It must be unlocked AND allowed in this level.";
         }
 
-        // بررسی اینکه گیاه از قبل انتخاب نشده باشد
         if (selectedPlants.contains(targetPlant)) {
             return "Error: Plant '" + type + "' is already selected.";
         }
 
-        // 🌟 گیاهان زندانی (نوع اول): با انتخاب یک گیاه از یک خانواده، بقیه اعضای همان خانواده قفل می‌شوند
         PlantType locker = getFamilyLocker(targetPlant);
         if (locker != null) {
             return "Error: Plant '" + targetPlant.getPlantName() + "' is locked! You already picked '"
@@ -147,34 +161,28 @@ public class ChoosePlantController extends Menu {
     }
 
     public String boostPlant(String type) {
-        Player player = GeneralApp.getCurrentPlayer();
+        // Boost only makes sense for plants the player can actually take into this level
         PlantType targetPlant = null;
-
-        // فقط گیاهانی قابل بوست هستند که آنلاک شده باشند
-        if (player.getOpenedPlants() != null) {
-            for (PlantType p : player.getOpenedPlants()) {
-                if (p.getPlantName().equalsIgnoreCase(type.trim())) {
-                    targetPlant = p;
-                    break;
-                }
+        for (PlantType p : getAvailablePlants()) {
+            if (p.getPlantName().equalsIgnoreCase(type.trim())) {
+                targetPlant = p;
+                break;
             }
         }
 
         if (targetPlant == null) {
-            return "Error: Plant does not exist or is locked.";
+            return "Error: Plant '" + type + "' is not available! It must be unlocked AND allowed in this level.";
         }
 
         if (boostedPlantTypes.contains(targetPlant)) {
             return "Error: This plant is already boosted.";
         }
 
-        // بررسی موجودی الماس برای بوست کردن (هزینه ۲ الماس طبق تصویر)
-        if (player.getGem() < 2) {
+        if (GeneralApp.getCurrentPlayer().getGem() < 2) {
             return "Error: You need 2 Gems to boost a plant.";
         }
 
-        // کسر هزینه و اعمال بوست
-        player.setGem(player.getGem() - 2);
+        GeneralApp.getCurrentPlayer().setGem(GeneralApp.getCurrentPlayer().getGem() - 2);
         boostedPlantTypes.add(targetPlant);
         return "Plant '" + targetPlant.getPlantName() + "' boosted successfully! (-2 Gems)";
     }

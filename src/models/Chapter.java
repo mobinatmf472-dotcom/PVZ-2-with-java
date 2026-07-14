@@ -2,6 +2,7 @@ package models;
 
 import models.gameModels.CurrentGameData;
 import models.gameModels.Wave;
+import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 import models.gameModels.enums.GameStrategyType;
 
@@ -81,6 +82,10 @@ public abstract class Chapter {
         // 🌟 تنظیم مرحله ویژه توسط فصل (شب عملیات، نبرد زمان‌دار، از دست نده)
         configureSpecialLevel(game, level);
 
+        // Allowed plants of this level: the choose plant menu only lets the player
+        // pick from (this list) AND (plants the player has unlocked)
+        game.setAllowedPlants(new ArrayList<>(getAllowedPlants(level)));
+
         // ۲) ساخت دیتای بازی و اتصال دوطرفه (قبل از ساخت Waveها لازم است)
         CurrentGameData gameData = new CurrentGameData(game);
         gameData.setCurrGame(game);
@@ -112,6 +117,9 @@ public abstract class Chapter {
 
     /** زامبی‌های مجاز این مرحله (زامبی‌های مخصوص هر فصل طبق داک) */
     protected abstract List<ZombieType> getAllowedZombies(int level);
+
+    /** Allowed plants of this specific level (per chapter+level) - the menu offers only its unlocked subset */
+    protected abstract List<PlantType> getAllowedPlants(int level);
 
     /** cost هر موج این مرحله — طول آرایه = تعداد موج‌ها (سلیقه‌ای) */
     protected abstract int[] getWaveCosts(int level);

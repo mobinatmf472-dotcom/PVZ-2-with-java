@@ -51,7 +51,11 @@ public class GameController {
 
         if (suns != null) {
             for (Sun sun : new ArrayList<>(suns)) {
-                if (sun.getColumn() == x && sun.getRow() == y) {
+                // A falling sun is collectible too: match by its TARGET tile,
+                // not only by its current (mid-air) position
+                boolean matchesTargetTile = sun.getTile() != null
+                        && sun.getTile().getCol() == x && sun.getTile().getRow() == y;
+                if (matchesTargetTile || (sun.getColumn() == x && sun.getRow() == y)) {
                     int value = sun.getValue();
                     sun.collect();
                     questMessages = services.QuestService.onSunCollected(value);
@@ -154,10 +158,10 @@ public class GameController {
         boolean hasFallingSun = false;
         for (Sun sun : tile.getSuns()) {
             if (sun == null) continue;
-            if (sun.isOnGround()) return " * ";
+            if (sun.isOnGround()) return "*";
             hasFallingSun = true;
         }
-        return hasFallingSun ? "^* " : null;
+        return hasFallingSun ? "^" : null;
     }
 
     // ==================== Adventure: تغییر فصل و مرحله ====================
@@ -234,7 +238,8 @@ public class GameController {
         if (grid == null) return "Map is empty.";
 
         mapBuilder.append("Current Game Map:\n");
-        mapBuilder.append("(M = lawn mower ready | ~M = mower moving | X = mower used)\n");
+        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | P = plant | Z = zombie | * = sun on ground | ^ = falling sun | _ = empty)\n");
+        mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
         mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
         for (int row = 0; row < grid.length; row++) {
             mapBuilder.append(getLawnMowerMark(row)); // \ud83c\udf1f وضعیت ماشین چمن‌زنی این ردیف (طبق داک باید در show map مشخص باشد)
@@ -243,23 +248,27 @@ public class GameController {
                 String cell;
 
                 if (tile == null) {
-                    cell = "   ";
-                } else if (tile.hasGrave()) {
-                    // Dark Ages doc: grave type is shown too (G$ = holds 50 sun, GF = holds plant food)
-                    switch (tile.getGrave().getBonus()) {
-                        case SUN_50: cell = "G$ "; break;
-                        case PLANT_FOOD: cell = "GF "; break;
-                        default: cell = " G "; break;
-                    }
-                } else if (tile.getPlant() != null) {
-                    cell = " P ";
-                } else if (!tile.getZombies().isEmpty()) {
-                    cell = " Z ";
-                } else if (sunMarkAt(tile) != null) {
-                    cell = sunMarkAt(tile);
+                    cell = "";
                 } else {
-                    cell = " _ ";
+                    // Show ALL entities sharing this tile (grave/plant/zombie/sun can overlap)
+                    StringBuilder cellBuilder = new StringBuilder();
+                    if (tile.hasGrave()) {
+                        // Dark Ages doc: grave type is shown too (G$ = holds 50 sun, GF = holds plant food)
+                        switch (tile.getGrave().getBonus()) {
+                            case SUN_50: cellBuilder.append("G$"); break;
+                            case PLANT_FOOD: cellBuilder.append("GF"); break;
+                            default: cellBuilder.append("G"); break;
+                        }
+                    }
+                    if (tile.getPlant() != null) cellBuilder.append("P");
+                    if (!tile.getZombies().isEmpty()) cellBuilder.append("Z");
+                    String sunMark = sunMarkAt(tile);
+                    if (sunMark != null) cellBuilder.append(sunMark);
+                    cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
                 }
+
+                // Fixed cell width so columns stay aligned even with multiple entities
+                cell = String.format("%-4s", cell);
 
                 // The rightmost column is the zombie spawn column (not a real gameplay tile).
                 // Like the mower column on the left, it is rendered with ( ) instead of [ ].
@@ -483,14 +492,14 @@ public class GameController {
 
     /** وضعیت ماشین چمن‌زنی هر ردیف برای show map */
     private String getLawnMowerMark(int row) {
-        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?  ) ";
+        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
         for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
             if (mower != null && mower.getLine() == row) {
-                if (mower.isDestroyed()) return "(X  ) ";
-                return mower.isActive() ? "(~M ) " : "(M  ) ";
+                if (mower.isDestroyed()) return "(X   ) ";
+                return mower.isActive() ? "(~M  ) " : "(M   ) ";
             }
         }
-        return "(X  ) "; // ماشین از لیست حذف شده = مصرف‌شده
+        return "(X   ) "; // ماشین از لیست حذف شده = مصرف‌شده
     }
 
     public String saveGame() {

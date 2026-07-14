@@ -75,7 +75,20 @@ public class DarkAgesChapter extends Chapter {
     private static final int[] WAVE_COSTS_LEVEL_3 = {1600, 2100, 2700, 3300}; // to complete
 
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Knight، Juggler، Wizard، King، Imp Dragon) */
-    private static final List<ZombieType> ALLOWED_ZOMBIES = List.of( // to complete
+    // Allowed zombies PER LEVEL - adjust each level list freely
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.KNIGHT
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.KNIGHT,
+            ZombieType.JUGGLER,
+            ZombieType.WIZARD
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.KNIGHT,
@@ -83,6 +96,36 @@ public class DarkAgesChapter extends Chapter {
             ZombieType.WIZARD,
             ZombieType.KING,
             ZombieType.IMP_DRAGON
+    );
+
+    // Allowed plants PER LEVEL - "available plants" in the choose plant menu =
+    // (this list) AND (plants the player has unlocked). Adjust freely.
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
+            PlantType.SUN_SHROOM,
+            PlantType.PUFF_SHROOM,
+            PlantType.PEASHOOTER,
+            PlantType.POTATO_MINE
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
+            PlantType.SUN_SHROOM,
+            PlantType.PUFF_SHROOM,
+            PlantType.FUME_SHROOM,
+            PlantType.PEASHOOTER,
+            PlantType.BONK_CHOY,
+            PlantType.CHERRY_BOMB,
+            PlantType.POTATO_MINE
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
+            PlantType.SUN_SHROOM,
+            PlantType.SUNFLOWER,
+            PlantType.PUFF_SHROOM,
+            PlantType.FUME_SHROOM,
+            PlantType.PEASHOOTER,
+            PlantType.REPEATER,
+            PlantType.BONK_CHOY,
+            PlantType.CHERRY_BOMB,
+            PlantType.DOOM_SHROOM,
+            PlantType.POTATO_MINE
     );
 
     // ==========================================================
@@ -98,7 +141,17 @@ public class DarkAgesChapter extends Chapter {
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {
         checkLevelImplemented(level);
-        return ALLOWED_ZOMBIES;
+        if (level == 1) return ALLOWED_ZOMBIES_LEVEL_1;
+        if (level == 2) return ALLOWED_ZOMBIES_LEVEL_2;
+        return ALLOWED_ZOMBIES_LEVEL_3;
+    }
+
+    @Override
+    protected List<PlantType> getAllowedPlants(int level) {
+        checkLevelImplemented(level);
+        if (level == 1) return ALLOWED_PLANTS_LEVEL_1;
+        if (level == 2) return ALLOWED_PLANTS_LEVEL_2;
+        return ALLOWED_PLANTS_LEVEL_3;
     }
 
     @Override

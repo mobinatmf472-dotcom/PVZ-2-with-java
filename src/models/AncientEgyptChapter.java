@@ -61,13 +61,57 @@ public class AncientEgyptChapter extends Chapter {
     public static final int TORNADO_CHANCE_PERCENT = 30;
 
     /** زامبی‌های مجاز این فصل — زامبی‌های عمومی + زامبی‌های مخصوص مصر طبق داک (Ra، Explorer، Tomb Raiser) */
-    private static final List<ZombieType> ALLOWED_ZOMBIES = List.of(
+    // Allowed zombies PER LEVEL - adjust each level list freely
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.RA
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.BUCKET_HEAD,
+            ZombieType.RA,
+            ZombieType.EXPLORER
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
             ZombieType.RA,
             ZombieType.EXPLORER,
             ZombieType.TOMB_RAISER
+    );
+
+    // Allowed plants PER LEVEL - "available plants" in the choose plant menu =
+    // (this list) AND (plants the player has unlocked). Adjust freely.
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.POTATO_MINE,
+            PlantType.CABBAGE_PULT
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.REPEATER,
+            PlantType.POTATO_MINE,
+            PlantType.BONK_CHOY,
+            PlantType.CABBAGE_PULT,
+            PlantType.CHERRY_BOMB
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.TWIN_SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.REPEATER,
+            PlantType.SNOW_PEA,
+            PlantType.POTATO_MINE,
+            PlantType.SQUASH,
+            PlantType.BONK_CHOY,
+            PlantType.CABBAGE_PULT,
+            PlantType.KERNEL_PULT,
+            PlantType.CHERRY_BOMB
     );
 
     // ==========================================================
@@ -83,7 +127,17 @@ public class AncientEgyptChapter extends Chapter {
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {
         checkLevelImplemented(level);
-        return ALLOWED_ZOMBIES;
+        if (level == 1) return ALLOWED_ZOMBIES_LEVEL_1;
+        if (level == 2) return ALLOWED_ZOMBIES_LEVEL_2;
+        return ALLOWED_ZOMBIES_LEVEL_3;
+    }
+
+    @Override
+    protected List<PlantType> getAllowedPlants(int level) {
+        checkLevelImplemented(level);
+        if (level == 1) return ALLOWED_PLANTS_LEVEL_1;
+        if (level == 2) return ALLOWED_PLANTS_LEVEL_2;
+        return ALLOWED_PLANTS_LEVEL_3;
     }
 
     @Override

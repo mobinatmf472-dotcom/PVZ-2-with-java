@@ -66,13 +66,57 @@ public class BigWaveBeachChapter extends Chapter {
     private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 1900, 2500, 3000}; // to complete
 
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Snorkel، Fisherman، Octopus) */
-    private static final List<ZombieType> ALLOWED_ZOMBIES = List.of( // to complete
+    // Allowed zombies PER LEVEL - adjust each level list freely
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.SNORKEL
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
+            ZombieType.BUCKET_HEAD,
+            ZombieType.SNORKEL,
+            ZombieType.FISHERMAN
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
             ZombieType.SNORKEL,
             ZombieType.FISHERMAN,
             ZombieType.OCTOPUS
+    );
+
+    // Allowed plants PER LEVEL - "available plants" in the choose plant menu =
+    // (this list) AND (plants the player has unlocked). Adjust freely.
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.TANGLE_KELP,
+            PlantType.CABBAGE_PULT
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.TANGLE_KELP,
+            PlantType.SEA_SHROOM,
+            PlantType.SNOW_PEA,
+            PlantType.CABBAGE_PULT,
+            PlantType.POTATO_MINE
+    );
+    private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
+            PlantType.SUNFLOWER,
+            PlantType.TWIN_SUNFLOWER,
+            PlantType.PEASHOOTER,
+            PlantType.REPEATER,
+            PlantType.TANGLE_KELP,
+            PlantType.SEA_SHROOM,
+            PlantType.SNOW_PEA,
+            PlantType.SQUASH,
+            PlantType.MELON_PULT,
+            PlantType.CABBAGE_PULT,
+            PlantType.POTATO_MINE
     );
 
     // ==========================================================
@@ -88,7 +132,17 @@ public class BigWaveBeachChapter extends Chapter {
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {
         checkLevelImplemented(level);
-        return ALLOWED_ZOMBIES;
+        if (level == 1) return ALLOWED_ZOMBIES_LEVEL_1;
+        if (level == 2) return ALLOWED_ZOMBIES_LEVEL_2;
+        return ALLOWED_ZOMBIES_LEVEL_3;
+    }
+
+    @Override
+    protected List<PlantType> getAllowedPlants(int level) {
+        checkLevelImplemented(level);
+        if (level == 1) return ALLOWED_PLANTS_LEVEL_1;
+        if (level == 2) return ALLOWED_PLANTS_LEVEL_2;
+        return ALLOWED_PLANTS_LEVEL_3;
     }
 
     @Override
