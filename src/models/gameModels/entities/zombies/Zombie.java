@@ -262,7 +262,7 @@ public class Zombie extends CombatLivings implements Moveable {
         }
         if (this.hp <= 0) {
             String dropMessage = dying();
-            output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getRow(), getColumn()));
+            output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getColumn(), getRow()));
             if (dropMessage != null && !dropMessage.isEmpty()) {
                 output.append(dropMessage);
             }

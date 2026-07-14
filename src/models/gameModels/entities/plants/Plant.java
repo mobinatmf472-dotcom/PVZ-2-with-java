@@ -298,10 +298,6 @@ public class Plant extends CombatLivings implements GridObject {
         return spect;
     }
 
-    public void setSpect(Spect spect) {
-        this.spect = spect;
-    }
-
     public boolean hasTag(PlantTag plantTag){
         return  tags.contains(plantTag);
     }

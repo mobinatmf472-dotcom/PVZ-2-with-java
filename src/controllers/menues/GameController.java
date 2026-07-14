@@ -300,7 +300,7 @@ public class GameController {
         int x = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "y"));
 
-        Tile tile = currentGameData.findTile(x, y);
+        Tile tile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
         PlantType type = PlantType.fromString(name);
 
         if (type == null)
@@ -348,7 +348,7 @@ public class GameController {
         int x = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "y"));
 
-        Tile tile = currentGameData.findTile(x, y);
+        Tile tile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
 
         if (tile == null) {
             return GameMechanismErrors.INVALID_LOCATION.getString();
@@ -441,7 +441,7 @@ public class GameController {
         if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         int x = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "x"));
         int y = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "y"));
-        Tile tile = currentGameData.findTile(x, y);
+        Tile tile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
 
         if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
 
@@ -454,7 +454,7 @@ public class GameController {
         int x = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "y"));
 
-        Tile targetTile = currentGameData.findTile(x, y);
+        Tile targetTile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
 
         if ((targetTile == null) || (targetTile.getPlant() == null)) {
             return "invalid location";
@@ -508,15 +508,7 @@ public class GameController {
     }
 
     public String exitGameMenu() {
-        new PlayerSessionService().persistCurrentPlayer();
-        GeneralApp.getInstance().setCurrentGameData(null);
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
-        return MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
-    }
-
-    public String saveAndExitGameMenu() {
         String saveMessage = saveGame();
-        GeneralApp.getInstance().setCurrentGameData(null);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
     }
