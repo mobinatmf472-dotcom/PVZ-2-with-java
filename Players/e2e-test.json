@@ -1,0 +1,25 @@
+{
+  "username": "e2e-test",
+  "passwordHash": "aa537ac39565b964bd3ea7f641c21447b242bdaedf3c0e626ff94c4944e7b48b",
+  "nickname": "Mobina",
+  "email": "e2e@test.com",
+  "gender": "female",
+  "securityQuestionNumber": 1,
+  "securityAnswer": "blue",
+  "coins": 500,
+  "diamonds": 0,
+  "pots": 0,
+  "foodEffectsHave": 0,
+  "gamesPlayed": 0,
+  "levelsPassed": 0,
+  "highestMewpoint": 0,
+  "hardness": 3,
+  "openedPlants": [
+    "SUNFLOWER",
+    "PEASHOOTER"
+  ],
+  "openedZombies": [],
+  "seedPackets": [],
+  "plantLevels": {},
+  "activeGameSaves": []
+}
