@@ -508,8 +508,9 @@ public class GameController {
     }
 
     public String exitGameMenu() {
-        String saveMessage = saveGame();
+        String saveMessage =  null;//saveGame();
         GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
+        GeneralApp.getInstance().setCurrentGameData(null);
         return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
     }
 
