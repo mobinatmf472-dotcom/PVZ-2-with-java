@@ -18,7 +18,9 @@
     "SUNFLOWER",
     "PEASHOOTER"
   ],
-  "openedZombies": [],
+  "openedZombies": [
+    "DEFAULT"
+  ],
   "seedPackets": [],
   "plantLevels": {},
   "activeGameSaves": []

@@ -5,6 +5,7 @@ import models.Player;
 import models.Pot;
 import models.Product;
 import models.enums.MenuMode;
+import models.enums.messages.ShopMenuMessages;
 import models.gameModels.enums.PlantType;
 
 import java.time.LocalDate;
@@ -30,8 +31,8 @@ public class ShopMenuController extends Menu {
     }
 
     @Override
-    public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.GREEN_HOUSE_MENU);
+    public String exit() {
+        return exitTo(MenuMode.MAIN_MENU);
     }
 
     // این متد هر بار که شاپ باز می‌شود تاریخ را چک می‌کند تا در صورت نیاز پیشنهاد روزانه را ریست کند
@@ -55,21 +56,25 @@ public class ShopMenuController extends Menu {
         }
     }
 
-    public void showShopList() {
+    public String showShopList() {
+        StringBuilder result = new StringBuilder(ShopMenuMessages.SHOP_LIST_HEADER.getFormatted());
         for (Product p : primitiveProducts) {
-            System.out.println(p.show());
+            result.append("\n").append(p.show());
         }
+        return result.toString();
     }
 
-    public void showDailyShop() {
+    public String showDailyShop() {
         checkAndUpdateDaily();
+        String body;
         if (dailyOffer == null) {
-            System.out.println("No daily offer available (No unlocked plants).");
+            body = ShopMenuMessages.NO_DAILY_OFFER.getFormatted();
         } else if (isDailyBought) {
-            System.out.println("Daily offer already bought today!");
+            body = ShopMenuMessages.DAILY_ALREADY_BOUGHT.getFormatted();
         } else {
-            System.out.println(dailyOffer.show());
+            body = dailyOffer.show();
         }
+        return ShopMenuMessages.DAILY_SHOP_HEADER.getFormatted() + "\n" + body;
     }
 
     public String buyProduct(int id, int count, String targetPlantType) {

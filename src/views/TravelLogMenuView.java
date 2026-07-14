@@ -1,7 +1,9 @@
 package views;
 
 import controllers.menues.TravelLogMenuController;
-import models.enums.commands.MenuNavigationCommands;
+import models.enums.commands.TravelLogMenuCommands;
+import models.enums.messages.MenuMessages;
+import models.enums.messages.TravelLogMenuMessages;
 
 public class TravelLogMenuView implements MenuView {
 
@@ -9,31 +11,35 @@ public class TravelLogMenuView implements MenuView {
 
     @Override
     public void show() {
+        System.out.println(TravelLogMenuMessages.HELP.getFormatted());
         System.out.println(controller.showPages());
     }
 
     @Override
-    public void handleCommand(String command) {
-        if (command == null) return;
-        command = command.trim();
+    public void handleCommand(String input) {
+        if (input == null) return;
+        input = input.trim();
 
-        if (command.startsWith("travel log page ")) {
-            String pageName = command.substring("travel log page ".length());
-            System.out.println(controller.changePage(pageName));
-        } else if (command.equalsIgnoreCase("show quests") || command.equalsIgnoreCase("menu travel-log")) {
+        if (TravelLogMenuCommands.PAGE.matches(input)) {
+            System.out.println(controller.changePage(TravelLogMenuCommands.PAGE.getGroup(input, "page")));
+        }
+        else if (TravelLogMenuCommands.SHOW_QUESTS.matches(input)) {
             System.out.println(controller.showCurrentPage());
-        } else if (MenuNavigationCommands.MENU_ENTER.matches(command)) {
-            String menuName = MenuNavigationCommands.MENU_ENTER.getGroup(command, "menuName");
-            System.out.println(controller.changeMenu(menuName));
-        } else if (MenuNavigationCommands.MENU_SHOW_CURRENT.matches(command)) {
+        }
+        else if (TravelLogMenuCommands.MENU_ENTER.matches(input)) {
+            System.out.println(controller.changeMenu(TravelLogMenuCommands.MENU_ENTER.getGroup(input, "menuName")));
+        }
+        else if (TravelLogMenuCommands.SHOW_CURRENT.matches(input)) {
             System.out.println(controller.showCurrentMenu());
-        } else if (MenuNavigationCommands.MENU_EXIT.matches(command) || MenuNavigationCommands.EXIT.matches(command)) {
-            controller.exit();
-            System.out.println("Exited to Main Menu.");
-        } else if (MenuNavigationCommands.SHOW.matches(command)) {
+        }
+        else if (TravelLogMenuCommands.SHOW.matches(input)) {
             show();
-        } else {
-            System.out.println("Invalid command. Use: travel log page <page_name> | show quests | menu exit");
+        }
+        else if (TravelLogMenuCommands.EXIT.matches(input)) {
+            System.out.println(controller.exit());
+        }
+        else {
+            System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
     }
 }

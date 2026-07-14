@@ -1,96 +1,87 @@
 package controllers.menues;
 
 import models.GeneralApp;
-import models.enums.MenuMode;
 import models.Pot;
+import models.enums.MenuMode;
+import models.enums.messages.GreenHouseMenuMessages;
 import models.gameModels.enums.PlantType;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class GreenHouseController extends Menu {
-    @Override
-    public void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
-    }
-
 
     public static List<Pot> pots = new ArrayList<>();
 
-    // مقداردهی اولیه ۲۵ گلدان (گرید ۴ در ۵)
+    // همه‌ی ۲۰ گلدان از ابتدا قفل هستند و فقط با خرید از فروشگاه باز می‌شوند
     static {
         for (int i = 0; i < 20; i++) {
-            Pot pot = new Pot();
-            // ردیف ۱ (ایندکس‌های 0 تا 4) آزاد هستند، بقیه قفلند
-            if (i < 5) {
-                pot.setActive(true);
-            }
-            pots.add(pot);
+            pots.add(new Pot());
         }
     }
 
-    // متد کمکی برای تبدیل x و y به ایندکس واقعی لیست
+    /** دوره رشد: Marigold دو ساعت، بقیه گیاهان هشت ساعت */
+    private static final long MARIGOLD_PERIOD_SECONDS = 7200;
+    private static final long NORMAL_PERIOD_SECONDS = 28800;
+
     private static int getIndex(int x, int y) {
         if (x < 1 || x > 5 || y < 1 || y > 4) return -1;
         return (y - 1) * 5 + (x - 1);
     }
 
+    private static long growPeriodSeconds(Pot pot) {
+        boolean isMarigold = pot.getPlantName() != null && pot.getPlantName().equalsIgnoreCase("Marigold");
+        return isMarigold ? MARIGOLD_PERIOD_SECONDS : NORMAL_PERIOD_SECONDS;
+    }
+
     public static String doThePlant(int x, int y) {
         int index = getIndex(x, y);
-        if (index == -1) return "Error: Invalid coordinates. X must be 1-5, Y must be 1-4.";
+        if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);
-
-        if (!pot.isActive()) return "Error: This pot is locked.";
-        if (pot.getPlantName() != null) return "Error: This pot is already full.";
+        if (!pot.isActive()) return GreenHouseMenuMessages.POT_LOCKED.getFormatted();
+        if (pot.getPlantName() != null) return GreenHouseMenuMessages.POT_ALREADY_FULL.getFormatted();
 
         long currentTimeSeconds = System.currentTimeMillis() / 1000;
         int rand = (int) (Math.random() * 100);
 
-        // شانس ۵۰ درصد برای Marigold و ۵۰ درصد برای یک گیاه رندوم از کالکشن
         if (rand < 50) {
             pot.setPlantName("Marigold");
         } else {
             List<PlantType> openedPlants = GeneralApp.getCurrentPlayer().getOpenedPlants();
             if (openedPlants == null || openedPlants.isEmpty()) {
-                return "Error: No opened plants available to plant.";
+                return GreenHouseMenuMessages.NO_OPENED_PLANTS.getFormatted();
             }
             int randIndex = (int) (Math.random() * openedPlants.size());
             pot.setPlantName(openedPlants.get(randIndex).getPlantName());
         }
 
         pot.setLastTakeIn(currentTimeSeconds);
-        return "Planting was successful!";
+        return GreenHouseMenuMessages.PLANT_SUCCESS.getFormatted();
     }
 
     public static String showGreenhouse() {
-        StringBuilder result = new StringBuilder();
+        StringBuilder result = new StringBuilder(GreenHouseMenuMessages.GREENHOUSE_HEADER.getFormatted()).append("\n");
         long currentTimeSeconds = System.currentTimeMillis() / 1000;
 
         for (int y = 1; y <= 4; y++) {
             for (int x = 1; x <= 5; x++) {
-                int index = getIndex(x, y);
-                Pot pot = pots.get(index);
-                result.append("Pot (").append(x).append(",").append(y).append("): ");
+                Pot pot = pots.get(getIndex(x, y));
 
                 if (!pot.isActive()) {
-                    result.append("Locked");
+                    result.append(GreenHouseMenuMessages.POT_STATUS_LOCKED.getFormatted(x, y));
                 } else if (pot.getPlantName() == null) {
-                    result.append("Empty");
+                    result.append(GreenHouseMenuMessages.POT_STATUS_EMPTY.getFormatted(x, y));
                 } else {
-                    long elapsedSeconds = currentTimeSeconds - pot.getLastTakeIn();
-                    boolean isMarigold = pot.getPlantName().equalsIgnoreCase("Marigold");
-                    long totalPeriod = isMarigold ? 7200 : 28800;
-                    long left = totalPeriod - elapsedSeconds;
-
-                    result.append(pot.getPlantName()).append(" -> ");
-                    if (left <= 0) {
-                        result.append("[Ready]");
+                    long secondsLeft = growPeriodSeconds(pot) - (currentTimeSeconds - pot.getLastTakeIn());
+                    if (secondsLeft <= 0) {
+                        result.append(GreenHouseMenuMessages.POT_STATUS_READY.getFormatted(x, y, pot.getPlantName()));
                     } else {
-                        // فرمت کردن زمان باقی‌مانده
-                        long h = left / 3600;
-                        long m = (left % 3600) / 60;
-                        long s = left % 60;
-                        result.append(String.format("%02d:%02d:%02d left", h, m, s));
+                        long hours = secondsLeft / 3600;
+                        long minutes = (secondsLeft % 3600) / 60;
+                        long seconds = secondsLeft % 60;
+                        result.append(GreenHouseMenuMessages.POT_STATUS_GROWING.getFormatted(
+                                x, y, pot.getPlantName(), hours, minutes, seconds));
                     }
                 }
                 result.append("\n");
@@ -101,61 +92,54 @@ public class GreenHouseController extends Menu {
 
     public static String collect(int x, int y) {
         int index = getIndex(x, y);
-        if (index == -1) return "Error: Invalid coordinates.";
+        if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);
-        if (pot.getPlantName() == null) return "Error: It's empty.";
+        // اول وضعیت قفل بودن چک می‌شود، بعد خالی بودن
+        if (!pot.isActive()) return GreenHouseMenuMessages.POT_LOCKED.getFormatted();
+        if (pot.getPlantName() == null) return GreenHouseMenuMessages.POT_EMPTY.getFormatted();
 
-        long currentTimeSeconds = System.currentTimeMillis() / 1000;
-        long elapsedSeconds = currentTimeSeconds - pot.getLastTakeIn();
-        boolean isMarigold = pot.getPlantName().equalsIgnoreCase("Marigold");
+        long elapsedSeconds = System.currentTimeMillis() / 1000 - pot.getLastTakeIn();
+        if (elapsedSeconds < growPeriodSeconds(pot)) return GreenHouseMenuMessages.NOT_READY.getFormatted();
 
-        long totalPeriod = isMarigold ? 7200 : 28800;
-
-        if (elapsedSeconds < totalPeriod) return "Error: Plant is not ready yet!";
-
-        if (isMarigold) {
+        if (pot.getPlantName().equalsIgnoreCase("Marigold")) {
             GeneralApp.getCurrentPlayer().setCoin(GeneralApp.getCurrentPlayer().getCoin() + 500);
             pot.setPlantName(null);
-            return "Marigold collected! +500 Coins.";
-        } else {
-            // بوست گیاهان حالا با اینام PlantType در ChoosePlantController/CurrentGameData مدیریت می‌شود
-            String collectedName = pot.getPlantName();
-            pot.setPlantName(null);
-            return collectedName + " collected! Boost activated.";
+            return GreenHouseMenuMessages.MARIGOLD_COLLECTED.getFormatted();
         }
+
+        String collectedName = pot.getPlantName();
+        pot.setPlantName(null);
+        return GreenHouseMenuMessages.PLANT_COLLECTED.getFormatted(collectedName);
     }
 
     public static String grow(int x, int y) {
         int index = getIndex(x, y);
-        if (index == -1) return "Error: Invalid coordinates.";
+        if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);
-        if (pot.getPlantName() == null) return "Error: It's empty.";
+        // اول وضعیت قفل بودن چک می‌شود، بعد خالی بودن
+        if (!pot.isActive()) return GreenHouseMenuMessages.POT_LOCKED.getFormatted();
+        if (pot.getPlantName() == null) return GreenHouseMenuMessages.POT_EMPTY.getFormatted();
 
         long currentTimeSeconds = System.currentTimeMillis() / 1000;
-        long elapsedSeconds = currentTimeSeconds - pot.getLastTakeIn();
-        boolean isMarigold = pot.getPlantName().equalsIgnoreCase("Marigold");
+        long totalPeriodSeconds = growPeriodSeconds(pot);
+        long secondsLeft = totalPeriodSeconds - (currentTimeSeconds - pot.getLastTakeIn());
+        if (secondsLeft <= 0) return GreenHouseMenuMessages.ALREADY_GROWN.getFormatted();
 
-        long totalPeriodSeconds = isMarigold ? 7200 : 28800;
-        long secondsLeft = totalPeriodSeconds - elapsedSeconds;
-
-        if (secondsLeft <= 0) return "Error: Plant is already fully grown and ready to collect!";
-
+        // هر ساعت باقی‌مانده یک جم هزینه دارد
         int hoursLeft = (int) Math.ceil(secondsLeft / 3600.0);
-
         if (GeneralApp.getCurrentPlayer().getGem() < hoursLeft) {
-            return "Error: You don't have enough gems (Requires " + hoursLeft + ").";
+            return GreenHouseMenuMessages.NOT_ENOUGH_GEMS.getFormatted(hoursLeft);
         }
 
         GeneralApp.getCurrentPlayer().setGem(GeneralApp.getCurrentPlayer().getGem() - hoursLeft);
-
-        // زمان کاشت را به عقب می‌بریم تا گیاه فوراً آماده برداشت شود
         pot.setLastTakeIn(currentTimeSeconds - totalPeriodSeconds);
-        return "Growing boosted! Spent " + hoursLeft + " gems. The plant is now ready to collect.";
+        return GreenHouseMenuMessages.GROW_SUCCESS.getFormatted(hoursLeft);
     }
 
-
+    @Override
+    public String exit() {
+        return exitTo(MenuMode.MAIN_MENU);
+    }
 }
-
-

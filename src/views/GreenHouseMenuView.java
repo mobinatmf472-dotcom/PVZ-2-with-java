@@ -1,56 +1,50 @@
 package views;
 
 import controllers.menues.GreenHouseController;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import models.enums.commands.GreenHouseMenuCommands;
+import models.enums.messages.GreenHouseMenuMessages;
+import models.enums.messages.MenuMessages;
 
 public class GreenHouseMenuView implements MenuView {
 
+    private final GreenHouseController controller = new GreenHouseController();
+
     @Override
     public void show() {
+        System.out.println(GreenHouseMenuMessages.HELP.getFormatted());
         System.out.println(GreenHouseController.showGreenhouse());
     }
 
     @Override
-    public void handleCommand(String command) {
-        command = command.trim();
+    public void handleCommand(String input) {
+        input = input.trim();
 
-        // Pattern: plant pot at (x, y)
-        Pattern plantPattern = Pattern.compile("^plant pot at \\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\)$", Pattern.CASE_INSENSITIVE);
-        Matcher plantMatcher = plantPattern.matcher(command);
-
-        // Pattern: collect (x, y)
-        Pattern collectPattern = Pattern.compile("^collect \\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\)$", Pattern.CASE_INSENSITIVE);
-        Matcher collectMatcher = collectPattern.matcher(command);
-
-        // Pattern: grow (x, y)
-        Pattern growPattern = Pattern.compile("^grow \\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\)$", Pattern.CASE_INSENSITIVE);
-        Matcher growMatcher = growPattern.matcher(command);
-
-        if (command.equalsIgnoreCase("show greenhouse")) {
+        if (GreenHouseMenuCommands.SHOW_GREENHOUSE.matches(input)) {
             show();
         }
-        else if (plantMatcher.matches()) {
-            int x = Integer.parseInt(plantMatcher.group(1));
-            int y = Integer.parseInt(plantMatcher.group(2));
+        else if (GreenHouseMenuCommands.PLANT_POT.matches(input)) {
+            int x = Integer.parseInt(GreenHouseMenuCommands.PLANT_POT.getGroup(input, "x"));
+            int y = Integer.parseInt(GreenHouseMenuCommands.PLANT_POT.getGroup(input, "y"));
             System.out.println(GreenHouseController.doThePlant(x, y));
         }
-        else if (collectMatcher.matches()) {
-            int x = Integer.parseInt(collectMatcher.group(1));
-            int y = Integer.parseInt(collectMatcher.group(2));
+        else if (GreenHouseMenuCommands.COLLECT.matches(input)) {
+            int x = Integer.parseInt(GreenHouseMenuCommands.COLLECT.getGroup(input, "x"));
+            int y = Integer.parseInt(GreenHouseMenuCommands.COLLECT.getGroup(input, "y"));
             System.out.println(GreenHouseController.collect(x, y));
         }
-        else if (growMatcher.matches()) {
-            int x = Integer.parseInt(growMatcher.group(1));
-            int y = Integer.parseInt(growMatcher.group(2));
+        else if (GreenHouseMenuCommands.GROW.matches(input)) {
+            int x = Integer.parseInt(GreenHouseMenuCommands.GROW.getGroup(input, "x"));
+            int y = Integer.parseInt(GreenHouseMenuCommands.GROW.getGroup(input, "y"));
             System.out.println(GreenHouseController.grow(x, y));
         }
-        else if (command.equalsIgnoreCase("exit") || command.equalsIgnoreCase("menu exit")) {
-            // هندل کردن بازگشت به منوی قبلی در صورت نیاز
+        else if (GreenHouseMenuCommands.SHOW_CURRENT.matches(input)) {
+            System.out.println(controller.showCurrentMenu());
+        }
+        else if (GreenHouseMenuCommands.EXIT.matches(input)) {
+            System.out.println(controller.exit());
         }
         else {
-            System.out.println("Invalid command in GreenHouse.");
+            System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }
     }
 }

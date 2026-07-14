@@ -1,6 +1,5 @@
 package models;
 
-import models.enums.MenuMode;
 import models.gameModels.Wave;
 import models.gameModels.entities.Sun;
 import models.gameStrategies.GameStrategy;
@@ -20,6 +19,11 @@ public class RamApp {
     private List<Wave> waves;
     private GameStrategy gameStrategy;
     private int coinAmount;
+    private Game currentGame;
+    private ArrayList<Quest> quests;
+    private List<GameSaveDTO> activeGameSaves = new ArrayList<>();
+
+    // نکته: منوی فعلی دیگر اینجا نگهداری نمی‌شود؛ فقط در GeneralApp است.
 
     public int getCoinAmount() {
         return coinAmount;
@@ -31,19 +35,6 @@ public class RamApp {
 
     public void setCurrentGame(Game currentGame) {
         this.currentGame = currentGame;
-    }
-
-    private Game currentGame;
-    private ArrayList<Quest> quests;
-    private MenuMode currMenu= MenuMode.MAIN_MENU;
-    private List<GameSaveDTO> activeGameSaves = new ArrayList<>();
-
-    public MenuMode getCurrMenu() {
-        return currMenu;
-    }
-
-    public void setCurrMenu(MenuMode currMenu) {
-        this.currMenu = currMenu;
     }
 
     /** سختی فعلی (۱ تا ۵) — کوئست «برد پشت برد» و ضریب‌های بازی از همین مقدار می‌خوانند */

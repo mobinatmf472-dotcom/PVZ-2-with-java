@@ -13,8 +13,8 @@ import java.util.List;
 
 public class ChoosePlantController extends Menu {
     @Override
-    void exit() {
-        GeneralApp.getCurrentPlayer().getRamApp().setCurrMenu(MenuMode.MAIN_MENU);
+    public String exit() {
+        return exitTo(MenuMode.GAME_CHAPTER_MENU);
     }
 
     private int maxSlots = 8; // طبق داکیومنت، به صورت پیش‌فرض ۸ جای خالی وجود دارد
@@ -199,7 +199,7 @@ public class ChoosePlantController extends Menu {
         GeneralApp.getInstance().setCurrentGameData(gameData);
 
         // انتقال به منوی گیم‌پلی
-        player.getRamApp().setCurrMenu(MenuMode.GAME_PLAY);
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
 
         // Selections and boosts belong to this single game only
         int selectedCount = selectedPlants.size();
