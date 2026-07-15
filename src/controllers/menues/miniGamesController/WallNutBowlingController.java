@@ -16,14 +16,14 @@ public class WallNutBowlingController {
     private GameEngine gameEngine;
 
     private String getLawnMowerMark(int row) {
-        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "[?  ] ";
+        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
         for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
             if (mower != null && mower.getLine() == row) {
-                if (mower.isDestroyed()) return "[X  ] ";
-                return mower.isActive() ? "[~M ] " : "[M  ] ";
+                if (mower.isDestroyed()) return "(X   ) ";
+                return mower.isActive() ? "(~M  ) " : "(M   ) "; // استفاده از پرانتز
             }
         }
-        return "[X  ] "; // ماشین از لیست حذف شده = مصرف‌شده
+        return "(X   ) "; // ماشین از لیست حذف شده = مصرف‌شده
     }
 
     private void refreshCurrentGame() {
@@ -75,7 +75,7 @@ public class WallNutBowlingController {
             return "Error: Invalid plant index selected from conveyor belt.";
         }
 
-        // ۴. پیدا کردن تایل مورد نظر بر اساس سطر و ستون (اصلاح باگ جابجایی مختصات 🌟)
+        // ۴. پیدا کردن تایل مورد نظر بر اساس سطر و ستون
         Tile targetTile = currentGameData.findTile(row, col);
         if (targetTile == null) {
             return "Error: Invalid location.";
@@ -111,16 +111,17 @@ public class WallNutBowlingController {
         if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
-        // not completed
 
         if (grid == null) return "Map is empty.";
 
-        mapBuilder.append("Current Game Map:\n");
-        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie | * = sun on ground | ^ = falling sun | _ = empty)\n");
+        mapBuilder.append("Current Game Map (Wall-nut Bowling):\n");
+        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie | W = wall-nut | * = sun | ^ = falling sun | _ = empty)\n");
         mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
         mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
+
         for (int row = 0; row < grid.length; row++) {
-            mapBuilder.append(getLawnMowerMark(row)); // \ud83c\udf1f وضعیت ماشین چمن‌زنی این ردیف (طبق داک باید در show map مشخص باشد)
+            mapBuilder.append(getLawnMowerMark(row));
+
             for (int col = 0; col < grid[row].length; col++) {
                 Tile tile = grid[row][col];
                 String cell;
@@ -128,10 +129,8 @@ public class WallNutBowlingController {
                 if (tile == null) {
                     cell = "";
                 } else {
-                    // Show ALL entities sharing this tile (grave/plant/zombie/sun can overlap)
                     StringBuilder cellBuilder = new StringBuilder();
                     if (tile.hasGrave()) {
-                        // Dark Ages doc: grave type is shown too (G$ = holds 50 sun, GF = holds plant food)
                         switch (tile.getGrave().getBonus()) {
                             case SUN_50: cellBuilder.append("G$"); break;
                             case PLANT_FOOD: cellBuilder.append("GF"); break;
@@ -142,16 +141,19 @@ public class WallNutBowlingController {
                     if (tile.getPlant() != null) cellBuilder.append("P");
                     if (!tile.getZombies().isEmpty()) cellBuilder.append("Z");
                     if (!tile.getBowlingWallNuts().isEmpty()) cellBuilder.append("W");
+
                     cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
                 }
 
-                // Fixed cell width so columns stay aligned even with multiple entities
+                // عرض ثابت برای تراز ماندن ستون‌ها
                 cell = String.format("%-4s", cell);
 
-                // The rightmost column is the zombie spawn column (not a real gameplay tile).
-                // Like the mower column on the left, it is rendered with ( ) instead of [ ].
-                if (col >= models.Game.PLAYABLE_COLS) mapBuilder.append("(").append(cell).append(") ");
-                else mapBuilder.append("[").append(cell).append("] ");
+                // ستون آخر با پرانتز نشان داده می‌شود
+                if (col >= models.Game.PLAYABLE_COLS) {
+                    mapBuilder.append("(").append(cell).append(") ");
+                } else {
+                    mapBuilder.append("[").append(cell).append("] ");
+                }
             }
             mapBuilder.append("\n");
         }

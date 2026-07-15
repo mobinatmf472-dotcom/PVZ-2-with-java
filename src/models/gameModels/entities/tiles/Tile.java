@@ -222,6 +222,10 @@ public class Tile extends Entity {
     }
     public void removeVase() { vase = null; }
 
+    public void setVase(Vase vase) {
+        this.vase = vase;
+    }
+
     // ================== Tile Logic ==================
     public int getRow() {
         return row;

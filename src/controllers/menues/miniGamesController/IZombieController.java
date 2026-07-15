@@ -35,7 +35,7 @@ public class IZombieController {
         }
 
         // ۴. پیدا کردن نوع زامبی (Enum)
-        ZombieType type = getZombieTypeByName(zombieName);
+        ZombieType type = ZombieType.fromString(zombieName);
         if (type == null) {
             return "Error: Unknown zombie type '" + zombieName + "'.";
         }
@@ -58,7 +58,7 @@ public class IZombieController {
         return "Spawned " + zombieName + " at row " + row + ", col " + col + ". Remaining Sun: " + currentGameData.getSunAmount();
     }
 
-    public String showMap(){
+    public String showMap() {
         if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
@@ -66,26 +66,43 @@ public class IZombieController {
         if (grid == null) return "Map is empty.";
 
         mapBuilder.append("Current Game Map (I, Zombie):\n");
-        mapBuilder.append("(B = brain alive | X = brain eaten)\n");
+        mapBuilder.append("(B = brain | X = brain eaten | G/G$/GF = grave | P = plant | Z = zombie | _ = empty)\n");
+        mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
+        mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
+
         for (int row = 0; row < grid.length; row++) {
-            mapBuilder.append(getLawnMowerMark(row));
+            mapBuilder.append(getLawnMowerMark(row)); // وضعیت مغزهای این ردیف در آی‌زامبی
+
             for (int col = 0; col < grid[row].length; col++) {
                 Tile tile = grid[row][col];
+                String cell;
 
                 if (tile == null) {
-                    mapBuilder.append("[   ] ");
-                } else if (tile.hasGrave()) {
-                    switch (tile.getGrave().getBonus()) {
-                        case SUN_50: mapBuilder.append("[G$ ] "); break;
-                        case PLANT_FOOD: mapBuilder.append("[GF ] "); break;
-                        default: mapBuilder.append("[ G ] "); break;
-                    }
-                } else if (!tile.getPlants().isEmpty()) { // 🌟 اصلاح شد: بررسی لیست گیاهان تایل
-                    mapBuilder.append("[ P ] ");
-                } else if (!tile.getZombies().isEmpty()) {
-                    mapBuilder.append("[ Z ] ");
+                    cell = "";
                 } else {
-                    mapBuilder.append("[ _ ] ");
+                    StringBuilder cellBuilder = new StringBuilder();
+                    if (tile.hasGrave()) {
+                        switch (tile.getGrave().getBonus()) {
+                            case SUN_50: cellBuilder.append("G$"); break;
+                            case PLANT_FOOD: cellBuilder.append("GF"); break;
+                            default: cellBuilder.append("G"); break;
+                        }
+                    }
+                    if (tile.hasBarrel()) cellBuilder.append("B");
+                    if (tile.getPlant() != null) cellBuilder.append("P");
+                    if (!tile.getZombies().isEmpty()) cellBuilder.append("Z");
+
+                    cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
+                }
+
+                // عرض ثابت برای تراز ماندن ستون‌ها
+                cell = String.format("%-4s", cell);
+
+                // ستون آخر با پرانتز نشان داده می‌شود
+                if (col >= models.Game.PLAYABLE_COLS) {
+                    mapBuilder.append("(").append(cell).append(") ");
+                } else {
+                    mapBuilder.append("[").append(cell).append("] ");
                 }
             }
             mapBuilder.append("\n");
@@ -120,32 +137,11 @@ public class IZombieController {
 
     private String getLawnMowerMark(int row) {
         IZombie strategy = (IZombie) currentGameData.getCurrGame().getGameStrategy();
-        if (currentGameData == null || strategy.getBrainsEaten() == null) return "[?  ] ";
+        if (currentGameData == null || strategy.getBrainsEaten() == null) return "(?   ) ";
 
         boolean[] brains = strategy.getBrainsEaten();
-        if (row < 0 || row >= brains.length) return "[?  ] ";
+        if (row < 0 || row >= brains.length) return "(?   ) ";
 
-        return brains[row] ? "[X  ] " : "[B  ] ";
-    }
-
-    // --- متد کمکی برای تبدیل ورودی کاربر به Enum ---
-    private ZombieType getZombieTypeByName(String name) {
-        switch (name.toLowerCase()) {
-            case "default":
-            case "zombie":
-                return ZombieType.DEFAULT;
-            case "buckethead":
-            case "bucket_head":
-                return ZombieType.BUCKET_HEAD;
-            case "allstar":
-            case "all_star":
-                return ZombieType.ALLSTAR;
-            case "king":
-                return ZombieType.KING;
-            case "dodo":
-                return ZombieType.DODO;
-            default:
-                return null; // اگر زامبی نامعتبر بود
-        }
+        return brains[row] ? "(X   ) " : "(B   ) "; // استفاده از پرانتز برای هماهنگی با ظاهر مپ
     }
 }

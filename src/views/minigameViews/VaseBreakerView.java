@@ -1,6 +1,9 @@
 package views.minigameViews;
 
+import controllers.menues.GameController;
 import controllers.menues.miniGamesController.VaseBreakerController;
+import models.enums.commands.GameChapterMenuCommands;
+import models.enums.commands.GameMenuCommands;
 import models.enums.commands.VaseBreakerCommands;
 import views.MenuView;
 
@@ -8,6 +11,7 @@ import java.util.Scanner;
 
 public class VaseBreakerView implements MenuView {
     private final VaseBreakerController controller = new VaseBreakerController();
+    private final GameController gameController = new GameController();
 
     @Override
     public void show() {
@@ -48,8 +52,9 @@ public class VaseBreakerView implements MenuView {
         }
         else if (VaseBreakerCommands.SHOW_MAP.getMatcher(command).matches()) {
             System.out.println(controller.showMap());
-        }
-        else if (VaseBreakerCommands.SHOW_HAND.getMatcher(command).matches()) {
+        } else if (GameMenuCommands.ADVANCE_TIME.matches(command)) {
+            System.out.println(gameController.advanceTime(command));
+        } else if (VaseBreakerCommands.SHOW_HAND.getMatcher(command).matches()) {
             System.out.println(controller.showHand());
         }
         else {

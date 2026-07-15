@@ -36,7 +36,7 @@ public class VaseBreaker implements GameStrategy {
                 // پیدا کردن تایل مورد نظر و ست کردن کوزه در آن
                 Tile tile = gameData.findTile(row, col);
                 if (tile != null) {
-//                    tile.setVase(new Vase(type)); // فرض بر وجود متد setVase در کلاس Tile
+                    tile.setVase(new Vase(type, row, col)); // فرض بر وجود متد setVase در کلاس Tile
                 }
             }
         }

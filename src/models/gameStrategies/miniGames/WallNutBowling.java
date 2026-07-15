@@ -49,6 +49,7 @@ public class WallNutBowling implements GameStrategy {
 
     @Override
     public String spawnZombies() {
+        ensureInitialized();
         if (currentWave == null || livingThings == null) return "";
 
         StringBuilder resultSpawn = new StringBuilder();
@@ -56,8 +57,8 @@ public class WallNutBowling implements GameStrategy {
         // هوک شروع موج برای موج اول (موج‌های بعدی هنگام تعویض موج صدا زده می‌شوند)
         // ۱. مدیریت شروع موج اول همراه با تاخیر
         if (!firstWaveStarted) {
-            // فقط وقتی ۳۰۰ تیک گذشت قفل را بشکن و پیام‌ها را چاپ کن
-            if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 50) {
+            // once 300 ticks (30s) have passed, unlock wave 1 and print its messages
+            if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 300) {
                 firstWaveStarted = true;
                 lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick(); // ریست تایمر تا اولین زامبی بلافاصله نیفتد
 
@@ -69,6 +70,9 @@ public class WallNutBowling implements GameStrategy {
                 }
             }
         }
+        // Until wave 1 has officially started, no zombie may spawn and no wave may advance
+        if (!firstWaveStarted) return resultSpawn.toString();
+
         ArrayList<Entity> game1 = livingThings;
 
         if (currentWave.isAllSpwaned()) {
@@ -80,7 +84,7 @@ public class WallNutBowling implements GameStrategy {
             // 🌟 گارد اضافه شد: اگر موج آخر باشد موج بعدی وجود ندارد (قبلا اینجا کرش می‌کرد)
             if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
                 currentWave = waves.get(currentWave.getIndex() + 1);
-                currentWave.setWaveCost(waves.get(currentWave.getIndex() - 1).getWaveCost() + 500);
+                // (removed) setWaveCost after the wave was built had no effect on its zombie composition
 
                 resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
 
@@ -90,11 +94,12 @@ public class WallNutBowling implements GameStrategy {
             }
         }
 
-        zombieSpawnCooldown= (int) (10+ Math.random()*15);
+        if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = (int) (60 + Math.random() * 50); // rolled once, not every tick
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick >= zombieSpawnCooldown) {
 
             lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+            zombieSpawnCooldown = (int) (60 + Math.random() * 50); // new roll for the next spawn
 
             if (currentWave.getZombies().size() == 0) currentWave.setAllSpwaned(true);
 
@@ -104,6 +109,8 @@ public class WallNutBowling implements GameStrategy {
 
                 Zombie zombie = currentWave.getZombies().get(index);
                 currentWave.getZombies().remove(zombie);
+                //to debug
+                resultSpawn.append(zombie.getType().getZombieName()).append("\n");
 
                 // 🌟 هوک فصل‌ها: قبل از ثبت زامبی در زمین (مثلا گردباد مصر باستان جایش را عوض می‌کند)
                 String enterMessage = "";
@@ -118,7 +125,6 @@ public class WallNutBowling implements GameStrategy {
         }
         return resultSpawn.toString();
     }
-
     @Override
     public boolean checkWining() {
         if (currentWave.getIndex() + 1 == waves.size() && currentWave.isAllSpwaned()) {
@@ -169,6 +175,15 @@ public class WallNutBowling implements GameStrategy {
             return new ExplotionalWallNut();    // 25% شانس گردوی انفجاری (گیلاسی)
         } else {
             return new BigWallNut();            // 15% شانس گردوی بزرگ
+        }
+    }
+
+    protected void ensureInitialized() {
+        if (livingThings == null && game.getCurrentGameData() != null) {
+            livingThings = game.getCurrentGameData().getCurrentLivingThings();
+        }
+        if (currentWave == null && waves != null && !waves.isEmpty()) {
+            currentWave = waves.get(0);
         }
     }
 }

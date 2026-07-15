@@ -13,7 +13,6 @@ import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
-import models.gameStrategies.miniGames.VaseBreaker;
 import services.GameMechanismServices;
 
 import java.util.ArrayList;
@@ -26,8 +25,19 @@ public class VaseBreakerController {
     private final PlantFactory plantFactory = new PlantFactory();
     private final GameMechanismServices service = new GameMechanismServices();
 
-    // 🌟 ذخیره کارت‌های گیاهی به دست آمده در دست کنترلر برای عدم تغییر کلاس استراتژی
+    // ذخیره کارت‌های گیاهی به دست آمده در دست کنترلر
     private final List<PlantType> hand = new ArrayList<>();
+
+    private String getLawnMowerMark(int row) {
+        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
+        for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
+            if (mower != null && mower.getLine() == row) {
+                if (mower.isDestroyed()) return "(X   ) ";
+                return mower.isActive() ? "(~M  ) " : "(M   ) ";
+            }
+        }
+        return "(X   ) "; // ماشین از لیست حذف شده = مصرف‌شده
+    }
 
     private void refreshCurrentGame() {
         this.currentGameData = GeneralApp.getInstance().getCurrentGameData();
@@ -58,14 +68,11 @@ public class VaseBreakerController {
             return "Error: Invalid location.";
         }
 
-        // ۱. پیدا کردن کوزه به صورت دو لایه و امن
         Vase vase = null;
         try {
-            // روش اول: بررسی مستقیم تایل (در صورت وجود متد getVase)
             java.lang.reflect.Method getVaseMethod = tile.getClass().getMethod("getVase");
             vase = (Vase) getVaseMethod.invoke(tile);
         } catch (Exception ignored) {
-            // روش دوم (بک‌آپ): سرچ در لیست کل انتیتی‌های زنده زمین
             for (Entity entity : currentGameData.getCurrentLivingThings()) {
                 if (entity instanceof Vase) {
                     Vase v = (Vase) entity;
@@ -81,7 +88,7 @@ public class VaseBreakerController {
             return "Error: No vase found at this location.";
         }
 
-        // ۲. حذف کوزه از نقشه و لیست بازی
+        // حذف کوزه از نقشه
         try {
             java.lang.reflect.Method setVaseMethod = tile.getClass().getMethod("setVase", Vase.class);
             setVaseMethod.invoke(tile, (Vase) null);
@@ -89,7 +96,7 @@ public class VaseBreakerController {
 
         currentGameData.getCurrentLivingThings().remove(vase);
 
-        // ۳. پردازش محتویات کوزه بر اساس نوع آن
+        // پردازش محتویات کوزه
         switch (vase.getType()) {
             case GARGANTUAR_VASE:
                 ZombieType gargType = ZombieType.fromString("gargantuar");
@@ -100,7 +107,6 @@ public class VaseBreakerController {
                 return "You broke a GARGANTUAR VASE! A Gargantuar has emerged!";
 
             case PLANT_VASE:
-                // انتخاب یک گیاه تصادفی از گیاهان مجاز یا پیش‌فرض
                 List<PlantType> allowed = currentGameData.getChosenPlants();
                 if (allowed == null || allowed.isEmpty()) {
                     allowed = Arrays.asList(PlantType.PEASHOOTER, PlantType.WALL_NUT, PlantType.REPEATER);
@@ -134,7 +140,6 @@ public class VaseBreakerController {
             return "Error: Invalid location.";
         }
 
-        // پیدا کردن گیاه در دست بازیکن
         PlantType toPlant = null;
         for (PlantType pt : hand) {
             if (pt.getPlantName().equalsIgnoreCase(plantName) || pt.name().equalsIgnoreCase(plantName)) {
@@ -143,11 +148,8 @@ public class VaseBreakerController {
             }
         }
 
-        if (toPlant == null) {
-            return "Error: You do not have this plant in your hand!";
-        }
+        if (toPlant == null) return "Error: You do not have this plant in your hand!";
 
-        // مینی‌گیم کوزه‌شکنی: کاشت روی خانه‌هایی که کوزه نشکسته دارند مجاز نیست
         boolean tileHasVase = false;
         for (Entity entity : currentGameData.getCurrentLivingThings()) {
             if (entity instanceof Vase) {
@@ -163,7 +165,6 @@ public class VaseBreakerController {
             return "Error: This tile is already occupied!";
         }
 
-        // اضافه کردن گیاه بدون نیاز به مصرف خورشید یا بررسی کول‌داون
         Plant newPlant = plantFactory.createNewPlant(toPlant);
         service.addPlant(newPlant, tile, currentGameData);
         hand.remove(toPlant);
@@ -172,9 +173,7 @@ public class VaseBreakerController {
     }
 
     public String showHand() {
-        if (hand.isEmpty()) {
-            return "Your hand is currently empty. Shatter more green Plant Vases!";
-        }
+        if (hand.isEmpty()) return "Your hand is currently empty. Shatter more green Plant Vases!";
         StringBuilder sb = new StringBuilder("=== Plants in Hand ===\n");
         for (int i = 0; i < hand.size(); i++) {
             sb.append("[").append(i + 1).append("] ").append(hand.get(i).getPlantName()).append("\n");
@@ -191,9 +190,12 @@ public class VaseBreakerController {
 
         mapBuilder.append("Current Game Map (Vase Breaker):\n");
         mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | V = Normal Vase | PV = Plant Vase | GV = Gargantuar Vase | P = plant | Z = zombie | _ = empty)\n");
+        mapBuilder.append("Entities sharing one tile are shown together, e.g. [VZ  ] = a zombie standing on a vase.\n");
+        mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
 
         for (int row = 0; row < grid.length; row++) {
             mapBuilder.append(getLawnMowerMark(row));
+
             for (int col = 0; col < grid[row].length; col++) {
                 Tile tile = grid[row][col];
                 String cell;
@@ -204,16 +206,7 @@ public class VaseBreakerController {
                     StringBuilder cellBuilder = new StringBuilder();
 
                     // چک کردن وجود کوزه در این خانه
-                    Vase tileVase = null;
-                    for (Entity entity : currentGameData.getCurrentLivingThings()) {
-                        if (entity instanceof Vase) {
-                            Vase v = (Vase) entity;
-                            if (v.getRow() == row && v.getColumn() == col) {
-                                tileVase = v;
-                                break;
-                            }
-                        }
-                    }
+                    Vase tileVase = tile.getVase();
 
                     if (tileVase != null) {
                         switch (tileVase.getType()) {
@@ -223,19 +216,16 @@ public class VaseBreakerController {
                         }
                     }
 
-                    if (tile.getPlant() != null) {
-                        cellBuilder.append("P");
-                    }
-
-                    if (tile.getZombies() != null && !tile.getZombies().isEmpty()) {
-                        cellBuilder.append("Z");
-                    }
+                    if (tile.getPlant() != null) cellBuilder.append("P");
+                    if (tile.getZombies() != null && !tile.getZombies().isEmpty()) cellBuilder.append("Z");
 
                     cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
                 }
 
+                // عرض ثابت برای تراز ماندن ستون‌ها حتی با وجود چند انتیتی همزمان
                 cell = String.format("%-4s", cell);
 
+                // ستون آخر (محل اسپاون زامبی) با پرانتز نشان داده می‌شود نه براکت
                 if (col >= models.Game.PLAYABLE_COLS) {
                     mapBuilder.append("(").append(cell).append(") ");
                 } else {
@@ -245,16 +235,5 @@ public class VaseBreakerController {
             mapBuilder.append("\n");
         }
         return mapBuilder.toString();
-    }
-
-    private String getLawnMowerMark(int row) {
-        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "[?  ] ";
-        for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
-            if (mower != null && mower.getLine() == row) {
-                if (mower.isDestroyed()) return "[X  ] ";
-                return mower.isActive() ? "[~M ] " : "[M  ] ";
-            }
-        }
-        return "[X  ] ";
     }
 }

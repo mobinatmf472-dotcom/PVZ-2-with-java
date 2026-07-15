@@ -2,6 +2,7 @@ package models;
 
 import factories.ZombieFactory;
 import models.gameModels.CurrentGameData;
+import models.gameModels.Vec2;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.PlantType;
@@ -18,6 +19,7 @@ public class Vase extends Entity {
 
     public Vase(Type type, int row, int col) {
         this.type = type;
+        this.setPosition(new Vec2(0, 0));
         this.getPosition().x = col * 100 + 50;
         this.getPosition().y = row * 100 + 50;
 

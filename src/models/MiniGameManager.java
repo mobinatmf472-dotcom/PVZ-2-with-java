@@ -70,22 +70,43 @@ public class MiniGameManager {
 
     /** استارت مینی‌گیم بولینگ گردو */
     public String startWallNutBowling() {
-        // ۱. ساخت موج زامبی‌ها پیش از صدا زدن سازنده Game (چون فیلد ستور موج در کلاس گیم وجود ندارد)
         List<Wave> waves = new ArrayList<>();
         Wave initialWave = new Wave(10000, 1);
+
+        // 🌟 [بخش اضافه‌شده]: پر کردن موج با زامبی‌ها
+        // اگر لیست زامبی‌ها null است، ابتدا آن را مقداردهی می‌کنیم
+        if (initialWave.getZombies() == null) {
+            initialWave.setZombies(new ArrayList<>());
+        }
+
+        int numberOfZombiesInMiniGame = 20; // تعداد کل زامبی‌هایی که در این مینی‌گیم می‌آیند
+        for (int i = 0; i < numberOfZombiesInMiniGame; i++) {
+            // شانس ۳۰ درصد AllStar و ۷۰ درصد زامبی معمولی
+            ZombieType type = (Math.random() > 0.3) ? ZombieType.DEFAULT : ZombieType.ALLSTAR;
+
+            // انتخاب سطر رندوم (بین ۰ تا ۴) و ستون آخر برای اسپاون زامبی‌ها (مثلاً ستون ۹)
+            int randomRow = (int) (Math.random() * 5);
+            int spawnCol = 9; // <--- ستون خط اسپاون زامبی‌ها را اینجا تنظیم کنید
+
+            Zombie zombie = new Zombie(type, randomRow, spawnCol);
+            initialWave.getZombies().add(zombie);
+        }
+        // 🌟 پایان بخش اضافه‌شده
+
         waves.add(initialWave);
 
         List<ZombieType> allowedZombies = new ArrayList<>();
+        allowedZombies.add(ZombieType.ALLSTAR);
+        allowedZombies.add(ZombieType.DEFAULT);
         List<PlantType> allowedPlants = new ArrayList<>();
 
-        // ۲. ساخت نمونه بازی با فرستادن اطلاعات کامل امواج زامبی به سازنده
-        // نکته: در صورتی که نام enum مینی‌گیم بولینگ شما متفاوت است (مثلاً WALL_NUT_BOWLING یا WALLNUT_BOWLING)، آن را هماهنگ کنید.
+        // ساخت نمونه بازی با فرستادن اطلاعات کامل امواج زامبی به سازنده
         Game game = new Game(allowedZombies, waves, 0, 0, GameStrategyType.WALL_NUT_BOWLING);
 
         CurrentGameData gameData = new CurrentGameData(game);
         game.setCurrentGameData(gameData);
 
-        // ۳. دریافت استراتژی ساخته شده توسط سازنده Game و تنظیم محیط مینی‌گیم
+        // دریافت استراتژی ساخته شده توسط سازنده Game و تنظیم محیط مینی‌گیم
         WallNutBowling strategy = (WallNutBowling) game.getGameStrategy();
         strategy.setUpSurrounding();
 

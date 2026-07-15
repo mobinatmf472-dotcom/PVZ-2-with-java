@@ -10,7 +10,7 @@
   "diamonds": 0,
   "pots": 0,
   "foodEffectsHave": 0,
-  "gamesPlayed": 0,
+  "gamesPlayed": 4,
   "levelsPassed": 0,
   "highestMewpoint": 0,
   "hardness": 3,
@@ -18,7 +18,10 @@
     "SUNFLOWER",
     "PEASHOOTER"
   ],
-  "openedZombies": [],
+  "openedZombies": [
+    "BUCKET_HEAD",
+    "DEFAULT"
+  ],
   "seedPackets": [],
   "plantLevels": {},
   "activeGameSaves": [],
