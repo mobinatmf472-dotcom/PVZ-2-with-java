@@ -16,13 +16,15 @@ public class BuildGrave implements ZombieAbility {
 
     private static final int GRAVES_TO_BUILD = 2;
     private static final int CAST_DURATION_TICKS = 20;
-    private static final int COOLDOWN_TICKS = 50;
+    private static final int COOLDOWN_TICKS = 150; // 15s between casts (was 5s: it flooded the board)
     private static final int MAX_TRIES = 40;
+    private static final int MAX_GRAVES_ON_BOARD = 8; // cap so the lawn cannot fill up with graves
 
     private final Zombie self;
     private boolean isCasting = false;
     private int castCounter = 0;
-    private int lastCastTick = -COOLDOWN_TICKS;
+    private int lastCastTick = 0;
+    private boolean timerInitialized = false;
 
     public BuildGrave(Zombie self) {
         this.self = self;
@@ -33,10 +35,19 @@ public class BuildGrave implements ZombieAbility {
         if (gameData == null) return;
 
         Tile[][] gamePlay = gameData.getGamePlay();
+
+        // board-wide grave cap
+        int existingGraves = 0;
+        for (Tile[] rowTiles : gamePlay) {
+            for (Tile t : rowTiles) {
+                if (t != null && t.hasGrave()) existingGraves++;
+            }
+        }
+
         int built = 0;
         int tries = 0;
 
-        while (built < GRAVES_TO_BUILD && tries < MAX_TRIES) {
+        while (built < GRAVES_TO_BUILD && existingGraves + built < MAX_GRAVES_ON_BOARD && tries < MAX_TRIES) {
             tries++;
             // محدوده درست زمین: row از 0 تا 4 و col از 0 تا 8 (ایندکس به شکل [row][col])
             // 🌟 ستون آخر (ایندکس 9) فرضی و فقط جای ورود زامبی‌هاست؛ قبر فقط در ستون‌های واقعی ساخته می‌شود
@@ -50,6 +61,7 @@ public class BuildGrave implements ZombieAbility {
             // 🌟 معماری جدید: تایل عوض نمی‌شود، فقط قبر روی همان تایل گذاشته می‌شود
             currentTile.setGrave(new Grave());
             built++;
+            System.out.println("Tomb Raiser threw a bone: a grave rose at (" + col + ", " + row + ")!");
         }
     }
 
@@ -59,6 +71,12 @@ public class BuildGrave implements ZombieAbility {
         if (gameData == null) return;
 
         int currentTick = gameData.getElapsedTick();
+
+        // start counting from the moment the zombie enters the board
+        if (!timerInitialized) {
+            timerInitialized = true;
+            lastCastTick = currentTick;
+        }
 
         if (!isCasting) {
             if (currentTick - lastCastTick >= COOLDOWN_TICKS) {

@@ -11,21 +11,10 @@ import java.util.Random;
 //service for non-logic movements
 public class MovingServices {
     public static void normalLaneChanging (Zombie zombie) {
-        if (zombie.getSpeed().y != 0) return;
-
-        int x = (int)(Math.random() * 10) % 2;
-        if (x == 0 && zombie.getRow() > 0){
-            zombie.getSpeed().y = (-40);
-        }
-        else if (x == 1 && zombie.getRow() < 4) {
-            zombie.getSpeed().y = (40);
-        }
-        else if (zombie.getRow() == 4) {
-            zombie.getSpeed().y = (-40);
-        }
-        else if (zombie.getRow() == 0) {
-            zombie.getSpeed().y =(40);
-        }
+        // old code set speed.y = +/-40 and never reset it, so the zombie drifted
+        // vertically forever and its row field was never updated.
+        // shiftLane() swaps to a random neighbour row and fixes tile registration too.
+        zombie.shiftLane();
     }
 
     public static void doMoving (Vec2 targetPoint, Zombie zombie) {

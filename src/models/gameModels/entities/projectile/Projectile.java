@@ -68,6 +68,16 @@ public abstract class Projectile extends Entity implements Moveable {
 
         changePosition(speed);
 
+        // diagonal projectiles (e.g. Rotobaga): keep the row in sync with the real y position,
+        // otherwise they can never hit zombies in other rows; destroy them once off the board
+        if (speed.y != 0) {
+            if (position.y < 0 || position.y >= (float) models.Game.ROWS * TILE_SIZE) {
+                destroy();
+                return "";
+            }
+            this.row = (int) (position.y / TILE_SIZE);
+        }
+
         // محدودیت برد بر حسب خانه
         if (maxTravelTiles > 0 && Math.abs(position.x - startX) > (float) maxTravelTiles * TILE_SIZE) {
             destroy();

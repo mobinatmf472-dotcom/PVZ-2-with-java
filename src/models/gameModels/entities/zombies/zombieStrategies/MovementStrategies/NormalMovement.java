@@ -10,6 +10,11 @@ public class NormalMovement extends MovementStrategy {
    // private final LaneChangingMovement laneChangingMovement = new LaneChangingMovement();
 
     // برای آپدیت کردن وضعیت داخلی تمامی استراتژی‌ها قبل از اعمال حرکت
+    /** Access to the flying sub-strategy (used to know if a Dodo/Prospector is airborne). */
+    public FlyingMovement getFlyingMovement() {
+        return flyingMovement;
+    }
+
     public void updateStrategies(Zombie zombie, CurrentGameData gameData) {
         changeSpeedTemporary.update(zombie, gameData);
         flyingMovement.update(zombie, gameData);

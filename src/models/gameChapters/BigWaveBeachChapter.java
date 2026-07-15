@@ -107,7 +107,6 @@ public class BigWaveBeachChapter extends Chapter {
             PlantType.CABBAGE_PULT,
             PlantType.WALL_NUT,
             PlantType.LILY_PAD,
-            PlantType.TANGLE_KELP,
             PlantType.SQUASH,
             PlantType.SEA_SHROOM
     );
@@ -120,9 +119,7 @@ public class BigWaveBeachChapter extends Chapter {
             PlantType.CABBAGE_PULT,
             PlantType.POTATO_MINE,
             PlantType.LILY_PAD,
-            PlantType.TANGLE_KELP,
             PlantType.SQUASH,
-            PlantType.SEA_SHROOM,
             PlantType.TALL_NUT,
             PlantType.PEA_POD,
             PlantType.GOLD_BLOOM,

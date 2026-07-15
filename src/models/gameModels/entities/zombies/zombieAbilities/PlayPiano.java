@@ -26,7 +26,7 @@ public class PlayPiano implements ZombieAbility {
             Entity x = CurrentGameData.getCurrentGameData().getCurrentLivingThings().get(i);
 
             if (x instanceof Zombie && x != self) {
-                MovingServices.normalLaneChanging((Zombie) x);
+                ((Zombie) x).shiftLane(); // proper lane swap (old helper left speed.y=40 forever and never updated row)
             }
         }
     }

@@ -31,7 +31,7 @@ public class FlyingMovement extends MovementStrategy {
         switch (zombie.getType()) {
             case ZombieType.DODO -> applyDodoRiderMovement(zombie);
             case ZombieType.PROSPECTOR -> applyProspectorMovement(zombie);
-            default -> zombie.getSpeed().x= (NORMAL_SPEED_X);
+            default -> { } // ordinary zombies keep their own speed
         }
     }
 
@@ -43,11 +43,22 @@ public class FlyingMovement extends MovementStrategy {
                 continue;
             }
 
-            if (plant.getPosition().y != zombie.getPosition().y) {
+            if (plant.getRow() != zombie.getRow()) {
                 continue;
             }
 
-            if (isTriggerPlant(plant.getSpect().getName())) {
+            if (plant.getPosition() == null || zombie.getPosition() == null) {
+                continue;
+            }
+
+            // only obstacles just AHEAD of the Dodo matter (it walks to the left):
+            // it takes off shortly before the obstacle and lands right after passing over it
+            float dx = zombie.getPosition().x - plant.getPosition().x;
+            if (dx < 0 || dx > 150) {
+                continue;
+            }
+
+            if (isTriggerPlant(plant)) {
                 onGround = false;
                 break;
             }
@@ -68,41 +79,48 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     private void applyDodoRiderMovement(Zombie zombie) {
+        float base = (float) Math.abs(zombie.getType().getSpeedPerTick());
         if (onGround) {
-            zombie.getSpeed().x= (NORMAL_SPEED_X);
+            zombie.getSpeed().x = -base;
         } else {
-            zombie.getSpeed().x= (FLYING_SPEED_X);
+            zombie.getSpeed().x = -base * 4; // flying: 4x its own base speed
         }
     }
 
     private void applyProspectorMovement(Zombie zombie) {
+        float base = (float) Math.abs(zombie.getType().getSpeedPerTick());
         if (!dynamiteActive) {
-            zombie.getSpeed().x=(NORMAL_SPEED_X);
+            zombie.getSpeed().x = -base;
             return;
         }
 
         if (!onGround) {
-            zombie.getSpeed().x= (FLYING_SPEED_X);
+            zombie.getSpeed().x = -base * 8; // launched: flies fast toward the left end
 
             if (zombie.getPosition().x <= 0) {
                 onGround = true;
                 dynamiteActive = false;
-                zombie.getSpeed().x = (NORMAL_SPEED_X);
+                zombie.getSpeed().x = -base;
             }
         } else {
-            zombie.getSpeed().x= (NORMAL_SPEED_X);
+            zombie.getSpeed().x = -base;
         }
     }
 
-    private boolean isTriggerPlant(String type) {
-        return type.equals("squash")
-                || type.equals("cherryBomb")
-                || type.equals("grapeShot")
-                || type.equals("IcebergLettuce")
-                || type.equals("sunBean")
-                || type.equals("Explode-o-nut")
-                || type.equals("Endurian")
-                || type.equals("Wall-nut");
+    /**
+     * doc: obstacles for the Dodo = high-HP plants (e.g. Wall-nut), plants that move
+     * zombies to another row, and dangerous plants such as mines.
+     * It does NOT fly over Tall-nut.
+     * (the old version compared misspelled name strings, so the Dodo never flew;
+     * now the PlantType enum is checked directly)
+     */
+    private boolean isTriggerPlant(models.gameModels.entities.plants.Plant plant) {
+        return switch (plant.getPlantType()) {
+            case WALL_NUT, EXPLODE_O_NUT, ENDURIAN, SUN_BEAN,
+                 POTATO_MINE, PRIMAL_POTATO_MINE, CHERRY_BOMB,
+                 SQUASH, GRAPESHOT, ICEBERG_LETTUCE -> true;
+            default -> false;
+        };
     }
 
     public void activateDynamite(int currentTick) {

@@ -20,13 +20,13 @@ public class NormalGame implements GameStrategy {
     protected ArrayList<Entity> livingThings;
     protected Tile[][] gamePlay;
     protected List<Wave> waves;
-    // 🎨 سلیقه‌ای: فاصله ورود دو زامبی از یک موج (تیک). ۲۰ تیک = ۲ ثانیه
-    protected int zombieSpawnCooldown;;
+    // spawn gap between two zombies of a wave: a random 60..109 ticks (6-11s), re-rolled once per spawn
+    protected int zombieSpawnCooldown;
     protected int spawnSunCooldown;
     protected Wave currentWave;
     protected int rowsCount = Game.ROWS;
 
-    // 🌟 اولین زامبیِ موج اول باید در تیک ۲۵ بعد از شروع بازی وارد شود (5 + zombieSpawnCooldown = 25)
+    // wave 1 officially starts at tick 300 (30s); after that zombies spawn with the random cooldown above
     private int lastZombieSpawnTick = 5;
     private int lastSunSpawnTick = 0;
 
@@ -67,8 +67,8 @@ public class NormalGame implements GameStrategy {
         // هوک شروع موج برای موج اول (موج‌های بعدی هنگام تعویض موج صدا زده می‌شوند)
         // ۱. مدیریت شروع موج اول همراه با تاخیر
         if (!firstWaveStarted) {
-            // فقط وقتی ۳۰۰ تیک گذشت قفل را بشکن و پیام‌ها را چاپ کن
-            if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 50) {
+            // once 300 ticks (30s) have passed, unlock wave 1 and print its messages
+            if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 300) {
                 firstWaveStarted = true;
                 lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick(); // ریست تایمر تا اولین زامبی بلافاصله نیفتد
 
@@ -80,6 +80,9 @@ public class NormalGame implements GameStrategy {
                 }
             }
         }
+        // Until wave 1 has officially started, no zombie may spawn and no wave may advance
+        if (!firstWaveStarted) return resultSpawn.toString();
+
         ArrayList<Entity> game1 = livingThings;
 
         if (currentWave.isAllSpwaned()) {
@@ -91,7 +94,7 @@ public class NormalGame implements GameStrategy {
             // 🌟 گارد اضافه شد: اگر موج آخر باشد موج بعدی وجود ندارد (قبلا اینجا کرش می‌کرد)
             if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
               currentWave = waves.get(currentWave.getIndex() + 1);
-              currentWave.setWaveCost(waves.get(currentWave.getIndex() - 1).getWaveCost() + 500);
+              // (removed) setWaveCost after the wave was built had no effect on its zombie composition
 
               resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
 
@@ -101,11 +104,12 @@ public class NormalGame implements GameStrategy {
             }
         }
 
-        zombieSpawnCooldown= (int) (10+ Math.random()*15);
+        if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = (int) (60 + Math.random() * 50); // rolled once, not every tick
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick >= zombieSpawnCooldown) {
 
             lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+            zombieSpawnCooldown = (int) (60 + Math.random() * 50); // new roll for the next spawn
 
             if (currentWave.getZombies().size() == 0) currentWave.setAllSpwaned(true);
 
@@ -115,6 +119,8 @@ public class NormalGame implements GameStrategy {
 
                 Zombie zombie = currentWave.getZombies().get(index);
                 currentWave.getZombies().remove(zombie);
+                //to debug
+                resultSpawn.append(zombie.getType().getZombieName()).append("\n");
 
                 // 🌟 هوک فصل‌ها: قبل از ثبت زامبی در زمین (مثلا گردباد مصر باستان جایش را عوض می‌کند)
                 String enterMessage = onZombieEntering(zombie);
@@ -164,9 +170,13 @@ public class NormalGame implements GameStrategy {
 
         if (currentWave == null) return false;
         if (currentWave.getIndex() + 1 == waves.size() && currentWave.isAllSpwaned()) {
-            if (currentWave.getAllHp() <= 0) {
-                return true;
+            // win = last wave fully spawned and no live (non-hypnotized) zombie left on the board
+            CurrentGameData gameData = game.getCurrentGameData();
+            if (gameData == null || gameData.getZombies() == null) return false;
+            for (Zombie zombie : gameData.getZombies()) {
+                if (zombie != null && !zombie.isHypnotized() && zombie.getHp() > 0) return false;
             }
+            return true;
         }
         return false;
     }

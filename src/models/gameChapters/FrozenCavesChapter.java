@@ -140,7 +140,6 @@ public class FrozenCavesChapter extends Chapter {
             PlantType.ICEBERG_LETTUCE,
             PlantType.POTATO_MINE,
             PlantType.HOT_POTATO,
-            PlantType.PEPPER_PULT,
             PlantType.ROTOBAGA,
             PlantType.WALL_NUT,
             PlantType.CHERRY_BOMB

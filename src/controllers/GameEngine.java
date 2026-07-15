@@ -31,6 +31,7 @@ public class GameEngine {
 
     public String run() {
         StringBuilder result = new StringBuilder();
+        int flushedLength = 0; // how much of result has already been printed
 
         while (tick > 0) {
             //System.out.println(tick);
@@ -43,7 +44,8 @@ public class GameEngine {
                 result.append("you won\n");
                 // ارزیابی کوئست‌های شرطی برد (تقارن، ستون خالی، استاد دفاع و...) + اعمال پاداش‌ها
                 result.append(services.QuestService.onLevelWon(game));
-                return result.toString();
+                System.out.print(result.substring(flushedLength));
+                return "";
             }
 
             // ۱.۵) بررسی شرط باخت مرحله‌های ویژه (تایمر نبرد زمان‌دار، از دست دادن گیاهان)
@@ -53,7 +55,8 @@ public class GameEngine {
                     result.append(loseReason).append("\n");
                     result.append("you lose\n");
                     services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
-                    return result.toString();
+                    System.out.print(result.substring(flushedLength));
+                    return "";
                 }
             }
 
@@ -87,11 +90,13 @@ public class GameEngine {
 
             // \ud83c\udf1f منطق ماشین چمن‌زنی در انتهای هر ردیف (بار اول فعال می‌شود، بار دوم باخت)
             if (collisionService == null) collisionService = new CollisionService(game);
+            collisionService.updateCollisions(); // projectile<->zombie, zombie<->plant, grave/barrel blocking
             result.append(collisionService.updateLawnMowers());
             if (game.isGameOver()) {
                 result.append("you lose\n");
                 services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
-                return result.toString();
+                System.out.print(result.substring(flushedLength));
+                return "";
             }
 
             // 🌟 سرویس پاکسازی: حذف موجودات مرده یا خارج از زمین در پایان هر تیک
@@ -101,10 +106,14 @@ public class GameEngine {
             int currentElapsed = CurrentGameData.getCurrentGameData().getElapsedTick();
             CurrentGameData.getCurrentGameData().setElapsedTick(currentElapsed + 1);
 
+            // Flush this tick's buffered messages now, so ordering matches direct prints
+            System.out.print(result.substring(flushedLength));
+            flushedLength = result.length();
+
             tick--;
         }
 
-        return result.toString().trim();
+        return "";
     }
 
     public int getTick() { return tick; }

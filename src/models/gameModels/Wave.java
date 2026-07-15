@@ -71,24 +71,25 @@ public class Wave {
             int rand = (int) (Math.random() * 100) % zombies1.size();
 
             if (cost < 200) {
-                int count = cost / 50;
-                for (int i = 0; i < count; i++) {
-                    int spawnRow = (int) (Math.random()* 4);
+                // fill the remaining budget with basic zombies: random row 0..4,
+                // real zombie hp added to allHp, and the cost actually deducted
+                while (cost >= ZombieType.DEFAULT.getWaveCost()) {
+                    int spawnRow = (int) (Math.random() * 5);
                     Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
                     Zombie zombie=ZombieFactory.createNewZombie(ZombieType.DEFAULT,tile);
                     zombies.add(zombie);
-                    // 🌟 ست کردن مختصات و ردیف زامبی قبل از ورود به بازی
                     if (zombie.getPosition() != null) {
-                        zombie.getPosition().x = 9*100 + 50; // آخرین ستون زمین
+                        zombie.getPosition().x = 9*100 + 50;
                         zombie.getPosition().y = spawnRow * 100 + 50;
                     }
                     zombie.setRow(spawnRow);
 
-                    allHp += 60;// come
+                    allHp += zombie.getHp();
+                    cost -= zombie.getCost();
                 }
                 break;
             }
-            int spawnRow = index % 5;
+            int spawnRow = (int) (Math.random() * 5); // random row per zombie (was: index % 5)
             Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
             Zombie zombie = tile != null ? ZombieFactory.createNewZombie(zombies1.get(rand), tile) : null;
 

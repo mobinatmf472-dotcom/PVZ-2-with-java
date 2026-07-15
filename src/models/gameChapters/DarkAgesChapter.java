@@ -132,7 +132,8 @@ public class DarkAgesChapter extends Chapter {
             PlantType.SUN_SHROOM,
             PlantType.TORCHWOOD,
             PlantType.IMITATER,
-            PlantType.ENCHANT_MINT
+            PlantType.ENCHANT_MINT,
+            PlantType.HYPNO_SHROOM
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
             PlantType.SUN_SHROOM,

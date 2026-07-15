@@ -32,13 +32,13 @@ public class StealSunFromPlayer extends StealSun {
             return null;
         }
 
-        double zombieX = stealer.getPosition().x;
         int zombieRow = stealer.getRow();
+        int zombieCol = stealer.getColumn();
 
+        // doc: it triggers when it sees ANY plant within a 4-tile radius (not only its own row)
         for (Plant plant : gameData.getPlants()) {
-            if (plant.getRow() == zombieRow &&
-                plant.getPosition().x <= zombieX &&
-                (stealer.getColumn() - plant.getColumn()) <= 4.0) {
+            if (Math.abs(plant.getRow() - zombieRow) <= 4 &&
+                Math.abs(plant.getColumn() - zombieCol) <= 4) {
                 return plant;
             }
         }
@@ -57,6 +57,7 @@ public class StealSunFromPlayer extends StealSun {
         if (amountToSteal > 0) {
             gameData.decreaseSun(amountToSteal);
             increaseSunCount(amountToSteal);
+            System.out.println("Turquoise zombie stole " + amountToSteal + " sun from you! (total stolen: " + sunCount + ")");
         }
     }
 
@@ -77,6 +78,10 @@ public class StealSunFromPlayer extends StealSun {
             }
         }
 
+        if (!plantsToDestroy.isEmpty()) {
+            System.out.println("Turquoise zombie fired its laser! " + plantsToDestroy.size()
+                    + " plant(s) in the 4 tiles ahead in row " + zombieRow + " destroyed!");
+        }
         for (Plant plant : plantsToDestroy) {
             plant.dying(); // 🌟 حذف از همه لیست‌ها و تایل به صورت خودکار انجام می‌شود
         }
@@ -88,6 +93,9 @@ public class StealSunFromPlayer extends StealSun {
         if (gameData != null) {
             int sunsToReturn = this.sunCount / 2;
             gameData.increaseSun(sunsToReturn);
+            if (sunsToReturn > 0) {
+                System.out.println("Turquoise zombie died and dropped half of the stolen sun: +" + sunsToReturn);
+            }
             this.sunCount = 0;
         }
     }
@@ -100,6 +108,7 @@ public class StealSunFromPlayer extends StealSun {
             if (target != null) {
                 isStealing = true;
                 tickCounter = 0;
+                System.out.println("Turquoise zombie spotted a plant and starts stealing your sun (25/s for 5s)!");
             }
             return;
         }

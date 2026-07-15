@@ -18,17 +18,33 @@ public class StealSunFromBoard extends StealSun {
         super(stealer);
     }
 
+    /** Doc: Ra steals suns that are ON THE GROUND; the nearest one is pulled toward it. */
     private Sun findAvailableSun() {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData == null || gameData.getSunsOnFloor() == null) {
             return null;
         }
 
-        ArrayList<Sun> suns = gameData.getSunsOnFloor();
-        if (!suns.isEmpty()) {
-            return suns.getFirst();
+        Sun nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Sun sun : new ArrayList<>(gameData.getSunsOnFloor())) {
+            if (sun == null || !sun.isOnGround()) continue; // falling suns cannot be stolen
+            double distance = distanceTo(sun);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = sun;
+            }
         }
-        return null;
+        return nearest;
+    }
+
+    private double distanceTo(Sun sun) {
+        if (stealer == null || stealer.getPosition() == null || sun.getPosition() == null) {
+            return Double.MAX_VALUE;
+        }
+        double dx = stealer.getPosition().x - sun.getPosition().x;
+        double dy = stealer.getPosition().y - sun.getPosition().y;
+        return Math.sqrt(dx * dx + dy * dy);
     }
 
     @Override
@@ -45,7 +61,8 @@ public class StealSunFromBoard extends StealSun {
             return;
         }
 
-        if (!gameData.getSunsOnFloor().contains(targetSun)) {
+        // target disappeared (collected/expired) -> look for another one next tick
+        if (!gameData.getSunsOnFloor().contains(targetSun) || !targetSun.isOnGround()) {
             targetSun = null;
             stealingProgressTicks = 0;
             return;
@@ -54,11 +71,14 @@ public class StealSunFromBoard extends StealSun {
         stealingProgressTicks++;
         if (stealingProgressTicks >= TICKS_REQUIRED_TO_STEAL) {
             int sunValue = targetSun.getValue();
+            int col = targetSun.getTile() != null ? targetSun.getTile().getColumn() : -1;
+            int row = targetSun.getTile() != null ? targetSun.getTile().getRow() : -1;
 
-            // 🌟 حذف خورشید از بازی فقط از طریق سیستم مرکزی چرخه حیات
             gameData.unregisterEntity(targetSun);
-
             increaseSunCount(sunValue);
+
+            // announce the steal so the player knows where the sun went
+            System.out.println("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
 
             targetSun = null;
             stealingProgressTicks = 0;
@@ -68,8 +88,9 @@ public class StealSunFromBoard extends StealSun {
     @Override
     public void returnSuns() {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
-        if (gameData != null) {
+        if (gameData != null && sunCount > 0) {
             gameData.increaseSun(sunCount);
+            System.out.println("Ra zombie died: " + sunCount + " stolen sun returned to the player");
             sunCount = 0;
         }
     }

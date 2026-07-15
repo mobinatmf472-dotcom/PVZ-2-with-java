@@ -115,6 +115,7 @@ public class MeleeAction implements PlantAction {
             // ضربه باید به «همه» زامبی‌های داخل خانه هدف بخورد نه فقط اولین زامبی
             // (کپی می‌گیریم چون takeDamage ممکن است لیست را تغییر دهد)
             for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+                if (zombie.isSubmerged()) continue; // doc: melee cannot reach an underwater Snorkel
 
                 // حمله فقط به زامبی‌های دشمنِ زنده
                 if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
@@ -135,6 +136,7 @@ public class MeleeAction implements PlantAction {
         for (Tile tile : targetTiles) {
             // باید همه زامبی‌های خانه چک شوند؛ ممکن است اولی هیپنوتیزم باشد ولی دومی دشمن باشد
             for (Zombie zombie : tile.getZombies()) {
+                if (zombie.isSubmerged()) continue; // an underwater Snorkel is not a reachable melee target
                 if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
                     return true;
                 }
@@ -174,13 +176,16 @@ public class MeleeAction implements PlantAction {
         switch (pattern) {
             case FRONT_AND_BACK:
                 if (reachTiles <= 1) {
-                    tiles = TiledService.getInstance().getAdjacentFrontAndBackTiles(centerTile);
+                    tiles = new ArrayList<>(TiledService.getInstance().getAdjacentFrontAndBackTiles(centerTile));
                 } else {
                     List<Tile> aheadList = TiledService.getInstance().getTilesAheadInRow(centerTile);
                     List<Tile> behindList = TiledService.getInstance().getTilesBehindInRow(centerTile);
                     for (int i = 0; i < Math.min(reachTiles, aheadList.size()); i++) tiles.add(aheadList.get(i));
                     for (int i = 0; i < Math.min(reachTiles, behindList.size()); i++) tiles.add(behindList.get(i));
                 }
+                // zombies eat a plant while standing on ITS OWN tile, so the plant must
+                // also be able to punch the zombie right on top of it
+                tiles.add(centerTile);
                 break;
             case AREA_3X3:
                 tiles = TiledService.getInstance().getTilesIn3x3Area(centerTile);

@@ -67,7 +67,8 @@ public class CollisionService {
             zombie.addEffect(new Chilled(game.getElapsedTime(), duration));
         }
 
-        if (plantProj.getType() == PlantProjectileType.FIRE_PEA) {
+        if (plantProj.getType() == PlantProjectileType.FIRE_PEA
+            || plantProj.getType() == PlantProjectileType.PEPPER) {
             for (Effect effect : new ArrayList<>(zombie.getEffects())) {
                 if (effect instanceof Chilled) {
                     ((Chilled) effect).expireNow();
@@ -98,8 +99,7 @@ public class CollisionService {
         checkProjectilesWithGrave();
         checkProjectilesWithFrozenPlantIce();
         checkProjectilesWithPlantsCollisions();
-        checkZombieReachedEndAndTriggerLawnMover();
-        checkLawnMoverWithZombie();
+        // lawn mower checks run separately in GameEngine via updateLawnMowers()
     }
 
     private void checkProjectilesWithZombiesCollisions() {
@@ -117,6 +117,7 @@ public class CollisionService {
             if (plantProj.getType() == PlantProjectileType.FUME) {
                 for (Zombie zombie : zombies) {
                     if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
+                    if (zombie.isSubmerged()) continue; // fume is not lobbed; an underwater Snorkel is safe
                     if (plantProj.getRow() == zombie.getRow() && isHitting(plantProj, zombie)
                         && !plantProj.hasAlreadyHit(zombie)) {
                         plantProj.markHit(zombie);
@@ -131,6 +132,7 @@ public class CollisionService {
             Zombie hitTarget = null;
             for (Zombie zombie : zombies) {
                 if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
+                if (zombie.isSubmerged() && !plantProj.isLobbed()) continue; // doc: only lobbers hit an underwater Snorkel
                 if (plantProj.getRow() != zombie.getRow()) continue;
                 if (plantProj.hasAlreadyHit(zombie)) continue;
 
@@ -177,7 +179,8 @@ public class CollisionService {
                 }
 
                 // تیر آتشی (Torchwood): برخورد آن یخ‌زدگی و سرمازدگی زامبی را آب می‌کند
-                if (plantProj.getType() == PlantProjectileType.FIRE_PEA) {
+                if (plantProj.getType() == PlantProjectileType.FIRE_PEA
+                    || plantProj.getType() == PlantProjectileType.PEPPER) {
                     for (Effect effect : new ArrayList<>(hitTarget.getEffects())) {
                         if (effect instanceof Chilled) ((Chilled) effect).expireNow();
                         if (effect instanceof ZombieFrozen) ((ZombieFrozen) effect).expireNow();
@@ -199,7 +202,7 @@ public class CollisionService {
 
     private void checkProjectilesWithGrave() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
-        Tile[][] tiles = game.getGameplay();
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
 
         for (Projectile projectile : new ArrayList<>(projectiles)) { // کپی؛ چون destroy() خودش از لیست حذف می‌کند
             if (!(projectile instanceof PlantProjectile)) continue;
@@ -246,7 +249,7 @@ public class CollisionService {
      */
     private void checkProjectilesWithFrozenPlantIce() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
-        Tile[][] tiles = game.getGameplay();
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
 
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (!(projectile instanceof PlantProjectile)) continue;
@@ -283,11 +286,14 @@ public class CollisionService {
     // ==========================================
 
     private void checkZombiesWithPlantsCollisions() {
-        Tile[][] tiles = game.getGameplay();
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
         List<Zombie> allZombies = game.getCurrentGameData().getZombies();
 
         for (Zombie zombie : allZombies) {
             if (zombie.isHypnotized()) continue;
+
+            // Dodo/Prospector: a flying zombie passes OVER plants and must not stop to eat them
+            if (zombie.isFlyingNow()) continue;
 
             if (isValidTileCoordinate(zombie.getColumn(), zombie.getRow(), tiles)) {
                 // gamePlay به شکل [row][col] ایندکس می‌شود
@@ -427,7 +433,7 @@ public class CollisionService {
      */
     private void checkProjectilesWithPlantsCollisions() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
-        Tile[][] tiles = game.getGameplay();
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
         if (projectiles == null || tiles == null) return;
 
         for (Projectile projectile : new ArrayList<>(projectiles)) {
@@ -449,6 +455,21 @@ public class CollisionService {
 
             Plant targetPlant = tile.getTargetPlantForZombie();
             if (targetPlant != null && targetPlant.getHp() > 0) {
+                boolean hunterIceShot = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile zp
+                        && zp.getThrower() != null
+                        && zp.getThrower().getType() == models.gameModels.enums.ZombieType.HUNTER;
+                if (hunterIceShot) {
+                    // doc: Hunter throws ice at the nearest plant in its row; each hit raises
+                    // the freeze level by one (3 hits = fully frozen). It deals no damage.
+                    targetPlant.increaseFreezeLevel();
+                    if (targetPlant.isFullyFrozen()) {
+                        System.out.println(targetPlant.getPlantType().getPlantName() + " at ("
+                                + targetPlant.getTile().getCol() + ", " + targetPlant.getTile().getRow()
+                                + ") is fully frozen by a Hunter ice shot!");
+                    }
+                    projectile.destroy();
+                    continue;
+                }
                 targetPlant.takeDamage(projectile.getDamage());
                 projectile.destroy(); // حذف خودکار از لیست پرتابه‌ها
             }

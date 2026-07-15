@@ -46,7 +46,7 @@ public enum PlantType {
 
     POTATO_MINE("Potato Mine", PlantActionType.POTATO_MINE, PlantTagsMap.POTATO_MINE, PlantFoodEffectType.POTATO_MINE, 300, 25, -1, 25),
     PRIMAL_POTATO_MINE("Primal Potato Mine", PlantActionType.PRIMAL_POTATO_MINE, PlantTagsMap.PRIMAL_POTATO_MINE, PlantFoodEffectType.PRIMAL_POTATO_MINE, 300, 50, -1, 5),
-    CHERRY_BOMB("Cherry Bomb", PlantActionType.CHERRY_BOMB, PlantTagsMap.CHERRY_BOMB, PlantFoodEffectType.CHERRY_BOMB, 0, 150, -1, 35),
+    CHERRY_BOMB("Cherry Bomb", PlantActionType.CHERRY_BOMB, PlantTagsMap.CHERRY_BOMB, PlantFoodEffectType.CHERRY_BOMB, 300, 150, -1, 35),
     SQUASH("Squash", PlantActionType.SQUASH, PlantTagsMap.SQUASH, PlantFoodEffectType.SQUASH, 300, 50, -1, 20),
     GRAPESHOT("Grapeshot", PlantActionType.GRAPESHOT, PlantTagsMap.GRAPESHOT, PlantFoodEffectType.GRAPESHOT, 0, 150, -1, 35),
     JALAPENO("Jalapeno", PlantActionType.JALAPENO, PlantTagsMap.JALAPENO, PlantFoodEffectType.JALAPENO, 0, 125, -1, 35),
@@ -76,8 +76,8 @@ public enum PlantType {
     IMITATER("Imitater", PlantActionType.IMITATER, PlantTagsMap.IMITATER, PlantFoodEffectType.IMITATER, 0, 0, -1, 0),
     ICE_SHROOM("Ice-shroom", PlantActionType.ICE_SHROOM, PlantTagsMap.ICE_SHROOM, PlantFoodEffectType.ICE_SHROOM, 0, 75, -1, 50),
     LILY_PAD("Lily Pad", PlantActionType.LILY_PAD, PlantTagsMap.LILY_PAD, PlantFoodEffectType.LILY_PAD, 300, 25, -1, 5),
-    HOT_POTATO("Hot Potato", PlantActionType.HOT_POTATO, PlantTagsMap.HOT_POTATO, PlantFoodEffectType.HOT_POTATO, 0, 0, -1, 5),
-    GRAVE_BUSTER("Grave Buster", PlantActionType.GRAVE_BUSTER, PlantTagsMap.GRAVE_BUSTER, PlantFoodEffectType.GRAVE_BUSTER, 0, 0, -1, 10),
+    HOT_POTATO("Hot Potato", PlantActionType.HOT_POTATO, PlantTagsMap.HOT_POTATO, PlantFoodEffectType.HOT_POTATO, 300, 0, -1, 5),
+    GRAVE_BUSTER("Grave Buster", PlantActionType.GRAVE_BUSTER, PlantTagsMap.GRAVE_BUSTER, PlantFoodEffectType.GRAVE_BUSTER, 300, 0, -1, 10),
 
     ENLIGHTEN_MINT("Enlighten-mint", PlantActionType.ENLIGHTEN_MINT, PlantTagsMap.ENLIGHTEN_MINT, PlantFoodEffectType.ENLIGHTEN_MINT, 0, 0, -1, 85),
     APPEASE_MINT("Appease-mint", PlantActionType.APPEASE_MINT, PlantTagsMap.APPEASE_MINT, PlantFoodEffectType.APPEASE_MINT, 0, 0, -1, 85),

@@ -2,27 +2,26 @@ package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.entities.zombies.zombieAbilities.DefenceSpin;
-import models.gameModels.enums.EffectType;
-import models.gameModels.enums.ZombieState;
 import models.gameModels.enums.ZombieType;
 
 
 public class ChangeSpeedTemporary extends MovementStrategy {
 
-    // متغیرهای منطق داخلی زامبی‌ها (کد شما)
+    // internal zombie timers (e.g. newspaper zombie rage delay)
     private int coolDown = 0;
 
-    // متغیرهای تأثیرات خارجی (مثل کند شدن توسط Snow Pea یا یخ زدن)
+    // external modifiers (applied via applyModifier, e.g. temporary slows)
     private double speedMultiplier = 1.0;
     private int effectDurationTicks = 0;
     private int currentTick = 0;
 
-    private static final double DEFAULT_SPEED_X = 50.0;
+    // factor currently applied on top of the zombie's own base speed
+    private double appliedFactor = 1.0;
+    private float unscaledSpeedX = 0f;
 
     @Override
     public void update(Zombie zombie, CurrentGameData gameData) {
-        // ۱. مدیریت تایمرهای خارجی (رفع اثر کندی بعد از گذشت زمان)
+        // 1. external modifier timer (undo the slow after its duration)
         if (effectDurationTicks > 0) {
             currentTick++;
             if (currentTick >= effectDurationTicks) {
@@ -30,9 +29,10 @@ public class ChangeSpeedTemporary extends MovementStrategy {
             }
         }
 
-        // ۲. مدیریت تایمرهای داخلی زامبی‌ها (آپدیت coolDown برای oldZombie)
-        if (zombie.getType().equals("oldZombie")) {
-            if (zombie.getArmors().getFirst() != null && !zombie.getArmors().isEmpty()) {
+        // 2. newspaper zombie: while it still has its newspaper the rage delay stays armed
+        //    (old code compared the enum with the string "oldZombie", which was always false)
+        if (zombie.getType() == ZombieType.NEWS_PAPER) {
+            if (zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
                 coolDown = 10;
             } else if (coolDown > 0) {
                 coolDown--;
@@ -42,55 +42,36 @@ public class ChangeSpeedTemporary extends MovementStrategy {
 
     @Override
     public void applyMovement(Zombie zombie) {
-        double currentBaseSpeed = DEFAULT_SPEED_X;
+        if (zombie.getSpeed() == null) return;
 
-        // ۱. تعیین سرعت پایه بر اساس ذات و وضعیت داخلی خود زامبی (منطق شما)
+        // type-specific factor (1.0 for ordinary zombies, so their speed is untouched)
+        double typeFactor = 1.0;
         switch (zombie.getType()) {
             case ZombieType.ALLSTAR -> {
-                if (!zombie.isHasEatenPlant()) {
-                    currentBaseSpeed = 200; // max speed magnitude
-                } else {
-                    currentBaseSpeed = 50;
-                }
+                if (!zombie.isHasEatenPlant()) typeFactor = 4.0; // sprints until it eats a plant
             }
-
             case ZombieType.NEWS_PAPER -> {
-                if (zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
-                    currentBaseSpeed = 50;
-                } else {
-                    if (coolDown <= 0) {
-                        currentBaseSpeed = 150;
-                    } else {
-                        currentBaseSpeed = 50; // در طول ۱۰ تیک تأخیر همچنان کند است
-                    }
-                }
+                if ((zombie.getArmors() == null || zombie.getArmors().isEmpty()) && coolDown <= 0) typeFactor = 3.0; // enraged
             }
-
-            case ZombieType.JUGGLER -> {
-                if (!zombie.getAbilities().isEmpty() && !((DefenceSpin)zombie.getAbilities().getFirst()).isSpinning()){
-                    currentBaseSpeed = 50;
-                }
-            }
-
-            default -> {
-                if (zombie.getSpeed() != null) {
-                    currentBaseSpeed = Math.abs(zombie.getSpeed().x) > 0 ? zombie.getSpeed().x : DEFAULT_SPEED_X;
-                }
-            }
+            default -> { }
         }
 
-        // ۲. محاسبه ضریب‌های خارجی (مثل فریز بودن)
-        if (zombie.hasEffect(EffectType.FROZEN)) {
-            speedMultiplier = 0.0; // توقف کامل
-        } else if (speedMultiplier == 0.0 && effectDurationTicks == 0) {
-            speedMultiplier = 1.0; // بازگشت به حالت عادی پس از اتمام فریز
-        }
+        // NOTE: freezing is handled by the ZombieFrozen effect itself (it zeroes the
+        // speed and restores it when it expires), so no frozen factor is needed here.
+        double factor = typeFactor * speedMultiplier;
 
-        // ۳. اعمال سرعت نهایی (سرعت پایه × ضریب خارجی)
-        zombie.getSpeed().x =((float) (currentBaseSpeed * speedMultiplier));
+        // while no factor is applied, keep tracking the zombie's real base speed
+        // (this keeps effects like Chilled, which edit the speed directly, intact)
+        if (appliedFactor == 1.0) {
+            unscaledSpeedX = zombie.getSpeed().x;
+        }
+        if (factor != appliedFactor) {
+            zombie.getSpeed().x = (float) (unscaledSpeedX * factor);
+            appliedFactor = factor;
+        }
     }
 
-    // متدی برای اعمال تأثیرات خارجی (از سمت کلاس‌های PlantProjectile فراخوانی می‌شود)
+    // called from outside (e.g. projectiles) to slow the zombie temporarily
     public void applyModifier(double multiplier, int durationTicks) {
         this.speedMultiplier = multiplier;
         this.effectDurationTicks = durationTicks;

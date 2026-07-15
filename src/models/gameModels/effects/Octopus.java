@@ -15,7 +15,7 @@ public class Octopus extends Effect{
 
     @Override
     public void update(CombatLivings effected) {
-         if (CurrentGameData.getCurrentGameData().getElapsedTick() >= 50)
+         if (CurrentGameData.getCurrentGameData().getElapsedTick() - gotOctopused >= 50)
              effected.removeEffect(this);
     }
 }

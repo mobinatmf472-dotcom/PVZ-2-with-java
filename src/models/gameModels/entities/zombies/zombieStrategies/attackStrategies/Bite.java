@@ -32,7 +32,7 @@ public class Bite implements AttackStrategy {
             }
             // اگر هدف گیاه باشد
             else if (target instanceof Plant) {
-                ((Plant) target).decreaseHP(damagePerBite);
+                ((Plant) target).takeDamage(damagePerBite); // respects plant armor + hit state; death handled by Plant.update()
             }
 
             tickCounter = 0;

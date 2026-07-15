@@ -154,6 +154,8 @@ public class ShootAction implements PlantAction {
                         currentTick = 0;
                         burstTickTimer = burstDelayTicks;
                         plant.setState(PlantState.ACTIONING);
+                        // to debug
+                        return "has shooted";
                     }
                 } else {
                     currentTick = 0;

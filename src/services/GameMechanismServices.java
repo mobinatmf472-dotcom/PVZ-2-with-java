@@ -23,8 +23,10 @@ public class GameMechanismServices {
         // روی خانه‌ای که زامبی دارد (حتی چند زامبی) نمی‌شود کاشت
         if (!tile.getZombies().isEmpty()) return false;
 
-        // روی خانه دارای قبر نمی‌شود کاشت (🌟 معماری جدید: قبر ویژگی تایل است، نه نوع آن)
-        if (tile.hasGrave()) return false;
+        // Grave tiles: only Grave Buster may be planted there (it eats that grave)
+        if (tile.hasGrave()) return plant.getPlantType() == models.gameModels.enums.PlantType.GRAVE_BUSTER;
+        // Grave Buster is only meaningful on a grave tile
+        if (plant.getPlantType() == models.gameModels.enums.PlantType.GRAVE_BUSTER) return false;
         if (tile.hasBarrel()) return false; // barrel tile is not plantable (like grave)
 
         // قانون آب (فصل ساحل موج بزرگ): روی خانه آبی فقط گیاه آبی (تگ WATER مثل Lily Pad و Tangle Kelp)
@@ -41,6 +43,13 @@ public class GameMechanismServices {
 
         // خانه بدون گیاه همیشه قابل کاشت است
         if (tile.getPlants().isEmpty()) return true;
+
+        // Hot Potato: its whole purpose is being planted on a fully frozen plant to thaw it
+        if (plant.getPlantType() == models.gameModels.enums.PlantType.HOT_POTATO) {
+            for (Plant p : tile.getPlants()) {
+                if (p.isFullyFrozen()) return true;
+            }
+        }
 
         Plant topPlant = tile.getTopPlant();
 

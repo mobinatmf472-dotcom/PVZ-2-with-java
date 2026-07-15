@@ -30,7 +30,6 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean CanSpawnPlantFood; // final
     private int cost; // final
     private int eatDps; // final
-    private int hp; // جایگزین hitPoints شد
     private int wavePointCost; // final
 
     private CombatLivings target = null;
@@ -55,7 +54,6 @@ public class Zombie extends CombatLivings implements Moveable {
     public Zombie(ZombieType type, float x, float y) {
         super(type.getFirstHp()); // مقداردهی HP اولیه
         this.type = type;         // استفاده از اینام ZombieType
-        this.hp = type.getFirstHp();
         // ردیف از مختصات y مشتق می‌شود
         this.row = (int)(y / 100);
 
@@ -166,6 +164,13 @@ public class Zombie extends CombatLivings implements Moveable {
 
         this.hp -= damage;
         checkOrHit();
+    }
+
+    // unified hp: external decreaseHP goes through the zombie damage flow so that
+    // death is always handled by update() -> dying() (not Living.die() directly)
+    @Override
+    public void decreaseHP(int decreasing) {
+        takeDamageDirectly(decreasing);
     }
 
     private void checkOrHit() {
@@ -283,15 +288,21 @@ public class Zombie extends CombatLivings implements Moveable {
             return output.toString();
         }
 
-        movementStrategy.update(this,CurrentGameData.getCurrentGameData());
+        if (movementStrategy != null) {
+            movementStrategy.updateStrategies(this, CurrentGameData.getCurrentGameData());
+            movementStrategy.applyMovement(this);
+        }
         updateHit();
 
-        if (zombieState == ZombieState.HIT) {
-            return output.toString();
-        }
+        // HIT is now only a visual state; it no longer freezes the zombie (stunlock fix)
 
-        for (int i = abilities.size() - 1; i >= 0; i--) {
-            abilities.get(i).update();
+        // frozen zombies are completely stopped: no abilities, no biting (doc)
+        boolean frozenSolid = isFrozenSolid();
+
+        if (!frozenSolid) {
+            for (int i = abilities.size() - 1; i >= 0; i--) {
+                abilities.get(i).update();
+            }
         }
 
         updateEffects();
@@ -301,12 +312,22 @@ public class Zombie extends CombatLivings implements Moveable {
             zombieState = ZombieState.MOVING;
         }
 
-        if (zombieState == ZombieState.ATTACKING && target != null) {
+        if (target != null && attackStrategy != null && !frozenSolid) {
+            // enraged newspaper zombie (newspaper destroyed) also eats ~3x faster (doc)
+            if (type == ZombieType.NEWS_PAPER && (armors == null || armors.isEmpty())) {
+                attackStrategy.attack(target);
+                attackStrategy.attack(target);
+            }
             attackStrategy.attack(target);
         }
 
         if (target == null) {
-            zombieState = ZombieState.MOVING;
+            // Fisherman: stays fixed once it reaches the rightmost playable column (doc)
+            if (type == ZombieType.FISHERMAN && position != null && speed != null
+                    && position.x <= (models.Game.PLAYABLE_COLS - 1) * 100f) {
+                speed.x = 0;
+            }
+            zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
             changePosition(speed);
         }
         return output.toString();
@@ -318,6 +339,31 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public boolean isUnderWater() { return isUnderWater; }
     public void setUnderWater(boolean underWater) { this.isUnderWater = underWater; }
+
+    /** Is this zombie currently flying (Dodo over an obstacle / launched Prospector)? */
+    public boolean isFlyingNow() {
+        return movementStrategy != null
+                && movementStrategy.getFlyingMovement() != null
+                && !movementStrategy.getFlyingMovement().isOnGround();
+    }
+
+    /** Snorkel: true while it moves under a water tile; only lobbed shots can hit it (doc). */
+    public boolean isSubmerged() {
+        if (!hasTag(ZombieTagType.CAN_GO_UNDER_WATER)) return false;
+        if (target != null || zombieState == ZombieState.ATTACKING) return false;
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null) return false;
+        Tile tile = gameData.findTile(getRow(), getColumn());
+        return tile != null && tile.getType() == TileType.WATER;
+    }
+
+    /** True while the ZombieFrozen effect is active: a frozen zombie does nothing at all. */
+    public boolean isFrozenSolid() {
+        for (models.gameModels.effects.Effect effect : getEffects()) {
+            if (effect instanceof models.gameModels.effects.ZombieFrozen) return true;
+        }
+        return false;
+    }
 
     public boolean isHasEatenPlant() { return hasEatenPlant; }
     public void setHasEatenPlant(boolean hasEatenPlant) { this.hasEatenPlant = hasEatenPlant; }
