@@ -125,7 +125,11 @@ public class FrozenCavesChapter extends Chapter {
             PlantType.SUNFLOWER,
             PlantType.PEASHOOTER,
             PlantType.FIRE_PEASHOOTER,
-            PlantType.POTATO_MINE
+            PlantType.POTATO_MINE,
+            PlantType.HOT_POTATO,
+            PlantType.PEPPER_PULT,
+            PlantType.ROTOBAGA,
+            PlantType.WALL_NUT
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.SUNFLOWER,
@@ -134,7 +138,12 @@ public class FrozenCavesChapter extends Chapter {
             PlantType.PEPPER_PULT,
             PlantType.BONK_CHOY,
             PlantType.ICEBERG_LETTUCE,
-            PlantType.POTATO_MINE
+            PlantType.POTATO_MINE,
+            PlantType.HOT_POTATO,
+            PlantType.PEPPER_PULT,
+            PlantType.ROTOBAGA,
+            PlantType.WALL_NUT,
+            PlantType.CHERRY_BOMB
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
             PlantType.SUNFLOWER,

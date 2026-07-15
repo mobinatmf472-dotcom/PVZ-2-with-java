@@ -3,10 +3,7 @@ package models.gameChapters;
 import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Grave;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.GameStrategyType;
-import models.gameModels.enums.SpecialLevelType;
-import models.gameModels.enums.ZombieType;
+import models.gameModels.enums.*;
 
 import java.util.List;
 
@@ -100,17 +97,20 @@ public class AncientEgyptChapter extends Chapter {
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
             PlantType.SUNFLOWER,
             PlantType.PEASHOOTER,
-            PlantType.POTATO_MINE,
-            PlantType.CABBAGE_PULT
+            PlantType.WALL_NUT,
+            PlantType.POTATO_MINE
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.SUNFLOWER,
             PlantType.PEASHOOTER,
-            PlantType.REPEATER,
+            PlantType.WALL_NUT,
             PlantType.POTATO_MINE,
-            PlantType.BONK_CHOY,
             PlantType.CABBAGE_PULT,
-            PlantType.CHERRY_BOMB
+            PlantType.ICEBERG_LETTUCE,
+            PlantType.REPEATER,
+            PlantType.TWIN_SUNFLOWER,
+            PlantType.GRAVE_BUSTER,
+            PlantType.BONK_CHOY
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
             PlantType.SUNFLOWER,

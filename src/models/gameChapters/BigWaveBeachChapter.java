@@ -1,10 +1,7 @@
 package models.gameChapters;
 
 import models.Game;
-import models.gameModels.enums.GameStrategyType;
-import models.gameModels.enums.SpecialLevelType;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
+import models.gameModels.enums.*;
 
 import java.util.List;
 
@@ -107,7 +104,12 @@ public class BigWaveBeachChapter extends Chapter {
             PlantType.SUNFLOWER,
             PlantType.PEASHOOTER,
             PlantType.TANGLE_KELP,
-            PlantType.CABBAGE_PULT
+            PlantType.CABBAGE_PULT,
+            PlantType.WALL_NUT,
+            PlantType.LILY_PAD,
+            PlantType.TANGLE_KELP,
+            PlantType.SQUASH,
+            PlantType.SEA_SHROOM
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.SUNFLOWER,
@@ -116,7 +118,16 @@ public class BigWaveBeachChapter extends Chapter {
             PlantType.SEA_SHROOM,
             PlantType.SNOW_PEA,
             PlantType.CABBAGE_PULT,
-            PlantType.POTATO_MINE
+            PlantType.POTATO_MINE,
+            PlantType.LILY_PAD,
+            PlantType.TANGLE_KELP,
+            PlantType.SQUASH,
+            PlantType.SEA_SHROOM,
+            PlantType.TALL_NUT,
+            PlantType.PEA_POD,
+            PlantType.GOLD_BLOOM,
+            PlantType.PHAT_BEET,
+            PlantType.ICEBERG_LETTUCE
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
             PlantType.SUNFLOWER,
