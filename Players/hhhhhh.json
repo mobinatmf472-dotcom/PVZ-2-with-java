@@ -1,0 +1,27 @@
+{
+  "username": "hhhhhh",
+  "passwordHash": "77515d4843bd77b279bf1aafd01681a7c1c76d43675291cb087417d868a9b226",
+  "nickname": "gggg",
+  "email": "elfmvds@gmail.com",
+  "gender": "male",
+  "securityQuestionNumber": 1,
+  "securityAnswer": "www",
+  "coins": 500,
+  "diamonds": 0,
+  "pots": 0,
+  "foodEffectsHave": 0,
+  "gamesPlayed": 1,
+  "levelsPassed": 0,
+  "highestMewpoint": 0,
+  "hardness": 3,
+  "openedPlants": [
+    "SUNFLOWER",
+    "PEASHOOTER"
+  ],
+  "openedZombies": [
+    "BUCKET_HEAD"
+  ],
+  "seedPackets": [],
+  "plantLevels": {},
+  "activeGameSaves": []
+}

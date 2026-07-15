@@ -48,4 +48,7 @@ public abstract class Entity {
         }
     }
 
+    public void setPosition(Vec2 position) {
+        this.position = position;
+    }
 }

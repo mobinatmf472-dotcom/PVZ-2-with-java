@@ -1,6 +1,8 @@
 package models.enums;
 
 import views.*;
+import views.minigameViews.IZombieView;
+import views.minigameViews.WallNutBowlingView;
 
 public enum MenuMode {
     AUTH_MENU(new AuthMenuView()),
@@ -15,6 +17,9 @@ public enum MenuMode {
     PROFILE_MENU(new ProfileMenuView()),
     SETTING_MENU(new SettingMenuView()),
     SHOP_MENU(new ShopMenuView()),
+    MINI_GAME_MENU(new MiniGamesPageView()),
+    WALL_NUT_BOWLING_MENU(new WallNutBowlingView()),
+    I_ZOMMIE_MENU(new IZombieView()),
     TRAVEL_LOG_MENU(new TravelLogMenuView());
 
     private final MenuView menu;
