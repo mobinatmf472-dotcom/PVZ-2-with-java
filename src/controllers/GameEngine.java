@@ -10,8 +10,8 @@ import models.gameModels.enums.SpecialLevelType;
 import services.CollisionService;
 import services.PlayerSessionService;
 import services.AdventureProgressService;
-import models.AdventureManager;
-import models.Chapter;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
 import models.Player;
 
 import java.util.List;

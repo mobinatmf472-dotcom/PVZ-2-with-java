@@ -1,8 +1,8 @@
 package services;
 
 import ObjectDTO.ChapterProgressDTO;
-import models.AdventureManager;
-import models.Chapter;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
 import models.GeneralApp;
 import models.Player;
 
