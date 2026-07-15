@@ -1,6 +1,8 @@
 package services;
 
 import models.Game;
+import models.GeneralApp;
+import models.enums.MenuMode;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
@@ -14,6 +16,10 @@ public class GameMechanismServices {
         tile.addPlant(plant);
         plant.setTile(tile);
         currentGameData.addPlant(plant);
+    }
+
+    public boolean tileIsOutOfWorld(Tile tile){
+        return tile == null || tile.getCol() >= Game.PLAYABLE_COLS;
     }
 
     public boolean checkCanPlant(Plant plant, Tile tile){
@@ -154,4 +160,6 @@ public class GameMechanismServices {
 
         return sb.toString();
     }
+
+
 }

@@ -44,11 +44,9 @@ public class LoginMenuController extends Menu {
         }
 
         loginService.resetWrongPasswordAttempts(playername);
+        player = new PlayerSessionService().login(playername);
         loggedInPlayer = player;
-        GeneralApp.getInstance().setCurrentPlayer(player);
-        // منوی فعلی فقط در GeneralApp ذخیره می‌شود
         GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
-
         if (stayLoggedIn) {
             loginService.saveStayLoggedIn(playername);
         } else {

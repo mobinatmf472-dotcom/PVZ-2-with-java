@@ -2,11 +2,17 @@ package controllers;
 
 import models.Game;
 import models.GeneralApp;
+import models.enums.MenuMode;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
 import services.CollisionService;
+import services.PlayerSessionService;
+import services.AdventureProgressService;
+import models.AdventureManager;
+import models.Chapter;
+import models.Player;
 
 import java.util.List;
 
@@ -33,7 +39,7 @@ public class GameEngine {
         StringBuilder result = new StringBuilder();
 
         while (tick > 0) {
-            //System.out.println(tick);
+
             // 🌟 آماده‌سازی محیط فصل در لوپ اصلی (گارد داخلی فقط یک بار اجازه اجرا می‌دهد)
             setUpSurround();
             GameStrategy gameStrategy = game.getGameStrategy();
@@ -41,8 +47,10 @@ public class GameEngine {
             // 1. بررسی شرط برد
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
-                // ارزیابی کوئست‌های شرطی برد (تقارن، ستون خالی، استاد دفاع و...) + اعمال پاداش‌ها
                 result.append(services.QuestService.onLevelWon(game));
+
+                finishLevelWithoutSavingGame();
+
                 return result.toString();
             }
 
@@ -52,7 +60,10 @@ public class GameEngine {
                 if (loseReason != null) {
                     result.append(loseReason).append("\n");
                     result.append("you lose\n");
-                    services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
+                    services.QuestService.onLevelLost();
+
+                    finishLevelWithoutSavingGame();
+
                     return result.toString();
                 }
             }
@@ -90,7 +101,10 @@ public class GameEngine {
             result.append(collisionService.updateLawnMowers());
             if (game.isGameOver()) {
                 result.append("you lose\n");
-                services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
+                services.QuestService.onLevelLost();
+
+                finishLevelWithoutSavingGame();
+
                 return result.toString();
             }
 
@@ -110,4 +124,28 @@ public class GameEngine {
     public int getTick() { return tick; }
     public void setTick(int tick) { this.tick = tick; }
     public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
+
+    private void finishLevelWithoutSavingGame() {
+        try {
+            Player player = GeneralApp.getCurrentPlayer();
+            Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+            if (player != null && chapter != null && game != null) {
+                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
+                player.increaseGamesPlayed();
+                if (!game.isGameOver()) {
+                    player.increaseLevelsPassed();
+                    AdventureManager.getInstance().completeCurrentLevel();
+                    new AdventureProgressService().saveAdventureProgressToPlayer();
+                }
+            }
+            new PlayerSessionService().persistCurrentPlayer();
+        } catch (Exception e) {
+            System.err.println("[Warning] Failed to persist player after level finished: " + e.getMessage());
+        }
+
+        if (GeneralApp.getInstance() != null) {
+            GeneralApp.getInstance().setCurrentGameData(null);
+            GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+        }
+    }
 }

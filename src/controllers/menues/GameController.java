@@ -213,8 +213,10 @@ public class GameController {
         if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), level);
         if (player != null) { player.increaseGamesPlayed(); player.increaseLevelsPassed(); }
         String result = AdventureManager.getInstance().completeCurrentLevel();
+        new services.AdventureProgressService().saveAdventureProgressToPlayer();
         new PlayerSessionService().persistCurrentPlayer();
         refreshCurrentGame();
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
         return result;
     }
 
@@ -319,6 +321,9 @@ public class GameController {
         int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(type.getPlantName(), -100000);
         if (!service.isCooldownFinished(currentGameData.getElapsedTick(), lastPlantedTick, effectiveRechargeTicks(type)))
             return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
+
+        boolean tileISOutOfWorld = service.tileIsOutOfWorld(tile);
+        if(tileISOutOfWorld) return GameMechanismErrors.INVALID_LOCATION.getString();
 
         boolean canPlant = service.checkCanPlant(newPlant, tile);
         if (!canPlant)
@@ -509,7 +514,8 @@ public class GameController {
     }
 
     public String exitGameMenu() {
-        String saveMessage =  null;//saveGame();
+        String saveMessage =  "";//saveGame();
+        new PlayerSessionService().persistCurrentPlayer();
         GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         GeneralApp.getInstance().setCurrentGameData(null);
         return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());

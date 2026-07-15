@@ -28,6 +28,7 @@ public class PlayerSaveMapper {
         dto.seedPackets.addAll(p.getSeedPackets());
         dto.plantLevels.putAll(p.getPlantLevels());
         if (p.getRamApp() != null) dto.activeGameSaves.addAll(p.getRamApp().getActiveGameSaves());
+        if (p.getChapterProgress() != null) dto.chapterProgress.putAll(p.getChapterProgress());
         return dto;
     }
 
@@ -46,6 +47,7 @@ public class PlayerSaveMapper {
         if (dto.openedZombies != null) for (ZombieType t : dto.openedZombies) p.unlockZombie(t);
         if (dto.seedPackets != null) p.getSeedPackets().addAll(dto.seedPackets);
         if (dto.plantLevels != null) p.getPlantLevels().putAll(dto.plantLevels);
+        if (dto.chapterProgress != null) p.getChapterProgress().putAll(dto.chapterProgress);
         if (p.getRamApp() != null) {
             p.getRamApp().setHardness(dto.hardness);
             if (dto.activeGameSaves != null) p.getRamApp().getActiveGameSaves().addAll(dto.activeGameSaves);
