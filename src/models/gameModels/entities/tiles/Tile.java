@@ -1,6 +1,7 @@
 package models.gameModels.entities.tiles;
 
 import ObjectDTO.TileDTO;
+import models.Vase;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.Barrel;
@@ -46,6 +47,7 @@ public class Tile extends Entity {
     private ArrayList<Zombie> zombies = new ArrayList<>();
     private ArrayList<Sun> suns = new ArrayList<>();
     private ArrayList<BowlingWallNut> bowlingWallNuts = new ArrayList<>();
+    public Vase vase = null;
 
     public Tile() {
         super();
@@ -213,6 +215,12 @@ public class Tile extends Entity {
     }
 
     public void removeBowlingWallNut(BowlingWallNut bowlingWallNut) { bowlingWallNuts.remove(bowlingWallNut); }
+
+    //================== Tile ========================
+    public Vase getVase() {
+        return vase;
+    }
+    public void removeVase() { vase = null; }
 
     // ================== Tile Logic ==================
     public int getRow() {

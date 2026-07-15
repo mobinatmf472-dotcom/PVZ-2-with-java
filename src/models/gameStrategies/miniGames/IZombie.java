@@ -58,7 +58,7 @@ public class IZombie implements GameStrategy {
             // در هر ردیف ۲ الی ۴ گیاه تصادفی می‌کاریم
             int numPlants = 2 + (int) (Math.random() * 3);
             for (int i = 0; i < numPlants; i++) {
-                int c = (int) (Math.random() * 5); // ستون ۰ تا ۴
+                int c = 0;
                 Tile tile = gameData.findTile(r, c);
                 if (tile != null && tile.getPlants().isEmpty()) {
                     int index = (int) (Math.random() * 1000) % GeneralApp.getInstance().getAllPlants().size();
@@ -72,6 +72,7 @@ public class IZombie implements GameStrategy {
                     }
 
                     gameData.spawnPlant(plant);
+
                 }
             }
         }

@@ -1,6 +1,5 @@
 package controllers.menues;
 
-import models.GeneralApp;
 import models.MiniGameManager;
 import models.enums.MenuMode;
 
@@ -11,7 +10,9 @@ public class MiniGamePageController extends Menu {
     }
 
     public String startVaseBreakerMiniGame() {
-        return MiniGameManager.getInstance().startVaseBreaker();
+        String s = MiniGameManager.getInstance().startVaseBreaker();
+        exitTo(MenuMode.VACE_BREAKER_MENU);
+        return s;
     }
 
     public String startWallNutBowlingGame() {
@@ -22,7 +23,7 @@ public class MiniGamePageController extends Menu {
 
     public String startIZombieGame() {
         String s = MiniGameManager.getInstance().startIZombie();
-        exitTo(MenuMode.I_ZOMMIE_MENU);
+        exitTo(MenuMode.I_ZOMBIE_MENU);
         return s;
     }
 }

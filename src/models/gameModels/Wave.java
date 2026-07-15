@@ -102,6 +102,7 @@ public class Wave {
                     zombie.getPosition().x = 9*100 + 50; // آخرین ستون زمین
                     zombie.getPosition().y = spawnRow * 100 + 50;
                 }
+                zombie.setRow(spawnRow);
             }
             else {
                 continue;

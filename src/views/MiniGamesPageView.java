@@ -16,6 +16,8 @@ public class MiniGamesPageView implements MenuView{
             System.out.println(controller.startWallNutBowlingGame());
         } else if (command.equalsIgnoreCase("start IZombie minigame")) {
             System.out.println(controller.startIZombieGame());
+        } else if (command.equalsIgnoreCase("start vasebreaker minigame")) {
+            System.out.println(controller.startVaseBreakerMiniGame());
         }
     }
 }
