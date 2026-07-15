@@ -185,4 +185,8 @@ public abstract class Chapter {
      */
     protected void configureSpecialLevel(Game game, int level) {
     }
+
+    public void setKilledZombies(int killedZombies) {
+        this.killedZombies = killedZombies;
+    }
 }

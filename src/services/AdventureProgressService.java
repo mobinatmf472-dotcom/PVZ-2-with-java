@@ -1,0 +1,41 @@
+package services;
+
+import ObjectDTO.ChapterProgressDTO;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
+import models.GeneralApp;
+import models.Player;
+
+public class AdventureProgressService {
+
+    public void saveAdventureProgressToPlayer() {
+        Player player = GeneralApp.getCurrentPlayer();
+        if (player == null) return;
+
+        AdventureManager manager = AdventureManager.getInstance();
+        for (Chapter chapter : manager.getChapters()) {
+            ChapterProgressDTO dto = new ChapterProgressDTO();
+            dto.chapterName = chapter.getChapterName();
+            dto.completedLevels = chapter.getCompletedLevels();
+            dto.unlocked = chapter.isUnlocked();
+            dto.killedZombies = chapter.getKilledZombies();
+            player.getChapterProgress().put(chapter.getChapterName(), dto);
+        }
+    }
+
+    public void loadAdventureProgressFromPlayer() {
+        Player player = GeneralApp.getCurrentPlayer();
+        if (player == null || player.getChapterProgress() == null || player.getChapterProgress().isEmpty()) return;
+
+        AdventureManager manager = AdventureManager.getInstance();
+        for (Chapter chapter : manager.getChapters()) {
+            ChapterProgressDTO dto = player.getChapterProgress().get(chapter.getChapterName());
+            if (dto == null) continue;
+
+            chapter.setCompletedLevels(dto.completedLevels);
+            chapter.setUnlocked(dto.unlocked);
+            chapter.setKilledZombies(dto.killedZombies);
+            chapter.setCurrentLevel(Math.min(Chapter.IMPLEMENTED_LEVELS, dto.completedLevels + 1));
+        }
+    }
+}

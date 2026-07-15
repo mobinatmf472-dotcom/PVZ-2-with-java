@@ -2,11 +2,17 @@ package controllers;
 
 import models.Game;
 import models.GeneralApp;
+import models.Player;
+import models.enums.MenuMode;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
+import services.AdventureProgressService;
 import services.CollisionService;
+import services.PlayerSessionService;
 
 import java.util.List;
 
@@ -31,36 +37,32 @@ public class GameEngine {
 
     public String run() {
         StringBuilder result = new StringBuilder();
-        int flushedLength = 0; // how much of result has already been printed
 
         while (tick > 0) {
-            //System.out.println(tick);
-            // 🌟 آماده‌سازی محیط فصل در لوپ اصلی (گارد داخلی فقط یک بار اجازه اجرا می‌دهد)
             setUpSurround();
             GameStrategy gameStrategy = game.getGameStrategy();
 
             // 1. بررسی شرط برد
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
-                // ارزیابی کوئست‌های شرطی برد (تقارن، ستون خالی، استاد دفاع و...) + اعمال پاداش‌ها
                 result.append(services.QuestService.onLevelWon(game));
-                System.out.print(result.substring(flushedLength));
-                return "";
+                finishLevelWithoutSavingGame();
+                return result.toString();
             }
 
-            // ۱.۵) بررسی شرط باخت مرحله‌های ویژه (تایمر نبرد زمان‌دار، از دست دادن گیاهان)
+            // 1.5) بررسی شرط باخت مرحله'های ویژه
             if (gameStrategy != null) {
                 String loseReason = gameStrategy.checkLosing();
                 if (loseReason != null) {
                     result.append(loseReason).append("\n");
                     result.append("you lose\n");
-                    services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
-                    System.out.print(result.substring(flushedLength));
-                    return "";
+                    services.QuestService.onLevelLost();
+                    finishLevelWithoutSavingGame();
+                    return result.toString();
                 }
             }
 
-            // ⏳ نمایش تایمر نبرد زمان‌دار بالای خروجی (هر ۱ ثانیه = ۱۰ تیک یک بار) // to complete
+            // تایمر نبرد زمان'دار
             if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
                 CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
                 if (timedData != null && timedData.getElapsedTick() % 10 == 0) {
@@ -71,11 +73,7 @@ public class GameEngine {
                 }
             }
 
-            // 2. شرط باخت حالا داخل منطق ماشین چمن‌زنی بررسی می‌شود (بعد از game.update و حرکت موجودات)
-
-            // 3. آپدیت تمام موجودات داخل زمین
-
-            // 4. آپدیت استراتژی و تولید خورشید / اسپاون زامبی
+            // 3-4. آپدیت استراتژی و موجودات
             if (gameStrategy != null) {
                 String sunResult = gameStrategy.sunMaking();
                 if (sunResult != null) result.append(sunResult);
@@ -88,35 +86,53 @@ public class GameEngine {
             }
             result.append(game.update());
 
-            // \ud83c\udf1f منطق ماشین چمن‌زنی در انتهای هر ردیف (بار اول فعال می‌شود، بار دوم باخت)
             if (collisionService == null) collisionService = new CollisionService(game);
-            collisionService.updateCollisions(); // projectile<->zombie, zombie<->plant, grave/barrel blocking
+            collisionService.updateCollisions();
             result.append(collisionService.updateLawnMowers());
             if (game.isGameOver()) {
                 result.append("you lose\n");
-                services.QuestService.onLevelLost(); // ریست پیشرفت «برد پشت برد»
-                System.out.print(result.substring(flushedLength));
-                return "";
+                services.QuestService.onLevelLost();
+                finishLevelWithoutSavingGame();
+                return result.toString();
             }
 
-            // 🌟 سرویس پاکسازی: حذف موجودات مرده یا خارج از زمین در پایان هر تیک
             CurrentGameData.getCurrentGameData().cleanupDeadEntities();
 
-            // 5. افزایش زمان (تیک) کل بازی
+            // 5. افزایش تیک
             int currentElapsed = CurrentGameData.getCurrentGameData().getElapsedTick();
             CurrentGameData.getCurrentGameData().setElapsedTick(currentElapsed + 1);
-
-            // Flush this tick's buffered messages now, so ordering matches direct prints
-            System.out.print(result.substring(flushedLength));
-            flushedLength = result.length();
 
             tick--;
         }
 
-        return "";
+        return result.toString();
     }
 
     public int getTick() { return tick; }
     public void setTick(int tick) { this.tick = tick; }
     public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
+
+    private void finishLevelWithoutSavingGame() {
+        try {
+            Player player = GeneralApp.getCurrentPlayer();
+            Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+            if (player != null && chapter != null && game != null) {
+                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
+                player.increaseGamesPlayed();
+                if (!game.isGameOver()) {
+                    player.increaseLevelsPassed();
+                    AdventureManager.getInstance().completeCurrentLevel();
+                    new AdventureProgressService().saveAdventureProgressToPlayer();
+                }
+            }
+            new PlayerSessionService().persistCurrentPlayer();
+        } catch (Exception e) {
+            System.err.println("[Warning] Failed to persist player after level finished: " + e.getMessage());
+        }
+
+        if (GeneralApp.getInstance() != null) {
+            GeneralApp.getInstance().setCurrentGameData(null);
+            GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+        }
+    }
 }

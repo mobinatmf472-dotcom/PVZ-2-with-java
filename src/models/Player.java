@@ -52,6 +52,7 @@ public class Player {
     private int levelsPassed = 0;
     private int highestMewpoint = 0;
     private ArrayList<PlantType> seedPackets = new ArrayList<>();
+    private HashMap<String, ObjectDTO.ChapterProgressDTO> chapterProgress = new HashMap<>();
 
     public RamApp getRamApp() { return ramApp; }
     public void setRamApp(RamApp ramApp) { this.ramApp = ramApp; }
@@ -61,6 +62,11 @@ public class Player {
         return openedZombies;
     }
     public ArrayList<PlantType> getSeedPackets() { return seedPackets; }
+
+    public HashMap<String, ObjectDTO.ChapterProgressDTO> getChapterProgress() { return chapterProgress; }
+    public void setChapterProgress(HashMap<String, ObjectDTO.ChapterProgressDTO> chapterProgress) {
+        this.chapterProgress = chapterProgress != null ? chapterProgress : new HashMap<>();
+    }
 
     public int getCoin() { return coin; }
     public void setCoin(int coin) { this.coin = coin; }

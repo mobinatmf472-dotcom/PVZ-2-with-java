@@ -28,7 +28,10 @@ public class PlayerSessionService {
 
     public Player login(String username) {
         Player player = userLoader.loadPlayer(username);
-        if (player != null) GeneralApp.getInstance().setCurrentPlayer(player);
+        if (player != null) {
+            GeneralApp.getInstance().setCurrentPlayer(player);
+            new AdventureProgressService().loadAdventureProgressFromPlayer();
+        }
         return player;
     }
 
