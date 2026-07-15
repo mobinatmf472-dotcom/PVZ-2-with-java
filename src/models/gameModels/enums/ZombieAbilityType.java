@@ -15,7 +15,8 @@ public enum ZombieAbilityType {
     STEAL_SUN_FROM_BOARD { @Override public ZombieAbility createAbility(Zombie zombie) { return new StealSunFromBoard(zombie); } },
     STEAL_SUN_FROM_PLAYER { @Override public ZombieAbility createAbility(Zombie zombie) { return new StealSunFromPlayer(zombie); } },
     THROW_IMP { @Override public ZombieAbility createAbility(Zombie zombie) { return new ThrowImp(zombie); } },
-    THROW_PROJECTILE { @Override public ZombieAbility createAbility(Zombie zombie) { return new ThrowProjectile(zombie); } };
+    THROW_PROJECTILE { @Override public ZombieAbility createAbility(Zombie zombie) { return new ThrowProjectile(zombie); } },
+    BARREL_ROLL { @Override public ZombieAbility createAbility(Zombie zombie) { return new BarrelRoll(zombie); } };
 
     // این متد باید خود زامبی را بگیرد تا به کلاس توانایی‌اش پاس دهد
     public abstract ZombieAbility createAbility(Zombie zombie);

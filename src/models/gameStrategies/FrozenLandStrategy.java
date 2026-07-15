@@ -1,7 +1,7 @@
 package models.gameStrategies;
 
 import factories.ZombieFactory;
-import models.FrozenCavesChapter;
+import models.gameChapters.FrozenCavesChapter;
 import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.effects.ZombieFrozen;

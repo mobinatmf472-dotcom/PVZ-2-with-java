@@ -1,7 +1,7 @@
 package models.gameStrategies;
 
 import factories.ZombieFactory;
-import models.DarkAgesChapter;
+import models.gameChapters.DarkAgesChapter;
 import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Grave;

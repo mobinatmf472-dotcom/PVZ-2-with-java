@@ -219,6 +219,23 @@ public class CollisionService {
                     currentTile.getGrave().decreaseHP(plantProj.getDamage());
                     plantProj.destroy();
                 }
+
+                // Barrel Roller doc: the barrel also blocks straight shots (it lives on the
+                // CurrentGameData grid, the same grid used by show map and Tomb Raiser graves)
+                if (!plantProj.isDestroyed() && game.getCurrentGameData() != null) {
+                    Tile[][] dataTiles = game.getCurrentGameData().getGamePlay();
+                    if (isValidTileCoordinate(col, row, dataTiles) && dataTiles[row][col] != null
+                            && dataTiles[row][col].hasBarrel()) {
+                        models.gameModels.entities.Barrel barrel = dataTiles[row][col].getBarrel();
+                        barrel.decreaseHP(plantProj.getDamage());
+                        plantProj.destroy();
+                        if (barrel.getHp() <= 0) {
+                            dataTiles[row][col].setBarrel(null);
+                            // when the barrel breaks, two imps come out of it in this row
+                            models.gameModels.entities.zombies.zombieAbilities.BarrelRoll.releaseImps(row, col);
+                        }
+                    }
+                }
             }
         }
     }

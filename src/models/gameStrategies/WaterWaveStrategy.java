@@ -1,7 +1,7 @@
 package models.gameStrategies;
 
 import factories.ZombieFactory;
-import models.BigWaveBeachChapter;
+import models.gameChapters.BigWaveBeachChapter;
 import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.plants.Plant;

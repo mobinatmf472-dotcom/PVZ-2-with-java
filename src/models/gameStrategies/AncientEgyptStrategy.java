@@ -1,6 +1,6 @@
 package models.gameStrategies;
 
-import models.AncientEgyptChapter;
+import models.gameChapters.AncientEgyptChapter;
 import models.Game;
 import models.gameModels.entities.zombies.Zombie;
 

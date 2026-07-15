@@ -3,6 +3,7 @@ package models.gameModels.entities.tiles;
 import ObjectDTO.TileDTO;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
+import models.gameModels.entities.Barrel;
 import models.gameModels.entities.Grave;
 import models.gameModels.entities.Sun;
 import models.gameModels.entities.plants.Plant;
@@ -31,6 +32,7 @@ public class Tile extends Entity {
 
     /** قبر روی این خانه (null یعنی قبر ندارد) */
     private Grave grave;
+    private Barrel barrel; // Barrel Roller barrel on this tile (tile feature like grave)
 
     /** جهت سر خوردن — فقط برای type == SLIPPERY معنا دارد */
     private Direction slipDirection;
@@ -80,6 +82,19 @@ public class Tile extends Entity {
 
     public boolean hasGrave() {
         return grave != null;
+    }
+
+    public Barrel getBarrel() {
+        return barrel;
+    }
+
+    public void setBarrel(Barrel barrel) {
+        this.barrel = barrel;
+        if (barrel != null) barrel.setTile(this);
+    }
+
+    public boolean hasBarrel() {
+        return barrel != null;
     }
 
     public Direction getSlipDirection() {
@@ -208,12 +223,12 @@ public class Tile extends Entity {
     // قابل کاشت بودن پایه؛ قانون کامل روی‌هم‌کاری (stack) در GameMechanismServices.checkCanPlant است
     // 🌟 خانهٔ دارای قبر غیرقابل کاشت است (قبلا فقط در GraveTile بود)
     public boolean isPlantable() {
-        return plants.isEmpty() && grave == null;
+        return plants.isEmpty() && grave == null && barrel == null;
     }
 
     // یعنی حداقل یک گیاه یا قبر روی خانه هست (برای کاشت روی هم باید checkCanPlant چک شود)
     public boolean isFull() {
-        return !plants.isEmpty() || grave != null;
+        return !plants.isEmpty() || grave != null || barrel != null;
     }
 
     @Override
@@ -290,6 +305,12 @@ public class Tile extends Entity {
         } else {
             dto.hasGrave = false;
         }
+        if (this.barrel != null) {
+            dto.hasBarrel = true;
+            dto.barrelHp = this.barrel.getHp();
+        } else {
+            dto.hasBarrel = false;
+        }
 
         return dto;
     }
@@ -310,6 +331,12 @@ public class Tile extends Entity {
             this.grave.setHp(dto.graveHp);
         } else {
             this.grave = null;
+        }
+        if (dto.hasBarrel) {
+            this.barrel = new Barrel();
+            this.barrel.setHp(dto.barrelHp);
+        } else {
+            this.barrel = null;
         }
     }
 

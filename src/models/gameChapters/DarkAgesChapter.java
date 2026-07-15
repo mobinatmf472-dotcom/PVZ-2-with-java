@@ -1,5 +1,6 @@
-package models;
+package models.gameChapters;
 
+import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Grave;
 import models.gameModels.entities.tiles.Tile;
@@ -78,13 +79,18 @@ public class DarkAgesChapter extends Chapter {
     // Allowed zombies PER LEVEL - adjust each level list freely
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
             ZombieType.DEFAULT,
-            ZombieType.CONE_HEAD,
-            ZombieType.KNIGHT
+            ZombieType.DEFAULT,
+            ZombieType.BUCKET_HEAD,
+            ZombieType.WIZARD,
+            ZombieType.IMP_DRAGON
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
             ZombieType.DEFAULT,
-            ZombieType.CONE_HEAD,
+            ZombieType.PROSPECTOR,
             ZombieType.KNIGHT,
+            ZombieType.KING,
+            ZombieType.BARREL_ROLLER,
+            ZombieType.IMP,
             ZombieType.JUGGLER,
             ZombieType.WIZARD
     );
@@ -92,9 +98,14 @@ public class DarkAgesChapter extends Chapter {
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.KNIGHT,
+            ZombieType.GARGANTUAR,
+            ZombieType.JUGGLER,
             ZombieType.JUGGLER,
             ZombieType.WIZARD,
+            ZombieType.WIZARD,
             ZombieType.KING,
+            ZombieType.KING,
+            ZombieType.IMP_DRAGON,
             ZombieType.IMP_DRAGON
     );
 

@@ -1,7 +1,7 @@
 package services;
 
-import models.AdventureManager;
-import models.Chapter;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
 import models.Game;
 import models.enums.QuestEvent;
 import models.gameModels.entities.zombies.Zombie;

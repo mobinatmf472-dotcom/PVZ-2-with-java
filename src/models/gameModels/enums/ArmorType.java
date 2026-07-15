@@ -6,7 +6,8 @@ public enum ArmorType {
     BLOCK(2200, false),             // آجر / بلوک (غیر فلزی)
     CHAIN_MAIL(1600, true),         // زره شانه‌ای / زره شوالیه (فلزی)
     HELMET(1600, true),             // تاج یا کلاهخود شوالیه (فلزی)
-    NEWSPAPER(800, false);          // روزنامه (غیر فلزی)
+    NEWSPAPER(800, false),
+    BARREL(700, false);           // wooden barrel of the Barrel Roller Zombie (non-metallic)
 
     private final int hp;
     private final boolean isMetallic;

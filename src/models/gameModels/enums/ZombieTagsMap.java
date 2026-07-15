@@ -29,7 +29,8 @@ public enum ZombieTagsMap {
     TURQUOISE(List.of()),
     PROSPECTOR(List.of(ZombieTagType.CAN_SPAWN_FROM_GROUND)),
     PIANO(List.of()),
-    NEWS_PAPER(List.of());
+    NEWS_PAPER(List.of()),
+    BARREL_ROLLER(List.of());
 
     private final List<ZombieTagType> tags;
 

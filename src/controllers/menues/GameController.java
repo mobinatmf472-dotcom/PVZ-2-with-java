@@ -3,8 +3,8 @@ package controllers.menues;
 import controllers.GameEngine;
 import factories.PlantFactory;
 import factories.ZombieFactory;
-import models.AdventureManager;
-import models.Chapter;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
 import models.GeneralApp;
 import models.enums.commands.GameMenuCommands;
 import models.enums.messages.GameChapterMenuMessages;
@@ -238,7 +238,7 @@ public class GameController {
         if (grid == null) return "Map is empty.";
 
         mapBuilder.append("Current Game Map:\n");
-        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | P = plant | Z = zombie | * = sun on ground | ^ = falling sun | _ = empty)\n");
+        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie | * = sun on ground | ^ = falling sun | _ = empty)\n");
         mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
         mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
         for (int row = 0; row < grid.length; row++) {
@@ -260,6 +260,7 @@ public class GameController {
                             default: cellBuilder.append("G"); break;
                         }
                     }
+                    if (tile.hasBarrel()) cellBuilder.append("B");
                     if (tile.getPlant() != null) cellBuilder.append("P");
                     if (!tile.getZombies().isEmpty()) cellBuilder.append("Z");
                     String sunMark = sunMarkAt(tile);

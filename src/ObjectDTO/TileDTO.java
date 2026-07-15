@@ -20,5 +20,9 @@ public class TileDTO {
     // وضعیت قبر روی این تایل (چون قبر کلاس مجزاست، مقادیر مهم آن را فلت می‌کنیم)
     public boolean hasGrave;
     public int graveHp;
+
+    // Barrel Roller barrel on this tile (tile feature like grave)
+    public boolean hasBarrel;
+    public int barrelHp;
     // در صورت نیاز اگر انام GraveBonus هم مهم است می‌توانید اینجا اضافه کنید
 }

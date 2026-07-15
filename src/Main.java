@@ -1,4 +1,3 @@
-import models.AdventureManager;
 import views.AppView;
 
 public class Main {

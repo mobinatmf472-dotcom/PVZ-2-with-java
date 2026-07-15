@@ -1,5 +1,6 @@
-package models;
+package models.gameChapters;
 
+import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.Direction;
@@ -93,20 +94,26 @@ public class FrozenCavesChapter extends Chapter {
     // Allowed zombies PER LEVEL - adjust each level list freely
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
             ZombieType.DEFAULT,
+            ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.DODO
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
             ZombieType.DEFAULT,
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
             ZombieType.DODO,
+            ZombieType.DODO,
+            ZombieType.BARREL_ROLLER,
             ZombieType.HUNTER
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
+            ZombieType.ARCADE,
             ZombieType.DODO,
             ZombieType.HUNTER,
             ZombieType.TROGLOBITE

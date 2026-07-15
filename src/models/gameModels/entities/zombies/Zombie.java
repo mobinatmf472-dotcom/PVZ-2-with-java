@@ -194,6 +194,20 @@ public class Zombie extends CombatLivings implements Moveable {
             }
         }
 
+        // Barrel Roller (doc): if the zombie dies before its barrel breaks, the barrel stays
+        // in place as a tile feature (just like a grave). Straight shots hit it, zombies walk through it.
+        if (type == ZombieType.BARREL_ROLLER && getArmors().contains(ArmorType.BARREL)
+                && CurrentGameData.getCurrentGameData() != null) {
+            Tile[][] gamePlay = CurrentGameData.getCurrentGameData().getGamePlay();
+            int barrelRow = getRow();
+            int barrelCol = getColumn();
+            if (barrelRow >= 0 && barrelRow < gamePlay.length && barrelCol >= 0 && barrelCol < gamePlay[barrelRow].length
+                    && gamePlay[barrelRow][barrelCol] != null && !gamePlay[barrelRow][barrelCol].hasBarrel()) {
+                gamePlay[barrelRow][barrelCol].setBarrel(new models.gameModels.entities.Barrel());
+                System.out.printf("The barrel remains at (%d, %d)%n", barrelCol, barrelRow);
+            }
+        }
+
         System.out.println(type + " died!");
 
         // 🌟 طبق داک: با کشته شدن زامبی ۱۰٪ شانس درپ آیتم وجود دارد

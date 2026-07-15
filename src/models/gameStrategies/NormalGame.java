@@ -21,7 +21,7 @@ public class NormalGame implements GameStrategy {
     protected Tile[][] gamePlay;
     protected List<Wave> waves;
     // 🎨 سلیقه‌ای: فاصله ورود دو زامبی از یک موج (تیک). ۲۰ تیک = ۲ ثانیه
-    protected int zombieSpawnCooldown = 20;
+    protected int zombieSpawnCooldown;;
     protected int spawnSunCooldown;
     protected Wave currentWave;
     protected int rowsCount = Game.ROWS;
@@ -65,11 +65,20 @@ public class NormalGame implements GameStrategy {
         StringBuilder resultSpawn = new StringBuilder();
 
         // هوک شروع موج برای موج اول (موج‌های بعدی هنگام تعویض موج صدا زده می‌شوند)
+        // ۱. مدیریت شروع موج اول همراه با تاخیر
         if (!firstWaveStarted) {
-            firstWaveStarted = true;
-            resultSpawn.append("Wave 1 is coming\n");
-            String firstWaveMessage = onWaveStart();
-            if (firstWaveMessage != null) resultSpawn.append(firstWaveMessage);
+            // فقط وقتی ۳۰۰ تیک گذشت قفل را بشکن و پیام‌ها را چاپ کن
+            if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 50) {
+                firstWaveStarted = true;
+                lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick(); // ریست تایمر تا اولین زامبی بلافاصله نیفتد
+
+                // 🌟 پیام‌ها و متد شروع موج شما دقیقاً اینجا قرار می‌گیرند:
+                resultSpawn.append("Wave 1 is coming\n");
+                String firstWaveMessage = onWaveStart();
+                if (firstWaveMessage != null) {
+                    resultSpawn.append(firstWaveMessage);
+                }
+            }
         }
         ArrayList<Entity> game1 = livingThings;
 
@@ -91,6 +100,8 @@ public class NormalGame implements GameStrategy {
               if (waveStartMessage != null) resultSpawn.append(waveStartMessage);
             }
         }
+
+        zombieSpawnCooldown= (int) (10+ Math.random()*15);
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick >= zombieSpawnCooldown) {
 

@@ -43,11 +43,12 @@ public enum ZombieType {
 
     ALLSTAR("Allstar", ZombieAbilityType.NONE, ZombieTagsMap.ALLSTAR, ZombieAttackStrategyType.KILL, 1100, 100, 0.16, 1000, List.of()),
     ARCADE("Arcade", ZombieAbilityType.NONE, ZombieTagsMap.ARCADE, ZombieAttackStrategyType.BITE, 490, 100, 0.19, 600, List.of()),
-    UMBRELLA("Umbrella", ZombieAbilityType.NONE, ZombieTagsMap.UMBRELLA, ZombieAttackStrategyType.BITE, 350, 100, 0.25, 200, List.of()),
+    PARASOL("Umbrella", ZombieAbilityType.NONE, ZombieTagsMap.UMBRELLA, ZombieAttackStrategyType.BITE, 350, 100, 0.25, 200, List.of()),
     TURQUOISE("Turquoise", ZombieAbilityType.NONE, ZombieTagsMap.TURQUOISE, ZombieAttackStrategyType.BITE, 250, 100, 0.185, 500, List.of()),
     PROSPECTOR("Prospector", ZombieAbilityType.NONE, ZombieTagsMap.PROSPECTOR, ZombieAttackStrategyType.BITE, 190, 100, 0.16, 200, List.of()),
     PIANO("Piano", ZombieAbilityType.PLAY_PIANO, ZombieTagsMap.PIANO, ZombieAttackStrategyType.BITE, 840, 4000, 0.12, 450, List.of()),
-    NEWS_PAPER("News Paper", ZombieAbilityType.NONE, ZombieTagsMap.NEWS_PAPER, ZombieAttackStrategyType.BITE, 460, 200, 0.22, 700, List.of(ArmorType.NEWSPAPER));
+    NEWS_PAPER("News Paper", ZombieAbilityType.NONE, ZombieTagsMap.NEWS_PAPER, ZombieAttackStrategyType.BITE, 460, 200, 0.22, 700, List.of(ArmorType.NEWSPAPER)),
+    BARREL_ROLLER("Barrel Roller", ZombieAbilityType.BARREL_ROLL, ZombieTagsMap.BARREL_ROLLER, ZombieAttackStrategyType.BITE, 190, 100, 0.185, 500, List.of(ArmorType.BARREL));
 
     private final String zombieName;
     private final ZombieAbilityType abilityType;

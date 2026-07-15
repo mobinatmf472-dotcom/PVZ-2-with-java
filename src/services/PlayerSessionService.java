@@ -3,6 +3,8 @@ package services;
 import ObjectDTO.GameSaveDTO;
 import dataBase.UserLoader;
 import models.*;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.plants.Plant;

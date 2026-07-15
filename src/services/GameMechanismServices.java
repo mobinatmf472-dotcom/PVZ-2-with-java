@@ -25,6 +25,7 @@ public class GameMechanismServices {
 
         // روی خانه دارای قبر نمی‌شود کاشت (🌟 معماری جدید: قبر ویژگی تایل است، نه نوع آن)
         if (tile.hasGrave()) return false;
+        if (tile.hasBarrel()) return false; // barrel tile is not plantable (like grave)
 
         // قانون آب (فصل ساحل موج بزرگ): روی خانه آبی فقط گیاه آبی (تگ WATER مثل Lily Pad و Tangle Kelp)
         // مستقیم کاشته می‌شود؛ بقیه گیاهان باید Lily Pad زیرشان باشد

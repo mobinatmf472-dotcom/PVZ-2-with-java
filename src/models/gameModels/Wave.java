@@ -1,7 +1,6 @@
 package models.gameModels;
 
 import factories.ZombieFactory;
-import models.Chapter;
 import models.GeneralApp;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
@@ -74,7 +73,7 @@ public class Wave {
             if (cost < 200) {
                 int count = cost / 50;
                 for (int i = 0; i < count; i++) {
-                    int spawnRow = index % 5;
+                    int spawnRow = (int) (Math.random()* 4);
                     Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
                     Zombie zombie=ZombieFactory.createNewZombie(ZombieType.DEFAULT,tile);
                     zombies.add(zombie);

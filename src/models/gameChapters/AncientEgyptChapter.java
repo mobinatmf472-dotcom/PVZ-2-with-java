@@ -1,5 +1,6 @@
-package models;
+package models.gameChapters;
 
+import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Grave;
 import models.gameModels.enums.PlantType;
@@ -54,6 +55,8 @@ public class AncientEgyptChapter extends Chapter {
     private static final int[][] GRAVE_POSITIONS_LEVEL_3 = { // to complete
             {1, 4},
             {3, 6},
+            {2, 6},
+            {4, 5}
     };
 
 
@@ -64,23 +67,32 @@ public class AncientEgyptChapter extends Chapter {
     // Allowed zombies PER LEVEL - adjust each level list freely
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
             ZombieType.DEFAULT,
+            ZombieType.DEFAULT,
+            ZombieType.DEFAULT,
+            ZombieType.CONE_HEAD,
             ZombieType.CONE_HEAD,
             ZombieType.RA
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
             ZombieType.DEFAULT,
-            ZombieType.CONE_HEAD,
-            ZombieType.BUCKET_HEAD,
-            ZombieType.RA,
-            ZombieType.EXPLORER
-    );
-    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
+            ZombieType.BUCKET_HEAD,
+            ZombieType.RA,
+            ZombieType.RA,
+            ZombieType.TURQUOISE,
+            ZombieType.IMP,
+            ZombieType.TOMB_RAISER
+    );
+    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
+            ZombieType.DEFAULT,
+            ZombieType.BRICK_HEAD,
+            ZombieType.BUCKET_HEAD,
             ZombieType.RA,
             ZombieType.EXPLORER,
-            ZombieType.TOMB_RAISER
+            ZombieType.TOMB_RAISER,
+            ZombieType.GARGANTUAR
     );
 
     // Allowed plants PER LEVEL - "available plants" in the choose plant menu =

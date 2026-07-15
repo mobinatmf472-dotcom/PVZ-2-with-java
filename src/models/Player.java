@@ -1,5 +1,6 @@
 package models;
 
+import models.gameChapters.Chapter;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 import models.quests.Quest;

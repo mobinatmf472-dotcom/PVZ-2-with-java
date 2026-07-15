@@ -3,6 +3,8 @@ package models.quests;
 import models.enums.QuestCategory;
 import models.enums.QuestCondition;
 import models.enums.QuestPriority;
+import models.gameChapters.AdventureManager;
+import models.gameChapters.Chapter;
 import models.gameModels.enums.PlantCategory;
 import models.gameModels.enums.PlantType;
 import models.quests.qusetReward.Currency;
@@ -60,7 +62,7 @@ public class QuestManager {
     /** کوئست‌های ماندگار (اصلی و چالشی) - فقط یک بار ساخته می‌شوند */
     private void buildPermanentQuests() {
         // شکارچی chapter | اصلی | بالا | پاداش: 10 پک دانه
-        List<models.Chapter> allChapters = models.AdventureManager.getInstance().getChapters();
+        List<Chapter> allChapters = AdventureManager.getInstance().getChapters();
         String chapterName = allChapters.isEmpty() ? "Dark Ages"
                 : allChapters.get(random.nextInt(allChapters.size())).getChapterName();
         quests.add(new Quest("Chapter Hunter", QuestCategory.MAIN, QuestPriority.HIGH,

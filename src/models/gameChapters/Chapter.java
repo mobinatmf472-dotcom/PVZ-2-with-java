@@ -1,5 +1,7 @@
-package models;
+package models.gameChapters;
 
+import models.Game;
+import models.GeneralApp;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Wave;
 import models.gameModels.enums.PlantType;

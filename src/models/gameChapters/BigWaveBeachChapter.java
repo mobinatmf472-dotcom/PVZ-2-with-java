@@ -1,5 +1,6 @@
-package models;
+package models.gameChapters;
 
+import models.Game;
 import models.gameModels.enums.GameStrategyType;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameModels.enums.PlantType;
@@ -69,23 +70,35 @@ public class BigWaveBeachChapter extends Chapter {
     // Allowed zombies PER LEVEL - adjust each level list freely
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
             ZombieType.DEFAULT,
+            ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
-            ZombieType.SNORKEL
+            ZombieType.CONE_HEAD,
+            ZombieType.SNORKEL,
+            ZombieType.PIANO
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
+            ZombieType.DEFAULT,
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
             ZombieType.SNORKEL,
-            ZombieType.FISHERMAN
+            ZombieType.FISHERMAN,
+            ZombieType.NEWS_PAPER,
+            ZombieType.TURQUOISE
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
             ZombieType.SNORKEL,
+            ZombieType.SNORKEL,
             ZombieType.FISHERMAN,
-            ZombieType.OCTOPUS
+            ZombieType.FISHERMAN,
+            ZombieType.OCTOPUS,
+            ZombieType.OCTOPUS,
+            ZombieType.PARASOL,
+            ZombieType.TURQUOISE,
+            ZombieType.ALLSTAR
     );
 
     // Allowed plants PER LEVEL - "available plants" in the choose plant menu =
