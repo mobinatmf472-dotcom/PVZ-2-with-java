@@ -29,6 +29,9 @@ public class WallNutBowlingView implements MenuView {
         else if (WallNutMiniGameCommands.SHOW_CONVEYOR.matches(input)) {
             System.out.println(wallNutBowlingController.showConveyorBelt());
         }
+        else if (input.equalsIgnoreCase("exit")) {
+            System.out.println(controller.exitGameMenu());
+        }
         else if (WallNutMiniGameCommands.PUT_BOWLING.matches(input)) {
             int index = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "index"));
             int x = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "x"));

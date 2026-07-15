@@ -9,7 +9,6 @@ import models.gameModels.entities.bowlingWallNut.BowlingWallNut;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.miniGames.WallNutBowling;
 
-import javax.swing.text.Position;
 import java.util.List;
 
 public class WallNutBowlingController {
@@ -36,6 +35,7 @@ public class WallNutBowlingController {
             if (player != null) player.getRamApp().setCurrentGame(currentGameData.getCurrGame());
         }
     }
+
     private boolean ensureActiveGame() {
         refreshCurrentGame();
         return currentGameData != null && currentGameData.getCurrGame() != null;
@@ -43,17 +43,18 @@ public class WallNutBowlingController {
 
     // اورراید کردن منطق کاشت (Planting) برای اعمال محدودیت خط قرمز
     private boolean canPlantHere(int row, int col, StringBuilder stringBuilder) {
-        // طبق مستندات: یک خط قرمز وجود دارد و بازیکن فقط پشت آن می‌تواند بکارد
-        int RED_LINE_COLUMN_LIMIT = 2; // معمولاً در PvZ تا ستون 2 (از 0 تا 2 یعنی 3 ستون اول) حق کاشت دارند
+        // طبق مستندات: بازیکن فقط پشت خط قرمز (ستون ۰ تا ۲) حق کاشت دارد
+        int RED_LINE_COLUMN_LIMIT = 2;
 
         if (col > RED_LINE_COLUMN_LIMIT) {
-            stringBuilder.append("You can only plant behind the red line!");
+            stringBuilder.append("You can only plant behind the red line (columns 0 to 2)!");
             return false;
         }
         return true;
     }
 
     public String plantBowlings(int row, int col, int indexInTheList) {
+        if (!ensureActiveGame()) return "Error: No active game.";
         StringBuilder stringBuilder = new StringBuilder();
 
         // ۱. بررسی شرط خط قرمز
@@ -61,14 +62,12 @@ public class WallNutBowlingController {
             return stringBuilder.toString();
         }
 
-        CurrentGameData gameData = GeneralApp.getInstance().getCurrentGameData();
-
         // ۲. اطمینان از اینکه بازی در استراتژی بولینگ قرار دارد
-        if (!(gameData.getCurrGame().getGameStrategy() instanceof WallNutBowling)) {
+        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof WallNutBowling)) {
             return "Error: The current game is not Wall-nut Bowling mode!";
         }
 
-        WallNutBowling strategy = (WallNutBowling) gameData.getCurrGame().getGameStrategy();
+        WallNutBowling strategy = (WallNutBowling) currentGameData.getCurrGame().getGameStrategy();
         List<BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
 
         // ۳. بررسی معتبر بودن ایندکس انتخاب شده از نوار نقاله
@@ -76,31 +75,33 @@ public class WallNutBowlingController {
             return "Error: Invalid plant index selected from conveyor belt.";
         }
 
-        // ۴. برداشتن گردو از نوار نقاله
-        BowlingWallNut nutToPlant = conveyorBelt.get(indexInTheList);
-
-        // ۵. پیدا کردن تایل مورد نظر برای محاسبه مختصات پیکسلی
-        Tile targetTile = gameData.findTile(col, row);
+        // ۴. پیدا کردن تایل مورد نظر بر اساس سطر و ستون (اصلاح باگ جابجایی مختصات 🌟)
+        Tile targetTile = currentGameData.findTile(row, col);
         if (targetTile == null) {
             return "Error: Invalid location.";
         }
 
+        // ۵. برداشتن گردو از نوار نقاله
+        BowlingWallNut nutToPlant = conveyorBelt.get(indexInTheList);
+
+        // ۶. تنظیم موقعیت پیکسلی جهت حرکت روان گردو در موتور بازی
         if (nutToPlant.getPosition() == null) {
             nutToPlant.setPosition(new Vec2(col * 100 + 50, row * 100 + 50));
         } else {
             nutToPlant.getPosition().x = col * 100 + 50;
             nutToPlant.getPosition().y = row * 100 + 50;
         }
-        // 🌟🌟🌟 کد جدید: اضافه کردن گردو به خود تایل تا در مپ دیده شود 🌟🌟🌟
+
+        // ۷. اضافه کردن گردو به تایل برای رندر شدن در نقشه
         if (targetTile.getBowlingWallNuts() != null) {
             targetTile.getBowlingWallNuts().add(nutToPlant);
-            nutToPlant.setCurrentTile(targetTile); // 👈 این خط را حتماً اضافه کنید!
+            nutToPlant.setCurrentTile(targetTile);
         }
 
-        // ۷. اضافه کردن گردو به لیست موجودات زنده بازی
-        gameData.registerEntity(nutToPlant);
+        // ۸. ثبت موجودیت در هسته منطقی و زنده بازی
+        currentGameData.registerEntity(nutToPlant);
 
-        // ۸. حذف گردوی مصرف شده از نوار نقاله
+        // ۹. حذف گردوی مصرف شده از روی نوار نقاله بازیکن
         conveyorBelt.remove(indexInTheList);
 
         return "Planted " + nutToPlant.getClass().getSimpleName() + " at row " + row + ", col " + col;
@@ -115,32 +116,42 @@ public class WallNutBowlingController {
         if (grid == null) return "Map is empty.";
 
         mapBuilder.append("Current Game Map:\n");
-        mapBuilder.append("(M = lawn mower ready | ~M = mower moving | X = mower used)\n");
+        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie | * = sun on ground | ^ = falling sun | _ = empty)\n");
+        mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
+        mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
         for (int row = 0; row < grid.length; row++) {
             mapBuilder.append(getLawnMowerMark(row)); // \ud83c\udf1f وضعیت ماشین چمن‌زنی این ردیف (طبق داک باید در show map مشخص باشد)
             for (int col = 0; col < grid[row].length; col++) {
                 Tile tile = grid[row][col];
+                String cell;
 
                 if (tile == null) {
-                    mapBuilder.append("[   ] ");
-                } else if (tile.hasGrave()) {
-                    // طبق داک عصر تاریکی: نوع قبر هم نمایش داده می‌شود (G$ = دارای ۵۰ خورشید، GF = دارای غذای گیاه)
-                    switch (tile.getGrave().getBonus()) {
-                        case SUN_50: mapBuilder.append("[G$ ] "); break;
-                        case PLANT_FOOD: mapBuilder.append("[GF ] "); break;
-                        default: mapBuilder.append("[ G ] "); break;
-                    }
-                } else if (tile.getPlant() != null) {
-                    mapBuilder.append("[ P ] "); // P نشانه گیاه
-                } else if (!tile.getZombies().isEmpty()) {
-                    mapBuilder.append("[ Z ] "); // Z نشانه زامبی
-                } else if (tile.getSun() != null) { // اگر متد hasSun در تایل دارید
-                    mapBuilder.append("[ * ] "); // * نشانه خورشید
-                }else if (tile.getBowlingWallNuts().size() != 0){
-                    mapBuilder.append("[ B ] ");
+                    cell = "";
                 } else {
-                    mapBuilder.append("[ _ ] "); // خانه خالی
+                    // Show ALL entities sharing this tile (grave/plant/zombie/sun can overlap)
+                    StringBuilder cellBuilder = new StringBuilder();
+                    if (tile.hasGrave()) {
+                        // Dark Ages doc: grave type is shown too (G$ = holds 50 sun, GF = holds plant food)
+                        switch (tile.getGrave().getBonus()) {
+                            case SUN_50: cellBuilder.append("G$"); break;
+                            case PLANT_FOOD: cellBuilder.append("GF"); break;
+                            default: cellBuilder.append("G"); break;
+                        }
+                    }
+                    if (tile.hasBarrel()) cellBuilder.append("B");
+                    if (tile.getPlant() != null) cellBuilder.append("P");
+                    if (!tile.getZombies().isEmpty()) cellBuilder.append("Z");
+                    if (!tile.getBowlingWallNuts().isEmpty()) cellBuilder.append("W");
+                    cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
                 }
+
+                // Fixed cell width so columns stay aligned even with multiple entities
+                cell = String.format("%-4s", cell);
+
+                // The rightmost column is the zombie spawn column (not a real gameplay tile).
+                // Like the mower column on the left, it is rendered with ( ) instead of [ ].
+                if (col >= models.Game.PLAYABLE_COLS) mapBuilder.append("(").append(cell).append(") ");
+                else mapBuilder.append("[").append(cell).append("] ");
             }
             mapBuilder.append("\n");
         }
@@ -158,7 +169,7 @@ public class WallNutBowlingController {
         WallNutBowling strategy = (WallNutBowling) gameData.getCurrGame().getGameStrategy();
         List<BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
 
-        if (conveyorBelt.isEmpty()) {
+        if (conveyorBelt == null || conveyorBelt.isEmpty()) {
             return "The conveyor belt is currently empty! Wait for a few ticks.";
         }
 

@@ -72,7 +72,7 @@ public class MiniGameManager {
     public String startWallNutBowling() {
         // ۱. ساخت موج زامبی‌ها پیش از صدا زدن سازنده Game (چون فیلد ستور موج در کلاس گیم وجود ندارد)
         List<Wave> waves = new ArrayList<>();
-        Wave initialWave = new Wave(10000, 0);
+        Wave initialWave = new Wave(10000, 1);
         waves.add(initialWave);
 
         List<ZombieType> allowedZombies = new ArrayList<>();

@@ -2,6 +2,7 @@ package models.gameStrategies.miniGames;
 
 import models.Game;
 import models.GeneralApp;
+import models.gameModels.CurrentGameData;
 import models.gameModels.Wave;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.bowlingWallNut.BigWallNut;
@@ -18,6 +19,8 @@ public class WallNutBowling implements GameStrategy {
     private ArrayList<Entity> livingThings;
     private List<Wave> waves;
     private Wave currentWave;
+
+    private boolean firstWaveStarted = false;
 
     // 🌟 نوار نقاله برای نگهداری گردوهایی که به بازیکن داده می‌شود
     private List<BowlingWallNut> conveyorBelt;
@@ -46,31 +49,74 @@ public class WallNutBowling implements GameStrategy {
 
     @Override
     public String spawnZombies() {
-        // منطق اسپاون زامبی‌ها (دقیقاً مشابه NormalGame اما برای بولینگ)
+        if (currentWave == null || livingThings == null) return "";
+
+        StringBuilder resultSpawn = new StringBuilder();
+
+        // هوک شروع موج برای موج اول (موج‌های بعدی هنگام تعویض موج صدا زده می‌شوند)
+        // ۱. مدیریت شروع موج اول همراه با تاخیر
+        if (!firstWaveStarted) {
+            // فقط وقتی ۳۰۰ تیک گذشت قفل را بشکن و پیام‌ها را چاپ کن
+            if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 50) {
+                firstWaveStarted = true;
+                lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick(); // ریست تایمر تا اولین زامبی بلافاصله نیفتد
+
+                // 🌟 پیام‌ها و متد شروع موج شما دقیقاً اینجا قرار می‌گیرند:
+                resultSpawn.append("Wave 1 is coming\n");
+                String firstWaveMessage = "";
+                if (firstWaveMessage != null) {
+                    resultSpawn.append(firstWaveMessage);
+                }
+            }
+        }
+        ArrayList<Entity> game1 = livingThings;
+
         if (currentWave.isAllSpwaned()) {
             int allHp = 0;
-            for (Entity e : livingThings) {
-                if (e instanceof Zombie) allHp += ((Zombie) e).getHp();
+            for (int i = 0; i < game1.size(); i++) {
+                if (game1.get(i) instanceof Zombie) allHp += ((Zombie) game1.get(i)).getHp();
             }
 
-            if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()){
+            // 🌟 گارد اضافه شد: اگر موج آخر باشد موج بعدی وجود ندارد (قبلا اینجا کرش می‌کرد)
+            if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
                 currentWave = waves.get(currentWave.getIndex() + 1);
+                currentWave.setWaveCost(waves.get(currentWave.getIndex() - 1).getWaveCost() + 500);
+
+                resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
+
+                // هوک شروع موج جدید (باد یخی، تغییر سطح آب، قبرهای تصادفی و...)
+                String waveStartMessage = "";
+                if (waveStartMessage != null) resultSpawn.append(waveStartMessage);
             }
         }
 
-        int currentTick = GeneralApp.getInstance().getCurrentGameData().getElapsedTick();
-        if (currentTick - lastZombieSpawnTick >= zombieSpawnCooldown && !currentWave.getZombies().isEmpty()) {
-            int index = (int) (Math.random() * currentWave.getZombies().size());
-            Zombie zombie = currentWave.getZombies().get(index);
-            currentWave.getZombies().remove(zombie);
+        zombieSpawnCooldown= (int) (10+ Math.random()*15);
 
-            if (currentWave.getZombies().isEmpty()) currentWave.setAllSpwaned(true);
+        if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick >= zombieSpawnCooldown) {
 
-            this.game.getCurrentGameData().spawnZombie(zombie);
-            lastZombieSpawnTick = currentTick;
-            return "A zombie spawned in Wall-nut Bowling!\n";
+            lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+
+            if (currentWave.getZombies().size() == 0) currentWave.setAllSpwaned(true);
+
+            else {
+
+                int index = (int) (Math.random() * 100) % currentWave.getZombies().size();
+
+                Zombie zombie = currentWave.getZombies().get(index);
+                currentWave.getZombies().remove(zombie);
+
+                // 🌟 هوک فصل‌ها: قبل از ثبت زامبی در زمین (مثلا گردباد مصر باستان جایش را عوض می‌کند)
+                String enterMessage = "";
+                if (enterMessage != null && !enterMessage.isEmpty()) resultSpawn.append(enterMessage);
+
+                this.game.getCurrentGameData().spawnZombie(zombie);
+
+            }
+
+            // 🌟 ورود زامبی به بازی فقط با یک متد؛ ثبت در همه لیست‌ها + تایل خودکار است
+
         }
-        return "";
+        return resultSpawn.toString();
     }
 
     @Override
