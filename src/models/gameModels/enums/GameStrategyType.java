@@ -10,6 +10,7 @@ import models.gameStrategies.WaterWaveStrategy;
 import models.gameStrategies.miniGames.IZombie;
 import models.gameStrategies.miniGames.VaseBreaker;
 import models.gameStrategies.miniGames.WallNutBowling;
+import models.gameStrategies.miniGames.Zombotany;
 
 /**
  * نوع استراتژی بازی — به کانستراکتور Game داده می‌شود و خود Game با this
@@ -75,6 +76,12 @@ public enum GameStrategyType {
         @Override
         public GameStrategy createStrategy(Game game) {
             return new VaseBreaker(game);
+        }
+    },
+    ZOMBOTANY {
+        @Override
+        public GameStrategy createStrategy(Game game) {
+            return new Zombotany(game);
         }
     };
 

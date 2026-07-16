@@ -31,6 +31,7 @@ public class Player {
     }
 
     private Chapter currChapter;
+    private java.util.Map<String, Integer> miniGameProgress = new java.util.HashMap<>();
     // \u06cc\u06a9 \u0633\u062a\u0627\u0631\u0647: \u0627\u06cc\u0646\u0627\u0645 \u0628\u0647 \u062c\u0627\u06cc \u0622\u0628\u062c\u06a9\u062a \u2014 \u0632\u0627\u0645\u0628\u06cc/\u06af\u06cc\u0627\u0647 \u0648\u0627\u0642\u0639\u06cc \u0641\u0642\u0637 \u0645\u0648\u0642\u0639 \u0648\u0631\u0648\u062f \u0628\u0647 \u0632\u0645\u06cc\u0646 \u0633\u0627\u062e\u062a\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f
     private ArrayList<ZombieType> openedZombies = new ArrayList<>();
     private ArrayList<PlantType> openedPlants = new ArrayList<>();
@@ -79,6 +80,18 @@ public class Player {
     public int getFoodEffectsHave() { return foodEffectsHave; }
     public void setFoodEffectsHave(int foodEffectsHave) { this.foodEffectsHave = foodEffectsHave; }
     public void increasePassedMinigames(){this.passedMinigames++;}
+    public int getMiniGameUnlockedLevel(String miniGameName) {
+        // به صورت پیش‌فرض مرحله ۱ باز است
+        return miniGameProgress.getOrDefault(miniGameName, 1);
+    }
+
+    public void unlockMiniGameLevel(String miniGameName, int level) {
+        int currentUnlocked = getMiniGameUnlockedLevel(miniGameName);
+        // فقط اگر مرحله‌ای که می‌خواهیم باز کنیم بالاتر از پیشرفت فعلی است، آن را آپدیت کن
+        if (level > currentUnlocked) {
+            miniGameProgress.put(miniGameName, level);
+        }
+    }
 
     public void getLockedPlants() {}
 

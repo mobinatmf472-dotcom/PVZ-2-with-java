@@ -1,6 +1,7 @@
 package controllers.menues.miniGamesController;
 
 import controllers.GameEngine;
+import factories.ZombieFactory;
 import models.GeneralApp;
 import models.Player;
 import models.gameModels.CurrentGameData;
@@ -50,7 +51,7 @@ public class IZombieController {
         currentGameData.decreaseSun(cost);
 
         // ۷. ساخت زامبی و اسپاون کردن آن (سازنده‌ی زامبی خودش row و col را می‌گیرد)
-        Zombie zombieToSpawn = new Zombie(type, row, col);
+        Zombie zombieToSpawn = ZombieFactory.createNewZombie(type, targetTile);
 
         // متد spawnZombie خودش زامبی را در لیست‌ها رجیستر کرده و به Tile اضافه می‌کند!
         currentGameData.spawnZombie(zombieToSpawn);

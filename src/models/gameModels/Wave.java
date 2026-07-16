@@ -47,11 +47,18 @@ public class Wave {
         setIndex(index);
         determineTheZombies();
     }
+    public Wave(int waveCost, int index, List<ZombieType> zombies1) {
+        setWaveCost(waveCost);
+        setIndex(index);
+        this.zombies1 = zombies1;
+        determineTheZombies();
+    }
 
 
     private int index;
     private int WaveCost; //the difficulty
     private List<Zombie> zombies = new ArrayList<>();
+    List<ZombieType> zombies1 = GeneralApp.getCurrentGameData().getCurrGame().getAllowedZombies();
 
     private boolean allSpwaned = false;
     private int allHp=0;
@@ -64,8 +71,6 @@ public class Wave {
                 GeneralApp.getInstance().getCurrentGameData().getCurrGame() == null) {
             return;
         }
-
-        List<ZombieType> zombies1 = GeneralApp.getCurrentGameData().getCurrGame().getAllowedZombies();
 
         while (cost > 0) {
             int rand = (int) (Math.random() * 100) % zombies1.size();

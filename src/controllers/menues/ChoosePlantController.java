@@ -4,9 +4,11 @@ import models.Game;
 import models.GeneralApp;
 import models.Player;
 import models.enums.MenuMode;
+import models.gameChapters.mminiGameChapters.MiniGameManager;
 import models.gameModels.CurrentGameData;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.SpecialLevelType;
+import models.gameStrategies.miniGames.Zombotany;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -218,7 +220,8 @@ public class ChoosePlantController extends Menu {
         gameData.setSunAmount(50);
 
         // انتقال به منوی گیم‌پلی
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
+        if (currGame.getGameStrategy() instanceof Zombotany) GeneralApp.getInstance().setCurrentMenu(MenuMode.ZOMBOTANY_MENU);
+        else GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
 
         // Selections and boosts belong to this single game only
         int selectedCount = selectedPlants.size();

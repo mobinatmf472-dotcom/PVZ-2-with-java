@@ -13,6 +13,7 @@ public class MiniGamesPageView implements MenuView {
         System.out.println("1. start wallnut minigame [level]");
         System.out.println("2. start IZombie minigame [level]");
         System.out.println("3. start vasebreaker minigame [level]");
+        System.out.println("4. start zombotany minigame [level]");
     }
 
     @Override
@@ -32,7 +33,9 @@ public class MiniGamesPageView implements MenuView {
         } else if ((matcher = MiniGamesPageCommands.START_VASEBREAKER_MINIGAME.getMatcher(command)) != null) {
             int level = Integer.parseInt(matcher.group(1));
             System.out.println(controller.startVaseBreakerMiniGame(level));
-
+        } else if ((matcher = MiniGamesPageCommands.START_ZOMBOTANY_MINIGAME.getMatcher(command)) != null) {
+            int level = Integer.parseInt(matcher.group(1));
+            System.out.println(controller.startZombotany(level));
         } else {
             System.out.println("Invalid command!");
         }
