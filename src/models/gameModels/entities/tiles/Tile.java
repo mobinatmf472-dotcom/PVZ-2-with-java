@@ -1,11 +1,13 @@
 package models.gameModels.entities.tiles;
 
 import ObjectDTO.TileDTO;
+import models.Vase;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.Barrel;
 import models.gameModels.entities.Grave;
 import models.gameModels.entities.Sun;
+import models.gameModels.entities.bowlingWallNut.BowlingWallNut;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.Direction;
@@ -44,6 +46,8 @@ public class Tile extends Entity {
     private ArrayList<Plant> plants = new ArrayList<>();
     private ArrayList<Zombie> zombies = new ArrayList<>();
     private ArrayList<Sun> suns = new ArrayList<>();
+    private ArrayList<BowlingWallNut> bowlingWallNuts = new ArrayList<>();
+    public Vase vase = null;
 
     public Tile() {
         super();
@@ -205,6 +209,22 @@ public class Tile extends Entity {
         return null;
     }
 
+    //================== Bowling =====================
+    public ArrayList<BowlingWallNut> getBowlingWallNuts() {
+        return bowlingWallNuts;
+    }
+
+    public void removeBowlingWallNut(BowlingWallNut bowlingWallNut) { bowlingWallNuts.remove(bowlingWallNut); }
+
+    //================== Tile ========================
+    public Vase getVase() {
+        return vase;
+    }
+    public void removeVase() { vase = null; }
+
+    public void setVase(Vase vase) {
+        this.vase = vase;
+    }
 
     // ================== Tile Logic ==================
     public int getRow() {

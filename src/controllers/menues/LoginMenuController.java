@@ -5,6 +5,7 @@ import models.Player;
 import models.enums.MenuMode;
 import models.enums.SecurityQuestion;
 import models.enums.messages.LoginMenuMessages;
+import services.AuthService;
 import services.LoginService;
 import services.PlayerSessionService;
 import services.SecurityUtils;
@@ -13,6 +14,7 @@ public class LoginMenuController extends Menu {
 
     private final LoginService loginService;
     private static Player loggedInPlayer;
+      AuthService authService= new AuthService();
 
     // حالت قفل برای فرایند بازیابی رمز عبور
     private boolean isWaitingForPasswordReset = false;
@@ -86,6 +88,23 @@ public class LoginMenuController extends Menu {
             return "Error: Password confirmation does not match.";
         }
 
+        if(!authService.isPasswordLengthValid(newPassword)){
+            return " new Password is to short!";
+        }
+        if(!authService.hasPasswordDigit(newPassword)){
+            return "new password should have at least 1 digit.";
+        }
+        if(!authService.hasPasswordSpecialChar(newPassword)){
+            return "new password should have at least 1 Special character.";
+        }
+        if(!authService.hasPasswordLowercase(newPassword)){
+            return " new Password should have at least 1 small letter.";
+        }
+        if(!authService.hasPasswordUppercase(newPassword)){
+            return "new Password should have at least 1 capital character";
+        }
+
+
         String newHash = SecurityUtils.hashPassword(newPassword);
         player.setPasswordHash(newHash);
         loginService.updatePlayerFile(player);
@@ -111,8 +130,14 @@ public class LoginMenuController extends Menu {
         return LoginMenuMessages.NAVIGATE_TO_REGISTER.getFormatted();
     }
 
+    public String cancelResetPassword(){
+        this.isWaitingForPasswordReset = false;
+        return "password resetting canceled.";
+    }
+
     @Override
     public String exit() {
+        this.isWaitingForPasswordReset = false;
         return exitTo(MenuMode.AUTH_MENU);
     }
 }

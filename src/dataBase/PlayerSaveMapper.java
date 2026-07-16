@@ -18,6 +18,7 @@ public class PlayerSaveMapper {
         dto.coins = p.getCoins();
         dto.diamonds = p.getDiamonds();
         dto.pots = p.getPots();
+        dto.passedMinigames = p.getPassedMinigames();
         dto.foodEffectsHave = p.getFoodEffectsHave();
         dto.gamesPlayed = p.getGamesPlayed();
         dto.levelsPassed = p.getLevelsPassed();
@@ -39,6 +40,7 @@ public class PlayerSaveMapper {
         p.setCoins(dto.coins);
         p.setDiamonds(dto.diamonds);
         p.setPots(dto.pots);
+        p.setPassedMinigames(dto.passedMinigames);
         p.setFoodEffectsHave(dto.foodEffectsHave);
         p.setGamesPlayed(dto.gamesPlayed);
         p.setLevelsPassed(dto.levelsPassed);

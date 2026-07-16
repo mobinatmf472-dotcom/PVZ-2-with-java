@@ -38,8 +38,6 @@ public class GameController {
         return currentGameData != null && currentGameData.getCurrGame() != null;
     }
 
-
-
     public String collectSun(String input) {
         if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
         int x = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "x"));

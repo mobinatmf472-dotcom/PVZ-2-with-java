@@ -25,7 +25,8 @@ public class TravelLogMenuController extends Menu {
 
         if (target.equals("minigame") || target.equals("minigames")) {
             currentPage = "minigame";
-            return service.buildMinigamePage();
+            exitTo(MenuMode.MINI_GAME_MENU);
+            return "now we are in mini games";
         }
 
         QuestCategory category = QuestCategory.fromPageName(target);

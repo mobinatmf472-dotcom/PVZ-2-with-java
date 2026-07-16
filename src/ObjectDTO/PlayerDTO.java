@@ -19,6 +19,7 @@ public class PlayerDTO {
     public int gamesPlayed;
     public int levelsPassed;
     public int highestMewpoint;
+    public int passedMinigames;
     public int hardness = 3;
     public List<PlantType> openedPlants = new ArrayList<>();
     public List<ZombieType> openedZombies = new ArrayList<>();

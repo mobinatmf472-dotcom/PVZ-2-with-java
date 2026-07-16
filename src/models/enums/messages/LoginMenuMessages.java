@@ -6,6 +6,7 @@ public enum LoginMenuMessages {
             + "forgot password -u <username>\n"
             + "menu enter register\n"
             + "menu show current\n"
+            + "cancel (for cancel resetting password.)\n"
             + "exit"),
     MENU_TITLE("=== Login Menu ==="),
     ENTER_MAIN_MENU("Entering Main Menu..."),

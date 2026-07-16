@@ -2,6 +2,7 @@ package views;
 
 import controllers.menues.LoginMenuController;
 import models.enums.commands.LoginMenuCommands;
+import models.enums.commands.LoginMenuDocCommands;
 import models.enums.messages.LoginMenuMessages;
 import models.enums.messages.MenuMessages;
 
@@ -20,6 +21,12 @@ public class LoginMenuView implements MenuView {
 
         // حالت قفل: منتظر پاسخ سوال امنیتی برای بازیابی رمز
         if (controller.isWaitingForPasswordReset()) {
+
+               if(LoginMenuDocCommands.CANCEL_FORGOT_PASS.matches(input)){
+                System.out.println(controller.cancelResetPassword());
+                return;
+            }
+
             if (LoginMenuCommands.ANSWER.matches(input)) {
                 System.out.println(controller.handleForgotPasswordStep2(
                         LoginMenuCommands.ANSWER.getGroup(input, "answer"),
@@ -63,6 +70,7 @@ public class LoginMenuView implements MenuView {
         else if (LoginMenuCommands.EXIT.matches(input)) {
             System.out.println(controller.exit());
         }
+
         else {
             System.out.println(MenuMessages.INVALID_COMMAND.getFormatted());
         }

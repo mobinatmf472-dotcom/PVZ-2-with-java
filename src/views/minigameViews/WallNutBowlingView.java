@@ -1,0 +1,47 @@
+package views.minigameViews;
+
+import controllers.menues.GameController;
+import controllers.menues.miniGamesController.WallNutBowlingController;
+import models.enums.commands.GameMenuCommands;
+import models.enums.commands.WallNutMiniGameCommands;
+import views.MenuView;
+
+public class WallNutBowlingView implements MenuView {
+    private GameController controller = new GameController();
+    private WallNutBowlingController wallNutBowlingController = new WallNutBowlingController();
+
+    @Override
+    public void show() {
+        System.out.println("Welcome to the Wall-nut Bowling game! Let's roll some nuts!");
+    }
+
+    @Override
+    public void handleCommand(String input) {
+        input = input.trim();
+
+        if (GameMenuCommands.ADVANCE_TIME.matches(input)) {
+            System.out.println(controller.advanceTime(input));
+        }
+        else if (GameMenuCommands.SHOW_MAP.matches(input)) {
+            // دقت کنید: برای مینی‌گیم از showMap اختصاصی همین کنترلر استفاده می‌کنیم
+            System.out.println(wallNutBowlingController.showMap());
+        }
+        else if (WallNutMiniGameCommands.SHOW_CONVEYOR.matches(input)) {
+            System.out.println(wallNutBowlingController.showConveyorBelt());
+        }
+        else if (input.equalsIgnoreCase("exit")) {
+            System.out.println(controller.exitGameMenu());
+        }
+        else if (WallNutMiniGameCommands.PUT_BOWLING.matches(input)) {
+            int index = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "index"));
+            int x = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "x"));
+            int y = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "y"));
+
+            // دقت کنید: متد شما (row, col, index) می‌گیرد که row همان y و col همان x است
+            System.out.println(wallNutBowlingController.plantBowlings(y, x, index));
+        }
+        else {
+            System.out.println("Invalid command in Wall-nut Bowling!");
+        }
+    }
+}

@@ -7,6 +7,9 @@ import models.gameStrategies.FrozenLandStrategy;
 import models.gameStrategies.GameStrategy;
 import models.gameStrategies.NormalGame;
 import models.gameStrategies.WaterWaveStrategy;
+import models.gameStrategies.miniGames.IZombie;
+import models.gameStrategies.miniGames.VaseBreaker;
+import models.gameStrategies.miniGames.WallNutBowling;
 
 /**
  * نوع استراتژی بازی — به کانستراکتور Game داده می‌شود و خود Game با this
@@ -54,6 +57,24 @@ public enum GameStrategyType {
         @Override
         public GameStrategy createStrategy(Game game) {
             return new WaterWaveStrategy(game);
+        }
+    },
+    I_ZOMBIE {
+        @Override
+        public GameStrategy createStrategy(Game game) {
+            return new IZombie(game);
+        }
+    },
+    WALL_NUT_BOWLING {
+        @Override
+        public GameStrategy createStrategy(Game game) {
+            return new WallNutBowling(game);
+        }
+    },
+    VASE_BREAKER {
+        @Override
+        public GameStrategy createStrategy(Game game) {
+            return new VaseBreaker(game);
         }
     };
 

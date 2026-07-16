@@ -10,6 +10,7 @@ import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
+import models.gameStrategies.miniGames.IZombie;
 import services.AdventureProgressService;
 import services.CollisionService;
 import services.PlayerSessionService;
@@ -46,6 +47,7 @@ public class GameEngine {
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
                 result.append(services.QuestService.onLevelWon(game));
+
                 finishLevelWithoutSavingGame();
                 return result.toString();
             }
@@ -70,6 +72,24 @@ public class GameEngine {
                     result.append("[Timed War] killed: ").append(timedData.getKilledZombies())
                             .append("/").append(game.getTimedWarTargetKills())
                             .append(" | time left: ").append(remainingTicks / 10).append("s\n");
+                }
+            }
+
+            if (gameStrategy instanceof IZombie) {
+                boolean[] booleans = ((IZombie) gameStrategy).getBrainsEaten();
+                if (gameStrategy.checkWining()) {
+                    result.append("you won\n");
+                    result.append(services.QuestService.onLevelWon(game));
+                    finishLevelWithoutSavingGame();
+                    return result.toString();
+                } else {
+                    if (GeneralApp.getCurrentGameData().getSunAmount() == 0 &&
+                            GeneralApp.getCurrentGameData().getZombies().isEmpty()) {
+                        result.append("you lose\n");
+                        services.QuestService.onLevelLost();
+                        finishLevelWithoutSavingGame();
+                        return result.toString();
+                    }
                 }
             }
 
@@ -135,4 +155,6 @@ public class GameEngine {
             GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
         }
     }
+
+
 }
