@@ -58,10 +58,10 @@ public class BigWaveBeachChapter extends Chapter {
     /** شانس بیرون آمدن زامبی از هر ساحل پستِ زیر آب در شروع هر موج (درصد) */
     public static final int LOW_BEACH_ZOMBIE_CHANCE_PERCENT = 30; // to complete
 
-    private static final int[] WAVE_COSTS_LEVEL_1 = {1100, 1600,2200}; // to complete
-    private static final int[] WAVE_COSTS_LEVEL_2 = {1300, 1700, 2300, 2800}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_1 = {1200, 1600}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_2 = {1300, 1700, 2300}; // to complete
     /** cost موج‌های مرحله ۳ (ویژه — از دست نده) */
-    private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 1900, 2500, 3000}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 1900, 2500}; // to complete
 
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Snorkel، Fisherman، Octopus) */
     // Allowed zombies PER LEVEL - adjust each level list freely

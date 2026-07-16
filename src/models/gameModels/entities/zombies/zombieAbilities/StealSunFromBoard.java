@@ -78,7 +78,7 @@ public class StealSunFromBoard extends StealSun {
             increaseSunCount(sunValue);
 
             // announce the steal so the player knows where the sun went
-            System.out.println("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
+            models.gameModels.CurrentGameData.postMessage("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
 
             targetSun = null;
             stealingProgressTicks = 0;
@@ -90,7 +90,7 @@ public class StealSunFromBoard extends StealSun {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData != null && sunCount > 0) {
             gameData.increaseSun(sunCount);
-            System.out.println("Ra zombie died: " + sunCount + " stolen sun returned to the player");
+            models.gameModels.CurrentGameData.postMessage("Ra zombie died: " + sunCount + " stolen sun returned to the player");
             sunCount = 0;
         }
     }

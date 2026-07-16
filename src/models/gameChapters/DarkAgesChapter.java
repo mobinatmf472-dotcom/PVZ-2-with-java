@@ -71,9 +71,9 @@ public class DarkAgesChapter extends Chapter {
     public static final int GRAVE_SUN_CHANCE_PERCENT = 30; // to complete
     public static final int GRAVE_PLANT_FOOD_CHANCE_PERCENT = 15; // to complete
 
-    private static final int[] WAVE_COSTS_LEVEL_1 = {1200,1700,2200}; // to complete
-    private static final int[] WAVE_COSTS_LEVEL_2 = {1400, 1900, 2400, 3000}; // to complete
-    private static final int[] WAVE_COSTS_LEVEL_3 = {1600, 2100, 2700, 3300}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_1 = {1300,1700}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_2 = {1400, 1900, 2400}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_3 = {1600, 2100, 2700}; // to complete
 
     /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Knight، Juggler، Wizard، King، Imp Dragon) */
     // Allowed zombies PER LEVEL - adjust each level list freely

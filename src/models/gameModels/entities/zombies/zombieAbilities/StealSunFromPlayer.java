@@ -57,7 +57,7 @@ public class StealSunFromPlayer extends StealSun {
         if (amountToSteal > 0) {
             gameData.decreaseSun(amountToSteal);
             increaseSunCount(amountToSteal);
-            System.out.println("Turquoise zombie stole " + amountToSteal + " sun from you! (total stolen: " + sunCount + ")");
+            models.gameModels.CurrentGameData.postMessage("Turquoise zombie stole " + amountToSteal + " sun from you! (total stolen: " + sunCount + ")");
         }
     }
 
@@ -79,7 +79,7 @@ public class StealSunFromPlayer extends StealSun {
         }
 
         if (!plantsToDestroy.isEmpty()) {
-            System.out.println("Turquoise zombie fired its laser! " + plantsToDestroy.size()
+            models.gameModels.CurrentGameData.postMessage("Turquoise zombie fired its laser! " + plantsToDestroy.size()
                     + " plant(s) in the 4 tiles ahead in row " + zombieRow + " destroyed!");
         }
         for (Plant plant : plantsToDestroy) {
@@ -94,7 +94,7 @@ public class StealSunFromPlayer extends StealSun {
             int sunsToReturn = this.sunCount / 2;
             gameData.increaseSun(sunsToReturn);
             if (sunsToReturn > 0) {
-                System.out.println("Turquoise zombie died and dropped half of the stolen sun: +" + sunsToReturn);
+                models.gameModels.CurrentGameData.postMessage("Turquoise zombie died and dropped half of the stolen sun: +" + sunsToReturn);
             }
             this.sunCount = 0;
         }
@@ -108,7 +108,7 @@ public class StealSunFromPlayer extends StealSun {
             if (target != null) {
                 isStealing = true;
                 tickCounter = 0;
-                System.out.println("Turquoise zombie spotted a plant and starts stealing your sun (25/s for 5s)!");
+                models.gameModels.CurrentGameData.postMessage("Turquoise zombie spotted a plant and starts stealing your sun (25/s for 5s)!");
             }
             return;
         }

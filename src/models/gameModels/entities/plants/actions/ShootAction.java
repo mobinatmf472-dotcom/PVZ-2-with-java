@@ -236,14 +236,14 @@ public class ShootAction implements PlantAction {
                     }
                     if (hypnoTarget != null) {
                         hypnoTarget.setHypnotized(true);
-                        System.out.println("Caulipower hypnotized a " + hypnoTarget.getType().getZombieName() + "!");
+                        models.gameModels.CurrentGameData.postMessage("Caulipower hypnotized a " + hypnoTarget.getType().getZombieName() + "!");
                     }
                     break;
                 }
                 Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
                 if (armoredTarget != null) {
                     removeOneMetalArmor(armoredTarget);
-                    System.out.println("Magnet-shroom disarmed a zombie (metal armor removed)!");
+                    models.gameModels.CurrentGameData.postMessage("Magnet-shroom disarmed a zombie (metal armor removed)!");
                 }
                 break;
 

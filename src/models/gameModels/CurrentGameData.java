@@ -138,6 +138,27 @@ public class CurrentGameData {
     }
 
     /** ورود زامبی به زمین (اسپان): ثبت در لیست‌ها + قرار گرفتن روی تایل، همه یکجا */
+    // ================== central gameplay message queue ==================
+    // MVC: nothing outside the views may print. Models/services queue their
+    // messages here and the GameEngine drains the queue into the tick output
+    // right after each update phase, so messages keep their real order.
+    private static final StringBuilder MESSAGE_QUEUE = new StringBuilder();
+
+    /** Queue a gameplay message instead of printing it. */
+    public static void postMessage(String message) {
+        if (message == null || message.isEmpty()) return;
+        MESSAGE_QUEUE.append(message);
+        if (!message.endsWith("\n")) MESSAGE_QUEUE.append('\n');
+    }
+
+    /** Drain queued messages; called by the GameEngine after each update phase. */
+    public static String drainMessages() {
+        if (MESSAGE_QUEUE.length() == 0) return "";
+        String queued = MESSAGE_QUEUE.toString();
+        MESSAGE_QUEUE.setLength(0);
+        return queued;
+    }
+
     public void spawnZombie(Zombie zombie) {
         if (zombie == null) return;
         // Seeing a zombie unlocks it for the player's menus (list of zombies the player has seen)

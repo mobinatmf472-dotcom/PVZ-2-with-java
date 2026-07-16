@@ -40,13 +40,13 @@ public class AncientEgyptChapter extends Chapter {
     };
 
     /** cost موج‌های مرحله ۱ — طول آرایه = تعداد موج‌ها */
-    private static final int[] WAVE_COSTS_LEVEL_1 = {1000, 1500, 2100};
+    private static final int[] WAVE_COSTS_LEVEL_1 = {1000, 1500};
 
     /** cost موج‌های مرحله ۲ */
-    private static final int[] WAVE_COSTS_LEVEL_2 = {1200, 1700, 2300, 2800};
+    private static final int[] WAVE_COSTS_LEVEL_2 = {1100, 1600, 2100};
 
     /** cost موج‌های مرحله ۳ (ویژه — شب عملیات) */
-    private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 2000, 2600, 3200}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 2000, 2600};
 
     /** جای قبرهای مرحله ۳ */
     private static final int[][] GRAVE_POSITIONS_LEVEL_3 = { // to complete

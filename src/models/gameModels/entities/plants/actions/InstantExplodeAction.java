@@ -103,7 +103,7 @@ public class InstantExplodeAction implements PlantAction {
 
             if (specialEffect == ExplosionSpecial.DESTROY_GRAVE && tile.hasGrave()) {
                 tile.setGrave(null);
-                System.out.println("Grave Buster destroyed the grave at (" + tile.getCol() + ", " + tile.getRow() + ")!");
+                models.gameModels.CurrentGameData.postMessage("Grave Buster destroyed the grave at (" + tile.getCol() + ", " + tile.getRow() + ")!");
             }
         }
 

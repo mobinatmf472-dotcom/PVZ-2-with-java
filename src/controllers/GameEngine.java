@@ -104,11 +104,14 @@ public class GameEngine {
                 String spawnResult = gameStrategy.spawnZombies();
                 if (spawnResult != null) result.append(spawnResult);
             }
+            result.append(CurrentGameData.drainMessages());
             result.append(game.update());
+            result.append(CurrentGameData.drainMessages());
 
             if (collisionService == null) collisionService = new CollisionService(game);
             collisionService.updateCollisions();
             result.append(collisionService.updateLawnMowers());
+            result.append(CurrentGameData.drainMessages());
             if (game.isGameOver()) {
                 result.append("you lose\n");
                 services.QuestService.onLevelLost();
@@ -117,6 +120,7 @@ public class GameEngine {
             }
 
             CurrentGameData.getCurrentGameData().cleanupDeadEntities();
+            result.append(CurrentGameData.drainMessages());
 
             // 5. افزایش تیک
             int currentElapsed = CurrentGameData.getCurrentGameData().getElapsedTick();
