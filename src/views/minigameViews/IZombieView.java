@@ -57,6 +57,8 @@ public class IZombieView implements MenuView {
         }
         else if (GameMenuCommands.EXIT_GAME.matches(command)) {
             System.out.println(gameController.exitGameMenu());
+        } else if (command.equalsIgnoreCase("cheat winning")) {
+            controller.winningCheat();
         } else {
             System.out.println("Invalid command!");
         }

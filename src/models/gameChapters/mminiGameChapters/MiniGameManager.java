@@ -3,6 +3,7 @@ package models.gameChapters.mminiGameChapters;
 import models.Game;
 import models.GeneralApp;
 import models.Player;
+import models.enums.MenuMode;
 
 public class MiniGameManager {
     private static MiniGameManager instance;
@@ -32,16 +33,19 @@ public class MiniGameManager {
 
     /** استارت مینی‌گیم کوزه‌شکن (با دریافت مرحله ۱ تا ۳) */
     public String startVaseBreaker(int level) {
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.VACE_BREAKER_MENU);
         return startGameFromChapter(vaseBreakerChapter, level);
     }
 
     /** استارت مینی‌گیم بولینگ گردو (با دریافت مرحله ۱ تا ۳) */
     public String startWallNutBowling(int level) {
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.WALL_NUT_BOWLING_MENU);
         return startGameFromChapter(wallNutBowlingChapter, level);
     }
 
     /** استارت مینی‌گیم من زامبی (با دریافت مرحله ۱ تا ۳) */
     public String startIZombie(int level) {
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.I_ZOMBIE_MENU);
         return startGameFromChapter(iZombieChapter, level);
     }
 

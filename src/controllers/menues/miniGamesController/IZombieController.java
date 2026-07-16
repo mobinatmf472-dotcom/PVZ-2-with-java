@@ -144,4 +144,9 @@ public class IZombieController {
 
         return brains[row] ? "(X   ) " : "(B   ) "; // استفاده از پرانتز برای هماهنگی با ظاهر مپ
     }
+
+    public void winningCheat() {
+        boolean[] booleans = {true, true, true, true, true};
+        ((IZombie) currentGameData.getCurrGame().getGameStrategy()).setBrainsEaten(booleans);
+    }
 }

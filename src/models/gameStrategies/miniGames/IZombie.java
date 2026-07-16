@@ -1,6 +1,7 @@
 package models.gameStrategies.miniGames;
 
 import factories.PlantFactory;
+import factories.ZombieFactory;
 import models.Game;
 import models.GeneralApp;
 import models.gameModels.CurrentGameData;
@@ -10,7 +11,6 @@ import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.GameStrategy;
-import services.PlayerSessionService;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,7 +19,7 @@ import java.util.Map;
 
 public class IZombie implements GameStrategy {
     private final Game game;
-    private final boolean[] brainsEaten = new boolean[5];
+    private boolean[] brainsEaten = new boolean[5];
 
     // لیست زامبی‌های خورشیدساز اولیه برای مدیریت شتاب تولید خورشید
     private final List<Zombie> sunGenerators = new ArrayList<>();
@@ -56,10 +56,7 @@ public class IZombie implements GameStrategy {
         gameData.setSunAmount(150);
 
         for (int r = 0; r < 5; r++) {
-            // در هر ردیف ۲ الی ۴ گیاه تصادفی می‌کاریم
-            int numPlants = 2 + (int) (Math.random() * 3);
-            for (int i = 0; i < numPlants; i++) {
-                int c = 0;
+            for (int c = 0; c < 5; c++) {
                 Tile tile = gameData.findTile(r, c);
                 if (tile != null && tile.getPlants().isEmpty()) {
                     int index = (int) (Math.random() * 1000) % GeneralApp.getInstance().getAllPlants().size();
@@ -81,7 +78,7 @@ public class IZombie implements GameStrategy {
         // ۴. قرار دادن یک زامبی خورشیدساز خاص در ابتدای ردیف‌ها (ستون آخر - ایندکس ۹)
         for (int r = 0; r < 5; r++) {
             // ساخت زامبی با جان معادل زامبی سطل‌دار
-            Zombie sunGenZombie = new Zombie(ZombieType.BUCKET_HEAD , r, 9);
+            Zombie sunGenZombie = ZombieFactory.createNewZombie(ZombieType.BUCKET_HEAD, gameData.findTile(r, 9));
             gameData.spawnZombie(sunGenZombie);
             sunGenerators.add(sunGenZombie);
             generatorTicks.put(sunGenZombie, 0);
@@ -100,8 +97,6 @@ public class IZombie implements GameStrategy {
         for (boolean eaten : brainsEaten) {
             if (!eaten) return false;
         }
-        GeneralApp.getCurrentPlayer().increasePassedMinigames();
-        new PlayerSessionService().persistCurrentPlayer();
         return true;
     }
 
@@ -167,5 +162,8 @@ public class IZombie implements GameStrategy {
 
     public boolean[] getBrainsEaten() {
         return brainsEaten;
+    }
+    public void setBrainsEaten(boolean[] brainsEaten) {
+        this.brainsEaten = brainsEaten;
     }
 }
