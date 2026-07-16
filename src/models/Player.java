@@ -53,6 +53,7 @@ public class Player {
     private int highestMewpoint = 0;
     private ArrayList<PlantType> seedPackets = new ArrayList<>();
     private HashMap<String, ObjectDTO.ChapterProgressDTO> chapterProgress = new HashMap<>();
+    private int passedMinigames = 0;
 
     public RamApp getRamApp() { return ramApp; }
     public void setRamApp(RamApp ramApp) { this.ramApp = ramApp; }
@@ -73,9 +74,11 @@ public class Player {
 
     public int getGem() { return gem; }
     public void setGem(int gem) { this.gem = gem; }
+    public int getPassedMinigames(){return passedMinigames;}
 
     public int getFoodEffectsHave() { return foodEffectsHave; }
     public void setFoodEffectsHave(int foodEffectsHave) { this.foodEffectsHave = foodEffectsHave; }
+    public void increasePassedMinigames(){this.passedMinigames++;}
 
     public void getLockedPlants() {}
 
@@ -184,5 +187,9 @@ public class Player {
 
     public void setCurrChapter(Chapter headChapter) {
         currChapter = headChapter;
+    }
+
+    public void setPassedMinigames(int passedMinigames) {
+        this.passedMinigames = passedMinigames;
     }
 }

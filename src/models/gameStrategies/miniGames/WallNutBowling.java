@@ -10,6 +10,7 @@ import models.gameModels.entities.bowlingWallNut.BowlingWallNut;
 import models.gameModels.entities.bowlingWallNut.ExplotionalWallNut;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
+import services.PlayerSessionService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -135,6 +136,10 @@ public class WallNutBowling implements GameStrategy {
                     noZombiesAlive = false;
                     break;
                 }
+            }
+            if(noZombiesAlive){
+                GeneralApp .getCurrentPlayer().increasePassedMinigames();
+                new PlayerSessionService().persistCurrentPlayer();
             }
             return noZombiesAlive;
         }

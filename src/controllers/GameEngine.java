@@ -47,6 +47,7 @@ public class GameEngine {
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
                 result.append(services.QuestService.onLevelWon(game));
+
                 finishLevelWithoutSavingGame();
                 return result.toString();
             }
@@ -154,4 +155,6 @@ public class GameEngine {
             GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
         }
     }
+
+
 }

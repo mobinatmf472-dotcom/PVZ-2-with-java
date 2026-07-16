@@ -23,6 +23,7 @@ public class LeaderBoardMenuService {
               .append(" | games: ").append(p.getGamesPlayed())
               .append(" | passed levels: ").append(p.getLevelsPassed())
               .append(" | highest mewpoint: ").append(p.getHighestMewpoint())
+              .append(" | passed minigames: ").append(p.getPassedMinigames())
               .append("\n");
         }
         return sb.toString();

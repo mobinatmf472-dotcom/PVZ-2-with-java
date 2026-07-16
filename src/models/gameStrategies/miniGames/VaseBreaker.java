@@ -1,11 +1,14 @@
 package models.gameStrategies.miniGames;
 
 import models.Game;
+import models.GeneralApp;
+import models.Player;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.GameStrategy;
 import models.Vase;
+import services.PlayerSessionService;
 
 public class VaseBreaker implements GameStrategy {
     private Game game;
@@ -66,7 +69,13 @@ public class VaseBreaker implements GameStrategy {
         boolean noZombiesAlive = data.getZombies().isEmpty();
 
         // بازیکن زمانی برنده می‌شود که هیچ کوزه‌ای نمانده باشد و تمام زامبی‌ها مرده باشند
-        return allVasesBroken && noZombiesAlive;
+        boolean win =  allVasesBroken && noZombiesAlive;
+        if(win){
+            GeneralApp.getCurrentPlayer().increasePassedMinigames();
+            new PlayerSessionService().persistCurrentPlayer();
+            return win;
+        }
+        return false;
     }
 
     @Override

@@ -10,6 +10,7 @@ import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.GameStrategy;
+import services.PlayerSessionService;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -99,6 +100,8 @@ public class IZombie implements GameStrategy {
         for (boolean eaten : brainsEaten) {
             if (!eaten) return false;
         }
+        GeneralApp.getCurrentPlayer().increasePassedMinigames();
+        new PlayerSessionService().persistCurrentPlayer();
         return true;
     }
 
