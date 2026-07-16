@@ -53,7 +53,7 @@ public class GameEngine {
             }
 
             // 1.5) بررسی شرط باخت مرحله'های ویژه
-            if (gameStrategy != null) {
+            if (gameStrategy != null && !(gameStrategy instanceof IZombie)) {
                 String loseReason = gameStrategy.checkLosing();
                 if (loseReason != null) {
                     result.append(loseReason).append("\n");
