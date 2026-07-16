@@ -55,7 +55,9 @@ public class IZombieView implements MenuView {
         else if (GameMenuCommands.ADVANCE_TIME.matches(command)) {
             System.out.println(gameController.advanceTime(command));
         }
-        else {
+        else if (GameMenuCommands.EXIT_GAME.matches(command)) {
+            System.out.println(gameController.exitGameMenu());
+        } else {
             System.out.println("Invalid command!");
         }
     }

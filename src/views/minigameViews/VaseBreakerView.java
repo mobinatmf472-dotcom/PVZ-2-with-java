@@ -56,8 +56,9 @@ public class VaseBreakerView implements MenuView {
             System.out.println(gameController.advanceTime(command));
         } else if (VaseBreakerCommands.SHOW_HAND.getMatcher(command).matches()) {
             System.out.println(controller.showHand());
-        }
-        else {
+        } else if (GameMenuCommands.EXIT_GAME.matches(command)) {
+            System.out.println(gameController.exitGameMenu());
+        } else {
             System.out.println("Invalid command! Try 'break -l <x>, <y>' or 'show hand'.");
         }
     }
