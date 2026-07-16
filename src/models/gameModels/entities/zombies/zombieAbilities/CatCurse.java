@@ -40,14 +40,18 @@ public class CatCurse implements ZombieAbility {
     }
 
     private void chooseTarget() {
-        if (CurrentGameData.getCurrentGameData().getPlants() == null ||
-            CurrentGameData.getCurrentGameData().getPlants().isEmpty()) {
-            target = null;
-            return;
-        }
+        target = null;
+        java.util.List<Plant> plants = CurrentGameData.getCurrentGameData().getPlants();
+        if (plants == null || plants.isEmpty()) return;
 
-        int index = (int) (Math.random() * CurrentGameData.getCurrentGameData().getPlants().size());
-        target = CurrentGameData.getCurrentGameData().getPlants().get(index);
+        // only plants that are not already cats can be cursed
+        java.util.List<Plant> candidates = new java.util.ArrayList<>();
+        for (Plant plant : plants) {
+            if (plant != null && !plant.isCatCursed()) candidates.add(plant);
+        }
+        if (candidates.isEmpty()) return;
+
+        target = candidates.get((int) (Math.random() * candidates.size()));
     }
 
     private boolean canStartCasting() {
@@ -70,7 +74,7 @@ public class CatCurse implements ZombieAbility {
         int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
 
         // اگر زامبی به گیاه هدف رسیده باشد، curse فوری روی همان target اعمال شود
-        if (target != null && isTouchingTarget()) {
+        if (target != null && !target.isCatCursed() && isTouchingTarget()) {
             target.getEffects().add(new models.gameModels.effects.CatCurse(self));
             lastTickOfDoingIt = currentTick;
             isCasting = false;

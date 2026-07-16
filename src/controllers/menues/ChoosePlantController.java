@@ -215,6 +215,7 @@ public class ChoosePlantController extends Menu {
 
         // ذخیره دیتای بازی در رمِ بازیکن برای دسترسی در موتور بازی (GameEngine)
         GeneralApp.getInstance().setCurrentGameData(gameData);
+        gameData.setSunAmount(50);
 
         // انتقال به منوی گیم‌پلی
         GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);

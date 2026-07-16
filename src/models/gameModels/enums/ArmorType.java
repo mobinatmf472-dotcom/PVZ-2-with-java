@@ -7,7 +7,9 @@ public enum ArmorType {
     CHAIN_MAIL(1600, true),         // زره شانه‌ای / زره شوالیه (فلزی)
     HELMET(1600, true),             // تاج یا کلاهخود شوالیه (فلزی)
     NEWSPAPER(800, false),
-    BARREL(700, false);           // wooden barrel of the Barrel Roller Zombie (non-metallic)
+    BARREL(700, false),           // wooden barrel of the Barrel Roller Zombie (non-metallic)
+    ARCADE_MACHINE(1290, false),  // doc: the arcade machine has as much health as a bucket-head zombie (190+1100)
+    ICE_BLOCK(700, false);        // ice block pushed by the Troglobite
 
     private final int hp;
     private final boolean isMetallic;

@@ -21,8 +21,7 @@ public class ThrowImp implements ZombieAbility {
         if (gameData == null || self == null) return;
 
         int targetRow = self.getRow();
-        // ایمپ سه خانه جلوتر از گارگانتوا پرت می‌شود (داخل محدوده زمین)
-        int targetCol = Math.max(0, Math.min(self.getColumn() - 3, 8));
+        int targetCol = 2; // doc: the imp is thrown to the 3rd column from the LEFT of its row
 
         // کانستراکتور Zombie خودش position را بر اساس row/col ست می‌کند
         // موقعیت پیکسلی به کانستراکتور داده می‌شود (x = col*100, y = row*100)

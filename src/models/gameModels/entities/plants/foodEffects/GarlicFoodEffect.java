@@ -50,9 +50,7 @@ public class GarlicFoodEffect implements PlantFoodEffect {
             // همه زامبی‌های خانه (نه فقط اولین) باید جابه‌جا شوند
             for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
                 if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
-                    // zombie.shiftLane();
-                    int currentElapsed = CurrentGameData.getCurrentGameData().getElapsedTick();
-                    //comeee if kernlet is handled hear
+                    zombie.shiftLane();
                 }
             }
         }

@@ -115,10 +115,7 @@ public class DarkAgesChapter extends Chapter {
             PlantType.SUN_SHROOM,
             PlantType.PUFF_SHROOM,
             PlantType.PEASHOOTER,
-            PlantType.POTATO_MINE,
-            PlantType.PUFF_SHROOM,
-            PlantType.SUN_SHROOM
-
+            PlantType.POTATO_MINE
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.SUN_SHROOM,
@@ -128,8 +125,6 @@ public class DarkAgesChapter extends Chapter {
             PlantType.BONK_CHOY,
             PlantType.CHERRY_BOMB,
             PlantType.POTATO_MINE,
-            PlantType.PUFF_SHROOM,
-            PlantType.SUN_SHROOM,
             PlantType.TORCHWOOD,
             PlantType.IMITATER,
             PlantType.ENCHANT_MINT,
@@ -137,15 +132,19 @@ public class DarkAgesChapter extends Chapter {
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
             PlantType.SUN_SHROOM,
-            PlantType.SUNFLOWER,
             PlantType.PUFF_SHROOM,
             PlantType.FUME_SHROOM,
             PlantType.PEASHOOTER,
-            PlantType.REPEATER,
             PlantType.BONK_CHOY,
             PlantType.CHERRY_BOMB,
-            PlantType.DOOM_SHROOM,
-            PlantType.POTATO_MINE
+            PlantType.POTATO_MINE,
+            PlantType.TORCHWOOD,
+            PlantType.IMITATER,
+            PlantType.ENCHANT_MINT,
+            PlantType.HYPNO_SHROOM,
+            PlantType.PEA_POD,
+            PlantType.SNOW_PEA,
+            PlantType.KERNEL_PULT
     );
 
     // ==========================================================

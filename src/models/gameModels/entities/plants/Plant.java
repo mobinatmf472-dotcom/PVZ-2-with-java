@@ -219,6 +219,16 @@ public class Plant extends CombatLivings implements GridObject {
             return stringBuilder.toString();
         }
 
+        // Dark Ages: a cat-cursed plant neither attacks nor acts until its wizard dies
+        if (isCatCursed()) {
+            return stringBuilder.toString();
+        }
+
+        // Big Wave Beach: a plant with an octopus stuck on it cannot act until it comes off
+        if (isOctopused()) {
+            return stringBuilder.toString();
+        }
+
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect != null) {
             String effectOutput=plantFoodEffect.update(this);
             if (effectOutput != null)
@@ -262,6 +272,22 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     /** آیا گیاه کاملا یخ زده است؟ (سطح ۳ یخ‌زدگی) */
+    /** Dark Ages: is this plant currently turned into a cat by a Wizard zombie? */
+    public boolean isCatCursed() {
+        for (Effect effect : getEffects()) {
+            if (effect instanceof models.gameModels.effects.CatCurse) return true;
+        }
+        return false;
+    }
+
+    /** Big Wave Beach: does this plant currently have an octopus stuck on its head? */
+    public boolean isOctopused() {
+        for (Effect effect : getEffects()) {
+            if (effect instanceof models.gameModels.effects.Octopus) return true;
+        }
+        return false;
+    }
+
     public boolean isFullyFrozen() {
         PlantFrozen frozen = getFrozenEffect();
         return frozen != null && frozen.isFullyFrozen();

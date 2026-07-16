@@ -70,7 +70,8 @@ public class NormalGame implements GameStrategy {
             // once 300 ticks (30s) have passed, unlock wave 1 and print its messages
             if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 300) {
                 firstWaveStarted = true;
-                lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick(); // ریست تایمر تا اولین زامبی بلافاصله نیفتد
+                // user request: the first zombie of wave 1 enters on the SAME tick as the wave message (tick 300)
+                lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick() - 100000;
 
                 // 🌟 پیام‌ها و متد شروع موج شما دقیقاً اینجا قرار می‌گیرند:
                 resultSpawn.append("Wave 1 is coming\n");
@@ -94,6 +95,8 @@ public class NormalGame implements GameStrategy {
             // 🌟 گارد اضافه شد: اگر موج آخر باشد موج بعدی وجود ندارد (قبلا اینجا کرش می‌کرد)
             if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
               currentWave = waves.get(currentWave.getIndex() + 1);
+              // user request: the first zombie of the new wave enters on the SAME tick as its message
+              lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick() - 100000;
               // (removed) setWaveCost after the wave was built had no effect on its zombie composition
 
               resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");

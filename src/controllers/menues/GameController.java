@@ -56,9 +56,10 @@ public class GameController {
                 boolean matchesTargetTile = sun.getTile() != null
                         && sun.getTile().getCol() == x && sun.getTile().getRow() == y;
                 if (matchesTargetTile || (sun.getColumn() == x && sun.getRow() == y)) {
-                    int value = sun.getValue();
-                    sun.collect();
-                    questMessages = services.QuestService.onSunCollected(value);
+                    // sun.collect() already adds the sun AND updates the quest internally;
+                    // calling QuestService again here counted every sun twice
+                    String collectResult = sun.collect();
+                    if (collectResult != null) questMessages = collectResult;
                     collected = true;
                     break;
                 }

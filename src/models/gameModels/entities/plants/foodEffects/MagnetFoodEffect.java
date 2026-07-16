@@ -42,10 +42,14 @@ public class MagnetFoodEffect implements PlantFoodEffect {
         int metalObjectsCollected = 0;
 
         for (Zombie zombie : allZombies) {
-            // if (zombie.hasMetalArmor()) {
-            //     zombie.removeMetalArmor();
-            //     metalObjectsCollected++;
-            // }
+            java.util.List<models.gameModels.enums.ArmorType> armors = zombie.getArmors();
+            if (armors == null) continue;
+            for (int i = armors.size() - 1; i >= 0; i--) {
+                if (armors.get(i).isMetallic()) {
+                    armors.remove(i);
+                    metalObjectsCollected++;
+                }
+            }
         }
 
         if (metalObjectsCollected > 0) {

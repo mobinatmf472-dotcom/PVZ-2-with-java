@@ -108,6 +108,9 @@ public class ShootAction implements PlantAction {
             case "FAST_SHOOTING":
                 this.coolDownInTicks = Math.max(1, this.coolDownInTicks / 2);
                 break;
+            case "PIERCE_UP":
+                this.pierceCount += 2; // Cactus plant food: shots pierce through 2 extra zombies
+                break;
             case "BUTTER_PROBABILITY_UP":
                 this.altProbability += 5; // ارتقای لول آپ برای Kernel-pult
                 break;
@@ -223,6 +226,20 @@ public class ShootAction implements PlantAction {
 
             case MAGIC:
                 // Magnet-shroom: جدا کردن زره فلزی (سطل/کلاهخود/زره زنجیری) از زامبی
+                if (damage > 0) {
+                    // Caulipower: its magic hypnotizes the strongest zombie on the board (no projectile)
+                    List<Zombie> magicEnemies = getAllEnemiesOnBoard();
+                    Zombie hypnoTarget = null;
+                    for (Zombie z : magicEnemies) {
+                        if (z.isHypnotized() || z.getZombieState() == ZombieState.DEAD) continue;
+                        if (hypnoTarget == null || z.getHp() > hypnoTarget.getHp()) hypnoTarget = z;
+                    }
+                    if (hypnoTarget != null) {
+                        hypnoTarget.setHypnotized(true);
+                        System.out.println("Caulipower hypnotized a " + hypnoTarget.getType().getZombieName() + "!");
+                    }
+                    break;
+                }
                 Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
                 if (armoredTarget != null) {
                     removeOneMetalArmor(armoredTarget);
@@ -273,6 +290,7 @@ public class ShootAction implements PlantAction {
 
             case MAGIC:
                 // آهن‌ربا فقط وقتی زامبی با زره فلزی در بردش باشد فعال می‌شود
+                if (damage > 0) return hasEnemyInTiles(service.getAllTiles()); // Caulipower: any zombie
                 return findMetalArmoredZombieNearTile(centerTile) != null;
 
             case SPLIT_PEA:

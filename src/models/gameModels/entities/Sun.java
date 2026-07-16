@@ -14,9 +14,9 @@ import models.gameModels.enums.SunType;
  */
 public class Sun extends Entity implements Moveable, GridObject {
     /** مدت سقوط خورشید آسمانی تا رسیدن به زمین (تیک) */
-    private static final int MIDDLE_ROW_FALL_TICKS = 20;
-    /** Pixel fall speed tuned so landing on the MIDDLE row (row 2, y=200) takes ~20 ticks; other rows scale naturally. */
-    private static final float FALL_SPEED_PER_TICK = (2 * 100f) / MIDDLE_ROW_FALL_TICKS; // = 10 px per tick
+    private static final int MIDDLE_ROW_FALL_TICKS = 50; // kept only for backward reference; falling now uses FALL_DURATION_TICKS
+    /** doc: a falling sky sun takes 5 seconds (50 ticks) to reach the ground, on every row */
+    private static final int FALL_DURATION_TICKS = 50;
     /** مدت ماندن خورشید آسمانی روی زمین قبل از نابودی (تیک) */
     private static final int GROUND_LIFETIME_TICKS = 10;
 
@@ -34,6 +34,8 @@ public class Sun extends Entity implements Moveable, GridObject {
     /** شمارنده تیک‌های باقی‌مانده تا فرود */
     /** شمارنده تیک‌های باقی‌مانده روی زمین */
     private int groundTicksRemaining = GROUND_LIFETIME_TICKS;
+    /** ticks elapsed since the sky sun started falling */
+    private int fallTicksElapsed = 0;
     /**
      * فقط خورشیدهای آسمانی بعد از فرود عمر محدود دارند؛
      * خورشید تولیدی گیاهان طبق داک نامتناهی روی گیاه می‌ماند.
@@ -103,13 +105,20 @@ public class Sun extends Entity implements Moveable, GridObject {
 
             // سقوط به سمت زمین (مبدا بالا-چپ: y زیاد می‌شود) — درون‌یابی خطی بر اساس تیک‌های سپری‌شده
             float targetY = tile.getRow() * 100f;
-            position.y = Math.min(position.y + FALL_SPEED_PER_TICK, targetY);
+            fallTicksElapsed++;
+            // linear interpolation so the sun reaches the ground exactly after 5 seconds (doc)
+            position.y = targetY * Math.min(1f, fallTicksElapsed / (float) FALL_DURATION_TICKS);
 
-            if (position.y >= targetY) {
+            if (fallTicksElapsed >= FALL_DURATION_TICKS) {
                 position.y = targetY;
                 speed = 0;
                 isOnGround = true;
                 groundTicksRemaining = GROUND_LIFETIME_TICKS;
+                if (sunType == SunType.RADIO_ACTIVE) {
+                    // doc: a radioactive sun that reaches the ground turns into a NORMAL sun
+                    sunType = SunType.NORMAL;
+                    value = 25;
+                }
                 sunCount = sunType.getSunCountOnGround();
                 return GameMechanismMessages.SUN_REACHED_GROUND.getFormatted(tile.getCol(), tile.getRow());
             }
@@ -130,6 +139,13 @@ public class Sun extends Entity implements Moveable, GridObject {
      */
     public String collect() {
         if (collected) return "";
+        // doc: a radioactive sun collected WHILE FALLING explodes instead of giving sun
+        if (sunType == SunType.RADIO_ACTIVE && !isOnGround) {
+            collected = true;
+            String explosion = explodeRadioactive();
+            removeFromGame();
+            return explosion;
+        }
         collected = true;
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         String questMessages = "";
@@ -147,6 +163,27 @@ public class Sun extends Entity implements Moveable, GridObject {
         if (collected) return;
         collected = true;
         removeFromGame();
+    }
+
+    /** doc: 150 dmg to zombies in a 5x5 square and 80 dmg to plants in a 3x3 square around the target tile */
+    private String explodeRadioactive() {
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null || tile == null) return "";
+        int centerRow = tile.getRow();
+        int centerCol = tile.getCol();
+        for (models.gameModels.entities.zombies.Zombie zombie
+                : new java.util.ArrayList<>(gameData.getZombies())) {
+            if (Math.abs(zombie.getRow() - centerRow) <= 2 && Math.abs(zombie.getColumn() - centerCol) <= 2) {
+                zombie.takeDamage(150);
+            }
+        }
+        for (models.gameModels.entities.plants.Plant plant
+                : new java.util.ArrayList<>(gameData.getPlants())) {
+            if (Math.abs(plant.getRow() - centerRow) <= 1 && Math.abs(plant.getColumn() - centerCol) <= 1) {
+                plant.takeDamage(80);
+            }
+        }
+        return "The radioactive sun exploded! Zombies in the 5x5 area took 150 damage and plants in the 3x3 area took 80 damage.";
     }
 
     @Override

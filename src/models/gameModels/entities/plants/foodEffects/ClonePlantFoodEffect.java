@@ -66,20 +66,22 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
         int spawned = 0;
 
         // ۳. پرتاب کلون‌ها و مسلح کردن آنی آن‌ها
-        /*for (Tile tile : emptyTiles) {
-            // new gameMechanism service
+        // Plant Food: spawn armed clones of this plant on random empty tiles
+        GameMechanismServices mechanismServices = new GameMechanismServices();
+        for (Tile tile : emptyTiles) {
             if (spawned >= clonesToSpawn) break;
 
-            // ساخت کپی از گیاه در خانه جدید
-            Plant clone = plant.cloneTo(tile);
+            Plant clone = new factories.PlantFactory().createNewPlant(plant.getPlantType());
+            if (!mechanismServices.checkCanPlant(clone, tile)) continue;
 
-            // اعمال باف مسلح شدن به کلون تازه کاشته شده
-            if (clone != null && clone.getAction() != null) {
-                clone.getAction().applyBuff("INSTANT_ARM");
+            mechanismServices.addPlant(clone, tile, models.gameModels.CurrentGameData.getCurrentGameData());
+
+            // arm the freshly planted clone instantly (e.g. Potato Mine)
+            if (clone.getNormalAction() != null) {
+                clone.getNormalAction().applyBuff("INSTANT_ARM");
             }
-
             spawned++;
-        }*/
+        }
     }
         @Override
         public void reset() {

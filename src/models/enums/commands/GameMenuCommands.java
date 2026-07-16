@@ -15,7 +15,7 @@ public enum GameMenuCommands implements Commands {
     CHEAT_SPAWN_ZOMBIE("\\s*cheat\\s+spawn-zombie\\s+-t\\s+(?<type>.+?)\\s+-l\\s+\\(?\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)?\\s*"),
 
     // کاشتن و برداشتن گیاه
-    PLANT_PLANT("\\s*plant\\s+plant\\s+-t\\s+(?<type>\\S+)\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
+    PLANT_PLANT("\\s*plant\\s+plant\\s+-t\\s+(?<type>.+?)\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
     PLUCK_PLANT("\\s*pluck\\s+plant\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
     CHEAT_REMOVE_COOLDOWN("\\s*cheat\\s+remove-cooldown\\s*"),
 

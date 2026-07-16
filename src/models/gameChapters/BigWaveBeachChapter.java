@@ -137,7 +137,10 @@ public class BigWaveBeachChapter extends Chapter {
             PlantType.SQUASH,
             PlantType.MELON_PULT,
             PlantType.CABBAGE_PULT,
-            PlantType.POTATO_MINE
+            PlantType.POTATO_MINE,
+            PlantType.LILY_PAD,
+            PlantType.ICEBERG_LETTUCE,
+            PlantType.CHOMPER
     );
 
     // ==========================================================

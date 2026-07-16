@@ -20,7 +20,7 @@ public class DefenceSpin implements ZombieAbility {
 
     private static final float DETECTION_RANGE = 400f; // فاصله تشخیص بر حسب پیکسل (چهار خانه)
     private static final int SPIN_DURATION_TICKS = 15;  // چرخش چند تیک طول می‌کشد
-    private static final int COOLDOWN_TICKS = 40;       // زمان استراحت بین دو چرخش
+    private static final int COOLDOWN_TICKS = 0;         // زمان استراحت بین دو چرخش
 
     private final Zombie self;
 
@@ -56,7 +56,9 @@ public class DefenceSpin implements ZombieAbility {
             // ۲. تیر باید سمت چپ زامبی باشد (چون از چپ به راست شلیک می‌شود)
             // ۳. فاصله تیر تا زامبی کمتر از محدوده تشخیص باشد
             // ۴. جهت حرکت تیر به سمت زامبی باشد (سرعتش مثبت باشد)
-            if (dy == 0 && dx >= 0 && dx <= DETECTION_RANGE && projectile.getSpeed().x > 0) {
+            // doc: only STRAIGHT shots are reflected (lobbed shots fly over); compare by row, not float y
+            if (!projectile.isLobbed() && projectile.getRow() == self.getRow()
+                    && dx >= 0 && dx <= DETECTION_RANGE && projectile.getSpeed().x > 0) {
                 comingProjectiles.add(projectile);
             }
         }
@@ -126,6 +128,11 @@ public class DefenceSpin implements ZombieAbility {
 
         // در طول زمان چرخش فعال، تیرهای برخوردی را منعکس کن
         deflectProjectiles();
+
+        // doc: the Juggler keeps spinning for as long as projectiles keep coming at it
+        if (!comingProjectiles.isEmpty()) {
+            spinStartTick = currentTick;
+        }
 
         // اگر زمان انیمیشن چرخش تمام شد، متوقف شو
         if (currentTick - spinStartTick >= SPIN_DURATION_TICKS) {

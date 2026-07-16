@@ -30,6 +30,8 @@ public class CollisionService {
         if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) return false;
         if (plantProj.getRow() != zombie.getRow()) return false;
         if (plantProj.hasAlreadyHit(zombie)) return false;
+        // doc (Big Wave Beach): the Parasol/Umbrella zombie deflects ALL lobbed shots
+        if (zombie.getType() == models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) return false;
 
         boolean canHit;
         if (plantProj.isLobbed()) {
@@ -111,6 +113,8 @@ public class CollisionService {
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
             if (plantProj.isDestroyed()) continue;
+            // a projectile reflected by a Juggler moves LEFT and now targets plants, not zombies
+            if (plantProj.getSpeed() != null && plantProj.getSpeed().x < 0) continue;
 
             // 🌟 FUME عبوری است: به «همه» زامبی‌های در مسیر دمیج می‌زند
             // (چون ممکن است چند زامبی همزمان روی یک خانه باشند، نباید بعد از اولی متوقف شویم)
@@ -133,6 +137,12 @@ public class CollisionService {
             for (Zombie zombie : zombies) {
                 if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
                 if (zombie.isSubmerged() && !plantProj.isLobbed()) continue; // doc: only lobbers hit an underwater Snorkel
+                // doc (Big Wave Beach): the Parasol/Umbrella zombie deflects ALL lobbed shots
+                if (zombie.getType() == models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) continue;
+                // doc (Dark Ages): fiery shots have NO effect on the Imp Dragon
+                if (zombie.hasTag(models.gameModels.enums.ZombieTagType.FIRE_IMMUNE)
+                        && (plantProj.getType() == PlantProjectileType.FIRE_PEA
+                            || plantProj.getType() == PlantProjectileType.PEPPER)) continue;
                 if (plantProj.getRow() != zombie.getRow()) continue;
                 if (plantProj.hasAlreadyHit(zombie)) continue;
 
@@ -303,6 +313,20 @@ public class CollisionService {
                 // زامبی همیشه اول گیاه محافظ (Pumpkin) و بعد بالاترین گیاه را می‌خورد
                 Plant targetPlant = tile.getTargetPlantForZombie();
                 if (targetPlant != null && targetPlant.getHp() > 0) {
+                    // Dark Ages: cat plants are not eaten; zombies walk right past them
+                    if (targetPlant.isCatCursed()) continue;
+                    // Dark Ages: the Wizard never eats a plant it reaches; it turns it into a cat instead
+                    if (zombie.getType() == models.gameModels.enums.ZombieType.WIZARD) {
+                        targetPlant.getEffects().add(new models.gameModels.effects.CatCurse(zombie));
+                        continue;
+                    }
+                    // doc (Arcade/Troglobite): while the zombie still pushes its machine/ice
+                    // block, any plant it reaches is crushed instantly and it keeps moving
+                    if (zombie.hasTag(models.gameModels.enums.ZombieTagType.ICE_OR_ARCADE_PUSHER)
+                            && zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
+                        targetPlant.die();
+                        continue;
+                    }
                     zombie.prepareForAttacking(targetPlant);
                 }
             }
@@ -323,6 +347,13 @@ public class CollisionService {
             for (Zombie hypnotizedZombie : hypnotizedZombies) {
                 if (normalZombie.getRow() == hypnotizedZombie.getRow() &&
                     normalZombie.getColumn() == hypnotizedZombie.getColumn()) {
+
+                    // doc (Arcade/Troglobite): the pushed machine/ice block kills a hypnotized zombie on contact
+                    if (normalZombie.hasTag(models.gameModels.enums.ZombieTagType.ICE_OR_ARCADE_PUSHER)
+                            && normalZombie.getArmors() != null && !normalZombie.getArmors().isEmpty()) {
+                        hypnotizedZombie.takeDamage(hypnotizedZombie.getHp());
+                        continue;
+                    }
 
                     normalZombie.prepareForAttacking(hypnotizedZombie);
                     hypnotizedZombie.prepareForAttacking(normalZombie);
@@ -455,6 +486,17 @@ public class CollisionService {
 
             Plant targetPlant = tile.getTargetPlantForZombie();
             if (targetPlant != null && targetPlant.getHp() > 0) {
+                // doc (Big Wave Beach): the Octopus throws an octopus that sticks to the plant
+                // and disables it (like freezing) instead of damaging it
+                boolean octopusShot = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile ozp
+                        && ozp.getThrower() != null
+                        && ozp.getThrower().getType() == models.gameModels.enums.ZombieType.OCTOPUS;
+                if (octopusShot) {
+                    targetPlant.addEffect(new models.gameModels.effects.Octopus(
+                            models.gameModels.CurrentGameData.getCurrentGameData().getElapsedTick()));
+                    projectile.destroy();
+                    continue;
+                }
                 boolean hunterIceShot = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile zp
                         && zp.getThrower() != null
                         && zp.getThrower().getType() == models.gameModels.enums.ZombieType.HUNTER;
@@ -467,6 +509,15 @@ public class CollisionService {
                                 + targetPlant.getTile().getCol() + ", " + targetPlant.getTile().getRow()
                                 + ") is fully frozen by a Hunter ice shot!");
                     }
+                    projectile.destroy();
+                    continue;
+                }
+                // doc (Juggler): a reflected ICY shot freezes the plant like a Hunter ice shot
+                boolean reflectedIcyShot = projectile instanceof PlantProjectile icyPp
+                        && (icyPp.getType() == PlantProjectileType.SNOW_PEA
+                            || icyPp.getType() == PlantProjectileType.WINTER_MELON);
+                if (reflectedIcyShot) {
+                    targetPlant.increaseFreezeLevel();
                     projectile.destroy();
                     continue;
                 }

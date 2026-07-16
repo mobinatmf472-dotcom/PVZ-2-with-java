@@ -69,7 +69,7 @@ public enum PlantFoodEffectType {
     SUN_BEAN { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(1000, 10); } },
 
     // تغییردهنده‌ها
-    TORCHWOOD { @Override public PlantFoodEffect createEffect() { return new PermanentBuffFoodEffect("BLUE_FIRE", 10); } },
+    TORCHWOOD { @Override public PlantFoodEffect createEffect() { return new PermanentBuffFoodEffect("BLUE_FLAME", 10); } },
     MAGNET_SHROOM { @Override public PlantFoodEffect createEffect() { return new MagnetFoodEffect(300, 10); } },
     CAT_TAIL { @Override public PlantFoodEffect createEffect() { return new GatlingShootFoodEffect(60, 2, PlantProjectileType.HOMING_SPIKE, 15, null); } },
     IMITATER { @Override public PlantFoodEffect createEffect() { return null; } },

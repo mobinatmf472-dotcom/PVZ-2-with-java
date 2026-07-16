@@ -123,7 +123,9 @@ public class AncientEgyptChapter extends Chapter {
             PlantType.BONK_CHOY,
             PlantType.CABBAGE_PULT,
             PlantType.KERNEL_PULT,
-            PlantType.CHERRY_BOMB
+            PlantType.CHERRY_BOMB,
+            PlantType.ICEBERG_LETTUCE,
+            PlantType.GRAVE_BUSTER
     );
 
     // ==========================================================

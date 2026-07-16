@@ -30,7 +30,7 @@ public enum ZombieType {
 
     DODO("Dodo", ZombieAbilityType.NONE, ZombieTagsMap.DODO, ZombieAttackStrategyType.BITE, 490, 100, 0.3, 600, List.of()),
     HUNTER("Hunter", ZombieAbilityType.THROW_PROJECTILE, ZombieTagsMap.HUNTER, ZombieAttackStrategyType.BITE, 700, 100, 0.12, 500, List.of()),
-    TROGLOBITE("Troglobite", ZombieAbilityType.NONE, ZombieTagsMap.TROGLOBITE, ZombieAttackStrategyType.BITE, 470, 100, 0.185, 600, List.of()),
+    TROGLOBITE("Troglobite", ZombieAbilityType.NONE, ZombieTagsMap.TROGLOBITE, ZombieAttackStrategyType.BITE, 470, 100, 0.185, 600, List.of(ArmorType.ICE_BLOCK)),
 
     FISHERMAN("Fisherman", ZombieAbilityType.FISH_PLANT, ZombieTagsMap.FISHERMAN, ZombieAttackStrategyType.BITE, 1000, 100, 0.185, 700, List.of()),
     OCTOPUS("Octopus", ZombieAbilityType.THROW_PROJECTILE, ZombieTagsMap.OCTOPUS, ZombieAttackStrategyType.BITE, 910, 100, 0.12, 900, List.of()),
@@ -42,7 +42,7 @@ public enum ZombieType {
     IMP_DRAGON("Imp Dragon", ZombieAbilityType.NONE, ZombieTagsMap.IMP_DRAGON, ZombieAttackStrategyType.BITE, 190, 100, 0.185, 150, List.of()),
 
     ALLSTAR("Allstar", ZombieAbilityType.NONE, ZombieTagsMap.ALLSTAR, ZombieAttackStrategyType.KILL, 1100, 100, 0.16, 1000, List.of()),
-    ARCADE("Arcade", ZombieAbilityType.NONE, ZombieTagsMap.ARCADE, ZombieAttackStrategyType.BITE, 490, 100, 0.19, 600, List.of()),
+    ARCADE("Arcade", ZombieAbilityType.NONE, ZombieTagsMap.ARCADE, ZombieAttackStrategyType.BITE, 490, 100, 0.19, 600, List.of(ArmorType.ARCADE_MACHINE)),
     PARASOL("Umbrella", ZombieAbilityType.NONE, ZombieTagsMap.UMBRELLA, ZombieAttackStrategyType.BITE, 350, 100, 0.25, 200, List.of()),
     TURQUOISE("Turquoise", ZombieAbilityType.STEAL_SUN_FROM_PLAYER, ZombieTagsMap.TURQUOISE, ZombieAttackStrategyType.BITE, 250, 100, 0.185, 500, List.of()),
     PROSPECTOR("Prospector", ZombieAbilityType.NONE, ZombieTagsMap.PROSPECTOR, ZombieAttackStrategyType.BITE, 190, 100, 0.16, 200, List.of()),

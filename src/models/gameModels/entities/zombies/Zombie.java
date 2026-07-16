@@ -307,7 +307,13 @@ public class Zombie extends CombatLivings implements Moveable {
 
         updateEffects();
 
-        if (target != null && target.getHp() <= 0) {
+        if (target != null && (target.getHp() <= 0
+                || (target instanceof models.gameModels.entities.plants.Plant
+                    && ((models.gameModels.entities.plants.Plant) target).isCatCursed()))) {
+            // the zombie finished eating/killing a plant (used by the Allstar slow-down)
+            if (target instanceof models.gameModels.entities.plants.Plant && target.getHp() <= 0) {
+                hasEatenPlant = true;
+            }
             target = null;
             zombieState = ZombieState.MOVING;
         }
