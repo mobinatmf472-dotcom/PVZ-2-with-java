@@ -61,7 +61,7 @@ public class BuildGrave implements ZombieAbility {
             // 🌟 معماری جدید: تایل عوض نمی‌شود، فقط قبر روی همان تایل گذاشته می‌شود
             currentTile.setGrave(new Grave());
             built++;
-            System.out.println("Tomb Raiser threw a bone: a grave rose at (" + col + ", " + row + ")!");
+            models.gameModels.CurrentGameData.postMessage("Tomb Raiser threw a bone: a grave rose at (" + col + ", " + row + ")!");
         }
     }
 

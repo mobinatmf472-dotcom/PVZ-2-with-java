@@ -74,7 +74,12 @@ public class NormalGame implements GameStrategy {
                 lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick() - 100000;
 
                 // 🌟 پیام‌ها و متد شروع موج شما دقیقاً اینجا قرار می‌گیرند:
-                resultSpawn.append("Wave 1 is coming\n");
+                // doc: "Wave <n> started." -- or "The final wave has come." if it is the last wave
+                if (waves != null && waves.size() == 1) {
+                    resultSpawn.append(GameMechanismMessages.FINAL_WAVE_CAME.getFormatted());
+                } else {
+                    resultSpawn.append(GameMechanismMessages.WAVE_STARTED.getFormatted(1));
+                }
                 String firstWaveMessage = onWaveStart();
                 if (firstWaveMessage != null) {
                     resultSpawn.append(firstWaveMessage);
@@ -99,7 +104,12 @@ public class NormalGame implements GameStrategy {
               lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick() - 100000;
               // (removed) setWaveCost after the wave was built had no effect on its zombie composition
 
-              resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
+              // doc: the last wave announces "The final wave has come." instead of the normal message
+              if (currentWave.getIndex() + 1 == waves.size()) {
+                  resultSpawn.append(GameMechanismMessages.FINAL_WAVE_CAME.getFormatted());
+              } else {
+                  resultSpawn.append(GameMechanismMessages.WAVE_STARTED.getFormatted(currentWave.getIndex() + 1));
+              }
 
               // هوک شروع موج جدید (باد یخی، تغییر سطح آب، قبرهای تصادفی و...)
               String waveStartMessage = onWaveStart();

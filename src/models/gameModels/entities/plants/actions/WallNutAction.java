@@ -109,21 +109,21 @@ public class WallNutAction implements PlantAction {
         switch (type) {
             case REFLECT_DAMAGE:
                 if (isEnemyZombie) {
-                    System.out.println("Endurian reflected " + effectValue + " damage back!");
+                    models.gameModels.CurrentGameData.postMessage("Endurian reflected " + effectValue + " damage back!");
                     ((Zombie) lastAttacker).takeDamage(effectValue);
                 }
                 break;
 
             case SHIFT_LANE:
                 if (isEnemyZombie) {
-                    System.out.println("Garlic forced zombie to change lane!");
+                    models.gameModels.CurrentGameData.postMessage("Garlic forced zombie to change lane!");
                     // اگر متد تغییر لاین در کلاس زامبی آماده است، آن را از کامنت خارج کنید:
                     ((Zombie) lastAttacker).shiftLane();
                 }
                 break;
 
             case DROP_SUN:
-                System.out.println("Sun Bean dropped " + effectValue + " suns!");
+                models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " suns!");
                 for (int i = 0; i < 5; i++) {
                     new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
                 }
@@ -156,7 +156,7 @@ public class WallNutAction implements PlantAction {
                 if (zombie.isHypnotized()) continue;
                 if (zombie.getZombieState() == models.gameModels.enums.ZombieState.DEAD) continue;
                 zombie.moveToRow(myRow);
-                System.out.println("Sweet Potato pulled a zombie into its lane!");
+                models.gameModels.CurrentGameData.postMessage("Sweet Potato pulled a zombie into its lane!");
             }
         }
     }
@@ -173,7 +173,7 @@ public class WallNutAction implements PlantAction {
 
         // اگر نوع گیاه انفجاری است، به اطراف دمیج بزن
         if (type == ReactionType.EXPLODE_ON_DEATH) {
-            System.out.println("Explode-o-nut died! Exploding for " + effectValue + " damage!");
+            models.gameModels.CurrentGameData.postMessage("Explode-o-nut died! Exploding for " + effectValue + " damage!");
 
             // استخراج خانه‌های ۳x۳ اطراف گیاه
             List<Tile> affectedTiles = TiledService.getInstance().getTilesIn3x3Area(plant.getTile());

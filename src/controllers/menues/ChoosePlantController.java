@@ -217,7 +217,7 @@ public class ChoosePlantController extends Menu {
 
         // ذخیره دیتای بازی در رمِ بازیکن برای دسترسی در موتور بازی (GameEngine)
         GeneralApp.getInstance().setCurrentGameData(gameData);
-        gameData.setSunAmount(50);
+        gameData.setSunAmount(200);
 
         // انتقال به منوی گیم‌پلی
         if (currGame.getGameStrategy() instanceof Zombotany) GeneralApp.getInstance().setCurrentMenu(MenuMode.ZOMBOTANY_MENU);

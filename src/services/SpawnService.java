@@ -66,7 +66,7 @@ public class SpawnService {
         Sun newSun = new Sun(value, isRadioactive, targetTile);
         game.getSuns().add(newSun);
 
-        System.out.printf("New %s sun is dropping at position (%d, %d)%n", logType, randX, randY);
+        models.gameModels.CurrentGameData.postMessage(String.format("New %s sun is dropping at position (%d, %d)", logType, randX, randY));
     }
 
     private void updateZombieSpawn(double deltaTime) {

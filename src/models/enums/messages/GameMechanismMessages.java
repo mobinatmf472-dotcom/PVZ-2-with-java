@@ -29,7 +29,7 @@ public enum GameMechanismMessages {
 
         // پیام‌های دراپ شدن آیتم‌ها (با املای دقیق داکیومنت)
         GLOWING_ZOMBIE_DROPPED_FOOD("The glowing zombie dropeed a plant food; you have %d plant foods now.\n"),
-        ZOMBIE_DROPPED_ITEM("A zombie dropeed a %s; you have %d %ss now.\n");
+        ZOMBIE_DROPPED_ITEM("A zombie dropeed %d %s; you have %d %ss now.\n");
 
         private final String pattern;
 

@@ -29,7 +29,7 @@ public class LoginService {
         try (FileWriter writer = new FileWriter(STAY_LOGGED_IN_FILE)) {
             writer.write(Playername);
         } catch (IOException e) {
-            System.out.println("Error saving stay-logged-in status: " + e.getMessage());
+            System.err.println("Error saving stay-logged-in status: " + e.getMessage());
         }
     }
 

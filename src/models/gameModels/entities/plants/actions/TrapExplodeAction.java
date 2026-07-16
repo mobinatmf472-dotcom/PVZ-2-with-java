@@ -139,20 +139,20 @@ public class TrapExplodeAction implements PlantAction {
 
                 // ۱. اعمال دمیج
                 if (damage > 0) {
-                    System.out.println(plant.getClass().getSimpleName() + " triggered and dealt " + damage + " damage!");
+                    models.gameModels.CurrentGameData.postMessage(plant.getClass().getSimpleName() + " triggered and dealt " + damage + " damage!");
                     zombie.takeDamage(damage);
                 }
 
                 // ۲. اعمال یخ‌زدگی
                 if (specialEffect == TrapSpecial.FREEZE_ZOMBIE) {
                     zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
-                    System.out.println(plant.getClass().getSimpleName() + " froze the zombie!");
+                    models.gameModels.CurrentGameData.postMessage(plant.getClass().getSimpleName() + " froze the zombie!");
                 }
 
                 // ۳. اعمال هیپنوتیزم
                 if (specialEffect == TrapSpecial.HYPNOTIZE) {
                     zombie.setHypnotized(true);
-                    System.out.println(plant.getClass().getSimpleName() + " hypnotized the zombie!");
+                    models.gameModels.CurrentGameData.postMessage(plant.getClass().getSimpleName() + " hypnotized the zombie!");
                 }
             }
         }

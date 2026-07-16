@@ -505,7 +505,7 @@ public class CollisionService {
                     // the freeze level by one (3 hits = fully frozen). It deals no damage.
                     targetPlant.increaseFreezeLevel();
                     if (targetPlant.isFullyFrozen()) {
-                        System.out.println(targetPlant.getPlantType().getPlantName() + " at ("
+                        models.gameModels.CurrentGameData.postMessage(targetPlant.getPlantType().getPlantName() + " at ("
                                 + targetPlant.getTile().getCol() + ", " + targetPlant.getTile().getRow()
                                 + ") is fully frozen by a Hunter ice shot!");
                     }

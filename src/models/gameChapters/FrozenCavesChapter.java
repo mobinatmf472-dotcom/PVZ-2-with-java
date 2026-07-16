@@ -79,10 +79,10 @@ public class FrozenCavesChapter extends Chapter {
     /** طبق داک (سلیقه‌ای نیست): گیاه آتشین مجاور یخ را با نرخ ۶۰ جان بر ثانیه = ۶ در هر تیک آب می‌کند */
     public static final int FIRE_MELT_DAMAGE_PER_TICK = 6;
 
-    private static final int[] WAVE_COSTS_LEVEL_1 = {1200, 1700, 2200}; // to complete
-    private static final int[] WAVE_COSTS_LEVEL_2 = {1300, 1800, 2300, 2800}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_1 = {1100, 1600}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_2 = {1200, 1700, 2200}; // to complete
     /** cost موج‌های مرحله ۳ (ویژه — نبرد زمان‌دار) */
-    private static final int[] WAVE_COSTS_LEVEL_3 = {1400, 1900, 2400, 2900}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_3 = {1300, 1800, 2300}; // to complete
 
     /** نبرد زمان‌دار (نوع اول): تعداد زامبی‌ای که باید تا پایان تایمر کشته شود */
     public static final int TIMED_WAR_TARGET_KILLS = 15; // to complete

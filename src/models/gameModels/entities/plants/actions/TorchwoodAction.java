@@ -47,7 +47,7 @@ public class TorchwoodAction implements PlantAction {
             if (plantProj.getColumn() == torchCol) {
                 plantProj.setType(PlantProjectileType.FIRE_PEA);
                 plantProj.setDamage(plantProj.getDamage() * damageMultiplier);
-                System.out.println("Torchwood ignited a pea! (x" + damageMultiplier + " damage)");
+                models.gameModels.CurrentGameData.postMessage("Torchwood ignited a pea! (x" + damageMultiplier + " damage)");
             }
         }
         return "";
