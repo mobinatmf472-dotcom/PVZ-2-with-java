@@ -6,11 +6,13 @@ import models.Player;
 import models.enums.MenuMode;
 import models.gameChapters.AdventureManager;
 import models.gameChapters.Chapter;
+import models.gameChapters.mminiGameChapters.MiniGameManager;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameStrategies.miniGames.IZombie;
+import models.quests.MiniGameChapter;
 import services.AdventureProgressService;
 import services.CollisionService;
 import services.PlayerSessionService;
@@ -152,9 +154,23 @@ public class GameEngine {
                 player.increaseGamesPlayed();
                 if (!game.isGameOver()) {
                     player.increaseLevelsPassed();
-                    AdventureManager.getInstance().completeCurrentLevel();
-                    new AdventureProgressService().saveAdventureProgressToPlayer();
+
+                    // تشخیص اینکه الان تو مینی‌گیم هستیم یا ادونچر اصلی:
+                    // اگر شماره چپتر بالای 100 باشه یعنی مینی‌گیمه (چون تو miniGameChapter گفتید شماره‌های بالا می‌دید)
+                    if (game.getChapterLevel() > 100) {
+                        // 🌟 ثبت پیشرفت مینی‌گیم
+                        models.gameChapters.mminiGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
+                    } else {
+                        // 🌟 ثبت پیشرفت داستانی
+                        models.gameChapters.AdventureManager.getInstance().completeCurrentLevel();
+                        new services.AdventureProgressService().saveAdventureProgressToPlayer();
+                    }
                 }
+
+                // پاک کردن سیو موقت (فایل بازی ناتمام)
+                new services.PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
+                player.increaseGamesPlayed();
+                new services.PlayerSessionService().persistCurrentPlayer();
             }
             new PlayerSessionService().persistCurrentPlayer();
         } catch (Exception e) {
@@ -163,7 +179,12 @@ public class GameEngine {
 
         if (GeneralApp.getInstance() != null) {
             GeneralApp.getInstance().setCurrentGameData(null);
-            GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+            // برگشتن به منوی قبلی
+            if (game != null && game.getChapterLevel() > 100) {
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU); // یا منوی دلخواه مینی‌گیم
+            } else {
+                GeneralApp.getInstance().setCurrentMenu(models.enums.MenuMode.GAME_CHAPTER_MENU);
+            }
         }
     }
 

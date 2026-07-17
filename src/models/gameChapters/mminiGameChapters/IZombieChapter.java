@@ -44,7 +44,6 @@ public class IZombieChapter extends miniGameChapter {
 
     @Override
     protected List<PlantType> getAllowedPlants(int level) {
-        // در این حالت، گیاهی توسط بازیکن انتخاب نمی‌شود (ماسک‌های مقوایی پیش‌فرض روی زمین هستند)
         return new ArrayList<>();
     }
 

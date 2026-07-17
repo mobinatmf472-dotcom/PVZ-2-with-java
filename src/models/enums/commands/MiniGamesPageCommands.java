@@ -7,7 +7,8 @@ public enum MiniGamesPageCommands {
 
     START_WALLNUT_MINIGAME("(?i)start\\s+wallnut\\s+minigame\\s+(\\d+)"),
     START_IZOMBIE_MINIGAME("(?i)start\\s+IZombie\\s+minigame\\s+(\\d+)"),
-    START_VASEBREAKER_MINIGAME("(?i)start\\s+vasebreaker\\s+minigame\\s+(\\d+)");
+    START_VASEBREAKER_MINIGAME("(?i)start\\s+vasebreaker\\s+minigame\\s+(\\d+)"),
+    START_ZOMBOTANY_MINIGAME("(?i)start\\s+zombotany\\s+minigame\\s+(\\d+)");
 
     private final String regex;
 

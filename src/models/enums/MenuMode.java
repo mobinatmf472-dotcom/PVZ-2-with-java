@@ -4,6 +4,7 @@ import views.*;
 import views.minigameViews.IZombieView;
 import views.minigameViews.VaseBreakerView;
 import views.minigameViews.WallNutBowlingView;
+import views.minigameViews.ZombotanyView;
 
 public enum MenuMode {
     AUTH_MENU(new AuthMenuView()),
@@ -21,7 +22,8 @@ public enum MenuMode {
     MINI_GAME_MENU(new MiniGamesPageView()),
     WALL_NUT_BOWLING_MENU(new WallNutBowlingView()),
     I_ZOMBIE_MENU(new IZombieView()),
-    VACE_BREAKER_MENU(new VaseBreakerView()),
+    VASE_BREAKER_MENU(new VaseBreakerView()),
+    ZOMBOTANY_MENU(new ZombotanyView()),
     TRAVEL_LOG_MENU(new TravelLogMenuView());
 
     private final MenuView menu;

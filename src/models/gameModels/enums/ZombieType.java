@@ -48,7 +48,11 @@ public enum ZombieType {
     PROSPECTOR("Prospector", ZombieAbilityType.NONE, ZombieTagsMap.PROSPECTOR, ZombieAttackStrategyType.BITE, 190, 100, 0.16, 200, List.of()),
     PIANO("Piano", ZombieAbilityType.PLAY_PIANO, ZombieTagsMap.PIANO, ZombieAttackStrategyType.BITE, 840, 4000, 0.12, 450, List.of()),
     NEWS_PAPER("News Paper", ZombieAbilityType.NONE, ZombieTagsMap.NEWS_PAPER, ZombieAttackStrategyType.BITE, 460, 200, 0.22, 700, List.of(ArmorType.NEWSPAPER)),
-    BARREL_ROLLER("Barrel Roller", ZombieAbilityType.BARREL_ROLL, ZombieTagsMap.BARREL_ROLLER, ZombieAttackStrategyType.BITE, 190, 100, 0.185, 500, List.of(ArmorType.BARREL));
+    BARREL_ROLLER("Barrel Roller", ZombieAbilityType.BARREL_ROLL, ZombieTagsMap.BARREL_ROLLER, ZombieAttackStrategyType.BITE, 190, 100, 0.185, 500, List.of(ArmorType.BARREL)),
+    PEASHOOTER_ZOMBIE("Peashooter Zombie", ZombieAbilityType.PEASHOOTER_ZOMBIE_ABILITY, ZombieTagsMap.DEFAULT, ZombieAttackStrategyType.BITE, 190, 100, 0.185, 150, List.of()),
+    WALLNUT_ZOMBIE("Wallnut Zombie", ZombieAbilityType.NONE, ZombieTagsMap.DEFAULT, ZombieAttackStrategyType.BITE, 4000, 100, 0.1, 250, List.of()), // سرعت کم، جان زیاد
+    JALAPENO_ZOMBIE("Jalapeno Zombie", ZombieAbilityType.JALAPENO_ZOMBIE_ABILITY, ZombieTagsMap.DEFAULT, ZombieAttackStrategyType.BITE, 190, 100, 0.185, 200, List.of()),
+    SQUASH_ZOMBIE("Squash Zombie", ZombieAbilityType.SQUASH_ZOMBIE_ABILITY, ZombieTagsMap.DEFAULT, ZombieAttackStrategyType.BITE, 190, 100, 0.4, 250, List.of()); // سرعت بالا
 
     private final String zombieName;
     private final ZombieAbilityType abilityType;
