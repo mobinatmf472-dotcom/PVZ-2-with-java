@@ -9,6 +9,7 @@ public enum GameChapterMenuMessages {
     HELP("--- Game Chapter Menu ---\n"
             + "show chapters\n"
             + "menu enter chapter -c <chapter_name> -l <level>\n"
+            + "menu enter score game\n"
             + "menu coin-wallet\n"
             + "menu gem-wallet\n"
             + "menu cheat add <amount> <coin|gem|diamond>\n"

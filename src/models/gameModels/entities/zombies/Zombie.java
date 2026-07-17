@@ -274,13 +274,21 @@ public class Zombie extends CombatLivings implements Moveable {
     // متد اصلی آپدیت
     // ==========================================
 
+    // Score game: the tick this zombie entered the field (for the quick-kill scoring pattern)
+    private int spawnTick = -1;
+    public int getSpawnTick() { return spawnTick; }
+
     public String update() {
         StringBuilder output= new StringBuilder();
         if (zombieState != null && zombieState == ZombieState.DEAD) {
             return "";
         }
+        if (spawnTick < 0 && CurrentGameData.getCurrentGameData() != null) {
+            spawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        }
         if (this.hp <= 0) {
             String dropMessage = dying();
+            services.MioPointService.onZombieKilled(this);
             output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getColumn(), getRow()));
             if (dropMessage != null && !dropMessage.isEmpty()) {
                 output.append(dropMessage);

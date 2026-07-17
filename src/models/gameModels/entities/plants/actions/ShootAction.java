@@ -158,7 +158,7 @@ public class ShootAction implements PlantAction {
                         burstTickTimer = burstDelayTicks;
                         plant.setState(PlantState.ACTIONING);
                         // to debug
-                        return "has shooted";
+                        return plant.getPlantType().getPlantName() + " has shooted";
                     }
                 } else {
                     currentTick = 0;
@@ -394,7 +394,12 @@ public class ShootAction implements PlantAction {
         if (plant.getTile() == null) return;
         for (Tile tile : TiledService.getInstance().getTilesInRadius(plant.getTile(), warmthRadius)) {
             for (Plant p : tile.getPlants()) {
-                p.getEffects().removeIf(e -> e instanceof models.gameModels.effects.PlantFrozen);
+                models.gameModels.effects.PlantFrozen frozenEffect = p.getFrozenEffect();
+                if (frozenEffect != null) {
+                    models.gameModels.CurrentGameData.postMessage("Pepper-pult's warmth is melting the ice on "
+                            + p.getPlantType().getPlantName() + " at (" + p.getColumn() + ", " + p.getRow() + ")!");
+                    frozenEffect.melt(p); // melt() also posts the ice-melted detail message
+                }
             }
         }
     }

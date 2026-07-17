@@ -17,6 +17,9 @@ public class FlyingMovement extends MovementStrategy {
     private static final int FLYING_SPEED_X = 200;
     private static final int PROSPECTOR_ACTIVATION_DELAY = 10;
 
+    // one message per takeoff/landing (string-return message system, no printing)
+    private boolean dodoWasFlying = false;
+
     @Override
     public void update(Zombie zombie, CurrentGameData gameData) {
         switch (zombie.getType()) {
@@ -62,6 +65,14 @@ public class FlyingMovement extends MovementStrategy {
                 onGround = false;
                 break;
             }
+        }
+
+        if (!onGround && !dodoWasFlying) {
+            dodoWasFlying = true;
+            CurrentGameData.postMessage("Dodo took off and is flying over an obstacle in lane " + zombie.getRow() + "!");
+        } else if (onGround && dodoWasFlying) {
+            dodoWasFlying = false;
+            CurrentGameData.postMessage("Dodo passed the obstacle and landed in lane " + zombie.getRow() + ".");
         }
     }
 

@@ -18,6 +18,9 @@ public class TiledService {
         if (instance == null) {
             instance = new TiledService(CurrentGameData.getCurrentGameData());
         }
+        // rebind on every call: each new level creates a new CurrentGameData, and a
+        // stale grid would make sight checks (diagonal/star/3x3) scan the OLD game forever
+        instance.gameData = CurrentGameData.getCurrentGameData();
         return instance;
     }
 

@@ -17,7 +17,7 @@ public enum GameMechanismMessages {
         // پیام‌های امواج و زامبی‌ها
         WAVE_STARTED("Wave %d started.\n"),
         FINAL_WAVE_CAME("The final wave has come.\n"),
-        ZOMBIE_SPAWNED("Zombie %s spawned at wave \n%d in lane %d which costed %d.\n"),
+        ZOMBIE_SPAWNED("Zombie %s spawned at wave %d in lane %d which costed %d.\n"),
         ZOMBIE_DEAD("Zombie of type %s is dead at (%d, %d)\n"),
 
         // پیام‌های برد و باخت

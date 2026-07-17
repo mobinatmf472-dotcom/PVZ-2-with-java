@@ -24,6 +24,9 @@ public class GameChapterMenuView implements MenuView {
         else if (GameChapterMenuCommands.ENTER_CHAPTER.matches(input)) {
             System.out.println(controller.enterChapter(input));
         }
+        else if (GameChapterMenuCommands.ENTER_SCORE_GAME.matches(input)) {
+            System.out.println(controller.enterScoreGame());
+        }
         else if (GameChapterMenuCommands.COIN_WALLET.matches(input)) {
             System.out.println(controller.showCoinWallet());
         }

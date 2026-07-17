@@ -132,8 +132,11 @@ public class NormalGame implements GameStrategy {
 
                 Zombie zombie = currentWave.getZombies().get(index);
                 currentWave.getZombies().remove(zombie);
-                //to debug
-                resultSpawn.append(zombie.getType().getZombieName()).append("\n");
+                resultSpawn.append(GameMechanismMessages.ZOMBIE_SPAWNED.getFormatted(
+                        zombie.getType().getZombieName(),
+                        currentWave.getIndex() + 1,
+                        zombie.getRow(),
+                        zombie.getType().getWaveCost()));
 
                 // 🌟 هوک فصل‌ها: قبل از ثبت زامبی در زمین (مثلا گردباد مصر باستان جایش را عوض می‌کند)
                 String enterMessage = onZombieEntering(zombie);

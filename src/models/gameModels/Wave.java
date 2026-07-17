@@ -42,6 +42,11 @@ public class Wave {
         this.allSpwaned = allSpwaned;
     }
 
+    // Score game: seedable random source so the daily zombie generation is identical for all users
+    private static java.util.Random scoreRandom = null;
+    public static void setScoreRandom(java.util.Random random) { scoreRandom = random; }
+    private static double rnd() { return scoreRandom != null ? scoreRandom.nextDouble() : Math.random(); }
+
     public Wave (int waveCost, int index) {
         setWaveCost(waveCost);
         setIndex(index);
@@ -68,13 +73,13 @@ public class Wave {
         List<ZombieType> zombies1 = GeneralApp.getCurrentGameData().getCurrGame().getAllowedZombies();
 
         while (cost > 0) {
-            int rand = (int) (Math.random() * 100) % zombies1.size();
+            int rand = (int) (rnd() * 100) % zombies1.size();
 
             if (cost < 200) {
                 // fill the remaining budget with basic zombies: random row 0..4,
                 // real zombie hp added to allHp, and the cost actually deducted
                 while (cost >= ZombieType.DEFAULT.getWaveCost()) {
-                    int spawnRow = (int) (Math.random() * 5);
+                    int spawnRow = (int) (rnd() * 5);
                     Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
                     Zombie zombie=ZombieFactory.createNewZombie(ZombieType.DEFAULT,tile);
                     zombies.add(zombie);
@@ -89,7 +94,7 @@ public class Wave {
                 }
                 break;
             }
-            int spawnRow = (int) (Math.random() * 5); // random row per zombie (was: index % 5)
+            int spawnRow = (int) (rnd() * 5); // random row per zombie (was: index % 5)
             Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
             Zombie zombie = tile != null ? ZombieFactory.createNewZombie(zombies1.get(rand), tile) : null;
 

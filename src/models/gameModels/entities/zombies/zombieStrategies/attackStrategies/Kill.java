@@ -29,7 +29,11 @@ public class Kill implements AttackStrategy {
             }
             // اگر هدف گیاه باشد
             else if (target instanceof Plant) {
-                ((Plant) target).die();
+                Plant plant = (Plant) target;
+                models.gameModels.CurrentGameData.postMessage("A zombie killed "
+                        + plant.getPlantType().getPlantName()
+                        + " at (" + plant.getColumn() + ", " + plant.getRow() + ")!");
+                plant.die();
             }
 
             tickCounter = 0;

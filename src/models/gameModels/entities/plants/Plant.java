@@ -242,6 +242,12 @@ public class Plant extends CombatLivings implements GridObject {
         }
         // ۲. فریز کردن اکشن‌های عادی در حین انیمیشن ضربه
         else if (this.state == PlantState.HIT) {
+            // (Potato Mine fix) traps must keep arming/triggering while being bitten,
+            // otherwise repeated bites lock the plant in HIT and it never explodes
+            if (action instanceof models.gameModels.entities.plants.actions.TrapExplodeAction) {
+                String actionOutput = action.update(this);
+                if (actionOutput != null) stringBuilder.append(actionOutput);
+            }
             return stringBuilder.toString();
         }
         // ۳. اجرای اکشن عادی

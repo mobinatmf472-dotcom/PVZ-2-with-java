@@ -85,7 +85,7 @@ public class FrozenCavesChapter extends Chapter {
     private static final int[] WAVE_COSTS_LEVEL_3 = {1300, 1800, 2300}; // to complete
 
     /** نبرد زمان‌دار (نوع اول): تعداد زامبی‌ای که باید تا پایان تایمر کشته شود */
-    public static final int TIMED_WAR_TARGET_KILLS = 15; // to complete
+    public static final int TIMED_WAR_TARGET_KILLS = 10; // to complete
 
     /** نبرد زمان‌دار: طول تایمر بر حسب تیک (۱۲۰۰ تیک = ۱۲۰ ثانیه) */
     public static final int TIMED_WAR_DURATION_TICKS = 1200; // to complete

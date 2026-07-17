@@ -119,7 +119,7 @@ public class MeleeAction implements PlantAction {
 
                 // حمله فقط به زامبی‌های دشمنِ زنده
                 if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
-                    models.gameModels.CurrentGameData.postMessage(plant.getClass().getSimpleName() + " dealt " + finalDamage + " melee damage!");
+                    models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " dealt " + finalDamage + " melee damage!");
                     zombie.takeDamage(finalDamage);
 
                     // ضربه داغ: سرمازدگی/یخ‌زدگی زامبی ضربه‌خورده را آب می‌کند

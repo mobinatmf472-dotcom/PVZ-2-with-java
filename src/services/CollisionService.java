@@ -114,7 +114,9 @@ public class CollisionService {
             PlantProjectile plantProj = (PlantProjectile) projectile;
             if (plantProj.isDestroyed()) continue;
             // a projectile reflected by a Juggler moves LEFT and now targets plants, not zombies
-            if (plantProj.getSpeed() != null && plantProj.getSpeed().x < 0) continue;
+            // (Rotobaga fix) diagonal shots can fly back-left and must still hit zombies;
+            // only straight left-moving shots are Juggler reflections that target plants
+            if (plantProj.getSpeed() != null && plantProj.getSpeed().x < 0 && plantProj.getSpeed().y == 0) continue;
 
             // 🌟 FUME عبوری است: به «همه» زامبی‌های در مسیر دمیج می‌زند
             // (چون ممکن است چند زامبی همزمان روی یک خانه باشند، نباید بعد از اولی متوقف شویم)
@@ -471,7 +473,7 @@ public class CollisionService {
             if (projectile == null || projectile.isDestroyed()) continue;
 
             boolean movesTowardPlants = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile
-                    || (projectile.getSpeed() != null && projectile.getSpeed().x < 0);
+                    || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0);
             if (!movesTowardPlants) continue;
 
             // پرتابه منجنیقی فقط بعد از فرود دمیج می‌زند

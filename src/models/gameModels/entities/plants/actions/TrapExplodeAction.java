@@ -69,13 +69,19 @@ public class TrapExplodeAction implements PlantAction {
             return "";
         }
 
-        switch (plant.getState()) {
+        PlantState effectiveState = plant.getState();
+        if (effectiveState == PlantState.HIT) {
+            // (Potato Mine fix) being bitten must not freeze the trap logic
+            effectiveState = (lockedTargetTile != null) ? PlantState.ACTIONING : PlantState.IDLE;
+        }
+        switch (effectiveState) {
             case IDLE:
                 // فاز اول: مسلح شدن
                 if (!isArmed) {
                     currentTick++;
                     if (currentTick >= armingDurationTicks) {
                         isArmed = true;
+                        models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " is now armed and ready!");
                         currentTick = 0; // ریست کردن تایمر برای استفاده در فاز بعدی
                     }
                 }
@@ -139,20 +145,20 @@ public class TrapExplodeAction implements PlantAction {
 
                 // ۱. اعمال دمیج
                 if (damage > 0) {
-                    models.gameModels.CurrentGameData.postMessage(plant.getClass().getSimpleName() + " triggered and dealt " + damage + " damage!");
+                    models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " triggered and dealt " + damage + " damage!");
                     zombie.takeDamage(damage);
                 }
 
                 // ۲. اعمال یخ‌زدگی
                 if (specialEffect == TrapSpecial.FREEZE_ZOMBIE) {
                     zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
-                    models.gameModels.CurrentGameData.postMessage(plant.getClass().getSimpleName() + " froze the zombie!");
+                    models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " froze the zombie!");
                 }
 
                 // ۳. اعمال هیپنوتیزم
                 if (specialEffect == TrapSpecial.HYPNOTIZE) {
                     zombie.setHypnotized(true);
-                    models.gameModels.CurrentGameData.postMessage(plant.getClass().getSimpleName() + " hypnotized the zombie!");
+                    models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " hypnotized the zombie!");
                 }
             }
         }

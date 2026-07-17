@@ -61,6 +61,12 @@ public class ChoosePlantController extends Menu {
     /** Available = allowed in this level AND unlocked by the player */
     private List<PlantType> getAvailablePlants() {
         Player player = GeneralApp.getCurrentPlayer();
+        // Score game: ALL plants of the game are available (no unlock requirement)
+        if (player != null && player.getRamApp() != null
+                && player.getRamApp().getCurrentGame() != null
+                && player.getRamApp().getCurrentGame().isScoreGame()) {
+            return new ArrayList<>(getLevelAllowedPlants());
+        }
         List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
         List<PlantType> available = new ArrayList<>();
         if (opened == null) return available;
@@ -132,6 +138,13 @@ public class ChoosePlantController extends Menu {
         }
 
         if (targetPlant == null) {
+            boolean existsInGame = false;
+            for (PlantType p : PlantType.values()) {
+                if (p.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
+            }
+            if (!existsInGame) {
+                return "Error: Plant '" + type + "' does not exist!";
+            }
             return "Error: Plant '" + type + "' is not available! It must be unlocked AND allowed in this level.";
         }
 
@@ -171,6 +184,13 @@ public class ChoosePlantController extends Menu {
         }
 
         if (targetPlant == null) {
+            boolean existsInGame = false;
+            for (PlantType p : PlantType.values()) {
+                if (p.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
+            }
+            if (!existsInGame) {
+                return "Error: Plant '" + type + "' does not exist!";
+            }
             return "Error: Plant '" + type + "' is not available! It must be unlocked AND allowed in this level.";
         }
 

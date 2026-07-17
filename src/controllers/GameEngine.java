@@ -47,6 +47,7 @@ public class GameEngine {
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
                 result.append(services.QuestService.onLevelWon(game));
+                result.append(services.MioPointService.finalizeRun());
 
                 finishLevelWithoutSavingGame();
                 return result.toString();
@@ -59,6 +60,7 @@ public class GameEngine {
                     result.append(loseReason).append("\n");
                     result.append("you lose\n");
                     services.QuestService.onLevelLost();
+                    result.append(services.MioPointService.finalizeRun());
                     finishLevelWithoutSavingGame();
                     return result.toString();
                 }
@@ -115,6 +117,7 @@ public class GameEngine {
             if (game.isGameOver()) {
                 result.append("you lose\n");
                 services.QuestService.onLevelLost();
+                result.append(services.MioPointService.finalizeRun());
                 finishLevelWithoutSavingGame();
                 return result.toString();
             }
@@ -140,7 +143,11 @@ public class GameEngine {
         try {
             Player player = GeneralApp.getCurrentPlayer();
             Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
-            if (player != null && chapter != null && game != null) {
+            // Score game: no adventure progress - only games-played and the MioPoint record are persisted
+            if (game != null && game.isScoreGame()) {
+                if (player != null) player.increaseGamesPlayed();
+            }
+            else if (player != null && chapter != null && game != null) {
                 new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
                 player.increaseGamesPlayed();
                 if (!game.isGameOver()) {

@@ -54,6 +54,9 @@ public class ZombieFrozen extends Effect {
             if (zombie.getSpeed() != null) {
                 zombie.getSpeed().x = originalSpeedX;
             }
+            models.gameModels.CurrentGameData.postMessage("The ice around the "
+                    + zombie.getType().getZombieName() + " zombie at ("
+                    + zombie.getColumn() + ", " + zombie.getRow() + ") melted; it can move again!");
             effected.removeEffect(this);
         }
     }

@@ -204,6 +204,59 @@ public class GameController {
         return result;
     }
 
+    /**
+     * Score Game (MioPoint) - doc: like a normal adventure level, but what matters is
+     * the score (MioPoint) at the moment the game ends. The daily seed makes zombie
+     * generation identical for every user on the same day. ALL plants and ALL zombies
+     * of the game are allowed in this mode.
+     */
+    public String enterScoreGame() {
+        java.time.LocalDate today = java.time.LocalDate.now();
+
+        // all zombies of the game are allowed
+        java.util.List<ZombieType> allZombies = new ArrayList<>();
+        for (ZombieType zombieType : ZombieType.values()) {
+            if (zombieType.getWaveCost() > 0) allZombies.add(zombieType);
+        }
+
+        models.Game game = new models.Game(allZombies, new ArrayList<>(), 0, 0,
+                models.gameModels.enums.GameStrategyType.NORMAL);
+        game.setScoreGame(true);
+
+        // all plants of the game are allowed
+        game.setAllowedPlants(new ArrayList<>(java.util.Arrays.asList(PlantType.values())));
+
+        // wire CurrentGameData (needed BEFORE building the waves - same order as Chapter.buildLevel)
+        CurrentGameData gameData = new CurrentGameData(game);
+        gameData.setCurrGame(game);
+        GeneralApp.getInstance().setCurrentGameData(gameData);
+        game.setCurrentGameData(gameData);
+
+        // today's waves: seed = current day => the same algorithm and result for all users today
+        models.gameModels.Wave.setScoreRandom(new java.util.Random(today.toEpochDay()));
+        int[] waveCosts = {600, 900, 1300, 1800, 2400};
+        for (int i = 0; i < waveCosts.length; i++) {
+            game.getWaves().add(new models.gameModels.Wave(waveCosts[i], i));
+        }
+        models.gameModels.Wave.setScoreRandom(null);
+
+        game.setSurroundingSetUp(true); // normal surroundings, nothing special to set up
+
+        services.MioPointService.startNewRun();
+        refreshCurrentGame();
+        GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
+
+        return "Entered Score Game (" + today + ")! MioPoint is your score.\n"
+                + "Today's zombie waves are generated with the same algorithm for all players.\n"
+                + "Scoring patterns:\n"
+                + "  1. Kill a zombie: +20\n"
+                + "  2. Quick kill (within 10s of the zombie entering the field): +30\n"
+                + "  3. Long-range kill (zombie dies at column 6 or further): +15\n"
+                + "  4. Simultaneous kills (2+ zombies die on the same tick): +40 per extra zombie\n"
+                + "  5. Combo streak (kills at most 3s apart): +10 x (streak-1), up to +50\n"
+                + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
+    }
+
     /** ثبت برد مرحله فعلی (فعلا چیت؛ بعدا باید هنگام برد واقعی مرحله هم صدا زده شود) */
     public String completeLevelCheat() {
         Player player = GeneralApp.getCurrentPlayer();
@@ -239,7 +292,7 @@ public class GameController {
         if (grid == null) return "Map is empty.";
 
         mapBuilder.append("Current Game Map:\n");
-        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie | * = sun on ground | ^ = falling sun | _ = empty)\n");
+        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie (2Z = two zombies) | * = sun on ground | ^ = falling sun | _ = empty | / = slope up | \\ = slope down)\n");
         mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
         mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
         for (int row = 0; row < grid.length; row++) {
@@ -263,10 +316,17 @@ public class GameController {
                     }
                     if (tile.hasBarrel()) cellBuilder.append("B");
                     if (tile.getPlant() != null) cellBuilder.append("P");
-                    if (!tile.getZombies().isEmpty()) cellBuilder.append("Z");
+                    int zombieCount = tile.getZombies().size();
+                    if (zombieCount == 1) cellBuilder.append("Z");
+                    else if (zombieCount > 1) cellBuilder.append(zombieCount).append("Z");
                     String sunMark = sunMarkAt(tile);
                     if (sunMark != null) cellBuilder.append(sunMark);
-                    cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
+                    String emptyMark = "_";
+                    if (tile.getType() == models.gameModels.enums.TileType.SLIPPERY) {
+                        // sloped (slippery) ground: / = slope up, \\ = slope down
+                        emptyMark = (tile.getSlipDirection() == models.gameModels.enums.Direction.UP) ? "/" : "\\";
+                    }
+                    cell = (cellBuilder.length() == 0) ? emptyMark : cellBuilder.toString();
                 }
 
                 // Fixed cell width so columns stay aligned even with multiple entities
@@ -509,6 +569,9 @@ public class GameController {
 
     public String saveGame() {
         if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        // Score game is a daily one-shot run - it cannot be saved/resumed
+        if (currentGameData.getCurrGame() != null && currentGameData.getCurrGame().isScoreGame())
+            return "Score Game cannot be saved!";
         return new PlayerSessionService().saveCurrentGame();
     }
 

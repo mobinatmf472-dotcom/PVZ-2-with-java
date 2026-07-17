@@ -54,6 +54,20 @@ public class CollectionMenuController extends Menu {
         return CollectionMenuService.processUpgrade(getPlayer(), plantName);
     }
 
+    // CHEAT: unlocks every plant in the game (debug helper)
+    public String unlockAllPlantsCheat() {
+        if (getPlayer() == null) return "Error: No player is logged in!";
+        int newlyUnlocked = 0;
+        for (PlantType p : PlantType.values()) {
+            if (!getPlayer().getOpenedPlants().contains(p)) {
+                getPlayer().getOpenedPlants().add(p);
+                newlyUnlocked++;
+            }
+        }
+        return "Cheat activated! Unlocked " + newlyUnlocked + " new plants. (Total owned: "
+                + getPlayer().getOpenedPlants().size() + ")";
+    }
+
     public String purchasePlant(String plantName) {
         boolean success = CollectionMenuService.processPurchase(getPlayer(), plantName, 2000);
         return success ? "Plant purchased successfully!" : "Error: Not enough coins (Requires 2000) or already owned!";

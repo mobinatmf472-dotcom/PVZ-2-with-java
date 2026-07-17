@@ -27,7 +27,17 @@ public class GameMechanismServices {
         if (tile == null || tile.getCol() >= Game.PLAYABLE_COLS) return false;
 
         // روی خانه‌ای که زامبی دارد (حتی چند زامبی) نمی‌شود کاشت
-        if (!tile.getZombies().isEmpty()) return false;
+        if (!tile.getZombies().isEmpty()) {
+            // Hot Potato may be planted on a tile with frozen zombie(s): it melts their ice
+            if (plant.getPlantType() == models.gameModels.enums.PlantType.HOT_POTATO) {
+                for (models.gameModels.entities.zombies.Zombie z : tile.getZombies()) {
+                    for (models.gameModels.effects.Effect e : z.getEffects()) {
+                        if (e instanceof models.gameModels.effects.ZombieFrozen) return true;
+                    }
+                }
+            }
+            return false;
+        }
 
         // Grave tiles: only Grave Buster may be planted there (it eats that grave)
         if (tile.hasGrave()) return plant.getPlantType() == models.gameModels.enums.PlantType.GRAVE_BUSTER;
@@ -53,7 +63,7 @@ public class GameMechanismServices {
         // Hot Potato: its whole purpose is being planted on a fully frozen plant to thaw it
         if (plant.getPlantType() == models.gameModels.enums.PlantType.HOT_POTATO) {
             for (Plant p : tile.getPlants()) {
-                if (p.isFullyFrozen()) return true;
+                if (p.getFrozenEffect() != null) return true; // any ice level counts
             }
         }
 

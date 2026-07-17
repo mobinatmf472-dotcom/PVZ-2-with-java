@@ -32,7 +32,11 @@ public class Bite implements AttackStrategy {
             }
             // اگر هدف گیاه باشد
             else if (target instanceof Plant) {
-                ((Plant) target).takeDamage(damagePerBite); // respects plant armor + hit state; death handled by Plant.update()
+                Plant plant = (Plant) target;
+                plant.takeDamage(damagePerBite); // respects plant armor + hit state; death handled by Plant.update()
+                models.gameModels.CurrentGameData.postMessage("A zombie bit "
+                        + plant.getPlantType().getPlantName()
+                        + " at (" + plant.getColumn() + ", " + plant.getRow() + ")! (-" + damagePerBite + " HP)");
             }
 
             tickCounter = 0;

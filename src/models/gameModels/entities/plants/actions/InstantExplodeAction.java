@@ -97,7 +97,24 @@ public class InstantExplodeAction implements PlantAction {
             // آب کردن یخ باید روی «همه» گیاهان خانه اعمال شود (چند گیاه ممکن است روی هم باشند)
             if (specialEffect == ExplosionSpecial.THAW_PLANTS) {
                 for (Plant targetPlant : tile.getPlants()) {
-                    targetPlant.getEffects().removeIf(effect -> effect instanceof PlantFrozen);
+                    if (targetPlant == plant) continue;
+                    boolean hadIce = targetPlant.getEffects().removeIf(effect -> effect instanceof PlantFrozen);
+                    if (hadIce) {
+                        models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of "
+                                + targetPlant.getPlantType().getPlantName()
+                                + " at (" + tile.getCol() + ", " + tile.getRow() + ")!");
+                    }
+                }
+                // Hot Potato also melts the ice of frozen zombies standing on its tile (doc)
+                for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+                    for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
+                        if (effect instanceof ZombieFrozen frozenZombieEffect) {
+                            frozenZombieEffect.expireNow();
+                            models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of the "
+                                    + zombie.getType().getZombieName()
+                                    + " zombie at (" + tile.getCol() + ", " + tile.getRow() + ")!");
+                        }
+                    }
                 }
             }
 

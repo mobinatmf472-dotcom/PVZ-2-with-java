@@ -9,6 +9,7 @@ public enum CollectionMenuCommands implements Commands {
     SHOW_ZOMBIE("(?i)\\s*menu\\s+collection\\s+show-zombie\\s+-z\\s+(?<zombie>.+?)\\s*"),
     UPGRADE_PLANT("(?i)\\s*menu\\s+collection\\s+upgrade-plant\\s+-p\\s+(?<plant>.+?)\\s*"),
     PURCHASE_PLANT("(?i)\\s*menu\\s+collection\\s+purchase-plant\\s+-p\\s+(?<plant>.+?)\\s*"),
+    CHEAT_UNLOCK_ALL_PLANTS("(?i)\\s*menu\\s+collection\\s+cheat\\s+unlock-all-plants\\s*"),
     SHOW_CURRENT("\\s*menu\\s+show\\s+current\\s*"),
     SHOW("(?i)\\s*show\\s*"),
     EXIT("\\s*(?:exit|menu\\s+exit)\\s*");

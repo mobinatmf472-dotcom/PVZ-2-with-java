@@ -16,6 +16,11 @@ public class GameChaptersMenuController extends Menu {
         return new GameController().enterChapter(command);
     }
 
+    /** Score Game (MioPoint) - the real logic lives in GameController */
+    public String enterScoreGame() {
+        return new GameController().enterScoreGame();
+    }
+
     public String showCoinWallet() {
         return GameChapterMenuMessages.COIN_AMOUNT.getFormatted(GeneralApp.getCurrentPlayer().getCoin());
     }

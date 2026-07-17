@@ -42,6 +42,9 @@ public class CollectionMenuView implements MenuView {
         else if (CollectionMenuCommands.PURCHASE_PLANT.matches(input)) {
             System.out.println(controller.purchasePlant(CollectionMenuCommands.PURCHASE_PLANT.getGroup(input, "plant")));
         }
+        else if (CollectionMenuCommands.CHEAT_UNLOCK_ALL_PLANTS.matches(input)) {
+            System.out.println(controller.unlockAllPlantsCheat());
+        }
         else if (CollectionMenuCommands.SHOW_CURRENT.matches(input)) {
             System.out.println(controller.showCurrentMenu());
         }

@@ -62,6 +62,9 @@ public class PlantFrozen extends Effect {
         level = 0;
         iceHp = 0;
         effected.getEffects().remove(this);
+        models.gameModels.CurrentGameData.postMessage("The ice on "
+                + effected.getPlantType().getPlantName() + " at ("
+                + effected.getColumn() + ", " + effected.getRow() + ") melted; the plant is active again!");
     }
 
     @Override

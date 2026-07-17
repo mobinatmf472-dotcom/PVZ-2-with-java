@@ -63,6 +63,11 @@ public class Game {
     public void setTimedWarDurationTicks(int timedWarDurationTicks) { this.timedWarDurationTicks = timedWarDurationTicks; }
     public int getMaxPlantLosses() { return maxPlantLosses; }
     public void setMaxPlantLosses(int maxPlantLosses) { this.maxPlantLosses = maxPlantLosses; }
+
+    /** Score game (MioPoint): like a normal level, but the score at the moment the game ends is what matters */
+    private boolean scoreGame = false;
+    public boolean isScoreGame() { return scoreGame; }
+    public void setScoreGame(boolean scoreGame) { this.scoreGame = scoreGame; }
     private GameStrategy gameStrategy;
 
     /** آیا آماده‌سازی اولیه محیط فصل (setUpSurrounding) انجام شده؟ گارد برای جلوگیری از اجرای دوباره */
