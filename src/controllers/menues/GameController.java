@@ -292,7 +292,7 @@ public class GameController {
         if (grid == null) return "Map is empty.";
 
         mapBuilder.append("Current Game Map:\n");
-        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie (2Z = two zombies) | * = sun on ground | ^ = falling sun | _ = empty | / = slope up | \\ = slope down)\n");
+        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G = grave | G$ = grave with 50 sun | GF = grave with plant food | B = barrel | P = plant | Z = zombie (2Z = two zombies) | * = sun on ground | ^ = falling sun | _ = empty | / = slope up | \\ = slope down | ~ = water | @ = low beach | & = necromancy ground)\n");
         mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
         mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
         for (int row = 0; row < grid.length; row++) {
@@ -325,6 +325,18 @@ public class GameController {
                     if (tile.getType() == models.gameModels.enums.TileType.SLIPPERY) {
                         // sloped (slippery) ground: / = slope up, \\ = slope down
                         emptyMark = (tile.getSlipDirection() == models.gameModels.enums.Direction.UP) ? "/" : "\\";
+                    }
+                    else if (tile.getType() == models.gameModels.enums.TileType.WATER) {
+                        // Big Wave Beach: tiles under the waves are shown with ~, low beaches with @
+                        emptyMark = tile.isLowBeach() ? "@" : "~";
+                    }
+                    else if (tile.isLowBeach()) {
+                        // low beach currently above the water line (still shown so the player knows the spot)
+                        emptyMark = "@";
+                    }
+                    else if (tile.getType() == models.gameModels.enums.TileType.NECROMANCY) {
+                        // Dark Ages: necromancy ground is shown with &
+                        emptyMark = "&";
                     }
                     cell = (cellBuilder.length() == 0) ? emptyMark : cellBuilder.toString();
                 }

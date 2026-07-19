@@ -36,6 +36,19 @@ public class WaterWaveStrategy extends NormalGame {
     @Override
     public void setUpSurrounding() {
         applyWaterLevel();
+        markLowBeachTiles();
+    }
+
+    /** Marks the low beach tiles of this level (shown with @ in show map) on both grids. */
+    private void markLowBeachTiles() {
+        CurrentGameData gameData = game.getCurrentGameData();
+        for (int[] pos : BigWaveBeachChapter.getLowBeachPositions(game.getChapterLevel())) {
+            game.getGameplay()[pos[0]][pos[1]].setLowBeach(true);
+            Tile tile = (gameData != null) ? gameData.findTile(pos[0], pos[1]) : null;
+            if (tile != null) {
+                tile.setLowBeach(true);
+            }
+        }
     }
 
     /** طبق داک: با هر موج زامبی سطح آب تغییر می‌کند */
@@ -95,7 +108,7 @@ public class WaterWaveStrategy extends NormalGame {
                     if (plant.hasTag(PlantTag.WATER)) continue; // گیاهان آبی غرق نمی‌شوند
                     plant.dying();
                     result.append(String.format("%s at (%d,%d) drowned in the rising water!%n",
-                            plant.getPlantType().getPlantName(), row, col));
+                            plant.getPlantType().getPlantName(), col, row));
                 }
             }
         }
@@ -125,7 +138,7 @@ public class WaterWaveStrategy extends NormalGame {
             Zombie zombie = ZombieFactory.createNewZombie(type, tile);
             gameData.spawnZombie(zombie);
             result.append(String.format("A %s zombie emerged from the low beach at (%d,%d)!%n",
-                    type.getZombieName(), pos[0], pos[1]));
+                    type.getZombieName(), pos[1], pos[0]));
         }
         return result.toString();
     }

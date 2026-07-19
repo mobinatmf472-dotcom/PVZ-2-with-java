@@ -226,6 +226,11 @@ public class Tile extends Entity {
         this.vase = vase;
     }
 
+    // Big Wave Beach: low beach tiles are shown with @ in show map
+    private boolean lowBeach = false;
+    public boolean isLowBeach() { return lowBeach; }
+    public void setLowBeach(boolean lowBeach) { this.lowBeach = lowBeach; }
+
     // ================== Tile Logic ==================
     public int getRow() {
         return row;
@@ -251,19 +256,33 @@ public class Tile extends Entity {
         return !plants.isEmpty() || grave != null || barrel != null;
     }
 
+    /**
+     * Destroys the grave on this tile and releases its bonus (Dark Ages doc:
+     * some graves hold 50 sun or a plant food that the player gets when the
+     * grave is destroyed). Returns a message suffix describing what was
+     * released, or an empty string if the grave held nothing.
+     */
+    public String destroyGraveAndReleaseBonus() {
+        if (grave == null) return "";
+        String released = "";
+        if (grave.getBonus() == Grave.GraveBonus.SUN_50) {
+            CurrentGameData.getCurrentGameData().increaseSun(50);
+            services.QuestService.onSunCollected(50);
+            released = " It also released 50 sun!";
+        } else if (grave.getBonus() == Grave.GraveBonus.PLANT_FOOD) {
+            CurrentGameData.getCurrentGameData().increasePlantFood();
+            released = " It also released a plant food!";
+        }
+        grave = null;
+        return released;
+    }
+
     @Override
     public String update() {
         // 🌟 منطق قبلی GraveTile: وقتی جان قبر صفر شد، خانه دوباره زمین عادی (بدون قبر) می‌شود
         if (grave != null && grave.getHp() <= 0) {
-            // عصر تاریکی: بعضی قبرها محتوا دارند که با نابود شدن قبر به بازیکن می‌رسد
-            if (grave.getBonus() == Grave.GraveBonus.SUN_50) {
-                CurrentGameData.getCurrentGameData().increaseSun(50);
-                services.QuestService.onSunCollected(50); // خورشید قبر هم برای کوئست آفتاب‌گیر حساب می‌شود
-            } else if (grave.getBonus() == Grave.GraveBonus.PLANT_FOOD) {
-                // اضافه شدن یک غذای گیاه به اینونتوری بازیکن
-                CurrentGameData.getCurrentGameData().increasePlantFood();
-            }
-            grave = null;
+            String released = destroyGraveAndReleaseBonus();
+            CurrentGameData.postMessage("The grave at (" + col + ", " + row + ") was destroyed!" + released);
         }
 
         CurrentGameData currentGameData = CurrentGameData.getCurrentGameData();

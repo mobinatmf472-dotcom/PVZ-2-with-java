@@ -63,7 +63,7 @@ public class DarkAgeStrategy extends NormalGame {
             // طبق داک: بازیکن باید از جنس قبر مطلع شود
             String bonusName = (bonus == Grave.GraveBonus.SUN_50) ? "sun (50)"
                     : (bonus == Grave.GraveBonus.PLANT_FOOD) ? "plant food" : "normal";
-            result.append(String.format("A %s grave rose at (%d,%d)!%n", bonusName, tile.getRow(), tile.getCol()));
+            result.append(String.format("A %s grave rose at (%d,%d)!%n", bonusName, tile.getCol(), tile.getRow()));
         }
         return result.toString();
     }
@@ -110,7 +110,7 @@ public class DarkAgeStrategy extends NormalGame {
                 Zombie zombie = ZombieFactory.createNewZombie(type, tile);
                 gameData.spawnZombie(zombie);
                 result.append(String.format("A %s zombie rose from the grave at (%d,%d)!%n",
-                        type.getZombieName(), row, col));
+                        type.getZombieName(), col, row));
             }
         }
         return result.toString();
