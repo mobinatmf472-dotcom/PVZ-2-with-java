@@ -15,4 +15,12 @@ public interface GameStrategy {
     default String checkLosing() {
         return null;
     }
+
+    /**
+     * هوک مرگ گیاه — از Plant.dying صدا زده می‌شود.
+     * پیش‌فرض هیچ کاری نمی‌کند؛ استراتژی‌های خاص (مثل Beghouled برای ساختن چاله)
+     * می‌توانند آن را override کنند.
+     */
+    default void onPlantDying(models.gameModels.entities.plants.Plant plant) {
+    }
 }

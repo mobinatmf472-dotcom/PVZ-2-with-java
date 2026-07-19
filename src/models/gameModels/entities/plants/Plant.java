@@ -123,6 +123,13 @@ public class Plant extends CombatLivings implements GridObject {
             action.onPlantDeath(this);
         }
         // لاجیک‌های اضافی مثل پاک شدن از روی تایل رو اینجا می‌تونید بنویسید
+
+        // 🌟 هوک استراتژی: خبر دادن مرگ گیاه به استراتژی مرحله (مثلا Beghouled برای ساخت چاله)
+        if (models.gameModels.CurrentGameData.getCurrentGameData() != null
+                && models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame() != null
+                && models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy() != null) {
+            models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy().onPlantDying(this);
+        }
     }
 
     /**
@@ -409,7 +416,7 @@ public class Plant extends CombatLivings implements GridObject {
 
     /**
      * اعمال تغییرات یک لول روی فیلدهای خود گیاه؛
-     * تغییرات مربوط به اکشن (dmg/interval/special) به خود اکشن پاس داده می‌شود.
+     * ��غییرات مربوط به اکشن (dmg/interval/special) به خود اکشن پاس داده می‌شود.
      */
     private void applyUpgradeSpec(UpgradeSpec upgrade) {
         // جان بیشتر (HP +X)

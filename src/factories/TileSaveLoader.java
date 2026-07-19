@@ -10,8 +10,8 @@ public class TileSaveLoader {
     public Tile[][] createRestoredMap(List<TileDTO> savedTileDtos, int rows, int cols) {
         Tile[][] grid = new Tile[rows][cols];
 
-        // ۱. ابتدا کل زمین را با تایل‌های خام و ایمن پر می‌کنیم
-        // تا اگر دیتای سیو ناقص بود، بازی NullPointerException ندهد.
+        // ۱. ابتدا کل زمین را با تایل‌های خام پر می‌کنیم
+
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 grid[r][c] = TileFactory.createRawTile(r, c);

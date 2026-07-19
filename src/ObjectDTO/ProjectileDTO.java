@@ -2,9 +2,6 @@ package ObjectDTO;
 
 import models.gameModels.enums.PlantProjectileType;
 
-/**
- * Data Transfer Object (DTO) یکپارچه برای تمام پرتابه‌ها (گیاه و زامبی).
- */
 public class ProjectileDTO {
     // هویت و نوع کلاس
     public boolean isPlantProjectile;

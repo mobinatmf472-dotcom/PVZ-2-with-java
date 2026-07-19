@@ -80,6 +80,11 @@ public class Player {
     public int getFoodEffectsHave() { return foodEffectsHave; }
     public void setFoodEffectsHave(int foodEffectsHave) { this.foodEffectsHave = foodEffectsHave; }
     public void increasePassedMinigames(){this.passedMinigames++;}
+    // 🌟 برای سیو/لود پیشرفت مینی‌گیم‌ها (PlayerSaveMapper) و تراول لاگ
+    public java.util.Map<String, Integer> getMiniGameProgress() {
+        return miniGameProgress;
+    }
+
     public int getMiniGameUnlockedLevel(String miniGameName) {
         // به صورت پیش‌فرض مرحله ۱ باز است
         return miniGameProgress.getOrDefault(miniGameName, 1);

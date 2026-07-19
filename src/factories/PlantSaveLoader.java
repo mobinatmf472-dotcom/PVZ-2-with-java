@@ -6,11 +6,11 @@ import models.gameModels.entities.plants.Plant;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * تبدیل PlantDTOهای خوانده‌شده از JSON به Plant واقعی بازی.
- * مسیر درست Load:
- * PlantDTO -> PlantFactory.createNewPlant(type) -> Plant.restoreFromDTO(dto) -> CurrentGameData.spawnPlant(plant)
- */
+
+
+
+ //PlantDTO -> PlantFactory.createNewPlant(type) -> Plant.restoreFromDTO(dto) -> CurrentGameData.spawnPlant(plant)
+
 public class PlantSaveLoader {
 
     private final PlantFactory plantFactory;

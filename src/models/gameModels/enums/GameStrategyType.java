@@ -11,6 +11,7 @@ import models.gameStrategies.miniGames.IZombie;
 import models.gameStrategies.miniGames.VaseBreaker;
 import models.gameStrategies.miniGames.WallNutBowling;
 import models.gameStrategies.miniGames.Zombotany;
+import models.gameStrategies.miniGames.Beghouled;
 
 /**
  * نوع استراتژی بازی — به کانستراکتور Game داده می‌شود و خود Game با this
@@ -82,6 +83,14 @@ public enum GameStrategyType {
         @Override
         public GameStrategy createStrategy(Game game) {
             return new Zombotany(game);
+        }
+    },
+
+    /** مینی‌گیم Beghouled (ترکیب سه‌تایی) */
+    BEGHOULED {
+        @Override
+        public GameStrategy createStrategy(Game game) {
+            return new Beghouled(game);
         }
     };
 
