@@ -75,47 +75,10 @@ public class InstantExplodeAction implements PlantAction {
         List<Tile> affectedTiles = getTargetTiles(plant.getTile());
 
         for (Tile tile : affectedTiles) {
+            damageZombiesOnTile(tile);
 
-            // انفجار باید به «همه» زامبی‌های روی خانه اثر کند نه فقط اولین زامبی
-            // (کپی می‌گیریم چون takeDamage ممکن است لیست زامبی‌ها را تغییر دهد)
-            for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
-
-                // نادیده گرفتن زامبی یار (هیپنوتیزم‌شده)
-                if (zombie.isHypnotized()) {
-                    continue;
-                }
-
-                if (damage > 0) {
-                    zombie.takeDamage(damage);
-                }
-
-                if (specialEffect == ExplosionSpecial.FREEZE_ZOMBIES) {
-                    zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
-                }
-            }
-
-            // آب کردن یخ باید روی «همه» گیاهان خانه اعمال شود (چند گیاه ممکن است روی هم باشند)
             if (specialEffect == ExplosionSpecial.THAW_PLANTS) {
-                for (Plant targetPlant : tile.getPlants()) {
-                    if (targetPlant == plant) continue;
-                    boolean hadIce = targetPlant.getEffects().removeIf(effect -> effect instanceof PlantFrozen);
-                    if (hadIce) {
-                        models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of "
-                                + targetPlant.getPlantType().getPlantName()
-                                + " at (" + tile.getCol() + ", " + tile.getRow() + ")!");
-                    }
-                }
-                // Hot Potato also melts the ice of frozen zombies standing on its tile (doc)
-                for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
-                    for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
-                        if (effect instanceof ZombieFrozen frozenZombieEffect) {
-                            frozenZombieEffect.expireNow();
-                            models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of the "
-                                    + zombie.getType().getZombieName()
-                                    + " zombie at (" + tile.getCol() + ", " + tile.getRow() + ")!");
-                        }
-                    }
-                }
+                thawTile(tile, plant);
             }
 
             if (specialEffect == ExplosionSpecial.DESTROY_GRAVE && tile.hasGrave()) {
@@ -124,19 +87,65 @@ public class InstantExplodeAction implements PlantAction {
             }
         }
 
-        // ارتقای Bounces +1 (Grapeshot): پرش انفجار به زامبی‌های خارج از محدوده اصلی
+        // Bounces +1 upgrade (Grapeshot): the explosion jumps to zombies outside the main area
         if (bounceCount > 0) {
             applyBounces(affectedTiles);
         }
 
-        // ارتقای Explode on Finish (Hot Potato / Grave Buster لول ۴):
-        // بعد از انجام کار اصلی، یک انفجار ۳x۳ اطراف گیاه رخ می‌دهد
+        // Explode on Finish upgrade (Hot Potato / Grave Buster level 4): a 3x3 blast around the plant
         if (explodeOnFinish) {
-            for (Tile tile : TiledService.getInstance().getTilesIn3x3Area(plant.getTile())) {
-                for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
-                    if (!zombie.isHypnotized()) {
-                        zombie.takeDamage(FINISH_EXPLOSION_DAMAGE);
-                    }
+            explodeOnFinishBlast(plant);
+        }
+    }
+
+    /** the explosion must hit ALL zombies on the tile, not just the first one */
+    private void damageZombiesOnTile(Tile tile) {
+        // (copy the list because takeDamage may modify the zombie list)
+        for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+            // ignore friendly (hypnotized) zombies
+            if (zombie.isHypnotized()) {
+                continue;
+            }
+
+            if (damage > 0) {
+                zombie.takeDamage(damage);
+            }
+
+            if (specialEffect == ExplosionSpecial.FREEZE_ZOMBIES) {
+                zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
+            }
+        }
+    }
+
+    /** Hot Potato: melts the ice of every frozen plant and frozen zombie on the tile (doc) */
+    private void thawTile(Tile tile, Plant plant) {
+        for (Plant targetPlant : tile.getPlants()) {
+            if (targetPlant == plant) continue;
+            boolean hadIce = targetPlant.getEffects().removeIf(effect -> effect instanceof PlantFrozen);
+            if (hadIce) {
+                models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of "
+                        + targetPlant.getPlantType().getPlantName()
+                        + " at (" + tile.getCol() + ", " + tile.getRow() + ")!");
+            }
+        }
+        for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+            for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
+                if (effect instanceof ZombieFrozen frozenZombieEffect) {
+                    frozenZombieEffect.expireNow();
+                    models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of the "
+                            + zombie.getType().getZombieName()
+                            + " zombie at (" + tile.getCol() + ", " + tile.getRow() + ")!");
+                }
+            }
+        }
+    }
+
+    /** Explode on Finish: after the main effect, a 3x3 explosion happens around the plant */
+    private void explodeOnFinishBlast(Plant plant) {
+        for (Tile tile : TiledService.getInstance().getTilesIn3x3Area(plant.getTile())) {
+            for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+                if (!zombie.isHypnotized()) {
+                    zombie.takeDamage(FINISH_EXPLOSION_DAMAGE);
                 }
             }
         }

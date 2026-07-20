@@ -16,6 +16,8 @@ import java.util.*;
 public class CurrentGameData {
     private int sunAmount;
     private int elapsedTick;
+    // tick at which the first wave started; -1 means it has not started yet (used by quest "Quick Action")
+    private int firstWaveStartTick = -1;
     /** تعداد غذای گیاه موجود در اینونتوری بازیکن */
     private int plantFoodCount = 0;
     /** تعداد گیاهان از دست رفته در این مرحله (برای مرحله ویژه «از دست نده») */
@@ -251,6 +253,15 @@ public class CurrentGameData {
         return elapsedTick;
     }
 
+    public int getFirstWaveStartTick() {
+        return firstWaveStartTick;
+    }
+
+    /** records the first-wave start tick; only the first call has any effect */
+    public void markFirstWaveStarted() {
+        if (firstWaveStartTick < 0) firstWaveStartTick = elapsedTick;
+    }
+
     public ArrayList<Entity> getCurrentLivingThings() {
         return currentLivingThings;
     }
@@ -369,6 +380,19 @@ public class CurrentGameData {
     }
     public void setSunAmount(int sunAmount) { this.sunAmount = Math.max(0, sunAmount); }
     public void setPlantFoodCount(int plantFoodCount) { this.plantFoodCount = Math.max(0, plantFoodCount); }
+
+    /**
+     * Shop-bought plant foods enter this game's storage (max 3) and are removed
+     * from the player. Plant food never carries over from one game to the next:
+     * this data object dies with the game, so unused foods are simply lost.
+     * @return true when at least one food was absorbed (caller should persist the player)
+     */
+    public boolean absorbPurchasedPlantFood(models.Player player) {
+        if (player == null || player.getFoodEffectsHave() <= 0) return false;
+        this.plantFoodCount = Math.min(3, this.plantFoodCount + player.getFoodEffectsHave());
+        player.setFoodEffectsHave(0);
+        return true;
+    }
     public void setKilledZombies(int killedZombies) { this.killedZombies = Math.max(0, killedZombies); }
     public void setPlantsLostCount(int plantsLostCount) { this.plantsLostCount = Math.max(0, plantsLostCount); }
     public void setZombiesKilledWithLawnMover(int count) { this.ZombiesKilledWithLawnMover = Math.max(0, count); }

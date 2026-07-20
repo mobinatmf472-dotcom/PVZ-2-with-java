@@ -175,15 +175,7 @@ public class ShootAction implements PlantAction {
 
         switch (plantProjectileType) {
             case SPLIT_PEA:
-                boolean zombieAhead = hasEnemyInTiles(TiledService.getInstance().getTilesAheadInRow(startTile));
-                boolean zombieBehind = hasEnemyInTiles(TiledService.getInstance().getTilesBehindInRow(startTile));
-
-                if (zombieAhead && shotsFired == 0) {
-                    spawnProj(startTile, new Vec2(baseSpeed, 0f));
-                }
-                if (zombieBehind) {
-                    spawnProj(startTile, new Vec2(-baseSpeed, 0f));
-                }
+                executeSplitPea(startTile, baseSpeed);
                 break;
 
             case THREE_PEA:
@@ -208,48 +200,71 @@ public class ShootAction implements PlantAction {
                 break;
 
             case LIGHTNING:
-                List<Zombie> allEnemies = getAllEnemiesOnBoard();
-                if (!allEnemies.isEmpty()) {
-                    Zombie target;
-                    if (prioritizeStrongestTarget) {
-                        // Target Priority Up: قوی‌ترین زامبی هدف می‌شود
-                        target = allEnemies.get(0);
-                        for (Zombie z : allEnemies) {
-                            if (z.getHp() > target.getHp()) target = z;
-                        }
-                    } else {
-                        target = allEnemies.get(new Random().nextInt(allEnemies.size()));
-                    }
-                    target.takeDamage(damage);
-                }
+                executeLightning();
                 break;
 
             case MAGIC:
-                // Magnet-shroom: جدا کردن زره فلزی (سطل/کلاهخود/زره زنجیری) از زامبی
-                if (damage > 0) {
-                    // Caulipower: its magic hypnotizes the strongest zombie on the board (no projectile)
-                    List<Zombie> magicEnemies = getAllEnemiesOnBoard();
-                    Zombie hypnoTarget = null;
-                    for (Zombie z : magicEnemies) {
-                        if (z.isHypnotized() || z.getZombieState() == ZombieState.DEAD) continue;
-                        if (hypnoTarget == null || z.getHp() > hypnoTarget.getHp()) hypnoTarget = z;
-                    }
-                    if (hypnoTarget != null) {
-                        hypnoTarget.setHypnotized(true);
-                        models.gameModels.CurrentGameData.postMessage("Caulipower hypnotized a " + hypnoTarget.getType().getZombieName() + "!");
-                    }
-                    break;
-                }
-                Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
-                if (armoredTarget != null) {
-                    removeOneMetalArmor(armoredTarget);
-                    models.gameModels.CurrentGameData.postMessage("Magnet-shroom disarmed a zombie (metal armor removed)!");
-                }
+                executeMagic(startTile);
                 break;
 
             default:
                 spawnProj(startTile, null);
                 break;
+        }
+    }
+
+    /** Split Pea: forward shot only as the first shot, backward shot whenever a zombie is behind */
+    private void executeSplitPea(Tile startTile, float baseSpeed) {
+        boolean zombieAhead = hasEnemyInTiles(TiledService.getInstance().getTilesAheadInRow(startTile));
+        boolean zombieBehind = hasEnemyInTiles(TiledService.getInstance().getTilesBehindInRow(startTile));
+
+        if (zombieAhead && shotsFired == 0) {
+            spawnProj(startTile, new Vec2(baseSpeed, 0f));
+        }
+        if (zombieBehind) {
+            spawnProj(startTile, new Vec2(-baseSpeed, 0f));
+        }
+    }
+
+    /** Lightning: hits a random zombie (or the strongest one with Target Priority Up) anywhere on the board */
+    private void executeLightning() {
+        List<Zombie> allEnemies = getAllEnemiesOnBoard();
+        if (allEnemies.isEmpty()) return;
+
+        Zombie target;
+        if (prioritizeStrongestTarget) {
+            // Target Priority Up: the strongest zombie becomes the target
+            target = allEnemies.get(0);
+            for (Zombie z : allEnemies) {
+                if (z.getHp() > target.getHp()) target = z;
+            }
+        } else {
+            target = allEnemies.get(new Random().nextInt(allEnemies.size()));
+        }
+        target.takeDamage(damage);
+    }
+
+    /** Magic: Caulipower hypnotizes the strongest zombie; Magnet-shroom removes metal armor */
+    private void executeMagic(Tile startTile) {
+        if (damage > 0) {
+            // Caulipower: its magic hypnotizes the strongest zombie on the board (no projectile)
+            List<Zombie> magicEnemies = getAllEnemiesOnBoard();
+            Zombie hypnoTarget = null;
+            for (Zombie z : magicEnemies) {
+                if (z.isHypnotized() || z.getZombieState() == ZombieState.DEAD) continue;
+                if (hypnoTarget == null || z.getHp() > hypnoTarget.getHp()) hypnoTarget = z;
+            }
+            if (hypnoTarget != null) {
+                hypnoTarget.setHypnotized(true);
+                models.gameModels.CurrentGameData.postMessage("Caulipower hypnotized a " + hypnoTarget.getType().getZombieName() + "!");
+            }
+            return;
+        }
+        // Magnet-shroom: detach metal armor (bucket/helmet/chainmail) from a zombie
+        Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
+        if (armoredTarget != null) {
+            removeOneMetalArmor(armoredTarget);
+            models.gameModels.CurrentGameData.postMessage("Magnet-shroom disarmed a zombie (metal armor removed)!");
         }
     }
 
@@ -409,30 +424,44 @@ public class ShootAction implements PlantAction {
         // Dmg +X
         this.damage += upgrade.dmg_chg;
 
-        // تغییر فاصله بین شلیک‌ها (interval_chg بر حسب ثانیه، هر ثانیه = ۱۰ تیک)
+        // interval_chg is in seconds; every second = 10 ticks
         if (upgrade.interval_chg != 0) {
             this.coolDownInTicks = Math.max(1, this.coolDownInTicks + (int) Math.round(upgrade.interval_chg * 10));
         }
 
         if (upgrade.special_modifier == null) return;
-        switch (upgrade.special_modifier) {
+        applySpecialModifier(plant, upgrade.special_modifier);
+    }
+
+    /** cooldown / attack-speed related special modifiers; returns true when handled */
+    private boolean applyAttackSpeedModifier(String specialModifier) {
+        switch (specialModifier) {
             case "Atk Speed +10%": // Starfruit / Phat Beet
                 this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.9));
-                break;
+                return true;
             case "Atk Speed +15%": // Cabbage-pult
                 this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.85));
-                break;
+                return true;
             case "Charge Time -1s": // Citron
             case "Regen -1s": // Bowling Bulb
                 this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 10);
-                break;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** the rest of the per-plant special upgrade modifiers */
+    private void applySpecialModifier(Plant plant, String specialModifier) {
+        if (applyAttackSpeedModifier(specialModifier)) return;
+        switch (specialModifier) {
             case "Butter +5%": // Kernel-pult
                 this.altProbability += 5;
                 break;
             case "Dmg/Tick +5": // Goo Peashooter
                 this.damage += 5;
                 break;
-            case "Pierce +1": // Cactus: عبور از یک زامبی بیشتر
+            case "Pierce +1": // Cactus: pierces one more zombie
                 this.pierceCount++;
                 break;
             case "Range +1 Tile": // Sea-shroom / Puff-shroom / Fume-shroom

@@ -575,7 +575,24 @@ public class GameController {
             if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), currentGameData.getCurrGame().getChapterLevel());
             if (player != null) { player.increaseGamesPlayed(); new PlayerSessionService().persistCurrentPlayer(); }
         }
-        return result;
+        return normalizeAdvanceTimeOutput(result);
+    }
+
+    /**
+     * advance time output cleanup: every message on exactly one line with no
+     * blank lines in between; when there is no message an empty string is
+     * returned so the view's println shows a single new line.
+     */
+    private String normalizeAdvanceTimeOutput(String raw) {
+        if (raw == null) return "";
+        StringBuilder cleaned = new StringBuilder();
+        for (String line : raw.split("\n")) {
+            String trimmedLine = line.replace("\r", "").trim();
+            if (trimmedLine.isEmpty()) continue;
+            if (cleaned.length() > 0) cleaned.append('\n');
+            cleaned.append(trimmedLine);
+        }
+        return cleaned.toString();
     }
 
     /** وضعیت ماشین چمن‌زنی هر ردیف برای show map */
@@ -613,6 +630,10 @@ public class GameController {
         if (!sessionService.hasSavedGame(player, chapterName, level)) return "";
         CurrentGameData loaded = sessionService.loadSavedGame(player, chapterName, level);
         if (loaded == null) return "";
+        // plant foods bought after saving also enter the resumed game's storage (max 3)
+        if (loaded.absorbPurchasedPlantFood(player)) {
+            sessionService.persistCurrentPlayer();
+        }
         refreshCurrentGame();
         return "Saved game loaded for " + chapterName + " level " + level + ".";
     }

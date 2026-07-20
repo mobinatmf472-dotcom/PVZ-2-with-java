@@ -48,23 +48,25 @@ public enum QuestCondition {
     PLANT_SPECIALIST("Kill 10 zombies using only '{p}'") {
         @Override
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
-            if (event != QuestEvent.LEVEL_WON) return "";
+            // mid-game quest: completes during the game, not on level win
+            if (event != QuestEvent.ZOMBIE_KILLED) return "";
             CurrentGameData data = gameData();
             QuestVariable v = quest.getVariable();
             if (data == null || v == null || v.getPlantType() == null) return "";
-            return (plantKills(data) >= 10 && onlyOffensivePlant(data.getPlantedPlantTypes(), v.getPlantType()))
-                    ? quest.markCompleted() : "";
+            if (!onlyOffensivePlant(data.getPlantedPlantTypes(), v.getPlantType())) return "";
+            return quest.syncProgress(plantKills(data));
         }
     },
 
     ONLY_CACTUS("Kill 10 zombies using only Cactus") {
         @Override
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
-            if (event != QuestEvent.LEVEL_WON) return "";
+            // mid-game quest: completes during the game, not on level win
+            if (event != QuestEvent.ZOMBIE_KILLED) return "";
             CurrentGameData data = gameData();
             if (data == null) return "";
-            return (plantKills(data) >= 10 && onlyOffensivePlant(data.getPlantedPlantTypes(), PlantType.CACTUS))
-                    ? quest.markCompleted() : "";
+            if (!onlyOffensivePlant(data.getPlantedPlantTypes(), PlantType.CACTUS)) return "";
+            return quest.syncProgress(plantKills(data));
         }
     },
 
@@ -93,10 +95,12 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.ZOMBIE_KILLED) return "";
             CurrentGameData data = gameData();
-            // to doooooooooooooooooooooo
-            // to complete: طبق داک پنجره ۳۰ ثانیه باید از لحظه شروع «موج اول» حساب شود؛
-            // فعلا چون تیک شروع موج اول جایی ثبت نمی‌شود، از شروع بازی (تیک ۰) محاسبه می‌شود.
-            return (data != null && data.getElapsedTick() <= FAST_KILL_WINDOW_TICKS) ? quest.addProgress(1) : "";
+            if (data == null) return "";
+            // the 30s window starts at the recorded first-wave start tick (not at tick 0)
+            int waveStart = data.getFirstWaveStartTick();
+            if (waveStart < 0) return "";
+            int sinceWave = data.getElapsedTick() - waveStart;
+            return (sinceWave >= 0 && sinceWave <= FAST_KILL_WINDOW_TICKS) ? quest.addProgress(1) : "";
         }
     },
 
@@ -193,7 +197,8 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            return (data != null && !isGardenSymmetric(data)) ? quest.markCompleted() : "";
+            // NOT simply !isGardenSymmetric: NO column may be mirror-symmetric (middle row excluded)
+            return (data != null && isGardenFullyAsymmetric(data)) ? quest.markCompleted() : "";
         }
     },
 
@@ -368,6 +373,32 @@ public enum QuestCondition {
             }
         }
         return true;
+    }
+
+    /**
+     * "No OCD": the garden must have NO mirror symmetry at all (middle row excluded).
+     * Every column that contains at least one plant must be asymmetric, and at least one
+     * planted column must exist. Intentionally a separate function from isGardenSymmetric:
+     * a garden can be "not fully symmetric" while still having some symmetric columns.
+     */
+    private static boolean isGardenFullyAsymmetric(CurrentGameData data) {
+        Tile[][] grid = data.getGamePlay();
+        int rows = grid.length;
+        boolean hasPlantedColumn = false;
+        for (int j = 0; j < grid[0].length; j++) {
+            boolean columnHasPlant = false;
+            boolean columnSymmetric = true;
+            for (int i = 0; i < rows / 2; i++) {
+                PlantType top = plantTypeAt(grid[i][j]);
+                PlantType bottom = plantTypeAt(grid[rows - 1 - i][j]);
+                if (top != null || bottom != null) columnHasPlant = true;
+                if (top != bottom) columnSymmetric = false;
+            }
+            if (!columnHasPlant) continue; // fully empty columns are neutral
+            hasPlantedColumn = true;
+            if (columnSymmetric) return false; // even one symmetric column fails the quest
+        }
+        return hasPlantedColumn;
     }
 
     private static PlantType plantTypeAt(Tile tile) {

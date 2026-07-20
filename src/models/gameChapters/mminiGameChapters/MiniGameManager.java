@@ -70,7 +70,7 @@ public class MiniGameManager {
             return "Error: Level must be between 1 and 3!";
         }
 
-        // 🔒 بررسی قفل بودن مرحله
+        // locked-level check
         Player player = GeneralApp.getCurrentPlayer();
         if (player != null) {
             int unlockedLevel = player.getMiniGameUnlockedLevel(chapter.getChapterName());
@@ -82,38 +82,49 @@ public class MiniGameManager {
         try {
             chapter.setCurrentLevel(level);
 
-            // تمام کارهای ساخت Game، اتصال CurrentGameData، تنظیم Waveها و
-            // اجرای setUpSurrounding به صورت خودکار داخل buildLevel هندل می‌شود!
+            // building the Game, wiring CurrentGameData, setting the waves and
+            // running setUpSurrounding are all handled automatically inside buildLevel!
             Game game = chapter.buildLevel(level);
             this.currentGame = game;
             this.currentChapter = chapter;
 
-            // انتقال بازیکن به بازی
+            // shop-bought plant foods enter this game's storage (max 3) and never carry over
+            if (game.getCurrentGameData() != null
+                    && game.getCurrentGameData().absorbPurchasedPlantFood(player)) {
+                new services.PlayerSessionService().persistCurrentPlayer();
+            }
+
+            // hand the player over to the game
             if (player != null) {
                 player.getRamApp().setCurrentGame(game);
             }
 
-            switch (chapter.getChapterName()) {
-                case "Zombotany":
-                    GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
-                    break;
-                case "Wall-nut Bowling":
-                    GeneralApp.getInstance().setCurrentMenu(MenuMode.WALL_NUT_BOWLING_MENU);
-                    break;
-                case "I, Zombie":
-                    GeneralApp.getInstance().setCurrentMenu(MenuMode.I_ZOMBIE_MENU);
-                    break;
-                case "Vase Breaker":
-                    GeneralApp.getInstance().setCurrentMenu(MenuMode.VASE_BREAKER_MENU);
-                    break;
-                case "Beghouled":
-                    GeneralApp.getInstance().setCurrentMenu(MenuMode.BEGHOULED_MENU);
-                    break;
-            }
+            openMiniGameMenu(chapter);
 
             return "Entered Mini-Game: " + chapter.getChapterName() + " - Level " + level + "!";
         } catch (Exception e) {
             return "Error starting mini-game: " + e.getMessage();
+        }
+    }
+
+    /** open the dedicated menu of the selected mini-game */
+    private void openMiniGameMenu(miniGameChapter chapter) {
+        switch (chapter.getChapterName()) {
+            case "Zombotany":
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
+                break;
+            case "Wall-nut Bowling":
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.WALL_NUT_BOWLING_MENU);
+                break;
+            case "I, Zombie":
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.I_ZOMBIE_MENU);
+                break;
+            case "Vase Breaker":
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.VASE_BREAKER_MENU);
+                break;
+            case "Beghouled":
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.BEGHOULED_MENU);
+                break;
         }
     }
 

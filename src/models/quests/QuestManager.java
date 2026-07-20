@@ -132,6 +132,12 @@ public class QuestManager {
                 QuestCondition.BLOOM_IN_LIMITS, QuestVariable.ofFamily(bannedFamily),
                 new Currency(0, 100), 1));
 
+        buildDailySessionQuests();
+    }
+
+    /** Daily quests - part 2 (split so every method stays under 50 lines) */
+    private void buildDailySessionQuests() {
+
         // برد پشت برد | متوسط | پاداش: 5000 سکه
         quests.add(new Quest("Win after Win", QuestCategory.DAILY, QuestPriority.MEDIUM,
                 QuestCondition.WIN_STREAK, null, new Currency(5000, 0), 5));

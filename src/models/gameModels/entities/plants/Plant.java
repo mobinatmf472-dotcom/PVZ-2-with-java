@@ -213,7 +213,7 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     public String update() {
-        // پیر شدن گیاه و مرگ در پایان طول عمر (شروم‌ها)
+        // aging of the plant and death at the end of its lifespan (shrooms)
         ageTicks++;
         if (lifespanTicks > 0 && ageTicks >= lifespanTicks && state != PlantState.DEAD) {
             dying();
@@ -225,40 +225,41 @@ public class Plant extends CombatLivings implements GridObject {
 
         updateHit();
         updateEffects();
-         if (hp <=0){
-             dying();
-             stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
-                     getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
-         }
+        if (hp <=0){
+            dying();
+            stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
+                    getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
+        }
 
-        // ۱. اگر در حالت پلنت فود است، فقط فود افکت را آپدیت کن
-        // گیاه کاملا یخ‌زده (فصل غارهای یخی) تا وقتی یخش از بین نرود هیچ کاری نمی‌کند
-        if (isFullyFrozen()) {
+        // fully frozen / cat-cursed / octopused plants cannot act at all
+        if (isActionBlocked()) {
             return stringBuilder.toString();
         }
 
-        // Dark Ages: a cat-cursed plant neither attacks nor acts until its wizard dies
-        if (isCatCursed()) {
-            return stringBuilder.toString();
-        }
+        updateStateAction(stringBuilder);
+        return  stringBuilder.toString();
+    }
 
-        // Big Wave Beach: a plant with an octopus stuck on it cannot act until it comes off
-        if (isOctopused()) {
-            return stringBuilder.toString();
-        }
+    /** Icy Caves full freeze, Dark Ages cat curse and Big Wave Beach octopus all block the plant */
+    private boolean isActionBlocked() {
+        return isFullyFrozen() || isCatCursed() || isOctopused();
+    }
 
+    /** runs the plant-food effect, the HIT-animation exception or the normal action */
+    private void updateStateAction(StringBuilder stringBuilder) {
+        // 1. while in plant-food state only the food effect is updated
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect != null) {
             String effectOutput=plantFoodEffect.update(this);
             if (effectOutput != null)
                 stringBuilder.append(effectOutput);
 
-            // پایان فود افکت و بازگشت به حالت عادی
+            // end of the food effect and back to the normal state
             if (plantFoodEffect.isFinished()) {
                 this.state = PlantState.IDLE;
                 plantFoodEffect.reset();
             }
         }
-        // ۲. فریز کردن اکشن‌های عادی در حین انیمیشن ضربه
+        // 2. normal actions are frozen during the hit animation
         else if (this.state == PlantState.HIT) {
             // (Potato Mine fix) traps must keep arming/triggering while being bitten,
             // otherwise repeated bites lock the plant in HIT and it never explodes
@@ -266,16 +267,13 @@ public class Plant extends CombatLivings implements GridObject {
                 String actionOutput = action.update(this);
                 if (actionOutput != null) stringBuilder.append(actionOutput);
             }
-            return stringBuilder.toString();
         }
-        // ۳. اجرای اکشن عادی
+        // 3. running the normal action
         else if (action != null) {
             String actionOutput=action.update(this);
             if (actionOutput != null)
                 stringBuilder.append(actionOutput);
         }
-
-        return  stringBuilder.toString();
     }
 
     public void updateProfile(){

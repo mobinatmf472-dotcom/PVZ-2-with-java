@@ -76,47 +76,55 @@ public class TrapExplodeAction implements PlantAction {
         }
         switch (effectiveState) {
             case IDLE:
-                // فاز اول: مسلح شدن
-                if (!isArmed) {
-                    currentTick++;
-                    if (currentTick >= armingDurationTicks) {
-                        isArmed = true;
-                        models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " is now armed and ready!");
-                        currentTick = 0; // ریست کردن تایمر برای استفاده در فاز بعدی
-                    }
-                }
-                // فاز دوم: در انتظار طعمه
-                else {
-                    Tile trigger = findTriggerTile(plant.getTile());
-                    if (trigger != null) {
-                        this.lockedTargetTile = trigger; // قفل کردن روی خانه‌ای که زامبی در آن دیده شده
-                        plant.setState(PlantState.ACTIONING); // شروع انیمیشن پرش یا بیرون آمدن از خاک
-                        currentTick = 0;
-                    }
-                }
+                updateIdlePhase(plant);
                 break;
 
             case ACTIONING:
-                currentTick++;
-                if (currentTick >= animationDurationTicks) {
-                    executeAction(plant);
-                    remainingUses--;
-                    if (remainingUses > 0) {
-                        // Can crush 2x: تله به جای نابودی، دوباره آماده می‌شود
-                        currentTick = 0;
-                        lockedTargetTile = null;
-                        isArmed = true;
-                        plant.setState(PlantState.IDLE);
-                    } else {
-                        plant.dying();
-                    } // نابودی تله پس از اعمال اثر
-                }
+                updateActioningPhase(plant);
                 break;
 
             default:
                 break;
         }
         return "";
+    }
+
+    /** phase 1: arming the trap - phase 2: waiting for prey */
+    private void updateIdlePhase(Plant plant) {
+        if (!isArmed) {
+            currentTick++;
+            if (currentTick >= armingDurationTicks) {
+                isArmed = true;
+                models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " is now armed and ready!");
+                currentTick = 0; // reset the timer for the next phase
+            }
+        }
+        else {
+            Tile trigger = findTriggerTile(plant.getTile());
+            if (trigger != null) {
+                this.lockedTargetTile = trigger; // lock on the tile where the zombie was seen
+                plant.setState(PlantState.ACTIONING); // start the jump / pop-out animation
+                currentTick = 0;
+            }
+        }
+    }
+
+    /** the trigger animation finished: explode, then either re-arm (Can crush 2x) or die */
+    private void updateActioningPhase(Plant plant) {
+        currentTick++;
+        if (currentTick < animationDurationTicks) return;
+
+        executeAction(plant);
+        remainingUses--;
+        if (remainingUses > 0) {
+            // Can crush 2x: the trap re-arms instead of dying
+            currentTick = 0;
+            lockedTargetTile = null;
+            isArmed = true;
+            plant.setState(PlantState.IDLE);
+        } else {
+            plant.dying(); // the trap is destroyed after applying its effect
+        }
     }
 
     @Override

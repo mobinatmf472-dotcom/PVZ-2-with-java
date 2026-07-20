@@ -287,13 +287,7 @@ public class Zombie extends CombatLivings implements Moveable {
             spawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
         }
         if (this.hp <= 0) {
-            String dropMessage = dying();
-            services.MioPointService.onZombieKilled(this);
-            output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getColumn(), getRow()));
-            if (dropMessage != null && !dropMessage.isEmpty()) {
-                output.append(dropMessage);
-            }
-            return output.toString();
+            return buildDeathOutput(output);
         }
 
         if (movementStrategy != null) {
@@ -315,6 +309,25 @@ public class Zombie extends CombatLivings implements Moveable {
 
         updateEffects();
 
+        releaseFinishedTarget();
+        attackTarget(frozenSolid);
+        moveWhenNoTarget();
+        return output.toString();
+    }
+
+    /** death message + drops + score (MioPoint) once hp reaches 0 */
+    private String buildDeathOutput(StringBuilder output) {
+        String dropMessage = dying();
+        services.MioPointService.onZombieKilled(this);
+        output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getColumn(), getRow()));
+        if (dropMessage != null && !dropMessage.isEmpty()) {
+            output.append(dropMessage);
+        }
+        return output.toString();
+    }
+
+    /** drop the current target once it is dead or cat-cursed */
+    private void releaseFinishedTarget() {
         if (target != null && (target.getHp() <= 0
                 || (target instanceof models.gameModels.entities.plants.Plant
                     && ((models.gameModels.entities.plants.Plant) target).isCatCursed()))) {
@@ -325,16 +338,21 @@ public class Zombie extends CombatLivings implements Moveable {
             target = null;
             zombieState = ZombieState.MOVING;
         }
+    }
 
+    /** bite the current target (enraged newspaper zombie eats ~3x faster - doc) */
+    private void attackTarget(boolean frozenSolid) {
         if (target != null && attackStrategy != null && !frozenSolid) {
-            // enraged newspaper zombie (newspaper destroyed) also eats ~3x faster (doc)
             if (type == ZombieType.NEWS_PAPER && (armors == null || armors.isEmpty())) {
                 attackStrategy.attack(target);
                 attackStrategy.attack(target);
             }
             attackStrategy.attack(target);
         }
+    }
 
+    /** keep walking (or flying) when there is no target */
+    private void moveWhenNoTarget() {
         if (target == null) {
             // Fisherman: stays fixed once it reaches the rightmost playable column (doc)
             if (type == ZombieType.FISHERMAN && position != null && speed != null
@@ -344,7 +362,6 @@ public class Zombie extends CombatLivings implements Moveable {
             zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
             changePosition(speed);
         }
-        return output.toString();
     }
 
     // ==========================================

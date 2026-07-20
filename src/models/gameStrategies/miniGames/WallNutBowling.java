@@ -55,76 +55,66 @@ public class WallNutBowling implements GameStrategy {
 
         StringBuilder resultSpawn = new StringBuilder();
 
-        // هوک شروع موج برای موج اول (موج‌های بعدی هنگام تعویض موج صدا زده می‌شوند)
-        // ۱. مدیریت شروع موج اول همراه با تاخیر
-        if (!firstWaveStarted) {
-            // once 300 ticks (30s) have passed, unlock wave 1 and print its messages
-            if (CurrentGameData.getCurrentGameData().getElapsedTick()>= 300) {
-                firstWaveStarted = true;
-                lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick(); // ریست تایمر تا اولین زامبی بلافاصله نیفتد
-
-                // 🌟 پیام‌ها و متد شروع موج شما دقیقاً اینجا قرار می‌گیرند:
-                resultSpawn.append("Wave 1 is coming\n");
-                String firstWaveMessage = "";
-                if (firstWaveMessage != null) {
-                    resultSpawn.append(firstWaveMessage);
-                }
-            }
-        }
+        maybeStartFirstWave(resultSpawn);
         // Until wave 1 has officially started, no zombie may spawn and no wave may advance
         if (!firstWaveStarted) return resultSpawn.toString();
 
-        ArrayList<Entity> game1 = livingThings;
+        maybeAdvanceToNextWave(resultSpawn);
+        maybeSpawnNextZombie(resultSpawn);
 
-        if (currentWave.isAllSpwaned()) {
-            int allHp = 0;
-            for (int i = 0; i < game1.size(); i++) {
-                if (game1.get(i) instanceof Zombie) allHp += ((Zombie) game1.get(i)).getHp();
-            }
+        return resultSpawn.toString();
+    }
 
-            // 🌟 گارد اضافه شد: اگر موج آخر باشد موج بعدی وجود ندارد (قبلا اینجا کرش می‌کرد)
-            if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
-                currentWave = waves.get(currentWave.getIndex() + 1);
-                // (removed) setWaveCost after the wave was built had no effect on its zombie composition
+    /** once 300 ticks (30s) have passed, unlock wave 1 and print its message */
+    private void maybeStartFirstWave(StringBuilder resultSpawn) {
+        if (firstWaveStarted) return;
+        if (CurrentGameData.getCurrentGameData().getElapsedTick() < 300) return;
 
-                resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
+        firstWaveStarted = true;
+        CurrentGameData.getCurrentGameData().markFirstWaveStarted(); // quest "Quick Action": record first-wave start tick
+        lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick(); // reset timer so the first zombie does not drop instantly
 
-                // هوک شروع موج جدید (باد یخی، تغییر سطح آب، قبرهای تصادفی و...)
-                String waveStartMessage = "";
-                if (waveStartMessage != null) resultSpawn.append(waveStartMessage);
-            }
+        resultSpawn.append("Wave 1 is coming\n");
+    }
+
+    /** when the current wave is fully spawned and weak enough, advance to the next wave */
+    private void maybeAdvanceToNextWave(StringBuilder resultSpawn) {
+        if (!currentWave.isAllSpwaned()) return;
+
+        int allHp = 0;
+        for (int i = 0; i < livingThings.size(); i++) {
+            if (livingThings.get(i) instanceof Zombie) allHp += ((Zombie) livingThings.get(i)).getHp();
         }
 
+        // guard: if this is the last wave there is no next wave (used to crash here)
+        if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
+            currentWave = waves.get(currentWave.getIndex() + 1);
+            resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
+        }
+    }
+
+    /** spawn one zombie of the current wave once the spawn cooldown has passed */
+    private void maybeSpawnNextZombie(StringBuilder resultSpawn) {
         if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = (int) (60 + Math.random() * 50); // rolled once, not every tick
 
-        if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick >= zombieSpawnCooldown) {
+        if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick < zombieSpawnCooldown) return;
 
-            lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
-            zombieSpawnCooldown = (int) (60 + Math.random() * 50); // new roll for the next spawn
+        lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        zombieSpawnCooldown = (int) (60 + Math.random() * 50); // new roll for the next spawn
 
-            if (currentWave.getZombies().size() == 0) currentWave.setAllSpwaned(true);
-
-            else {
-
-                int index = (int) (Math.random() * 100) % currentWave.getZombies().size();
-
-                Zombie zombie = currentWave.getZombies().get(index);
-                currentWave.getZombies().remove(zombie);
-                //to debug
-                resultSpawn.append(zombie.getType().getZombieName()).append("\n");
-
-                // 🌟 هوک فصل‌ها: قبل از ثبت زامبی در زمین (مثلا گردباد مصر باستان جایش را عوض می‌کند)
-                String enterMessage = "";
-                if (enterMessage != null && !enterMessage.isEmpty()) resultSpawn.append(enterMessage);
-
-                this.game.getCurrentGameData().spawnZombie(zombie);
-
-            }
-
-            // 🌟 ورود زامبی به بازی فقط با یک متد؛ ثبت در همه لیست‌ها + تایل خودکار است
-
+        if (currentWave.getZombies().size() == 0) {
+            currentWave.setAllSpwaned(true);
+            return;
         }
-        return resultSpawn.toString();
+
+        int index = (int) (Math.random() * 100) % currentWave.getZombies().size();
+
+        Zombie zombie = currentWave.getZombies().get(index);
+        currentWave.getZombies().remove(zombie);
+        //to debug
+        resultSpawn.append(zombie.getType().getZombieName()).append("\n");
+
+        this.game.getCurrentGameData().spawnZombie(zombie);
     }
     @Override
     public boolean checkWining() {

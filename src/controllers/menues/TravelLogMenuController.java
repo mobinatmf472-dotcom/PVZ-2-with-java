@@ -23,6 +23,11 @@ public class TravelLogMenuController extends Menu {
         if (pageName == null || pageName.isBlank()) return "Error: page name is required.";
         String target = pageName.trim().toLowerCase();
 
+        if (target.equals("progress")) {
+            currentPage = "progress";
+            return service.buildProgressPage();
+        }
+
         if (target.equals("minigame") || target.equals("minigames")) {
             currentPage = "minigame";
             exitTo(MenuMode.MINI_GAME_MENU);

@@ -65,6 +65,17 @@ public class Quest {
         return "";
     }
 
+    /** sync progress to a computed value (mid-game quests like Pro Plant Player / Only Cactus) */
+    public String syncProgress(int value) {
+        if (completed) return "";
+        progress = Math.max(progress, Math.min(targetAmount, Math.max(0, value)));
+        if (progress >= targetAmount) {
+            completed = true;
+            return checkCompleted();
+        }
+        return "";
+    }
+
     /** برای کوئست‌های شرطی (مثل بردن مرحله با شرایط خاص) */
     public String markCompleted() {
         if (completed) return "";

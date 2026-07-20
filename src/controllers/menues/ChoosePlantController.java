@@ -234,11 +234,9 @@ public class ChoosePlantController extends Menu {
         // 🌟 تزریق گیاهان انتخاب‌شده و بوست‌شده به قلب بازی
         gameData.setChosenPlants(new ArrayList<>(selectedPlants));
         gameData.setBoostedPlantTypes(new ArrayList<>(boostedPlantTypes));
-        // Unused shop-bought plant foods enter the game with the player and
-        // become the in-game plant food storage (max 3).
-        if (player != null && player.getFoodEffectsHave() > 0) {
-            gameData.setPlantFoodCount(Math.min(3, player.getFoodEffectsHave()));
-            player.setFoodEffectsHave(0);
+        // Shop-bought plant foods enter the game's 3 storage slots and never
+        // carry over between games (even unused ones die with the game).
+        if (gameData.absorbPurchasedPlantFood(player)) {
             new services.PlayerSessionService().persistCurrentPlayer();
         }
 

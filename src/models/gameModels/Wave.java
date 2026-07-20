@@ -71,7 +71,7 @@ public class Wave {
     public void determineTheZombies() {
         int cost = this.WaveCost;
 
-        // اطمینان از اینکه دیتای بازی وجود دارد
+        // make sure the game data exists
         if (GeneralApp.getInstance().getCurrentGameData() == null ||
                 GeneralApp.getInstance().getCurrentGameData().getCurrGame() == null) {
             return;
@@ -81,22 +81,7 @@ public class Wave {
             int rand = (int) (rnd() * 100) % zombies1.size();
 
             if (cost < 200) {
-                // fill the remaining budget with basic zombies: random row 0..4,
-                // real zombie hp added to allHp, and the cost actually deducted
-                while (cost >= ZombieType.DEFAULT.getWaveCost()) {
-                    int spawnRow = (int) (rnd() * 5);
-                    Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
-                    Zombie zombie=ZombieFactory.createNewZombie(ZombieType.DEFAULT,tile);
-                    zombies.add(zombie);
-                    if (zombie.getPosition() != null) {
-                        zombie.getPosition().x = 9*100 + 50;
-                        zombie.getPosition().y = spawnRow * 100 + 50;
-                    }
-                    zombie.setRow(spawnRow);
-
-                    allHp += zombie.getHp();
-                    cost -= zombie.getCost();
-                }
+                fillRemainderWithBasicZombies(cost);
                 break;
             }
             int spawnRow = (int) (rnd() * 5); // random row per zombie (was: index % 5)
@@ -107,17 +92,34 @@ public class Wave {
                 this.zombies.add(zombie);
                 allHp += zombie.getHp();
                 cost -= zombie.getCost();
-
-                if (zombie.getPosition() != null) {
-                    zombie.getPosition().x = 9*100 + 50; // آخرین ستون زمین
-                    zombie.getPosition().y = spawnRow * 100 + 50;
-                }
-                zombie.setRow(spawnRow);
+                placeZombieAtSpawn(zombie, spawnRow);
             }
             else {
                 continue;
             }
         }
+    }
+
+    /** fill the remaining budget with basic zombies: random row 0..4, hp added to allHp, cost deducted */
+    private void fillRemainderWithBasicZombies(int cost) {
+        while (cost >= ZombieType.DEFAULT.getWaveCost()) {
+            int spawnRow = (int) (rnd() * 5);
+            Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
+            Zombie zombie=ZombieFactory.createNewZombie(ZombieType.DEFAULT,tile);
+            zombies.add(zombie);
+            allHp += zombie.getHp();
+            cost -= zombie.getCost();
+            placeZombieAtSpawn(zombie, spawnRow);
+        }
+    }
+
+    /** put the freshly built zombie on the last column of its random row */
+    private void placeZombieAtSpawn(Zombie zombie, int spawnRow) {
+        if (zombie.getPosition() != null) {
+            zombie.getPosition().x = 9*100 + 50; // last column of the board
+            zombie.getPosition().y = spawnRow * 100 + 50;
+        }
+        zombie.setRow(spawnRow);
     }
 
     public int getAllHp() {

@@ -10,7 +10,6 @@
   "diamonds": 107,
   "pots": 1,
   "foodEffectsHave": 0,
-  "purchasedFoodEffects": [],
   "gamesPlayed": 3,
   "levelsPassed": 1,
   "highestMewpoint": 0,
@@ -121,5 +120,6 @@
       "unlocked": true,
       "killedZombies": 0
     }
-  }
+  },
+  "miniGameProgress": {}
 }
