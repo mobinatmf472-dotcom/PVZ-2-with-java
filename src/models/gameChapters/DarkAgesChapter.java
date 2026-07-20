@@ -71,6 +71,14 @@ public class DarkAgesChapter extends Chapter {
     public static final int GRAVE_SUN_CHANCE_PERCENT = 30; // to complete
     public static final int GRAVE_PLANT_FOOD_CHANCE_PERCENT = 15; // to complete
 
+    /** Rolls the contents of a grave (same chances for initial and wave-spawned graves). */
+    public static Grave.GraveBonus rollGraveBonus() {
+        int roll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
+        if (roll < GRAVE_SUN_CHANCE_PERCENT) return Grave.GraveBonus.SUN_50;
+        if (roll < GRAVE_SUN_CHANCE_PERCENT + GRAVE_PLANT_FOOD_CHANCE_PERCENT) return Grave.GraveBonus.PLANT_FOOD;
+        return Grave.GraveBonus.NONE;
+    }
+
     private static final int[] WAVE_COSTS_LEVEL_1 = {1300,1700}; // to complete
     private static final int[] WAVE_COSTS_LEVEL_2 = {1400, 1900, 2400}; // to complete
     private static final int[] WAVE_COSTS_LEVEL_3 = {1600, 2100, 2700}; // to complete
@@ -211,10 +219,14 @@ public class DarkAgesChapter extends Chapter {
             int row = pos[0];
             int col = pos[1];
 
+            // Initial graves can also hold 50 sun / plant food with the same chances
+            // (bonus lives on the CurrentGameData grid only, so it is not counted twice;
+            //  show map reads that grid, so G$/GF appear for initial graves too)
+            Grave.GraveBonus bonus = rollGraveBonus();
             game.getGameplay()[row][col].setGrave(new Grave());
             Tile tile = (gameData != null) ? gameData.findTile(row, col) : null;
             if (tile != null) {
-                tile.setGrave(new Grave());
+                tile.setGrave(new Grave(bonus));
             }
         }
     }

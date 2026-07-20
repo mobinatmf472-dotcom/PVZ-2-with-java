@@ -22,6 +22,7 @@ public enum GameMenuCommands implements Commands {
     // غذای گیاهان
     FEED_PLANT("\\s*feed\\s+plant\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
     CHEAT_ADD_PLANT_FOOD("\\s*cheat\\s+add-plant-food\\s*"),
+    CHEAT_SHOW_PLANT_FOOD("\\s*cheat\\s+show-plant-food\\s*"),
 
     // فصل‌ها و مراحل (Adventure)
     SHOW_CHAPTERS("\\s*show\\s+chapters\\s*"),

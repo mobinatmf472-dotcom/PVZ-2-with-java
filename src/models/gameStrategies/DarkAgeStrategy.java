@@ -85,11 +85,7 @@ public class DarkAgeStrategy extends NormalGame {
 
     /** جنس قبر جدید: با شانس مشخص ۵۰ خورشید یا غذای گیاه دارد */
     private Grave.GraveBonus rollGraveBonus() {
-        int roll = ThreadLocalRandom.current().nextInt(100);
-        if (roll < DarkAgesChapter.GRAVE_SUN_CHANCE_PERCENT) return Grave.GraveBonus.SUN_50;
-        if (roll < DarkAgesChapter.GRAVE_SUN_CHANCE_PERCENT + DarkAgesChapter.GRAVE_PLANT_FOOD_CHANCE_PERCENT)
-            return Grave.GraveBonus.PLANT_FOOD;
-        return Grave.GraveBonus.NONE;
+        return DarkAgesChapter.rollGraveBonus();
     }
 
     /** نکرومنسی: هر خانه NECROMANCY که قبر دارد، اول موج یک زامبی بیرون می‌دهد */

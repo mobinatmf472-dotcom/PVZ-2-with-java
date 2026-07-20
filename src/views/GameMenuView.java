@@ -50,6 +50,9 @@ public class GameMenuView implements MenuView {
         else if (GameMenuCommands.CHEAT_ADD_PLANT_FOOD.matches(input)) {
             System.out.println(controller.cheatAddPlantFood());
         }
+        else if (GameMenuCommands.CHEAT_SHOW_PLANT_FOOD.matches(input)) {
+            System.out.println(controller.cheatShowPlantFood());
+        }
         else if (GameMenuCommands.SHOW_CHAPTERS.matches(input)) {
             System.out.println(controller.showChapters());
         }

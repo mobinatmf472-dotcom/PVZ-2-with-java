@@ -96,6 +96,11 @@ public class GameController {
         return "1 Plant Food added. Total: " + pfTotal + " (Cheat activated).";
     }
 
+    public String cheatShowPlantFood() {
+        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        return "You currently have " + currentGameData.getPlantFoodCount() + " plant food(s) stored.";
+    }
+
     // ==================== zombies info & cheat spawn-zombie ====================
 
     /** Shows info of all zombies currently on the lawn (per the doc format). */
@@ -544,6 +549,10 @@ public class GameController {
 
         if (currentGameData.getPlantFoodCount() <= 0) {
             return "not enough plant food in inventory";
+        }
+
+        if (!targetPlant.hasFoodEffect()) {
+            return "this plant has no food effect";
         }
         currentGameData.decreasePlantFood();
 

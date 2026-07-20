@@ -51,7 +51,12 @@ public class CollectionMenuController extends Menu {
     }
 
     public String upgradePlant(String plantName) {
-        return CollectionMenuService.processUpgrade(getPlayer(), plantName);
+        String result = CollectionMenuService.processUpgrade(getPlayer(), plantName);
+        // Persist immediately so the upgrade is never lost if the app closes before logout
+        if (!result.startsWith("Error:")) {
+            new services.PlayerSessionService().persistCurrentPlayer();
+        }
+        return result;
     }
 
     // CHEAT: unlocks every plant in the game (debug helper)
@@ -70,6 +75,9 @@ public class CollectionMenuController extends Menu {
 
     public String purchasePlant(String plantName) {
         boolean success = CollectionMenuService.processPurchase(getPlayer(), plantName, 2000);
+        if (success) {
+            new services.PlayerSessionService().persistCurrentPlayer();
+        }
         return success ? "Plant purchased successfully!" : "Error: Not enough coins (Requires 2000) or already owned!";
     }
 

@@ -104,6 +104,7 @@ public class ShopMenuController extends Menu {
                 }
                 break;
             case "plant food":
+                // Doc: plant food is not tied to a plant type; at most 3 can be stored
                 if (player.getFoodEffectsHave() + count > 3) {
                     return "Error: Reached maximum plant food capacity (Max 3).";
                 }

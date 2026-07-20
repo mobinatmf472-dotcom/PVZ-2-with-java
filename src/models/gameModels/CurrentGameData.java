@@ -292,7 +292,8 @@ public class CurrentGameData {
     // غذای گیاه (Plant Food)
     // ============================================================
     public void increasePlantFood() {
-        plantFoodCount++;
+        // Doc: the player can store at most 3 plant foods at the same time
+        if (plantFoodCount < 3) plantFoodCount++;
     }
 
     public void decreasePlantFood() {

@@ -129,6 +129,9 @@ public class Plant extends CombatLivings implements GridObject {
      * فعال کردن پلنت فود روی این گیاه؛ ادامه کار را حلقه update انجام می‌دهد
      * (مثل AreaDamageFoodEffect که خود update در پایان انیمیشن executeEffect را صدا می‌زند).
      */
+    /** Whether this plant has a plant food effect (prevents wasting food on feed). */
+    public boolean hasFoodEffect() { return plantFoodEffect != null; }
+
     public void activateFoodEffect(int bonusDurationTicks) {
         if (state == PlantState.DEAD || plantFoodEffect == null) return;
         plantFoodEffect.reset();
@@ -136,6 +139,14 @@ public class Plant extends CombatLivings implements GridObject {
             plantFoodEffect.extendDuration(bonusDurationTicks); // لول ۲ مینت: Duration +1s
         }
         this.state = PlantState.FOOD_EFFECTING;
+        postFoodEffectActivatedMessage();
+    }
+
+    /** Doc: when a plant food effect activates, the player is informed (string system, no println). */
+    private void postFoodEffectActivatedMessage() {
+        String where = (tile != null) ? " at (" + tile.getCol() + ", " + tile.getRow() + ")" : "";
+        models.gameModels.CurrentGameData.postMessage(
+                "The food effect of " + plantType.getPlantName() + where + " was activated!");
     }
 
     /**
@@ -352,8 +363,8 @@ public class Plant extends CombatLivings implements GridObject {
         }
 
         if (this.plantFoodEffect != null) {
-            // تغییر استیت گیاه به حالت پلنت فود
             this.state = PlantState.FOOD_EFFECTING;
+            postFoodEffectActivatedMessage();
         }
     }
 
