@@ -168,8 +168,9 @@ public class GameMechanismServices {
                 sb.append("  ").append(i + 1).append(") ").append(zombie.getType()).append("\n");
                 sb.append("     - HP: ").append(zombie.getHp()).append("\n");
                 sb.append("     - State: ").append(zombie.getZombieState()).append("\n");
-                sb.append("     - Speed: ").append(zombie.getSpeed() != null ? zombie.getSpeed().toString() : "0").append("\n");
-                sb.append("     - DPS: ").append(zombie.getEatDps()).append("\n");
+                sb.append("     - Speed: ")
+                    .append(zombie.getSpeed() != null ? zombie.getSpeed().x + ", " + zombie.getSpeed().y : "0, 0")
+                    .append("\n");                sb.append("     - DPS: ").append(zombie.getEatDps()).append("\n");
                 sb.append("     - Hypnotized: ").append(zombie.isHypnotized() ? "Yes" : "No").append("\n");
                 if (zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
                     sb.append("     - Armor: ").append(zombie.getArmors()).append("\n");

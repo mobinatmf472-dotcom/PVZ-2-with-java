@@ -2,7 +2,7 @@ package models.enums.messages;
 
 public enum LoginMenuMessages {
     HELP("--- Login Menu ---\n"
-            + "user login -u <username> -p <password> [--stay-logged-in]\n"
+            + "login -u <username> -p <password> [--stay-logged-in]\n"
             + "forgot password -u <username>\n"
             + "menu enter register\n"
             + "menu show current\n"
