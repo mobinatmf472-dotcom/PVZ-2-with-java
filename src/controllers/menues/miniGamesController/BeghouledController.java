@@ -1,6 +1,5 @@
 package controllers.menues.miniGamesController;
 
-import controllers.menues.GameController;
 import models.Game;
 import models.GeneralApp;
 import models.Player;
@@ -17,11 +16,6 @@ import services.BeghouledBoardService;
 
 
 public class BeghouledController {
-
-
-    private static final int SWAP_TICK_COST = 150;
-
-    private final GameController gameController = new GameController();
 
     private CurrentGameData currentGameData;
 
@@ -134,14 +128,13 @@ public class BeghouledController {
         if (board.livingPlantAt(y1, x1) == null) return BeghouledErrors.NO_PLANT_ON_TILE.getFormatted(x1, y1);
         if (board.livingPlantAt(y2, x2) == null) return BeghouledErrors.NO_PLANT_ON_TILE.getFormatted(x2, y2);
 
-        String result = board.performSwap(y1, x1, y2, x2);
-        if (result == null) return BeghouledErrors.SWAP_MAKES_NO_MATCH.getFormatted();
-
-        // 🌟 هر جابه‌جایی موفق زمان می‌برد: زامبی‌ها حرکت می‌کنند و گیاهان شلیک می‌کنند
-        StringBuilder out = new StringBuilder(result);
-        out.append(BeghouledMessages.SWAP_TIME_COST.getFormatted(SWAP_TICK_COST));
-        out.append(gameController.advanceTime("advance time -t " + SWAP_TICK_COST + " ticks"));
-        return out.toString();
+        // 🌟 طبق معماری پروژه، زمان فقط با دستور advance time می‌گذرد: سواپ همین الان انجام
+        // نمی‌شود، در صف می‌رود و بعد از SWAP_RESOLVE_TICKS تیک (مجموع advance time ها) مچ چک می‌شود.
+        if (strategy.hasPendingSwap()) {
+            return BeghouledErrors.SWAP_ALREADY_PENDING.getFormatted(strategy.getPendingSwapTicksLeft());
+        }
+        strategy.queueSwap(y1, x1, y2, x2);
+        return BeghouledMessages.SWAP_QUEUED.getFormatted(x1, y1, x2, y2, Beghouled.SWAP_RESOLVE_TICKS);
     }
 
     // ==================== ارتقا (دقیقا طبق بخش ارتقای داک Beghouled) ====================
@@ -212,8 +205,14 @@ public class BeghouledController {
         for (Zombie zombie : currentGameData.getZombies()) {
             if (zombie != null && zombie.getHp() > 0) zombiesOnLawn++;
         }
-        return BeghouledMessages.PROGRESS.getFormatted(
+        String progress = BeghouledMessages.PROGRESS.getFormatted(
                 strategy.getMatchesMade(), strategy.getTargetMatches(), strategy.getBeghouledSuns(), zombiesOnLawn);
+        if (strategy.hasPendingSwap()) {
+            int[] p = strategy.getPendingSwapCoords();
+            progress += BeghouledMessages.PENDING_SWAP_STATUS.getFormatted(
+                    p[1], p[0], p[3], p[2], strategy.getPendingSwapTicksLeft());
+        }
+        return progress;
     }
 
     // ارتقای مخصوص همین مرحله

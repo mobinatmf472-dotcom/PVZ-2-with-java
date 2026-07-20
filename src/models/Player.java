@@ -56,6 +56,12 @@ public class Player {
     private HashMap<String, ObjectDTO.ChapterProgressDTO> chapterProgress = new HashMap<>();
     private int passedMinigames = 0;
 
+    // 🌟 فیلدهای لیدربرد (طبق داک): آخرین مرحله/فصل انجام‌شده + شمارش جدای کوئست‌های روزانه و غیرروزانه
+    private int lastCompletedChapter = 0; // 0 یعنی هنوز هیچ مرحله‌ای تمام نشده
+    private int lastCompletedLevel = 0;
+    private int dailyQuestsDone = 0;
+    private int otherQuestsDone = 0;
+
     public RamApp getRamApp() { return ramApp; }
     public void setRamApp(RamApp ramApp) { this.ramApp = ramApp; }
 
@@ -80,6 +86,25 @@ public class Player {
     public int getFoodEffectsHave() { return foodEffectsHave; }
     public void setFoodEffectsHave(int foodEffectsHave) { this.foodEffectsHave = foodEffectsHave; }
     public void increasePassedMinigames(){this.passedMinigames++;}
+
+    public int getLastCompletedChapter() { return lastCompletedChapter; }
+    public void setLastCompletedChapter(int chapter) { this.lastCompletedChapter = Math.max(0, chapter); }
+    public int getLastCompletedLevel() { return lastCompletedLevel; }
+    public void setLastCompletedLevel(int level) { this.lastCompletedLevel = Math.max(0, level); }
+
+    /** ثبت آخرین مرحله/فصلی که بازیکن با موفقیت تمام کرده (برای لیدربرد) */
+    public void recordLevelCompletion(int chapterNumber, int level) {
+        this.lastCompletedChapter = chapterNumber;
+        this.lastCompletedLevel = level;
+    }
+
+    public int getDailyQuestsDone() { return dailyQuestsDone; }
+    public void setDailyQuestsDone(int count) { this.dailyQuestsDone = Math.max(0, count); }
+    public void increaseDailyQuestsDone() { this.dailyQuestsDone++; }
+
+    public int getOtherQuestsDone() { return otherQuestsDone; }
+    public void setOtherQuestsDone(int count) { this.otherQuestsDone = Math.max(0, count); }
+    public void increaseOtherQuestsDone() { this.otherQuestsDone++; }
     // 🌟 برای سیو/لود پیشرفت مینی‌گیم‌ها (PlayerSaveMapper) و تراول لاگ
     public java.util.Map<String, Integer> getMiniGameProgress() {
         return miniGameProgress;

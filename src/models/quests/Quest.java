@@ -78,6 +78,12 @@ public class Quest {
         if (!completed || rewardApplied) return "";
         rewardApplied = true;
         Player player = GeneralApp.getCurrentPlayer();
+
+        // 🌟 شمارش کوئست‌های انجام‌شده برای لیدربرد (روزانه و غیرروزانه جدا — طبق داک)
+        if (player != null) {
+            if (category == QuestCategory.DAILY) player.increaseDailyQuestsDone();
+            else player.increaseOtherQuestsDone();
+        }
         String rewardMsg = (player != null && reward != null) ? reward.applyReward(player) : "";
         return "Quest '" + questName + "' completed! Reward: "
                 + (reward != null ? reward.describe() : "-")

@@ -17,6 +17,7 @@ public enum BeghouledErrors {
     NOT_UPGRADABLE("Error: %s has no upgrade in this level! (use 'show upgrades' to see the table) | your suns: %d"),
     NO_PLANTS_TO_UPGRADE("Error: There is no %s in the garden to upgrade! | your suns: %d"),
     NOT_ENOUGH_SUN("Error: Not enough sun to upgrade %s to %s! cost: %d, your suns: %d"),
+    SWAP_ALREADY_PENDING("Error: Another swap is already pending! It resolves in %d ticks; advance time and wait for it first."),
     INVALID_COMMAND("Invalid command in Beghouled! Type 'help' to see the command guide.");
 
     private final String message;

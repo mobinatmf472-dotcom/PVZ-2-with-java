@@ -19,6 +19,10 @@ public class PlayerSaveMapper {
         dto.diamonds = p.getDiamonds();
         dto.pots = p.getPots();
         dto.passedMinigames = p.getPassedMinigames();
+        dto.lastCompletedChapter = p.getLastCompletedChapter();
+        dto.lastCompletedLevel = p.getLastCompletedLevel();
+        dto.dailyQuestsDone = p.getDailyQuestsDone();
+        dto.otherQuestsDone = p.getOtherQuestsDone();
         dto.foodEffectsHave = p.getFoodEffectsHave();
         dto.gamesPlayed = p.getGamesPlayed();
         dto.levelsPassed = p.getLevelsPassed();
@@ -44,6 +48,10 @@ public class PlayerSaveMapper {
         p.setDiamonds(dto.diamonds);
         p.setPots(dto.pots);
         p.setPassedMinigames(dto.passedMinigames);
+        p.setLastCompletedChapter(dto.lastCompletedChapter);
+        p.setLastCompletedLevel(dto.lastCompletedLevel);
+        p.setDailyQuestsDone(dto.dailyQuestsDone);
+        p.setOtherQuestsDone(dto.otherQuestsDone);
         p.setFoodEffectsHave(dto.foodEffectsHave);
         p.setGamesPlayed(dto.gamesPlayed);
         p.setLevelsPassed(dto.levelsPassed);

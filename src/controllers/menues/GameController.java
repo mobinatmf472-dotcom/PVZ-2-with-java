@@ -269,6 +269,8 @@ public class GameController {
         int level = chapter != null ? chapter.getCurrentLevel() : -1;
         if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), level);
         if (player != null) { player.increaseGamesPlayed(); player.increaseLevelsPassed(); }
+        // 🌟 ثبت آخرین مرحله/فصل انجام‌شده برای لیدربرد
+        if (player != null && chapter != null) player.recordLevelCompletion(chapter.getChapterNumber(), level);
         String result = AdventureManager.getInstance().completeCurrentLevel();
         new services.AdventureProgressService().saveAdventureProgressToPlayer();
         new PlayerSessionService().persistCurrentPlayer();

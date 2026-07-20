@@ -18,12 +18,13 @@ public class BeghouledView implements MenuView {
         System.out.println("Swap two adjacent plants to make a line of 3+ same plants.");
         System.out.println("Each match gives Beghouled suns (separate from normal suns); spend them on upgrades.");
         System.out.println("You start with 500 Beghouled suns - enough for your first upgrade!");
-        System.out.println("Careful: every successful swap costs 150 ticks, so zombies keep moving while you play!");
+        System.out.println("A swap does NOT happen instantly: it is queued, and only after 300 ticks of advance time");
+        System.out.println("the plants are swapped and the match is checked (in sync with the zombie spawn pace).");
         System.out.println("Reach the target number of matches to destroy all zombies and win!");
         System.out.println("If a zombie eats a plant, its tile becomes a crater forever. Don't let zombies reach your house!");
         System.out.println("Commands:");
         System.out.println("1. show map");
-        System.out.println("2. swap plant -l (x1, y1) with (x2, y2)   (x = column, y = row; costs 10 ticks)");
+        System.out.println("2. swap plant -l (x1, y1) with (x2, y2)   (x = column, y = row; resolves after 300 ticks)");
         System.out.println("3. advance time -t <n> ticks");
         System.out.println("4. upgrade plant -t <plant name>");
         System.out.println("5. show sun amount");

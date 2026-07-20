@@ -20,6 +20,10 @@ public class PlayerDTO {
     public int levelsPassed;
     public int highestMewpoint;
     public int passedMinigames;
+    public int lastCompletedChapter;
+    public int lastCompletedLevel;
+    public int dailyQuestsDone;
+    public int otherQuestsDone;
     public int hardness = 3;
     public List<PlantType> openedPlants = new ArrayList<>();
     public List<ZombieType> openedZombies = new ArrayList<>();

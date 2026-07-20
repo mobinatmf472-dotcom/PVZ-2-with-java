@@ -6,6 +6,7 @@ public enum MainMenuMessages {
             + "menu enter <menu_name>   (game | greenhouse | collection | news | profile | settings | shop | travel-log)\n"
             + "menu show current\n"
             + "show leaderboard\n"
+            + "sort leaderboard by <level | minigames | daily-quests | quests | score> <asc | desc>\n"
             + "menu logout\n"
             + "exit");
 

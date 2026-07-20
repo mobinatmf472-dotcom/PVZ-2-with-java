@@ -53,6 +53,17 @@ public class Beghouled extends NormalGame {
     /** گارد تا کارهای لحظه برد (نابودی زامبی‌ها + شمارنده پلیر) فقط یک بار انجام شود */
     private boolean victoryHandled = false;
 
+    // ==================== سواپ در انتظار (زمان فقط با دستور advance time می‌گذرد) ====================
+
+    /** چند تیک از advance time باید بگذرد تا سواپ انجام و مچ چک شود (هماهنگ با تایم اسپاون زامبی‌ها) */
+    public static final int SWAP_RESOLVE_TICKS = 100;
+
+    /** سواپ در انتظار: {row1, col1, row2, col2} — null یعنی سواپی در صف نیست */
+    private int[] pendingSwap = null;
+
+    /** چند تیک دیگر تا resolve شدن سواپ در انتظار مانده است */
+    private int pendingSwapTicksLeft = 0;
+
     public Beghouled(Game game) {
         super(game);
         this.level = Math.max(1, Math.min(3, game.getChapterLevel()));
@@ -133,6 +144,7 @@ public class Beghouled extends NormalGame {
     @Override
     public void onTick() {
         makeWavesEndless();
+        tickPendingSwap();
     }
 
     private void makeWavesEndless() {
@@ -233,5 +245,52 @@ public class Beghouled extends NormalGame {
 
     public void addMatches(int count) {
         this.matchesMade += Math.max(0, count);
+    }
+
+    // ==================== منطق سواپ در انتظار ====================
+
+    public boolean hasPendingSwap() {
+        return pendingSwap != null;
+    }
+
+    public int getPendingSwapTicksLeft() {
+        return pendingSwapTicksLeft;
+    }
+
+    public int[] getPendingSwapCoords() {
+        return pendingSwap;
+    }
+
+    /** ثبت سواپ در صف؛ مچ همین الان چک نمی‌شود، بلکه بعد از گذشتن SWAP_RESOLVE_TICKS تیک از advance time */
+    public void queueSwap(int row1, int col1, int row2, int col2) {
+        pendingSwap = new int[]{row1, col1, row2, col2};
+        pendingSwapTicksLeft = SWAP_RESOLVE_TICKS;
+    }
+
+    /** هر تیک advance time یکی کم می‌شود (از onTick)؛ با رسیدن به صفر، سواپ انجام و مچ چک می‌شود */
+    private void tickPendingSwap() {
+        if (pendingSwap == null) return;
+        pendingSwapTicksLeft--;
+        if (pendingSwapTicksLeft > 0) return;
+
+        int r1 = pendingSwap[0], c1 = pendingSwap[1], r2 = pendingSwap[2], c2 = pendingSwap[3];
+        pendingSwap = null;
+        pendingSwapTicksLeft = 0;
+
+        // در این فاصله ممکن است زامبی گیاه را خورده یا چاله ساخته باشد؛ دوباره چک می‌کنیم
+        if (boardService.hasCrater(r1, c1) || boardService.hasCrater(r2, c2)
+                || boardService.livingPlantAt(r1, c1) == null || boardService.livingPlantAt(r2, c2) == null) {
+            CurrentGameData.postMessage(BeghouledMessages.SWAP_CANCELLED.getFormatted(
+                    c1, r1, c2, r2, "a tile no longer has a living plant (eaten by a zombie or turned into a crater)"));
+            return;
+        }
+
+        String result = boardService.performSwap(r1, c1, r2, c2);
+        if (result == null) {
+            CurrentGameData.postMessage(BeghouledMessages.SWAP_CANCELLED.getFormatted(
+                    c1, r1, c2, r2, "it would not make any 3-in-a-row match, so the plants were put back"));
+            return;
+        }
+        CurrentGameData.postMessage(BeghouledMessages.SWAP_RESOLVED.getFormatted(c1, r1, c2, r2) + result);
     }
 }

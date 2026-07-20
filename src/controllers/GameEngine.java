@@ -161,7 +161,8 @@ public class GameEngine {
                         // 🌟 ثبت پیشرفت مینی‌گیم
                         models.gameChapters.mminiGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
                     } else {
-                        // 🌟 ثبت پیشرفت داستانی
+                        // 🌟 ثبت پیشرفت داستانی + آخرین مرحله/فصل انجام‌شده برای لیدربرد
+                        player.recordLevelCompletion(chapter.getChapterNumber(), game.getChapterLevel());
                         models.gameChapters.AdventureManager.getInstance().completeCurrentLevel();
                         new services.AdventureProgressService().saveAdventureProgressToPlayer();
                     }

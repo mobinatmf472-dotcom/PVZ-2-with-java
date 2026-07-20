@@ -27,6 +27,11 @@ public class MainMenuView implements MenuView {
         else if (MainMenuCommands.SHOW_LEADERBOARD.matches(input)) {
             System.out.println(controller.showLeaderboard());
         }
+        else if (MainMenuCommands.SORT_LEADERBOARD.matches(input)) {
+            System.out.println(controller.sortLeaderboard(
+                    MainMenuCommands.SORT_LEADERBOARD.getGroup(input, "field"),
+                    MainMenuCommands.SORT_LEADERBOARD.getGroup(input, "order")));
+        }
         else if (MainMenuCommands.MENU_LOGOUT.matches(input)) {
             System.out.println(controller.logout());
         }

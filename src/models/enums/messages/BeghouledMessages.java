@@ -18,8 +18,10 @@ public enum BeghouledMessages {
     TARGET_REACHED("Target of %d matches reached! All remaining zombies are destroyed. You win!\n"),
     CHEAT_SUNS_ADDED("(cheat) %d Beghouled suns added. | suns: %d"),
     CHEAT_MATCHES_ADDED("(cheat) %d matches added. | matches: %d/%d"),
-    SWAP_TIME_COST("Swapping plants took %d ticks! Time advances while you were busy...\n"),
-    STARTING_SUNS_INFO("You start with %d Beghouled suns.");
+    SWAP_QUEUED("Swap queued: (%d, %d) <-> (%d, %d). It will happen after %d ticks of advance time; only then the match is checked.\n"),
+    SWAP_RESOLVED("Queued swap (%d, %d) <-> (%d, %d) is resolving now:\n"),
+    SWAP_CANCELLED("Queued swap (%d, %d) <-> (%d, %d) was cancelled: %s.\n"),
+    PENDING_SWAP_STATUS(" | pending swap: (%d, %d) <-> (%d, %d) resolves in %d ticks");
 
     private final String message;
 
