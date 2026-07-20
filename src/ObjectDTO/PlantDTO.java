@@ -3,10 +3,7 @@ package ObjectDTO;
 import models.gameModels.enums.PlantState;
 import models.gameModels.enums.PlantType;
 
-/**
- * Data Transfer Object (DTO) برای ذخیره‌سازی وضعیت یک گیاه روی تایل‌های بازی.
- * این کلاس فاقد هرگونه منطق (Logic) یا وابستگی پیچیده به آبجکت‌های گرافیکی/تایل‌ها است.
- */
+
 public class PlantDTO {
     // اطلاعات هویتی و موقعیت مکانی گیاه در زمین بازی
     public PlantType plantType;

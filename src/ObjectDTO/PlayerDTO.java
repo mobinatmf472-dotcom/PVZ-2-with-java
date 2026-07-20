@@ -27,4 +27,5 @@ public class PlayerDTO {
     public Map<PlantType, Integer> plantLevels = new HashMap<>();
     public List<GameSaveDTO> activeGameSaves = new ArrayList<>();
     public Map<String, ChapterProgressDTO> chapterProgress = new HashMap<>();
+    public Map<String, Integer> miniGameProgress = new HashMap<>();
 }

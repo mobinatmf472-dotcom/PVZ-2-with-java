@@ -101,6 +101,18 @@ public class Tile extends Entity {
         return barrel != null;
     }
 
+    // 🌟 Beghouled: چاله‌ای که بعد از خورده شدن گیاه توسط زامبی ایجاد می‌شود
+    // و دیگر هیچ گیاهی تا آخر بازی روی آن قرار نمی‌گیرد (طبق داک)
+    private boolean crater = false;
+
+    public boolean hasCrater() {
+        return crater;
+    }
+
+    public void setCrater(boolean crater) {
+        this.crater = crater;
+    }
+
     public Direction getSlipDirection() {
         return slipDirection;
     }
@@ -248,7 +260,7 @@ public class Tile extends Entity {
     // قابل کاشت بودن پایه؛ قانون کامل روی‌هم‌کاری (stack) در GameMechanismServices.checkCanPlant است
     // 🌟 خانهٔ دارای قبر غیرقابل کاشت است (قبلا فقط در GraveTile بود)
     public boolean isPlantable() {
-        return plants.isEmpty() && grave == null && barrel == null;
+        return plants.isEmpty() && grave == null && barrel == null && !crater;
     }
 
     // یعنی حداقل یک گیاه یا قبر روی خانه هست (برای کاشت روی هم باید checkCanPlant چک شود)

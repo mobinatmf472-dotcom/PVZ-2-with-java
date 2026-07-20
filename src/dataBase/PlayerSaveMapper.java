@@ -30,6 +30,9 @@ public class PlayerSaveMapper {
         dto.plantLevels.putAll(p.getPlantLevels());
         if (p.getRamApp() != null) dto.activeGameSaves.addAll(p.getRamApp().getActiveGameSaves());
         if (p.getChapterProgress() != null) dto.chapterProgress.putAll(p.getChapterProgress());
+
+        // 🌟 باگ‌فیکس سیو: پیشرفت مینی‌گیم‌ها هم باید داخل فایل سیو برود
+        if (p.getMiniGameProgress() != null) dto.miniGameProgress.putAll(p.getMiniGameProgress());
         return dto;
     }
 
@@ -50,6 +53,9 @@ public class PlayerSaveMapper {
         if (dto.seedPackets != null) p.getSeedPackets().addAll(dto.seedPackets);
         if (dto.plantLevels != null) p.getPlantLevels().putAll(dto.plantLevels);
         if (dto.chapterProgress != null) p.getChapterProgress().putAll(dto.chapterProgress);
+
+        // 🌟 باگ‌فیکس سیو: برگرداندن پیشرفت مینی‌گیم‌ها هنگام لود سشن بعدی
+        if (dto.miniGameProgress != null) p.getMiniGameProgress().putAll(dto.miniGameProgress);
         if (p.getRamApp() != null) {
             p.getRamApp().setHardness(dto.hardness);
             if (dto.activeGameSaves != null) p.getRamApp().getActiveGameSaves().addAll(dto.activeGameSaves);

@@ -157,7 +157,7 @@ public class GameEngine {
 
                     // تشخیص اینکه الان تو مینی‌گیم هستیم یا ادونچر اصلی:
                     // اگر شماره چپتر بالای 100 باشه یعنی مینی‌گیمه (چون تو miniGameChapter گفتید شماره‌های بالا می‌دید)
-                    if (game.getChapterLevel() > 100) {
+                    if (game.getChapter() > 100) {
                         // 🌟 ثبت پیشرفت مینی‌گیم
                         models.gameChapters.mminiGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
                     } else {
@@ -180,7 +180,7 @@ public class GameEngine {
         if (GeneralApp.getInstance() != null) {
             GeneralApp.getInstance().setCurrentGameData(null);
             // برگشتن به منوی قبلی
-            if (game != null && game.getChapterLevel() > 100) {
+            if (game != null && game.getChapter() > 100) {
                 GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU); // یا منوی دلخواه مینی‌گیم
             } else {
                 GeneralApp.getInstance().setCurrentMenu(models.enums.MenuMode.GAME_CHAPTER_MENU);

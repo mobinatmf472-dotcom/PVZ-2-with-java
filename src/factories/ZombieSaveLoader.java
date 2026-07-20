@@ -7,11 +7,7 @@ import models.gameModels.entities.zombies.Zombie;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * دریافت لیستی از DTOهای زامبی، ساخت نمونه‌های زنده و بازگردانی دقیق استیت‌ها و پوزیشن‌های پیکسلی آن‌ها.
- * @param savedZombieDtos لیست اطلاعات زامبی‌ها که از فایل JSON خوانده شده است
- * @return لیستی از زامبی‌های احیا شده و کاملاً آماده برای ورود به ارتش زمین مسابقه
- */
+
 public class ZombieSaveLoader {
 
     public List<Zombie> createRestoredZombies(List<ZombieDTO> savedZombieDtos) {
@@ -26,7 +22,7 @@ public class ZombieSaveLoader {
             // ۱. گرفتن زامبی خام از فکتوری (با موقعیت پیکسلی پایه)
             Zombie rawZombie = ZombieFactory.createNewZombieForLoad(dto.zombieType);
 
-            // ۲. جادوی بازیابی: اعمال جان، وضعیت زره‌ها، استیت و جایگزینی موقعیت پیکسلی x و y سیو شده
+            // ۲اعمال جان، وضعیت زره‌ها، استیت و جایگزینی موقعیت پیکسلی x و y سیو شده
             rawZombie.restoreFromDTO(dto);
 
             // ۳. اضافه کردن زامبی احیا شده به لیست نهایی خروجی
