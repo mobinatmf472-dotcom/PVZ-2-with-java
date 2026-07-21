@@ -5,6 +5,11 @@ public enum GameMechanismMessages {
         PLANT_PLANTED("new plant has been successfully planted"),
         PLANT_PLUCKED("you plucked the plant successfully!"),
 
+        SUNS_CHEAT_ADDED("%d suns added to your balance (Cheat activated)."),
+        MAP_GUIDE("Current Game Map:\n(M = mower ready | ~M = mower moving | X = mower used | G = grave | G$ = grave with 50 sun | GF = grave with plant food | B = barrel | P = plant | Z = zombie (2Z = two zombies) | * = sun on ground | ^ = falling sun | _ = empty | / = slope up | \\ = slope down | ~ = water | @ = low beach | & = necromancy ground)\nEntities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\nColumns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n"),
+        PLANTS_STATUS_HEADER("Current Sun: %d\nCurrent Game Tick: %d\n----------------------------\n"),
+        NO_PLANTS_CHOSEN("No plants chosen for this level.\n"),
+
         PLANT_PRODUCED_SUN("plant %s produced %d suns at (%d, %d)\n"),
         NEW_SUN_DROPPING("New %s sun is dropping at position (%d, %d)\n"),
         SUN_REACHED_GROUND("Sun reached the ground at position (%d, %d)\n"),

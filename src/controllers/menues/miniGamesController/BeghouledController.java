@@ -154,7 +154,7 @@ public class BeghouledController {
                     from.getPlantName(), rule.getTo().getPlantName(), rule.getSunCost(), strategy.getBeghouledSuns());
         }
 
-        // طبق داک: همه گیاهان هم‌نوع داخل زمین یکجا تبدیل می‌شوند
+        //  همه گیاهان هم‌نوع داخل زمین یکجا تبدیل می‌شوند
         int count = board.transformAll(from, rule.getTo());
 
         StringBuilder result = new StringBuilder();

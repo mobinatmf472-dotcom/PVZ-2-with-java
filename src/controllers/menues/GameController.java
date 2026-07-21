@@ -16,11 +16,10 @@ import models.gameModels.entities.Sun;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.effects.Effect;
-import models.gameModels.enums.ArmorType;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 import services.GameMechanismServices;
+import services.GameInfoStringService;
 import services.PlayerSessionService;
 import models.Player;
 import models.enums.MenuMode;
@@ -33,6 +32,7 @@ public class GameController {
     private CurrentGameData currentGameData;
     private PlantFactory plantFactory = new PlantFactory();
     private GameMechanismServices service = new GameMechanismServices();
+    private GameInfoStringService infoService = new GameInfoStringService();
     private GameEngine gameEngine;
 
     private boolean ensureActiveGame() {
@@ -71,7 +71,7 @@ public class GameController {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         int count = Integer.parseInt(GameMenuCommands.CHEAT_ADD_SUN.getGroup(input, "count"));
         currentGameData.increaseSun(count);
-        return count + " suns added to your balance (Cheat activated).";
+        return GameMechanismMessages.SUNS_CHEAT_ADDED.getFormatted(count);
     }
 
     public String cheatRemoveCooldown() {
@@ -100,32 +100,7 @@ public class GameController {
     // zombie functions
     public String zombiesInfo() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        ArrayList<Zombie> zombies = currentGameData.getZombies();
-        if (zombies == null || zombies.isEmpty()) return GameMenuMessages.NO_ZOMBIES_ON_GROUND.getFormatted();
-
-        int currentTick = currentGameData.getElapsedTick();
-        StringBuilder sb = new StringBuilder();
-        for (Zombie zombie : new ArrayList<>(zombies)) {
-            if (zombie == null) continue;
-            sb.append(zombie.getType().getZombieName()).append(":\n");
-            sb.append("position: ").append(zombie.getColumn()).append(", ").append(zombie.getRow()).append("\n");
-            sb.append("health: ").append(zombie.getHp()).append("\n");
-            sb.append("armor:\n");
-            java.util.List<ArmorType> armors = zombie.getArmors();
-            java.util.List<Integer> armorsHp = zombie.getArmorsHp();
-            if (armors != null && armorsHp != null) {
-                for (int index = 0; index < armors.size() && index < armorsHp.size(); index++) {
-                    sb.append(armors.get(index).name().toLowerCase()).append(": ").append(armorsHp.get(index)).append("\n");
-                }
-            }
-            sb.append("effects:\n");
-            for (Effect effect : zombie.getEffects()) {
-                if (effect == null) continue;
-                sb.append(effect.getInfoLabel(currentTick)).append("\n");
-            }
-            sb.append("\n");
-        }
-        return sb.toString().trim();
+        return infoService.buildZombiesInfo(currentGameData);
     }
 
     public String cheatSpawnZombie(String input) {
@@ -148,17 +123,6 @@ public class GameController {
         zombie.setRow(tile.getRow());
         currentGameData.spawnZombie(zombie);
         return GameMenuMessages.ZOMBIE_SPAWNED.getFormatted(type.getZombieName(), xPosition, yPosition);
-    }
-
-    private String sunMarkAt(Tile tile) {
-        if (tile == null || tile.getSuns() == null || tile.getSuns().isEmpty()) return null;
-        boolean hasFallingSun = false;
-        for (Sun sun : tile.getSuns()) {
-            if (sun == null) continue;
-            if (sun.isOnGround()) return "*";
-            hasFallingSun = true;
-        }
-        return hasFallingSun ? "^" : null;
     }
 
     // change the level & the chapter
@@ -246,74 +210,9 @@ public class GameController {
         return result;
     }
 
-//    private void refreshCurrentGame() {
-//        this.currentGameData = GeneralApp.getInstance().getCurrentGameData();
-//        if (currentGameData != null && currentGameData.getCurrGame() != null) {
-//            if (gameEngine == null) gameEngine = new GameEngine(currentGameData.getCurrGame());
-//            else gameEngine.setGame(currentGameData.getCurrGame());
-//            Player player = GeneralApp.getCurrentPlayer();
-//            if (player != null) player.getRamApp().setCurrentGame(currentGameData.getCurrGame());
-//        }
-//    }
-
     public String showMap() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        StringBuilder mapBuilder = new StringBuilder();
-        Tile[][] grid = currentGameData.getGamePlay();
-        if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
-
-        mapBuilder.append("Current Game Map:\n");
-        mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G = grave | G$ = grave with 50 sun | GF = grave with plant food | B = barrel | P = plant | Z = zombie (2Z = two zombies) | * = sun on ground | ^ = falling sun | _ = empty | / = slope up | \\ = slope down | ~ = water | @ = low beach | & = necromancy ground)\n");
-        mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
-        mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
-        for (int row = 0; row < grid.length; row++) {
-            mapBuilder.append(service.getLawnMowerMark(row, currentGameData)); // \ud83c\udf1f وضعیت ماشین چمن‌زنی این ردیف (طبق داک باید در show map مشخص باشد)
-            for (int col = 0; col < grid[row].length; col++) {
-                Tile tile = grid[row][col];
-                String cell;
-
-                if (tile == null) {
-                    cell = "";
-                } else {
-                    StringBuilder cellBuilder = new StringBuilder();
-                    if (tile.hasGrave()) {
-                        switch (tile.getGrave().getBonus()) {
-                            case SUN_50: cellBuilder.append("G$"); break;
-                            case PLANT_FOOD: cellBuilder.append("GF"); break;
-                            default: cellBuilder.append("G"); break;
-                        }
-                    }
-                    if (tile.hasBarrel()) cellBuilder.append("B");
-                    if (tile.getPlant() != null) cellBuilder.append("P");
-                    int zombieCount = tile.getZombies().size();
-                    if (zombieCount == 1) cellBuilder.append("Z");
-                    else if (zombieCount > 1) cellBuilder.append(zombieCount).append("Z");
-                    String sunMark = sunMarkAt(tile);
-                    if (sunMark != null) cellBuilder.append(sunMark);
-                    String emptyMark = "_";
-                    // tile type sign
-                    if (tile.getType() == models.gameModels.enums.TileType.SLIPPERY) {
-                        emptyMark = (tile.getSlipDirection() == models.gameModels.enums.Direction.UP) ? "/" : "\\";
-                    }
-                    else if (tile.getType() == models.gameModels.enums.TileType.WATER) {
-                        emptyMark = tile.isLowBeach() ? "@" : "~";
-                    }
-                    else if (tile.isLowBeach()) {
-                        emptyMark = "@";
-                    }
-                    else if (tile.getType() == models.gameModels.enums.TileType.NECROMANCY) {
-                        emptyMark = "&";
-                    }
-                    cell = (cellBuilder.length() == 0) ? emptyMark : cellBuilder.toString();
-                }
-                cell = String.format("%-4s", cell);
-
-                if (col >= models.Game.PLAYABLE_COLS) mapBuilder.append("(").append(cell).append(") ");
-                else mapBuilder.append("[").append(cell).append("] ");
-            }
-            mapBuilder.append("\n");
-        }
-        return mapBuilder.toString();
+        return infoService.buildMapText(currentGameData);
     }
 
 
@@ -403,26 +302,7 @@ public class GameController {
 
     public String showPlantsStatus() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        StringBuilder sb = new StringBuilder();
-
-        int currentSun = currentGameData.getSunAmount();
-        int currentTick = currentGameData.getElapsedTick();
-
-        sb.append("Current Sun: ").append(currentSun).append("\n");
-        sb.append("Current Game Tick: ").append(currentTick).append("\n");
-        sb.append("----------------------------\n");
-
-        // Show status for the plants chosen in the choose-plant menu
-        java.util.List<PlantType> chosenPlants = currentGameData.getChosenPlants();
-        if (chosenPlants == null || chosenPlants.isEmpty()) {
-            sb.append("No plants chosen for this level.\n");
-        } else {
-            for (PlantType plantType : chosenPlants) {
-                sb.append(service.buildPlantStatusText(plantType, currentSun, currentTick, currentGameData));
-            }
-        }
-
-        return sb.toString();
+        return infoService.buildPlantsStatusText(currentGameData);
     }
 
     public String showTileStatus(String Input) {
