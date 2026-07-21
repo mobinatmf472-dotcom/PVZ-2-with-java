@@ -2,6 +2,7 @@ package views;
 
 import controllers.menues.GreenHouseController;
 import models.enums.commands.GreenHouseMenuCommands;
+import models.enums.commands.MainMenuCommands;
 import models.enums.messages.GreenHouseMenuMessages;
 import models.enums.messages.MenuMessages;
 
@@ -39,6 +40,9 @@ public class GreenHouseMenuView implements MenuView {
         }
         else if (GreenHouseMenuCommands.SHOW_CURRENT.matches(input)) {
             System.out.println(controller.showCurrentMenu());
+        }
+        else if (MainMenuCommands.MENU_ENTER.matches(input)) {
+            System.out.println(controller.changeMenu(MainMenuCommands.MENU_ENTER.getGroup(input, "menuName")));
         }
         else if (GreenHouseMenuCommands.EXIT.matches(input)) {
             System.out.println(controller.exit());

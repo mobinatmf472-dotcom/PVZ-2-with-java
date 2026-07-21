@@ -40,6 +40,9 @@ public class WallNutBowlingView implements MenuView {
             // دقت کنید: متد شما (row, col, index) می‌گیرد که row همان y و col همان x است
             System.out.println(wallNutBowlingController.plantBowlings(y, x, index));
         }
+        else if (GameMenuCommands.EXIT_GAME.matches(input)) {
+            System.out.println(controller.exitGameMenu());
+        }
         else {
             System.out.println("Invalid command in Wall-nut Bowling!");
         }
