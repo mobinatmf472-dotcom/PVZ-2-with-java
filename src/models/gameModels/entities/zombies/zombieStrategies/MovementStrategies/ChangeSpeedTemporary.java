@@ -60,19 +60,9 @@ public class ChangeSpeedTemporary extends MovementStrategy {
         }
     }
 
-    public void applyModifier(double multiplier, int durationTicks) {
-        this.speedMultiplier = multiplier;
-        this.effectDurationTicks = durationTicks;
-        this.currentTick = 0;
-    }
-
     private void resetModifier() {
         this.speedMultiplier = 1.0;
         this.effectDurationTicks = 0;
         this.currentTick = 0;
-    }
-
-    public double getSpeedMultiplier() {
-        return speedMultiplier;
     }
 }

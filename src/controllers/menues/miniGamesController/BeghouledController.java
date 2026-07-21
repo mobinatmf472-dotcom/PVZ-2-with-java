@@ -39,8 +39,8 @@ public class BeghouledController {
         return null;
     }
 
-    private boolean isInsideBoard(int x, int y) {
-        return x >= 0 && x < Game.PLAYABLE_COLS && y >= 0 && y < Game.ROWS;
+    private boolean isInsideBoard(int xPosition, int yPosition) {
+        return xPosition >= 0 && xPosition < Game.PLAYABLE_COLS && yPosition >= 0 && yPosition < Game.ROWS;
     }
 
     public String showMap() {

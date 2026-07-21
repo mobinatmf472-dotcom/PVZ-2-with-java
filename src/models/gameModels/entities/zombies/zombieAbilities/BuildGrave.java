@@ -35,8 +35,8 @@ public class BuildGrave implements ZombieAbility {
 
         int existingGraves = 0;
         for (Tile[] rowTiles : gamePlay) {
-            for (Tile t : rowTiles) {
-                if (t != null && t.hasGrave()) existingGraves++;
+            for (Tile tile : rowTiles) {
+                if (tile != null && tile.hasGrave()) existingGraves++;
             }
         }
 

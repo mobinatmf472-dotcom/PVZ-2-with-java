@@ -43,14 +43,14 @@ public class UserLoader {
         File tmp = new File(target.getPath() + ".tmp");
         try (FileWriter writer = new FileWriter(tmp)) {
             gson.toJson(dto, writer);
-        } catch (IOException e) {
-            throw new RuntimeException("Error writing player JSON", e);
+        } catch (IOException exception) {
+            throw new RuntimeException("Error writing player JSON", exception);
         }
         try {
             Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException atomicFailed) {
             try { Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING); }
-            catch (IOException e) { throw new RuntimeException("Error replacing player JSON", e); }
+            catch (IOException exception) { throw new RuntimeException("Error replacing player JSON", exception); }
         }
     }
 
@@ -59,7 +59,7 @@ public class UserLoader {
         if (!file.exists()) return null;
         try (FileReader reader = new FileReader(file)) {
             return gson.fromJson(reader, PlayerDTO.class);
-        } catch (IOException e) { return null; }
+        } catch (IOException exception) { return null; }
     }
 
     public Player loadPlayer(String username) {
@@ -75,8 +75,8 @@ public class UserLoader {
         if (files == null) return players;
         for (File file : files) {
             String name = file.getName().substring(0, file.getName().length() - 5);
-            Player p = loadPlayer(name);
-            if (p != null) players.add(p);
+            Player player = loadPlayer(name);
+            if (player != null) players.add(player);
         }
         players.sort(Comparator.comparing(Player::getUsername, String.CASE_INSENSITIVE_ORDER));
         return players;

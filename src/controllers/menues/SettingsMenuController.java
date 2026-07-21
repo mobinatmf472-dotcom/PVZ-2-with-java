@@ -12,7 +12,7 @@ public class SettingsMenuController extends Menu {
         int level;
         try {
             level = Integer.parseInt(rawLevel.trim());
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException exception) {
             return SettingsMenuMessages.NOT_A_NUMBER.getFormatted();
         }
         if (level < 1 || level > 5) {

@@ -16,9 +16,6 @@ public abstract class Living extends Entity{
         if (hp <=0)
             die();
     }
-    public void increaseHP(int increasing){
-        hp += increasing;
-    }
 
     public int getHp() {
         return hp;

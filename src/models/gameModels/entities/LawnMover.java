@@ -26,8 +26,8 @@ public class LawnMover extends Entity implements Moveable {
         }
     }
 
-    public void setActive(boolean b) {
-        this.isActive = b;
+    public void setActive(boolean flag) {
+        this.isActive = flag;
     }
 
     public boolean isActive() {
@@ -36,10 +36,6 @@ public class LawnMover extends Entity implements Moveable {
 
     public boolean isDestroyed() {
         return isDestroyed;
-    }
-
-    public void setDestroyed(boolean destroyed) {
-        this.isDestroyed = destroyed;
     }
 
     public int getLine() {

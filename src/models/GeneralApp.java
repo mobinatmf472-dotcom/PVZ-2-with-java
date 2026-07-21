@@ -13,15 +13,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class GeneralApp {
-    private Chapter firstChapter;
     private final List<PlantType> allPlants = List.of(PlantType.values());
     private final List<ZombieType> allZombies = Arrays.stream(ZombieType.values())
-            .filter(z -> z != ZombieType.PEASHOOTER_ZOMBIE &&
-                    z != ZombieType.WALLNUT_ZOMBIE &&
-                    z != ZombieType.JALAPENO_ZOMBIE &&
-                    z != ZombieType.SQUASH_ZOMBIE)
+            .filter(element -> element != ZombieType.PEASHOOTER_ZOMBIE &&
+                    element != ZombieType.WALLNUT_ZOMBIE &&
+                    element != ZombieType.JALAPENO_ZOMBIE &&
+                    element != ZombieType.SQUASH_ZOMBIE)
             .collect(Collectors.toList());
-    private  List<Quest> allQuest;
     private  Player currentPlayer;
     private  CurrentGameData currentGameData;
     private static GeneralApp instance=  new GeneralApp();
@@ -41,17 +39,21 @@ public class GeneralApp {
         return instance.currentGameData;
     }
 
+    public static int getDifficulty() {
+        Player player = getCurrentPlayer();
+        return (player != null && player.getRamApp() != null) ? player.getRamApp().getHardness() : 3;
+    }
+
+    public static double difficultyIncreaseFactor() {
+        return getDifficulty() / 3.0;
+    }
+
+    public static double difficultyDecreaseFactor() {
+        return 3.0 / getDifficulty();
+    }
+
     public void setCurrentGameData(CurrentGameData currentGameData) {
         this.currentGameData = currentGameData;
-    }
-
-    private void createChapters() {
-        this.firstChapter = AdventureManager.getInstance().getChapters().get(0);
-    }
-
-    public Chapter getFirstChapter() {
-        if (firstChapter == null) createChapters();
-        return firstChapter;
     }
 
     public static GeneralApp getInstance() {

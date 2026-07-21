@@ -165,8 +165,8 @@ public class WallNutBowlingController {
         }
 
         StringBuilder sb = new StringBuilder("=== Conveyor Belt ===\n");
-        for (int i = 0; i < conveyorBelt.size(); i++) {
-            sb.append("[").append(i).append("] : ").append(conveyorBelt.get(i).getClass().getSimpleName()).append("\n");
+        for (int index = 0; index < conveyorBelt.size(); index++) {
+            sb.append("[").append(index).append("] : ").append(conveyorBelt.get(index).getClass().getSimpleName()).append("\n");
         }
         return sb.toString();
     }

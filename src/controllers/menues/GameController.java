@@ -41,8 +41,8 @@ public class GameController {
 
     public String collectSun(String input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        int x = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "x"));
-        int y = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "y"));
+        int xPosition = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "x"));
+        int yPosition = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "y"));
 
         ArrayList<Sun> suns = currentGameData.getSunsOnFloor();
         boolean collected = false;
@@ -53,8 +53,8 @@ public class GameController {
                 // A falling sun is collectible too: match by its TARGET tile,
                 // not only by its current (mid-air) position
                 boolean matchesTargetTile = sun.getTile() != null
-                        && sun.getTile().getCol() == x && sun.getTile().getRow() == y;
-                if (matchesTargetTile || (sun.getColumn() == x && sun.getRow() == y)) {
+                        && sun.getTile().getCol() == xPosition && sun.getTile().getRow() == yPosition;
+                if (matchesTargetTile || (sun.getColumn() == xPosition && sun.getRow() == yPosition)) {
                     // sun.collect() already adds the sun AND updates the quest internally;
                     // calling QuestService again here counted every sun twice
                     String collectResult = sun.collect();
@@ -121,8 +121,8 @@ public class GameController {
             java.util.List<ArmorType> armors = zombie.getArmors();
             java.util.List<Integer> armorsHp = zombie.getArmorsHp();
             if (armors != null && armorsHp != null) {
-                for (int i = 0; i < armors.size() && i < armorsHp.size(); i++) {
-                    sb.append(armors.get(i).name().toLowerCase()).append(": ").append(armorsHp.get(i)).append("\n");
+                for (int index = 0; index < armors.size() && index < armorsHp.size(); index++) {
+                    sb.append(armors.get(index).name().toLowerCase()).append(": ").append(armorsHp.get(index)).append("\n");
                 }
             }
             sb.append("effects:\n");
@@ -139,13 +139,13 @@ public class GameController {
     public String cheatSpawnZombie(String input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         String typeName = GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "type").trim();
-        int x = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "x"));
-        int y = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "y"));
+        int xPosition = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "x"));
+        int yPosition = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "y"));
 
         ZombieType type = ZombieType.fromString(typeName);
         if (type == null) return GameMenuMessages.ZOMBIE_TYPE_NOT_FOUND.getFormatted(typeName);
 
-        Tile tile = currentGameData.findTile(y, x);
+        Tile tile = currentGameData.findTile(yPosition, xPosition);
         if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
 
         Zombie zombie = ZombieFactory.createNewZombie(type, tile);
@@ -155,7 +155,7 @@ public class GameController {
         }
         zombie.setRow(tile.getRow());
         currentGameData.spawnZombie(zombie);
-        return GameMenuMessages.ZOMBIE_SPAWNED.getFormatted(type.getZombieName(), x, y);
+        return GameMenuMessages.ZOMBIE_SPAWNED.getFormatted(type.getZombieName(), xPosition, yPosition);
     }
 
     /** Sun marker for show map: "[ * ] " = landed, "[^* ] " = still falling; null = no sun on this tile. */
@@ -242,8 +242,8 @@ public class GameController {
         // today's waves: seed = current day => the same algorithm and result for all users today
         models.gameModels.Wave.setScoreRandom(new java.util.Random(today.toEpochDay()));
         int[] waveCosts = {600, 900, 1300, 1800, 2400};
-        for (int i = 0; i < waveCosts.length; i++) {
-            game.getWaves().add(new models.gameModels.Wave(waveCosts[i], i));
+        for (int index = 0; index < waveCosts.length; index++) {
+            game.getWaves().add(new models.gameModels.Wave(waveCosts[index], index));
         }
         models.gameModels.Wave.setScoreRandom(null);
 
@@ -365,18 +365,18 @@ public class GameController {
     public void releaseNuke() {
         if (!ensureActiveGame()) return;
         ArrayList<Zombie> zombies = currentGameData.getZombies();
-        for (int i = zombies.size() - 1; i >= 0; i--) {
-            zombies.get(i).dying();
+        for (int index = zombies.size() - 1; index >= 0; index--) {
+            zombies.get(index).dying();
         }
     }
 
     public String plantPlant(String input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         String name = GameMenuCommands.PLANT_PLANT.getGroup(input, "type");
-        int x = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "x"));
-        int y = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "y"));
+        int xPosition = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "x"));
+        int yPosition = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "y"));
 
-        Tile tile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
+        Tile tile = currentGameData.findTile(yPosition, xPosition); // doc convention: xPosition = column, yPosition = row
         PlantType type = PlantType.fromString(name);
 
         if (type == null)
@@ -424,10 +424,10 @@ public class GameController {
 
     public String pluckPlant(String input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        int x = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "x"));
-        int y = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "y"));
+        int xPosition = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "x"));
+        int yPosition = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "y"));
 
-        Tile tile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
+        Tile tile = currentGameData.findTile(yPosition, xPosition); // doc convention: xPosition = column, yPosition = row
 
         if (tile == null) {
             return GameMechanismErrors.INVALID_LOCATION.getString();
@@ -518,9 +518,9 @@ public class GameController {
 
     public String showTileStatus(String Input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        int x = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "x"));
-        int y = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "y"));
-        Tile tile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
+        int xPosition = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "x"));
+        int yPosition = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "y"));
+        Tile tile = currentGameData.findTile(yPosition, xPosition); // doc convention: xPosition = column, yPosition = row
 
         if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
 
@@ -530,10 +530,10 @@ public class GameController {
     public String feedPlant(String input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         //left
-        int x = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "x"));
-        int y = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "y"));
+        int xPosition = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "x"));
+        int yPosition = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "y"));
 
-        Tile targetTile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
+        Tile targetTile = currentGameData.findTile(yPosition, xPosition); // doc convention: xPosition = column, yPosition = row
 
         if ((targetTile == null) || (targetTile.getPlant() == null)) {
             return GameMenuMessages.INVALID_LOCATION.getFormatted();

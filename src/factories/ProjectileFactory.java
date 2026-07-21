@@ -12,11 +12,11 @@ public class ProjectileFactory {
         return createRawProjectileForLoad(isPlantProjectile, type, 0, 0, 0);
     }
 
-    public static Projectile createRawProjectileForLoad(boolean isPlantProjectile, PlantProjectileType type, int row, float x, float y) {
+    public static Projectile createRawProjectileForLoad(boolean isPlantProjectile, PlantProjectileType type, int row, float xPosition, float yPosition) {
         if (isPlantProjectile) {
-            Tile dummyTile = new Tile(row, Math.max(0, (int)(x / 100)));
+            Tile dummyTile = new Tile(row, Math.max(0, (int)(xPosition / 100)));
             return new PlantProjectile(dummyTile, type != null ? type : PlantProjectileType.PEA, 0);
         }
-        return new ZombieProjectile(row, new Vec2(x, y), 0, false);
+        return new ZombieProjectile(row, new Vec2(xPosition, yPosition), 0, false);
     }
 }

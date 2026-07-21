@@ -112,10 +112,6 @@ public abstract class Projectile extends Entity implements Moveable {
         return lobbed;
     }
 
-    public float getZ() {
-        return z;
-    }
-
     public int getDamage() {
         return damage;
     }

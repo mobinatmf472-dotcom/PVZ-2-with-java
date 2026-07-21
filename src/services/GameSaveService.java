@@ -45,11 +45,11 @@ public class GameSaveService {
         for (Plant plant : data.getPlants()) dto.plants.add(plant.toDTO());
         for (Zombie zombie : data.getZombies()) dto.zombies.add(zombie.toDTO());
         for (Sun sun : data.getSunsOnFloor()) dto.suns.add(sun.toDTO());
-        for (Projectile p : data.getProjectiles()) {
-            if (p instanceof PlantProjectile pp) dto.projectiles.add(pp.toDTO());
-            else if (p instanceof ZombieProjectile zp) dto.projectiles.add(zp.toDTO());
+        for (Projectile projectile : data.getProjectiles()) {
+            if (projectile instanceof PlantProjectile pp) dto.projectiles.add(pp.toDTO());
+            else if (projectile instanceof ZombieProjectile zp) dto.projectiles.add(zp.toDTO());
         }
-        for (LawnMover m : data.getLawnMovers()) dto.lawnMovers.add(m.toDTO());
+        for (LawnMover lawnMover : data.getLawnMovers()) dto.lawnMovers.add(lawnMover.toDTO());
         return dto;
     }
 
@@ -67,7 +67,7 @@ public class GameSaveService {
         game.setCurrentGameData(data);
         data.setCurrGame(game);
         Tile[][] map = new TileSaveLoader().createRestoredMap(dto.tiles, Game.ROWS, Game.TOTAL_COLS);
-        for (int r = 0; r < map.length; r++) for (int c = 0; c < map[0].length; c++) data.setTile(r, c, map[r][c]);
+        for (int rowIndex = 0; rowIndex < map.length; rowIndex++) for (int colIndex = 0; colIndex < map[0].length; colIndex++) data.setTile(rowIndex, colIndex, map[rowIndex][colIndex]);
         data.clearLawnMovers();
         data.setElapsedTick(dto.elapsedTick);
         data.setSunAmount(dto.sunAmount);

@@ -45,8 +45,8 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
         int targetsToHit = Math.min(targetsCount, validTargets.size());
         Tile startTile = plant.getTile();
 
-        for (int i = 0; i < targetsToHit; i++) {
-            Zombie target = validTargets.get(i);
+        for (int index = 0; index < targetsToHit; index++) {
+            Zombie target = validTargets.get(index);
             Vec2 homingSpeed = calculateHomingSpeed(startTile, target);
             PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, homingSpeed);
         }

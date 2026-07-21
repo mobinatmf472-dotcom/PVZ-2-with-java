@@ -12,8 +12,6 @@ public class FlyingMovement extends MovementStrategy {
     private boolean dynamiteActive = false;
     private int activationTick = -1;
 
-    private static final int NORMAL_SPEED_X = -50;
-    private static final int FLYING_SPEED_X = 200;
     private static final int PROSPECTOR_ACTIVATION_DELAY = 10;
 
     private boolean dodoWasFlying = false;
@@ -87,7 +85,7 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     private void applyDodoRiderMovement(Zombie zombie) {
-        float base = (float) Math.abs(zombie.getType().getSpeedPerTick());
+        float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * models.GeneralApp.difficultyIncreaseFactor());
         if (onGround) {
             zombie.getSpeed().x = -base;
         } else {
@@ -96,7 +94,7 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     private void applyProspectorMovement(Zombie zombie) {
-        float base = (float) Math.abs(zombie.getType().getSpeedPerTick());
+        float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * models.GeneralApp.difficultyIncreaseFactor());
         if (!dynamiteActive) {
             zombie.getSpeed().x = -base;
             return;
@@ -124,20 +122,7 @@ public class FlyingMovement extends MovementStrategy {
         };
     }
 
-    public void activateDynamite(int currentTick) {
-        this.dynamiteActive = true;
-        this.activationTick = currentTick;
-    }
-
     public boolean isOnGround() {
         return onGround;
-    }
-
-    public boolean isDynamiteActive() {
-        return dynamiteActive;
-    }
-
-    public int getActivationTick() {
-        return activationTick;
     }
 }

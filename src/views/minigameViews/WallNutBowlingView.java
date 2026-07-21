@@ -34,11 +34,11 @@ public class WallNutBowlingView implements MenuView {
         }
         else if (WallNutMiniGameCommands.PUT_BOWLING.matches(input)) {
             int index = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "index"));
-            int x = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "x"));
-            int y = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "y"));
+            int xPosition = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "x"));
+            int yPosition = Integer.parseInt(WallNutMiniGameCommands.PUT_BOWLING.getGroup(input, "y"));
 
             // دقت کنید: متد شما (row, col, index) می‌گیرد که row همان y و col همان x است
-            System.out.println(wallNutBowlingController.plantBowlings(y, x, index));
+            System.out.println(wallNutBowlingController.plantBowlings(yPosition, xPosition, index));
         }
         else if (GameMenuCommands.EXIT_GAME.matches(input)) {
             System.out.println(controller.exitGameMenu());

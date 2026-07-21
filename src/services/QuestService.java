@@ -15,8 +15,8 @@ public final class QuestService {
    //dispatch for all quest events
     private static <T> String dispatch(QuestEvent event, T payload) {
         StringBuilder sb = new StringBuilder();
-        for (Quest q : QuestManager.getInstance().getQuests()) {
-            sb.append(q.onEvent(event, payload));
+        for (Quest quest : QuestManager.getInstance().getQuests()) {
+            sb.append(quest.onEvent(event, payload));
         }
         return sb.toString();
     }
@@ -48,7 +48,7 @@ public final class QuestService {
     private static Chapter currentChapter() {
         try {
             return AdventureManager.getInstance().getCurrentChapter();
-        } catch (Exception e) {
+        } catch (Exception exception) {
             return null;
         }
     }

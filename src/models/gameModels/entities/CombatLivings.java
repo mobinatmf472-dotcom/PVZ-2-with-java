@@ -32,18 +32,10 @@ public class CombatLivings extends Living{
 
     protected void updateEffects(){
         if (effects != null) {
-            for (int i = effects.size() - 1; i >= 0; i--) {
-                effects.get(i).update(this);
+            for (int index = effects.size() - 1; index >= 0; index--) {
+                effects.get(index).update(this);
             }
         }
-    }
-    public boolean hasEffect(EffectType effectType){
-        for(Effect effect : effects){
-            if(effect.getEffectType().equals(effectType)){
-                return true;
-            }
-        }
-        return false;
     }
 
 }

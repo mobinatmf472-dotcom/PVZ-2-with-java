@@ -7,15 +7,6 @@ import models.gameModels.enums.EffectType;
 
 public abstract  class Effect {
     public abstract void update(CombatLivings effected);
-      private EffectType effectType;
-
-    public EffectType getEffectType() {
-        return effectType;
-    }
-
-    public void setEffectType(EffectType effectType) {
-        this.effectType = effectType;
-    }
 
     public String getInfoLabel(int currentTick) {
         return getClass().getSimpleName().toLowerCase();

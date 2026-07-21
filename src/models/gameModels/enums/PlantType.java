@@ -115,21 +115,12 @@ public enum PlantType {
         return sunCost;
     }
 
-    public double getActionIntervalSeconds() {
-        return actionIntervalSeconds;
-    }
-
     public double getRechargeSeconds() {
         return rechargeSeconds;
     }
 
     public int getRechargeTicks() {
         return (int) Math.round(rechargeSeconds * 10);
-    }
-
-    public int getActionIntervalTicks() {
-        if (actionIntervalSeconds < 0) return -1;
-        return (int) Math.round(actionIntervalSeconds * 10);
     }
 
     public PlantAction createAction() {

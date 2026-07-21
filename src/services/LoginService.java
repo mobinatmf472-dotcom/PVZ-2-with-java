@@ -28,8 +28,8 @@ public class LoginService {
     public void saveStayLoggedIn(String Playername) {
         try (FileWriter writer = new FileWriter(STAY_LOGGED_IN_FILE)) {
             writer.write(Playername);
-        } catch (IOException e) {
-            System.err.println("Error saving stay-logged-in status: " + e.getMessage());
+        } catch (IOException exception) {
+            System.err.println("Error saving stay-logged-in status: " + exception.getMessage());
         }
     }
 
@@ -49,7 +49,7 @@ public class LoginService {
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String Playername = reader.readLine();
             return (Playername != null) ? Playername.trim() : null;
-        } catch (IOException e) {
+        } catch (IOException exception) {
             return null;
         }
     }

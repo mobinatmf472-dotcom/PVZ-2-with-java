@@ -140,9 +140,9 @@ public class Plant extends CombatLivings implements GridObject {
         if (level >= 4) {
             models.gameModels.CurrentGameData data = models.gameModels.CurrentGameData.getCurrentGameData();
             if (data != null) {
-                for (PlantType t : PlantType.values()) {
-                    if (!t.isMint() && t.getFamily() == plantType.getFamily()) {
-                        data.getLastPlantingTicks().remove(t.getPlantName());
+                for (PlantType plantType2 : PlantType.values()) {
+                    if (!plantType2.isMint() && plantType2.getFamily() == plantType.getFamily()) {
+                        data.getLastPlantingTicks().remove(plantType2.getPlantName());
                     }
                 }
             }
@@ -152,12 +152,12 @@ public class Plant extends CombatLivings implements GridObject {
     private void applyMintEffectToFamily(int bonusDurationTicks) {
         models.gameModels.CurrentGameData data = models.gameModels.CurrentGameData.getCurrentGameData();
         if (data == null) return;
-        for (Plant p : new ArrayList<>(data.getPlants())) {
-            if (p == this || p.getPlantType() == null) continue;
-            if (p.getPlantType().isMint()) continue;
-            if (p.getState() == PlantState.DEAD) continue;
-            if (p.getPlantType().getFamily() == this.plantType.getFamily()) {
-                p.activateFoodEffect(bonusDurationTicks);
+        for (Plant plant : new ArrayList<>(data.getPlants())) {
+            if (plant == this || plant.getPlantType() == null) continue;
+            if (plant.getPlantType().isMint()) continue;
+            if (plant.getState() == PlantState.DEAD) continue;
+            if (plant.getPlantType().getFamily() == this.plantType.getFamily()) {
+                plant.activateFoodEffect(bonusDurationTicks);
             }
         }
     }
@@ -231,9 +231,6 @@ public class Plant extends CombatLivings implements GridObject {
             if (actionOutput != null)
                 stringBuilder.append(actionOutput);
         }
-    }
-
-    public void updateProfile(){
     }
 
     public List<Effect> getEffects() {
@@ -330,10 +327,6 @@ public class Plant extends CombatLivings implements GridObject {
         return level;
     }
 
-    public void levelUp() {
-        setLevel(level + 1);
-    }
-
     public void setLevel(int newLevel) {
         if (newLevel <= this.level) {
             this.level = Math.max(1, newLevel);
@@ -372,11 +365,6 @@ public class Plant extends CombatLivings implements GridObject {
         }
     }
 
-    public double getEffectiveRecharge() {
-        double base = (spect != null) ? spect.getRecharge() : 0;
-        return Math.max(0, base + rechargeModifier);
-    }
-
     public int getLifespanTicks() {
         return lifespanTicks;
     }
@@ -393,10 +381,6 @@ public class Plant extends CombatLivings implements GridObject {
 
     public void addPlantFoodChanceBonus(int percent) {
         this.plantFoodChanceBonus += percent;
-    }
-
-    public int getPlantFoodChanceBonus() {
-        return plantFoodChanceBonus;
     }
 
     public PlantDTO toDTO() {
@@ -417,10 +401,6 @@ public class Plant extends CombatLivings implements GridObject {
         dto.plantFoodChanceBonus = this.plantFoodChanceBonus;
 
         return dto;
-    }
-
-    public PlantAction getAction() {
-        return action;
     }
 
     public int getSavedRow() {

@@ -27,10 +27,7 @@ public class CurrentGameData {
     private final List<Projectile> projectiles = new ArrayList<>();
     private final List<LawnMover> lawnMovers = new ArrayList<>();
 
-    private ArrayList<Plant> implantedPlants;
-    private Map<Plant, Integer> killsByPlant;
     private int killedZombies;
-    private ArrayList<Plant> usedPlantsNumber = new ArrayList<>();
     private int ZombiesKilledInFirstColumn;
     private int ZombiesKilledWithLawnMover;
     private static CurrentGameData currentGameData;
@@ -52,20 +49,20 @@ public class CurrentGameData {
         }
 
         Tile[][] tiles = currGame.getGameplay();
-        for (int i = 0; i < tiles.length; i++) {
-            for (int j =0; j < tiles[0].length; j++) {
-                Tile source = tiles[i][j];
-                Tile copy = new Tile(source != null ? source.getType() : TileType.NORMAL, i, j);
+        for (int index = 0; index < tiles.length; index++) {
+            for (int innerIndex =0; innerIndex < tiles[0].length; innerIndex++) {
+                Tile source = tiles[index][innerIndex];
+                Tile copy = new Tile(source != null ? source.getType() : TileType.NORMAL, index, innerIndex);
                 if (source != null) {
                     copy.setSlipDirection(source.getSlipDirection());
                     copy.setLeafy(source.isLeafy());
                     if (source.hasGrave()) copy.setGrave(new Grave());
                 }
-                gamePlay[i][j] = copy;
+                gamePlay[index][innerIndex] = copy;
             }
         }
-        for (int r = 0; r < gamePlay.length; r++) {
-            registerEntity(new LawnMover(r, 50));
+        for (int rowIndex = 0; rowIndex < gamePlay.length; rowIndex++) {
+            registerEntity(new LawnMover(rowIndex, 50));
         }
 
         currentGameData = this;

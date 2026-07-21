@@ -170,8 +170,8 @@ public class GameEngine {
                 new services.PlayerSessionService().persistCurrentPlayer();
             }
             new PlayerSessionService().persistCurrentPlayer();
-        } catch (Exception e) {
-            System.err.println("[Warning] Failed to persist player after level finished: " + e.getMessage());
+        } catch (Exception exception) {
+            System.err.println("[Warning] Failed to persist player after level finished: " + exception.getMessage());
         }
 
         if (GeneralApp.getInstance() != null) {

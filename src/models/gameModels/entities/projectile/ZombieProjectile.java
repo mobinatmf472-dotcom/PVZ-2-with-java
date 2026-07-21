@@ -33,10 +33,6 @@ public class ZombieProjectile extends Projectile {
         this.targetX = targetX;
     }
 
-    public float getTargetX() {
-        return targetX;
-    }
-
     public Zombie getThrower() {
         return thrower;
     }

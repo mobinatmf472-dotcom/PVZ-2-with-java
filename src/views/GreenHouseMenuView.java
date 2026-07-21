@@ -24,19 +24,19 @@ public class GreenHouseMenuView implements MenuView {
             show();
         }
         else if (GreenHouseMenuCommands.PLANT_POT.matches(input)) {
-            int x = Integer.parseInt(GreenHouseMenuCommands.PLANT_POT.getGroup(input, "x"));
-            int y = Integer.parseInt(GreenHouseMenuCommands.PLANT_POT.getGroup(input, "y"));
-            System.out.println(GreenHouseController.doThePlant(x, y));
+            int xPosition = Integer.parseInt(GreenHouseMenuCommands.PLANT_POT.getGroup(input, "x"));
+            int yPosition = Integer.parseInt(GreenHouseMenuCommands.PLANT_POT.getGroup(input, "y"));
+            System.out.println(GreenHouseController.doThePlant(xPosition, yPosition));
         }
         else if (GreenHouseMenuCommands.COLLECT.matches(input)) {
-            int x = Integer.parseInt(GreenHouseMenuCommands.COLLECT.getGroup(input, "x"));
-            int y = Integer.parseInt(GreenHouseMenuCommands.COLLECT.getGroup(input, "y"));
-            System.out.println(GreenHouseController.collect(x, y));
+            int xPosition = Integer.parseInt(GreenHouseMenuCommands.COLLECT.getGroup(input, "x"));
+            int yPosition = Integer.parseInt(GreenHouseMenuCommands.COLLECT.getGroup(input, "y"));
+            System.out.println(GreenHouseController.collect(xPosition, yPosition));
         }
         else if (GreenHouseMenuCommands.GROW.matches(input)) {
-            int x = Integer.parseInt(GreenHouseMenuCommands.GROW.getGroup(input, "x"));
-            int y = Integer.parseInt(GreenHouseMenuCommands.GROW.getGroup(input, "y"));
-            System.out.println(GreenHouseController.grow(x, y));
+            int xPosition = Integer.parseInt(GreenHouseMenuCommands.GROW.getGroup(input, "x"));
+            int yPosition = Integer.parseInt(GreenHouseMenuCommands.GROW.getGroup(input, "y"));
+            System.out.println(GreenHouseController.grow(xPosition, yPosition));
         }
         else if (GreenHouseMenuCommands.SHOW_CURRENT.matches(input)) {
             System.out.println(controller.showCurrentMenu());

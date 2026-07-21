@@ -68,9 +68,6 @@ public class Player {
     public ArrayList<PlantType> getSeedPackets() { return seedPackets; }
 
     public HashMap<String, ObjectDTO.ChapterProgressDTO> getChapterProgress() { return chapterProgress; }
-    public void setChapterProgress(HashMap<String, ObjectDTO.ChapterProgressDTO> chapterProgress) {
-        this.chapterProgress = chapterProgress != null ? chapterProgress : new HashMap<>();
-    }
 
     public int getCoin() { return coin; }
     public void setCoin(int coin) { this.coin = coin; }
@@ -133,8 +130,8 @@ public class Player {
 
     public int countSeedPackets(PlantType type) {
         int count = 0;
-        for (PlantType p : seedPackets) {
-            if (p == type) count++;
+        for (PlantType plantType : seedPackets) {
+            if (plantType == type) count++;
         }
         return count;
     }
@@ -168,29 +165,14 @@ public class Player {
     public int getCoins() { return coin; }
     public void setCoins(int coins) { this.coin = Math.max(0, coins); }
     public void addCoins(int amount) { if (amount > 0) this.coin += amount; }
-    public boolean spendCoins(int amount) {
-        if (amount < 0 || coin < amount) return false;
-        this.coin -= amount;
-        return true;
-    }
 
     public int getDiamonds() { return gem; }
     public void setDiamonds(int diamonds) { this.gem = Math.max(0, diamonds); }
     public void addDiamonds(int amount) { if (amount > 0) this.gem += amount; }
-    public boolean spendDiamonds(int amount) {
-        if (amount < 0 || gem < amount) return false;
-        this.gem -= amount;
-        return true;
-    }
 
     public int getPots() { return pots; }
     public void setPots(int pots) { this.pots = Math.max(0, pots); }
     public void addPots(int amount) { if (amount > 0) this.pots += amount; }
-    public boolean spendPots(int amount) {
-        if (amount < 0 || pots < amount) return false;
-        this.pots -= amount;
-        return true;
-    }
 
     public void unlockPlant(PlantType type) {
         if (type != null && !openedPlants.contains(type)) openedPlants.add(type);
@@ -210,10 +192,6 @@ public class Player {
 
     public int getHighestMewpoint() { return highestMewpoint; }
     public void setHighestMewpoint(int highestMewpoint) { this.highestMewpoint = Math.max(0, highestMewpoint); }
-
-    public void setCurrChapter(Chapter headChapter) {
-        currChapter = headChapter;
-    }
 
     public void setPassedMinigames(int passedMinigames) {
         this.passedMinigames = passedMinigames;

@@ -34,9 +34,9 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.ZOMBIE_KILLED) return "";
             Chapter chapter = currentChapter();
-            QuestVariable v = quest.getVariable();
-            if (chapter == null || v == null || chapter.getChapterName() == null) return "";
-            return chapter.getChapterName().equalsIgnoreCase(v.getChapterName()) ? quest.addProgress(1) : "";
+            QuestVariable questVariable = quest.getVariable();
+            if (chapter == null || questVariable == null || chapter.getChapterName() == null) return "";
+            return chapter.getChapterName().equalsIgnoreCase(questVariable.getChapterName()) ? quest.addProgress(1) : "";
         }
     },
 
@@ -46,9 +46,9 @@ public enum QuestCondition {
 
             if (event != QuestEvent.ZOMBIE_KILLED) return "";
             CurrentGameData data = gameData();
-            QuestVariable v = quest.getVariable();
-            if (data == null || v == null || v.getPlantType() == null) return "";
-            if (!onlyOffensivePlant(data.getPlantedPlantTypes(), v.getPlantType())) return "";
+            QuestVariable questVariable = quest.getVariable();
+            if (data == null || questVariable == null || questVariable.getPlantType() == null) return "";
+            if (!onlyOffensivePlant(data.getPlantedPlantTypes(), questVariable.getPlantType())) return "";
             return quest.syncProgress(plantKills(data));
         }
     },
@@ -70,9 +70,9 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            QuestVariable v = quest.getVariable();
-            if (data == null || v == null) return "";
-            return data.getPlantsLostCount() <= v.getNumber() ? quest.markCompleted() : "";
+            QuestVariable questVariable = quest.getVariable();
+            if (data == null || questVariable == null) return "";
+            return data.getPlantsLostCount() <= questVariable.getNumber() ? quest.markCompleted() : "";
         }
     },
 
@@ -124,9 +124,9 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            QuestVariable v = quest.getVariable();
-            if (data == null || v == null || v.getFamily() == null) return "";
-            return (data.getKilledZombies() > 0 && onlyOffensiveOfFamily(data.getPlantedPlantTypes(), v.getFamily()))
+            QuestVariable questVariable = quest.getVariable();
+            if (data == null || questVariable == null || questVariable.getFamily() == null) return "";
+            return (data.getKilledZombies() > 0 && onlyOffensiveOfFamily(data.getPlantedPlantTypes(), questVariable.getFamily()))
                     ? quest.markCompleted() : "";
         }
     },
@@ -136,9 +136,9 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            QuestVariable v = quest.getVariable();
-            if (data == null || v == null || v.getFamily() == null) return "";
-            return countFamilyPlantings(data.getPlantedPlantTypes(), v.getFamily()) == 0
+            QuestVariable questVariable = quest.getVariable();
+            if (data == null || questVariable == null || questVariable.getFamily() == null) return "";
+            return countFamilyPlantings(data.getPlantedPlantTypes(), questVariable.getFamily()) == 0
                     ? quest.markCompleted() : "";
         }
     },
@@ -213,9 +213,9 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            QuestVariable v = quest.getVariable();
-            if (data == null || v == null) return "";
-            return !data.getPlantedCols().contains(v.getNumber() - 1) ? quest.markCompleted() : "";
+            QuestVariable questVariable = quest.getVariable();
+            if (data == null || questVariable == null) return "";
+            return !data.getPlantedCols().contains(questVariable.getNumber() - 1) ? quest.markCompleted() : "";
         }
     },
 
@@ -224,9 +224,9 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            QuestVariable v = quest.getVariable();
-            if (data == null || v == null) return "";
-            return !data.getPlantedRows().contains(v.getNumber() - 1) ? quest.markCompleted() : "";
+            QuestVariable questVariable = quest.getVariable();
+            if (data == null || questVariable == null) return "";
+            return !data.getPlantedRows().contains(questVariable.getNumber() - 1) ? quest.markCompleted() : "";
         }
     },
 
@@ -235,10 +235,10 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            QuestVariable v = quest.getVariable();
-            if (data == null || v == null) return "";
-            return (!data.getPlantedCols().contains(v.getNumber() - 1)
-                    && !data.getPlantedRows().contains(v.getNumber() - 1)) ? quest.markCompleted() : "";
+            QuestVariable questVariable = quest.getVariable();
+            if (data == null || questVariable == null) return "";
+            return (!data.getPlantedCols().contains(questVariable.getNumber() - 1)
+                    && !data.getPlantedRows().contains(questVariable.getNumber() - 1)) ? quest.markCompleted() : "";
         }
     },
 
@@ -263,15 +263,15 @@ public enum QuestCondition {
         return "";
     }
 
-    public String describe(QuestVariable v) {
-        String s = template;
-        if (v != null) {
-            s = s.replace("{n}", String.valueOf(v.getNumber()));
-            if (v.getPlantType() != null) s = s.replace("{p}", v.getPlantType().getPlantName());
-            if (v.getFamily() != null) s = s.replace("{f}", v.getFamily().name());
-            if (v.getChapterName() != null) s = s.replace("{c}", v.getChapterName());
+    public String describe(QuestVariable questVariable) {
+        String text = template;
+        if (questVariable != null) {
+            text = text.replace("{n}", String.valueOf(questVariable.getNumber()));
+            if (questVariable.getPlantType() != null) text = text.replace("{p}", questVariable.getPlantType().getPlantName());
+            if (questVariable.getFamily() != null) text = text.replace("{f}", questVariable.getFamily().name());
+            if (questVariable.getChapterName() != null) text = text.replace("{c}", questVariable.getChapterName());
         }
-        return s;
+        return text;
     }
 
     private static <R> R as(Object payload, Class<R> type) {
@@ -285,7 +285,7 @@ public enum QuestCondition {
     private static Chapter currentChapter() {
         try {
             return AdventureManager.getInstance().getCurrentChapter();
-        } catch (Exception e) {
+        } catch (Exception exception) {
             return null;
         }
     }
@@ -304,18 +304,18 @@ public enum QuestCondition {
         return Math.max(0, data.getKilledZombies() - data.getZombiesKilledWithLawnMover());
     }
 
-    private static boolean isOffensive(PlantType p) {
-        PlantCategory f = p.getFamily();
-        return f == PlantCategory.SHOOTER || f == PlantCategory.LOBBER
-                || f == PlantCategory.EXPLOSIVE || f == PlantCategory.MELEE
-                || f == PlantCategory.HOMING || f == PlantCategory.STRIKE_THROUGH;
+    private static boolean isOffensive(PlantType plantType) {
+        PlantCategory plantCategory = plantType.getFamily();
+        return plantCategory == PlantCategory.SHOOTER || plantCategory == PlantCategory.LOBBER
+                || plantCategory == PlantCategory.EXPLOSIVE || plantCategory == PlantCategory.MELEE
+                || plantCategory == PlantCategory.HOMING || plantCategory == PlantCategory.STRIKE_THROUGH;
     }
 
     private static boolean onlyOffensiveOfFamily(List<PlantType> planted, PlantCategory family) {
         boolean hasAny = false;
-        for (PlantType p : planted) {
-            if (!isOffensive(p)) continue;
-            if (p.getFamily() != family) return false;
+        for (PlantType plantType : planted) {
+            if (!isOffensive(plantType)) continue;
+            if (plantType.getFamily() != family) return false;
             hasAny = true;
         }
         return hasAny;
@@ -323,23 +323,23 @@ public enum QuestCondition {
 
     private static boolean onlyOffensivePlant(List<PlantType> planted, PlantType target) {
         boolean hasTarget = false;
-        for (PlantType p : planted) {
-            if (p == target) { hasTarget = true; continue; }
-            if (isOffensive(p)) return false;
+        for (PlantType plantType : planted) {
+            if (plantType == target) { hasTarget = true; continue; }
+            if (isOffensive(plantType)) return false;
         }
         return hasTarget;
     }
 
     private static int countFamilyPlantings(List<PlantType> planted, PlantCategory family) {
         int count = 0;
-        for (PlantType p : planted) if (p.getFamily() == family) count++;
+        for (PlantType plantType : planted) if (plantType.getFamily() == family) count++;
         return count;
     }
 
     private static boolean onlyMushrooms(List<PlantType> planted) {
         if (planted.isEmpty()) return false;
-        for (PlantType p : planted) {
-            if (!p.getTags().contains(PlantTag.SHOORM)) return false;
+        for (PlantType plantType : planted) {
+            if (!plantType.getTags().contains(PlantTag.SHOORM)) return false;
         }
         return true;
     }
@@ -347,9 +347,9 @@ public enum QuestCondition {
     private static boolean isGardenSymmetric(CurrentGameData data) {
         Tile[][] grid = data.getGamePlay();
         int rows = grid.length;
-        for (int i = 0; i < rows / 2; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                if (plantTypeAt(grid[i][j]) != plantTypeAt(grid[rows - 1 - i][j])) return false;
+        for (int index = 0; index < rows / 2; index++) {
+            for (int innerIndex = 0; innerIndex < grid[index].length; innerIndex++) {
+                if (plantTypeAt(grid[index][innerIndex]) != plantTypeAt(grid[rows - 1 - index][innerIndex])) return false;
             }
         }
         return true;
@@ -359,12 +359,12 @@ public enum QuestCondition {
         Tile[][] grid = data.getGamePlay();
         int rows = grid.length;
         boolean hasPlantedColumn = false;
-        for (int j = 0; j < grid[0].length; j++) {
+        for (int innerIndex = 0; innerIndex < grid[0].length; innerIndex++) {
             boolean columnHasPlant = false;
             boolean columnSymmetric = true;
-            for (int i = 0; i < rows / 2; i++) {
-                PlantType top = plantTypeAt(grid[i][j]);
-                PlantType bottom = plantTypeAt(grid[rows - 1 - i][j]);
+            for (int index = 0; index < rows / 2; index++) {
+                PlantType top = plantTypeAt(grid[index][innerIndex]);
+                PlantType bottom = plantTypeAt(grid[rows - 1 - index][innerIndex]);
                 if (top != null || bottom != null) columnHasPlant = true;
                 if (top != bottom) columnSymmetric = false;
             }

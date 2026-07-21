@@ -141,8 +141,8 @@ public class MeleeAction implements PlantAction {
         List<Tile> warmTiles = new ArrayList<>(getTargetTiles(plant.getTile()));
         warmTiles.add(plant.getTile());
         for (Tile tile : warmTiles) {
-            for (Plant p : new ArrayList<>(tile.getPlants())) {
-                p.getEffects().removeIf(effect -> effect instanceof models.gameModels.effects.PlantFrozen);
+            for (Plant plant2 : new ArrayList<>(tile.getPlants())) {
+                plant2.getEffects().removeIf(effect -> effect instanceof models.gameModels.effects.PlantFrozen);
             }
         }
     }
@@ -170,8 +170,8 @@ public class MeleeAction implements PlantAction {
                 } else {
                     List<Tile> aheadList = TiledService.getInstance().getTilesAheadInRow(centerTile);
                     List<Tile> behindList = TiledService.getInstance().getTilesBehindInRow(centerTile);
-                    for (int i = 0; i < Math.min(reachTiles, aheadList.size()); i++) tiles.add(aheadList.get(i));
-                    for (int i = 0; i < Math.min(reachTiles, behindList.size()); i++) tiles.add(behindList.get(i));
+                    for (int index = 0; index < Math.min(reachTiles, aheadList.size()); index++) tiles.add(aheadList.get(index));
+                    for (int index2 = 0; index2 < Math.min(reachTiles, behindList.size()); index2++) tiles.add(behindList.get(index2));
                 }
                 tiles.add(centerTile);
                 break;
@@ -180,8 +180,8 @@ public class MeleeAction implements PlantAction {
                 break;
             case FRONT_ONLY:
                 List<Tile> ahead = TiledService.getInstance().getTilesAheadInRow(centerTile);
-                for (int i = 0; i < Math.min(reachTiles, ahead.size()); i++) {
-                    tiles.add(ahead.get(i));
+                for (int index = 0; index < Math.min(reachTiles, ahead.size()); index++) {
+                    tiles.add(ahead.get(index));
                 }
                 break;
         }

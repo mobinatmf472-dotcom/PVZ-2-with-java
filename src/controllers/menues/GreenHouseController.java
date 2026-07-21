@@ -13,7 +13,7 @@ public class GreenHouseController extends Menu {
 
     public static List<Pot> pots = new ArrayList<>();
     static {
-        for (int i = 0; i < 20; i++) {
+        for (int index = 0; index < 20; index++) {
             pots.add(new Pot());
         }
     }
@@ -21,9 +21,9 @@ public class GreenHouseController extends Menu {
     private static final long MARIGOLD_PERIOD_SECONDS = 7200;
     private static final long NORMAL_PERIOD_SECONDS = 28800;
 
-    private static int getIndex(int x, int y) {
-        if (x < 1 || x > 5 || y < 1 || y > 4) return -1;
-        return (y - 1) * 5 + (x - 1);
+    private static int getIndex(int xPosition, int yPosition) {
+        if (xPosition < 1 || xPosition > 5 || yPosition < 1 || yPosition > 4) return -1;
+        return (yPosition - 1) * 5 + (xPosition - 1);
     }
 
     private static long growPeriodSeconds(Pot pot) {
@@ -31,8 +31,8 @@ public class GreenHouseController extends Menu {
         return isMarigold ? MARIGOLD_PERIOD_SECONDS : NORMAL_PERIOD_SECONDS;
     }
 
-    public static String doThePlant(int x, int y) {
-        int index = getIndex(x, y);
+    public static String doThePlant(int xPosition, int yPosition) {
+        int index = getIndex(xPosition, yPosition);
         if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);
@@ -61,24 +61,24 @@ public class GreenHouseController extends Menu {
         StringBuilder result = new StringBuilder(GreenHouseMenuMessages.GREENHOUSE_HEADER.getFormatted()).append("\n");
         long currentTimeSeconds = System.currentTimeMillis() / 1000;
 
-        for (int y = 1; y <= 4; y++) {
-            for (int x = 1; x <= 5; x++) {
-                Pot pot = pots.get(getIndex(x, y));
+        for (int yPosition = 1; yPosition <= 4; yPosition++) {
+            for (int xPosition = 1; xPosition <= 5; xPosition++) {
+                Pot pot = pots.get(getIndex(xPosition, yPosition));
 
                 if (!pot.isActive()) {
-                    result.append(GreenHouseMenuMessages.POT_STATUS_LOCKED.getFormatted(x, y));
+                    result.append(GreenHouseMenuMessages.POT_STATUS_LOCKED.getFormatted(xPosition, yPosition));
                 } else if (pot.getPlantName() == null) {
-                    result.append(GreenHouseMenuMessages.POT_STATUS_EMPTY.getFormatted(x, y));
+                    result.append(GreenHouseMenuMessages.POT_STATUS_EMPTY.getFormatted(xPosition, yPosition));
                 } else {
                     long secondsLeft = growPeriodSeconds(pot) - (currentTimeSeconds - pot.getLastTakeIn());
                     if (secondsLeft <= 0) {
-                        result.append(GreenHouseMenuMessages.POT_STATUS_READY.getFormatted(x, y, pot.getPlantName()));
+                        result.append(GreenHouseMenuMessages.POT_STATUS_READY.getFormatted(xPosition, yPosition, pot.getPlantName()));
                     } else {
                         long hours = secondsLeft / 3600;
                         long minutes = (secondsLeft % 3600) / 60;
                         long seconds = secondsLeft % 60;
                         result.append(GreenHouseMenuMessages.POT_STATUS_GROWING.getFormatted(
-                                x, y, pot.getPlantName(), hours, minutes, seconds));
+                                xPosition, yPosition, pot.getPlantName(), hours, minutes, seconds));
                     }
                 }
                 result.append("\n");
@@ -87,8 +87,8 @@ public class GreenHouseController extends Menu {
         return result.toString().trim();
     }
 
-    public static String collect(int x, int y) {
-        int index = getIndex(x, y);
+    public static String collect(int xPosition, int yPosition) {
+        int index = getIndex(xPosition, yPosition);
         if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);
@@ -109,8 +109,8 @@ public class GreenHouseController extends Menu {
         return GreenHouseMenuMessages.PLANT_COLLECTED.getFormatted(collectedName);
     }
 
-    public static String grow(int x, int y) {
-        int index = getIndex(x, y);
+    public static String grow(int xPosition, int yPosition) {
+        int index = getIndex(xPosition, yPosition);
         if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);

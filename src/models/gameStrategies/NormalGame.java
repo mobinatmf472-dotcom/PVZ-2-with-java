@@ -88,8 +88,8 @@ public class NormalGame implements GameStrategy {
         if (!currentWave.isAllSpwaned()) return;
 
         int allHp = 0;
-        for (int i = 0; i < livingThings.size(); i++) {
-            if (livingThings.get(i) instanceof Zombie) allHp += ((Zombie) livingThings.get(i)).getHp();
+        for (int index = 0; index < livingThings.size(); index++) {
+            if (livingThings.get(index) instanceof Zombie) allHp += ((Zombie) livingThings.get(index)).getHp();
         }
 
         if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
@@ -109,12 +109,12 @@ public class NormalGame implements GameStrategy {
 
     // اگر زمانش رسیده باشد زامبی بعدی موج را اسپاون می‌کند
     private void maybeSpawnNextZombie(StringBuilder resultSpawn) {
-        if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = (int) (60 + Math.random() * 50);
+        if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = rollZombieSpawnCooldown();
 
         if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick < zombieSpawnCooldown) return;
 
         lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
-        zombieSpawnCooldown = (int) (60 + Math.random() * 50);
+        zombieSpawnCooldown = rollZombieSpawnCooldown();
 
         if (currentWave.getZombies().size() == 0) {
             currentWave.setAllSpwaned(true);
@@ -129,12 +129,16 @@ public class NormalGame implements GameStrategy {
                 zombie.getType().getZombieName(),
                 currentWave.getIndex() + 1,
                 zombie.getRow(),
-                zombie.getType().getWaveCost()));
+                zombie.getCost()));
 
         String enterMessage = onZombieEntering(zombie);
         if (enterMessage != null && !enterMessage.isEmpty()) resultSpawn.append(enterMessage);
 
         this.game.getCurrentGameData().spawnZombie(zombie);
+    }
+
+    private int rollZombieSpawnCooldown() {
+        return (int) Math.max(1, Math.round((60 + Math.random() * 50) * GeneralApp.difficultyDecreaseFactor()));
     }
 
     protected boolean isLastWave() {
@@ -200,17 +204,20 @@ public class NormalGame implements GameStrategy {
         }
 
         int elapsedTick = GeneralApp.getCurrentGameData().getElapsedTick();
-        this.spawnSunCooldown = (int) Math.max(60 + elapsedTick / 20.0, 120);
+        int baseSunCooldown = (int) Math.max(60 + elapsedTick / 20.0, 120);
+        double sunDropSlowdown = GeneralApp.difficultyIncreaseFactor();
+        double gameSpeedUp = GeneralApp.difficultyIncreaseFactor();
+        this.spawnSunCooldown = (int) Math.max(1, Math.round(baseSunCooldown * sunDropSlowdown / gameSpeedUp));
 
         if (elapsedTick - lastSunSpawnTick >= spawnSunCooldown) {
             lastSunSpawnTick = elapsedTick;
-            int y = (int) (Math.random() * 100) % Game.PLAYABLE_COLS;
-            int x = (int) (Math.random() * 100) % rowsCount;
+            int yPosition = (int) (Math.random() * 100) % Game.PLAYABLE_COLS;
+            int xPosition = (int) (Math.random() * 100) % rowsCount;
             Tile[][] tiles = GeneralApp.getCurrentGameData().getGamePlay();
 
             int type = (int) (Math.random() * 1000) % 20;
             Sun sun = new Sun();
-            sun.setTile(tiles[x][y]);
+            sun.setTile(tiles[xPosition][yPosition]);
             switch (type) {
                 case 0:
                     sun.setRadioactive(true);

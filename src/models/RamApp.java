@@ -12,19 +12,10 @@ import ObjectDTO.GameSaveDTO;
 public class RamApp {
 
     private int hardness = 3;
-    private int sunAmount;
-    private List<Sun> gameSuns;
-    private int elapsedTick;
-    private List<Wave> waves;
-    private GameStrategy gameStrategy;
     private int coinAmount;
     private Game currentGame;
     private ArrayList<Quest> quests;
     private List<GameSaveDTO> activeGameSaves = new ArrayList<>();
-
-    public int getCoinAmount() {
-        return coinAmount;
-    }
 
     public Game getCurrentGame() {
         return currentGame;
@@ -59,7 +50,7 @@ public class RamApp {
     }
 
     public boolean removeActiveGameSave(String chapterName, int level) {
-        return activeGameSaves.removeIf(s -> s != null && s.chapterLevel == level && chapterName != null && chapterName.equalsIgnoreCase(s.chapterName));
+        return activeGameSaves.removeIf(element -> element != null && element.chapterLevel == level && chapterName != null && chapterName.equalsIgnoreCase(element.chapterName));
     }
 
     public void setCoinAmount(int coinAmount) { this.coinAmount = Math.max(0, coinAmount); }

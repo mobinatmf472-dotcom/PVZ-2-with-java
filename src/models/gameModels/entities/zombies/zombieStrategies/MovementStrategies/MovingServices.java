@@ -8,12 +8,4 @@ import java.util.Map;
 import java.util.Random;
 
 public class MovingServices {
-    public static void normalLaneChanging (Zombie zombie) {
-        zombie.shiftLane();
-    }
-
-    public static void doMoving (Vec2 targetPoint, Zombie zombie) {
-        zombie.getSpeed().x= (targetPoint.x - zombie.getPosition().x);
-        zombie.getSpeed().y = (targetPoint.y - zombie.getPosition().y);
-    }
 }

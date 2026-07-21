@@ -8,10 +8,6 @@ public class News {
         return news;
     }
 
-    public void setRead(boolean read) {
-        isRead = read;
-    }
-
     public boolean isRead() {
         return isRead;
     }

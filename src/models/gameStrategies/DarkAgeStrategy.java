@@ -42,7 +42,7 @@ public class DarkAgeStrategy extends NormalGame {
         int count = ThreadLocalRandom.current().nextInt(
                 DarkAgesChapter.MIN_GRAVES_PER_WAVE, DarkAgesChapter.MAX_GRAVES_PER_WAVE + 1);
 
-        for (int i = 0; i < count; i++) {
+        for (int index = 0; index < count; index++) {
             Tile tile = pickRandomFreeTile(gameData);
             if (tile == null) break;
 

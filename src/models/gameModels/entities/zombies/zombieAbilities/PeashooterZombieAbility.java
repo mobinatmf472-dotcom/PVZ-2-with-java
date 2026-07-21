@@ -9,7 +9,6 @@ import models.gameModels.entities.projectile.ZombieProjectile;
 public class PeashooterZombieAbility implements ZombieAbility {
     private int coolDownInTicks = 15;
     private int currentTick = 0;
-    private int damage = 20;
     private Zombie zombie;
 
     public PeashooterZombieAbility(Zombie zombie) {
@@ -38,8 +37,8 @@ public class PeashooterZombieAbility implements ZombieAbility {
         if (gameData == null) return false;
 
         Tile[][] gamePlay = gameData.getGamePlay();
-        for (int c = 0; c < col; c++) {
-            Tile tile = gamePlay[row][c];
+        for (int colIndex = 0; colIndex < col; colIndex++) {
+            Tile tile = gamePlay[row][colIndex];
             if (tile != null && !tile.getPlants().isEmpty()) {
                 return true;
             }

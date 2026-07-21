@@ -90,7 +90,7 @@ public class ProduceSunAction implements PlantAction {
     }
 
     private void spawnSun(Plant plant, int amount) {
-        for (int i=0; i <amount;i++) {
+        for (int index=0; index <amount;index++) {
             new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
         }
     }

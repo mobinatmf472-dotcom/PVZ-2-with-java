@@ -13,15 +13,15 @@ public class NewsService {
         List<News> temp = new ArrayList<>(unreadNews);
         unreadNews.clear();
         List<String> stringBuilder = new ArrayList<>();
-        for (int i = 0; i < unreadNews.size(); i++) {
-            stringBuilder.add(unreadNews.get(i).getNews() + "\n");
+        for (int index = 0; index < unreadNews.size(); index++) {
+            stringBuilder.add(unreadNews.get(index).getNews() + "\n");
         }
         return stringBuilder;
     }
     public List<String> fetchAllNews() {
         List<String> temp = new ArrayList<>();
-        for (int i = 0; i < allNews.size(); i++) {
-            temp.add(allNews.get(i).getNews());
+        for (int index = 0; index < allNews.size(); index++) {
+            temp.add(allNews.get(index).getNews());
         }
 
         return temp;

@@ -40,15 +40,15 @@ public class VaseBreakerView implements MenuView {
     @Override
     public void handleCommand(String command) {
         if (VaseBreakerCommands.BREAK_VASE.getMatcher(command).matches()) {
-            int x = Integer.parseInt(VaseBreakerCommands.BREAK_VASE.getGroup(command, "x"));
-            int y = Integer.parseInt(VaseBreakerCommands.BREAK_VASE.getGroup(command, "y"));
-            System.out.println(controller.breakVase(x, y));
+            int xPosition = Integer.parseInt(VaseBreakerCommands.BREAK_VASE.getGroup(command, "x"));
+            int yPosition = Integer.parseInt(VaseBreakerCommands.BREAK_VASE.getGroup(command, "y"));
+            System.out.println(controller.breakVase(xPosition, yPosition));
         }
         else if (VaseBreakerCommands.PLANT_PLANT.getMatcher(command).matches()) {
             String name = VaseBreakerCommands.PLANT_PLANT.getGroup(command, "type").trim();
-            int x = Integer.parseInt(VaseBreakerCommands.PLANT_PLANT.getGroup(command, "x"));
-            int y = Integer.parseInt(VaseBreakerCommands.PLANT_PLANT.getGroup(command, "y"));
-            System.out.println(controller.plantPlant(name, x, y));
+            int xPosition = Integer.parseInt(VaseBreakerCommands.PLANT_PLANT.getGroup(command, "x"));
+            int yPosition = Integer.parseInt(VaseBreakerCommands.PLANT_PLANT.getGroup(command, "y"));
+            System.out.println(controller.plantPlant(name, xPosition, yPosition));
         }
         else if (VaseBreakerCommands.SHOW_MAP.getMatcher(command).matches()) {
             System.out.println(controller.showMap());

@@ -440,15 +440,15 @@ public class CollisionService {
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
         if (zombies == null) return "";
 
-        for (Zombie z : new ArrayList<>(zombies)) {
-            if (z == null || z.getZombieState() == ZombieState.DEAD) continue;
-            if (!zombies.contains(z)) continue;
-            if (z.getRow() != mower.getLine()) continue;
-            if (isBossZombie(z)) continue; // boss skip the lawn mover
+        for (Zombie zombie : new ArrayList<>(zombies)) {
+            if (zombie == null || zombie.getZombieState() == ZombieState.DEAD) continue;
+            if (!zombies.contains(zombie)) continue;
+            if (zombie.getRow() != mower.getLine()) continue;
+            if (isBossZombie(zombie)) continue; // boss skip the lawn mover
 
-            sb.append("- ").append(z.getType() != null ? z.getType().getZombieName() : z.getClass().getSimpleName()).append("\n");
+            sb.append("- ").append(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName()).append("\n");
             game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
-            z.dying();
+            zombie.dying();
         }
         return sb.toString();
     }

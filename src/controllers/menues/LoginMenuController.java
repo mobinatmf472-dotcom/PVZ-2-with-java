@@ -13,7 +13,6 @@ import services.SecurityUtils;
 public class LoginMenuController extends Menu {
 
     private final LoginService loginService;
-    private static Player loggedInPlayer;
       AuthService authService= new AuthService();
 
     private boolean isWaitingForPasswordReset = false; // a waiting state for resetting the password
@@ -46,7 +45,6 @@ public class LoginMenuController extends Menu {
 
         loginService.resetWrongPasswordAttempts(playername);
         player = new PlayerSessionService().login(playername);
-        loggedInPlayer = player;
         GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         if (stayLoggedIn) {
             loginService.saveStayLoggedIn(playername);
@@ -58,7 +56,6 @@ public class LoginMenuController extends Menu {
     }
 
     public static void handleAutoLogin(Player player) {
-        loggedInPlayer = player;
     }
 
     public String handleForgotPasswordStep1(String playername) {
@@ -114,13 +111,8 @@ public class LoginMenuController extends Menu {
         return LoginMenuMessages.PASSWORD_CHANGED.getFormatted();
     }
 
-    public static Player getLoggedInPlayer() {
-        return loggedInPlayer;
-    }
-
     public static void logout() {
         new PlayerSessionService().saveAndLogout();
-        loggedInPlayer = null;
         new LoginService().clearStayLoggedIn();
     }
 

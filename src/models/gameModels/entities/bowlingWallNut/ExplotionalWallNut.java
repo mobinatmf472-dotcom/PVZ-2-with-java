@@ -14,9 +14,9 @@ public class ExplotionalWallNut extends BowlingWallNut {
         int myCol = this.getColumn();
 
         ArrayList<Zombie> allZombies = gameData.getZombies();
-        for (Zombie z : allZombies) {
-            if (Math.abs(z.getRow() - myRow) <= 1 && Math.abs(z.getColumn() - myCol) <= 1) {
-                z.setHp(z.getHp() - EXPLOSION_DAMAGE);
+        for (Zombie zombie : allZombies) {
+            if (Math.abs(zombie.getRow() - myRow) <= 1 && Math.abs(zombie.getColumn() - myCol) <= 1) {
+                zombie.setHp(zombie.getHp() - EXPLOSION_DAMAGE);
             }
         }
 

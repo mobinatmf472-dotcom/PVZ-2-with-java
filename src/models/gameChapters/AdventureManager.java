@@ -86,8 +86,8 @@ public class AdventureManager {
         try {
             currentChapter.setCurrentLevel(level);
             currentGame = currentChapter.buildLevel(level);
-        } catch (UnsupportedOperationException e) {
-            return e.getMessage();
+        } catch (UnsupportedOperationException exception) {
+            return exception.getMessage();
         }
         return "Entered " + currentChapter.getChapterName() + " - Level " + level;
     }

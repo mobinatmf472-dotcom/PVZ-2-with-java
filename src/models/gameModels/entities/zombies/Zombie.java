@@ -1,6 +1,7 @@
 package models.gameModels.entities.zombies;
 
 import ObjectDTO.ZombieDTO;
+import models.GeneralApp;
 import models.enums.messages.GameMechanismMessages;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
@@ -46,14 +47,14 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean isHypnotized;
 
     // زامبی را بر اساس نوعش می‌سازد و توانایی‌هایش را تنظیم می‌کند
-    public Zombie(ZombieType type, float x, float y) {
-        super(type.getFirstHp());
+    public Zombie(ZombieType type, float xPosition, float yPosition) {
+        super((int) Math.round(type.getFirstHp() * GeneralApp.difficultyIncreaseFactor()));
         this.type = type;
-        this.row = (int)(y / 100);
+        this.row = (int)(yPosition / 100);
 
-        this.cost = type.getWaveCost();
-        this.wavePointCost = type.getWaveCost();
-        this.eatDps = type.getEatDps();
+        this.cost = Math.max(1, (int) Math.round(type.getWaveCost() * GeneralApp.difficultyDecreaseFactor()));
+        this.wavePointCost = this.cost;
+        this.eatDps = (int) Math.round(type.getEatDps() * GeneralApp.difficultyIncreaseFactor());
 
         this.attackStrategy = type.createAttackStrategy();
 
@@ -71,8 +72,8 @@ public class Zombie extends CombatLivings implements Moveable {
         this.zombieState = ZombieState.MOVING;
         this.movementStrategy= new NormalMovement();
 
-        this.position = new Vec2(x, y);
-        this.speed = new Vec2(-type.getSpeedPerTick(), 0);
+        this.position = new Vec2(xPosition, yPosition);
+        this.speed = new Vec2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
         this.isHypnotized = false;
     }
 
@@ -98,12 +99,6 @@ public class Zombie extends CombatLivings implements Moveable {
         return armorsHp;
     }
 
-    public void setArmors(ArrayList<ArmorType> armors) {
-        this.armors = armors;
-        this.armorsHp = new ArrayList<>();
-        syncArmors();
-    }
-
     // آسیب واردشده به زامبی را با درنظرگرفتن زره اعمال می‌کند
     public void takeDamage(int damage) {
         if (zombieState != null && zombieState == ZombieState.DEAD) return;
@@ -111,17 +106,17 @@ public class Zombie extends CombatLivings implements Moveable {
         syncArmors();
         int remainingDamage = damage;
 
-        for (int i = armors.size() - 1; i >= 0; i--) {
+        for (int index = armors.size() - 1; index >= 0; index--) {
             if (remainingDamage <= 0) break;
 
-            int currentArmorHp = armorsHp.get(i);
+            int currentArmorHp = armorsHp.get(index);
             if (currentArmorHp > remainingDamage) {
-                armorsHp.set(i, currentArmorHp - remainingDamage);
+                armorsHp.set(index, currentArmorHp - remainingDamage);
                 remainingDamage = 0;
             } else {
                 remainingDamage -= currentArmorHp;
-                armors.remove(i);
-                armorsHp.remove(i);
+                armors.remove(index);
+                armorsHp.remove(index);
             }
         }
 
@@ -255,8 +250,8 @@ public class Zombie extends CombatLivings implements Moveable {
         boolean frozenSolid = isFrozenSolid();
 
         if (!frozenSolid) {
-            for (int i = abilities.size() - 1; i >= 0; i--) {
-                abilities.get(i).update();
+            for (int index = abilities.size() - 1; index >= 0; index--) {
+                abilities.get(index).update();
             }
         }
 

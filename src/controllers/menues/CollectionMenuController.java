@@ -55,9 +55,9 @@ public class CollectionMenuController extends Menu {
     public String unlockAllPlantsCheat() {
         if (getPlayer() == null) return CollectionMenuMessages.NO_PLAYER_LOGGED_IN.getFormatted();
         int newlyUnlocked = 0;
-        for (PlantType p : PlantType.values()) {
-            if (!getPlayer().getOpenedPlants().contains(p)) {
-                getPlayer().getOpenedPlants().add(p);
+        for (PlantType plantType : PlantType.values()) {
+            if (!getPlayer().getOpenedPlants().contains(plantType)) {
+                getPlayer().getOpenedPlants().add(plantType);
                 newlyUnlocked++;
             }
         }

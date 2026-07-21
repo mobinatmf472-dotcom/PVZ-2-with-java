@@ -17,8 +17,8 @@ public enum SecurityQuestion {
     public String getQuestionText() { return questionText; }
 
     public static SecurityQuestion getByNumber(int number) {
-        for (SecurityQuestion q : values()) {
-            if (q.getNumber() == number) return q;
+        for (SecurityQuestion securityQuestion : values()) {
+            if (securityQuestion.getNumber() == number) return securityQuestion;
         }
         return null;
     }

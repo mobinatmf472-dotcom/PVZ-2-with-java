@@ -48,7 +48,7 @@ public class Spect {
             try {
                 String upperTag = tagStr.trim().toUpperCase().replace("-", "_");
                 plantTags.add(PlantTag.valueOf(upperTag));
-            } catch (IllegalArgumentException e) {
+            } catch (IllegalArgumentException exception) {
                 System.err.println("Warning: Unknown plant tag from json: " + tagStr);
             }
         }
@@ -59,9 +59,9 @@ public class Spect {
         if (this.upgrades == null) {
             return null;
         }
-        for (UpgradeSpec u : this.upgrades) {
-            if (u != null && u.level == targetLevel) {
-                return u;
+        for (UpgradeSpec upgradeSpec : this.upgrades) {
+            if (upgradeSpec != null && upgradeSpec.level == targetLevel) {
+                return upgradeSpec;
             }
         }
         return null;

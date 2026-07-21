@@ -27,7 +27,7 @@ public class BarrelRoll implements ZombieAbility {
     public static void releaseImps(int row, int col) {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData == null) return;
-        for (int i = 0; i < 2; i++) {
+        for (int index = 0; index < 2; index++) {
             Zombie imp = new Zombie(ZombieType.IMP, col * 100f, row * 100f);
             gameData.spawnZombie(imp);
         }

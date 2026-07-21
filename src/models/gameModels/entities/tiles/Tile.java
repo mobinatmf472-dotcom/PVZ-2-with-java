@@ -129,11 +129,6 @@ public class Tile extends Entity {
         return null;
     }
 
-    public Plant getBottomPlant() {
-        if (plants.isEmpty()) return null;
-        return plants.get(0);
-    }
-
     public Plant getTopPlant() {
         if (plants.isEmpty()) return null;
         return plants.get(plants.size() - 1);
@@ -141,9 +136,9 @@ public class Tile extends Entity {
 
     public Plant getTargetPlantForZombie() {
         if (plants.isEmpty()) return null;
-        for (int i = plants.size() - 1; i >= 0; i--) {
-            if (plants.get(i).hasTag(PlantTag.CAN_PLANT_ON_OTHERS)) {
-                return plants.get(i);
+        for (int index = plants.size() - 1; index >= 0; index--) {
+            if (plants.get(index).hasTag(PlantTag.CAN_PLANT_ON_OTHERS)) {
+                return plants.get(index);
             }
         }
         return getTopPlant();
@@ -169,11 +164,6 @@ public class Tile extends Entity {
         zombies.remove(zombie);
     }
 
-    public Zombie getZombie() {
-        if (!zombies.isEmpty()) return zombies.get(0);
-        return null;
-    }
-
     public ArrayList<Sun> getSuns() {
         return suns;
     }
@@ -184,11 +174,6 @@ public class Tile extends Entity {
 
     public void removeSun(Sun sun) {
         suns.remove(sun);
-    }
-
-    public Sun getSun() {
-        if (!suns.isEmpty()) return suns.get(0);
-        return null;
     }
 
     public ArrayList<BowlingWallNut> getBowlingWallNuts() {
@@ -220,10 +205,6 @@ public class Tile extends Entity {
 
     public boolean isEmpty() {
         return plants.isEmpty() && zombies.isEmpty();
-    }
-
-    public boolean isPlantable() {
-        return plants.isEmpty() && grave == null && barrel == null && !crater;
     }
 
     public boolean isFull() {

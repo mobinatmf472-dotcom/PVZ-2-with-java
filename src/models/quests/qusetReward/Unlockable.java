@@ -21,8 +21,8 @@ public class Unlockable implements Reward {
         PlantType toUnlock = plant;
         if (toUnlock == null) {
             List<PlantType> locked = new ArrayList<>();
-            for (PlantType p : PlantType.values()) {
-                if (!player.getOpenedPlants().contains(p)) locked.add(p);
+            for (PlantType plantType : PlantType.values()) {
+                if (!player.getOpenedPlants().contains(plantType)) locked.add(plantType);
             }
             if (locked.isEmpty()) return "All plants are already unlocked!";
             toUnlock = locked.get(random.nextInt(locked.size()));

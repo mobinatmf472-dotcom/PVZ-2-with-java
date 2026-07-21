@@ -91,8 +91,8 @@ public class MiniGameManager {
             openMiniGameMenu(chapter);
 
             return "Entered Mini-Game: " + chapter.getChapterName() + " - Level " + level + "!";
-        } catch (Exception e) {
-            return "Error starting mini-game: " + e.getMessage();
+        } catch (Exception exception) {
+            return "Error starting mini-game: " + exception.getMessage();
         }
     }
 
@@ -131,8 +131,8 @@ public class MiniGameManager {
 
         try {
             new PlayerSessionService().persistCurrentPlayer();
-        } catch (Exception e) {
-            System.err.println("Failed to save mini-game progress: " + e.getMessage());
+        } catch (Exception exception) {
+            System.err.println("Failed to save mini-game progress: " + exception.getMessage());
         }
     }
 }

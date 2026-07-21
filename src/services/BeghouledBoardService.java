@@ -188,7 +188,7 @@ public class BeghouledBoardService {
                 while (end < cols() && typeAt(row, end) == type) end++;
                 if (end - col >= 3) {
                     List<Plant> run = new ArrayList<>();
-                    for (int c = col; c < end; c++) run.add(livingPlantAt(row, c));
+                    for (int colIndex = col; colIndex < end; colIndex++) run.add(livingPlantAt(row, colIndex));
                     matches.add(new Match(run, type));
                 }
                 col = end;
@@ -208,7 +208,7 @@ public class BeghouledBoardService {
                 while (end < rows() && typeAt(end, col) == type) end++;
                 if (end - row >= 3) {
                     List<Plant> run = new ArrayList<>();
-                    for (int r = row; r < end; r++) run.add(livingPlantAt(r, col));
+                    for (int rowIndex = row; rowIndex < end; rowIndex++) run.add(livingPlantAt(rowIndex, col));
                     matches.add(new Match(run, type));
                 }
                 row = end;
@@ -336,12 +336,12 @@ public class BeghouledBoardService {
 
     private int lineCount(PlantType[][] board, int row, int col, int dRow, int dCol, PlantType type) {
         int count = 0;
-        int r = row + dRow;
-        int c = col + dCol;
-        while (r >= 0 && r < rows() && c >= 0 && c < cols() && board[r][c] == type) {
+        int rowIndex = row + dRow;
+        int colIndex = col + dCol;
+        while (rowIndex >= 0 && rowIndex < rows() && colIndex >= 0 && colIndex < cols() && board[rowIndex][colIndex] == type) {
             count++;
-            r += dRow;
-            c += dCol;
+            rowIndex += dRow;
+            colIndex += dCol;
         }
         return count;
     }

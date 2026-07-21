@@ -22,11 +22,11 @@ public class PlayPiano implements ZombieAbility {
     }
 
     private void changeRowsOfZombies() {
-        for (int i = 0; i < CurrentGameData.getCurrentGameData().getCurrentLivingThings().size(); i++) {
-            Entity x = CurrentGameData.getCurrentGameData().getCurrentLivingThings().get(i);
+        for (int index = 0; index < CurrentGameData.getCurrentGameData().getCurrentLivingThings().size(); index++) {
+            Entity entity = CurrentGameData.getCurrentGameData().getCurrentLivingThings().get(index);
 
-            if (x instanceof Zombie && x != self) {
-                ((Zombie) x).shiftLane();
+            if (entity instanceof Zombie && entity != self) {
+                ((Zombie) entity).shiftLane();
             }
         }
     }

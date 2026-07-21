@@ -85,8 +85,8 @@ public class WaterWaveStrategy extends NormalGame {
                 if (tile == null || tile.getType() != TileType.WATER) continue;
 
                 boolean hasLilyPad = false;
-                for (Plant p : tile.getPlants()) {
-                    if (p.hasTag(PlantTag.LILY_PAD)) { hasLilyPad = true; break; }
+                for (Plant plant : tile.getPlants()) {
+                    if (plant.hasTag(PlantTag.LILY_PAD)) { hasLilyPad = true; break; }
                 }
                 if (hasLilyPad) continue;
 

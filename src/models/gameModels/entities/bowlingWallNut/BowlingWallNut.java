@@ -49,10 +49,6 @@ public class BowlingWallNut extends Entity {
         return (int) (this.getPosition().y / 100);
     }
 
-    public Tile getCurrentTile() {
-        return currentTile;
-    }
-
     public void setCurrentTile(Tile currentTile) {
         this.currentTile = currentTile;
     }

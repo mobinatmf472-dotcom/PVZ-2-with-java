@@ -28,9 +28,9 @@ public class GameMechanismServices {
         if (!tile.getZombies().isEmpty()) {
             // Hot Potato may be planted on a tile with frozen zombie(s): it melts their ice
             if (plant.getPlantType() == models.gameModels.enums.PlantType.HOT_POTATO) {
-                for (models.gameModels.entities.zombies.Zombie z : tile.getZombies()) {
-                    for (models.gameModels.effects.Effect e : z.getEffects()) {
-                        if (e instanceof models.gameModels.effects.ZombieFrozen) return true;
+                for (models.gameModels.entities.zombies.Zombie zombie : tile.getZombies()) {
+                    for (models.gameModels.effects.Effect effect : zombie.getEffects()) {
+                        if (effect instanceof models.gameModels.effects.ZombieFrozen) return true;
                     }
                 }
             }
@@ -44,8 +44,8 @@ public class GameMechanismServices {
 
         if (tile.getType() == TileType.WATER) {
             boolean hasLilyPadUnder = false;
-            for (Plant p : tile.getPlants()) {
-                if (p.hasTag(PlantTag.LILY_PAD)) { hasLilyPadUnder = true; break; }
+            for (Plant tilePlant : tile.getPlants()) {
+                if (tilePlant.hasTag(PlantTag.LILY_PAD)) { hasLilyPadUnder = true; break; }
             }
             if (!hasLilyPadUnder && !plant.hasTag(PlantTag.WATER)) return false;
         }
@@ -55,8 +55,8 @@ public class GameMechanismServices {
         if (tile.getPlants().isEmpty()) return true;
 
         if (plant.getPlantType() == models.gameModels.enums.PlantType.HOT_POTATO) {
-            for (Plant p : tile.getPlants()) {
-                if (p.getFrozenEffect() != null) return true; // any ice level counts
+            for (Plant tilePlant : tile.getPlants()) {
+                if (tilePlant.getFrozenEffect() != null) return true; // any ice level counts
             }
         }
 
@@ -125,18 +125,18 @@ public class GameMechanismServices {
         if (tile.getPlants().isEmpty()) {
             sb.append("  - None\n");
         } else {
-            for (int i = 0; i < tile.getPlants().size(); i++) {
-                Plant plant = tile.getPlants().get(i);
+            for (int index = 0; index < tile.getPlants().size(); index++) {
+                Plant plant = tile.getPlants().get(index);
                 String name = (plant.getSpect() != null) ? plant.getSpect().getName()
                         : (plant.getPlantType() != null ? plant.getPlantType().getPlantName() : "Unknown Plant");
 
                 String position = "";
                 if (tile.getPlants().size() > 1) {
-                    if (i == 0) position = " (bottom)";
-                    else if (i == tile.getPlants().size() - 1) position = " (top)";
+                    if (index == 0) position = " (bottom)";
+                    else if (index == tile.getPlants().size() - 1) position = " (top)";
                 }
 
-                sb.append("  ").append(i + 1).append(") ").append(name).append(position).append("\n");
+                sb.append("  ").append(index + 1).append(") ").append(name).append(position).append("\n");
                 sb.append("     - HP: ").append(plant.getHp()).append("\n");
                 sb.append("     - State: ").append(plant.getState()).append("\n");
                 sb.append("     - Sun Cost: ").append(plant.getSunCost()).append("\n");
@@ -152,9 +152,9 @@ public class GameMechanismServices {
         if (tile.getZombies().isEmpty()) {
             sb.append("  - None\n");
         } else {
-            for (int i = 0; i < tile.getZombies().size(); i++) {
-                Zombie zombie = tile.getZombies().get(i);
-                sb.append("  ").append(i + 1).append(") ").append(zombie.getType()).append("\n");
+            for (int index = 0; index < tile.getZombies().size(); index++) {
+                Zombie zombie = tile.getZombies().get(index);
+                sb.append("  ").append(index + 1).append(") ").append(zombie.getType()).append("\n");
                 sb.append("     - HP: ").append(zombie.getHp()).append("\n");
                 sb.append("     - State: ").append(zombie.getZombieState()).append("\n");
                 sb.append("     - Speed: ")

@@ -13,10 +13,6 @@ public enum SunType {
         this.sunCountOnGround=sunCountOnGround;
     }
 
-    public int getSunCountOnAir() {
-        return sunCountOnAir;
-    }
-
     public int getSunCountOnGround() {
         return sunCountOnGround;
     }

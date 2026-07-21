@@ -8,7 +8,6 @@ import models.gameModels.entities.tiles.Tile;
 import models.gameModels.enums.SunType;
 
 public class Sun extends Entity implements Moveable, GridObject {
-    private static final int MIDDLE_ROW_FALL_TICKS = 50;
     private static final int FALL_DURATION_TICKS = 50;
     private static final int GROUND_LIFETIME_TICKS = 10;
 
@@ -19,7 +18,6 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     private SunType sunType = SunType.NORMAL;
     private boolean isOnGround;
-    private int sunCount;
     private int value = 25;
     private boolean collected = false;
 
@@ -96,10 +94,8 @@ public class Sun extends Entity implements Moveable, GridObject {
                     sunType = SunType.NORMAL;
                     value = 25;
                 }
-                sunCount = sunType.getSunCountOnGround();
                 return GameMechanismMessages.SUN_REACHED_GROUND.getFormatted(tile.getCol(), tile.getRow());
             }
-            sunCount = sunType.getSunCountOnAir();
         } else if (expiresOnGround) {
             groundTicksRemaining--;
             if (groundTicksRemaining <= 0) {
@@ -172,10 +168,6 @@ public class Sun extends Entity implements Moveable, GridObject {
         initPosition();
     }
 
-    public double getRemainingLifeTime() {
-        return remainingLifeTime;
-    }
-
     public SunType getSunType() {
         return sunType;
     }
@@ -201,10 +193,6 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     public boolean isOnGround() {
         return isOnGround;
-    }
-
-    public int getSunCount() {
-        return sunCount;
     }
 
     public SunDTO toDTO() {

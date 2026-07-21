@@ -81,10 +81,6 @@ public enum ZombieType {
         return eatDps;
     }
 
-    public double getSpeedTilesPerSecond() {
-        return speedTilesPerSecond;
-    }
-
     public int getWaveCost() {
         return waveCost;
     }

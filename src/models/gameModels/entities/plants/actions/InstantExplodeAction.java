@@ -156,8 +156,8 @@ public class InstantExplodeAction implements PlantAction {
                 }
             }
         }
-        for (int i = 0; i < bounceCount && i < candidates.size(); i++) {
-            candidates.get(i).takeDamage(damage);
+        for (int index = 0; index < bounceCount && index < candidates.size(); index++) {
+            candidates.get(index).takeDamage(damage);
         }
     }
 

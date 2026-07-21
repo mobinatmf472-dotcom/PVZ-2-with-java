@@ -81,24 +81,4 @@ public class TravelLogMenuService {
     }
 
     /** صفحه‌ی مینی‌گیم‌ها در travel log — 🌟 پیاده‌سازی واقعی بر پایه پیشرفت ذخیره‌شده در Player */
-    public String buildMinigamePage() {
-        models.Player player = models.GeneralApp.getCurrentPlayer();
-        StringBuilder sb = new StringBuilder("--- Mini-games ---\n");
-        if (player == null) return sb.append("No player logged in.\n").toString();
-
-        String[] miniGames = {"Vase Breaker", "Wall-nut Bowling", "I, Zombie", "Zombotany", "Beghouled"};
-        int totalPassed = 0;
-        for (String name : miniGames) {
-            // unlocked = مرحله بازشده؛ مراحل پاس‌شده = unlocked - 1 (حداکثر ۳)
-            int unlocked = player.getMiniGameUnlockedLevel(name);
-            int passed = Math.min(Math.max(unlocked - 1, 0), 3);
-            totalPassed += passed;
-            sb.append("- ").append(name).append(": passed ").append(passed).append("/3 levels");
-            if (passed >= 3) sb.append(" (completed!)");
-            else sb.append(" (unlocked up to level ").append(Math.min(unlocked, 3)).append(")");
-            sb.append("\n");
-        }
-        sb.append("Total mini-game levels passed: ").append(totalPassed).append("\n");
-        return sb.toString();
-    }
 }

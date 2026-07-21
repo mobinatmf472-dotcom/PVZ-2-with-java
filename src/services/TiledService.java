@@ -32,10 +32,10 @@ public class TiledService {
 
         if (grid == null) return result;
 
-        for (int x = 0; x < grid.length; x++) {
-            for (int y = 0; y < grid[x].length; y++) {
-                if (grid[x][y] != null) {
-                    result.add(grid[x][y]);
+        for (int xPosition = 0; xPosition < grid.length; xPosition++) {
+            for (int yPosition = 0; yPosition < grid[xPosition].length; yPosition++) {
+                if (grid[xPosition][yPosition] != null) {
+                    result.add(grid[xPosition][yPosition]);
                 }
             }
         }
@@ -46,13 +46,13 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
+        int xPosition = centerTile.getRow();
         Tile[][] grid = gameData.getGamePlay();
 
-        if (grid != null && x >= 0 && x < grid.length) {
-            for (int y = 0; y < grid[x].length; y++) {
-                if (grid[x][y] != null) {
-                    result.add(grid[x][y]);
+        if (grid != null && xPosition >= 0 && xPosition < grid.length) {
+            for (int yPosition = 0; yPosition < grid[xPosition].length; yPosition++) {
+                if (grid[xPosition][yPosition] != null) {
+                    result.add(grid[xPosition][yPosition]);
                 }
             }
         }
@@ -63,13 +63,13 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
-        int y = centerTile.getCol();
+        int xPosition = centerTile.getRow();
+        int yPosition = centerTile.getCol();
         Tile[][] grid = gameData.getGamePlay();
 
-        if (grid != null && x >= 0 && x < grid.length) {
-            for (int col = y + 1; col < grid[x].length; col++) {
-                if (grid[x][col] != null) result.add(grid[x][col]);
+        if (grid != null && xPosition >= 0 && xPosition < grid.length) {
+            for (int col = yPosition + 1; col < grid[xPosition].length; col++) {
+                if (grid[xPosition][col] != null) result.add(grid[xPosition][col]);
             }
         }
         return result;
@@ -79,13 +79,13 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
-        int y = centerTile.getCol();
+        int xPosition = centerTile.getRow();
+        int yPosition = centerTile.getCol();
         Tile[][] grid = gameData.getGamePlay();
 
-        if (grid != null && x >= 0 && x < grid.length) {
-            for (int col = y - 1; col >= 0; col--) {
-                if (grid[x][col] != null) result.add(grid[x][col]);
+        if (grid != null && xPosition >= 0 && xPosition < grid.length) {
+            for (int col = yPosition - 1; col >= 0; col--) {
+                if (grid[xPosition][col] != null) result.add(grid[xPosition][col]);
             }
         }
         return result;
@@ -95,16 +95,16 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
-        int y = centerTile.getCol();
+        int xPosition = centerTile.getRow();
+        int yPosition = centerTile.getCol();
         Tile[][] grid = gameData.getGamePlay();
 
         if (grid == null) return result;
 
-        for (int i = x - 1; i <= x + 1; i++) {
-            for (int j = y - 1; j <= y + 1; j++) {
-                if (i >= 0 && i < grid.length && j >= 0 && j < grid[0].length) {
-                    if (grid[i][j] != null) result.add(grid[i][j]);
+        for (int index = xPosition - 1; index <= xPosition + 1; index++) {
+            for (int innerIndex = yPosition - 1; innerIndex <= yPosition + 1; innerIndex++) {
+                if (index >= 0 && index < grid.length && innerIndex >= 0 && innerIndex < grid[0].length) {
+                    if (grid[index][innerIndex] != null) result.add(grid[index][innerIndex]);
                 }
             }
         }
@@ -115,13 +115,13 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
-        int y = centerTile.getCol();
+        int xPosition = centerTile.getRow();
+        int yPosition = centerTile.getCol();
         Tile[][] grid = gameData.getGamePlay();
 
-        if (grid != null && x >= 0 && x < grid.length) {
-            if (y - 1 >= 0 && grid[x][y - 1] != null) result.add(grid[x][y - 1]);
-            if (y + 1 < grid[x].length && grid[x][y + 1] != null) result.add(grid[x][y + 1]);
+        if (grid != null && xPosition >= 0 && xPosition < grid.length) {
+            if (yPosition - 1 >= 0 && grid[xPosition][yPosition - 1] != null) result.add(grid[xPosition][yPosition - 1]);
+            if (yPosition + 1 < grid[xPosition].length && grid[xPosition][yPosition + 1] != null) result.add(grid[xPosition][yPosition + 1]);
         }
         return result;
     }
@@ -130,21 +130,21 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
+        int xPosition = centerTile.getRow();
         Tile[][] grid = gameData.getGamePlay();
 
         if (grid == null) return result;
 
-        if (x - 1 >= 0) addRowToList(grid, x - 1, result);
-        addRowToList(grid, x, result);
-        if (x + 1 < grid.length) addRowToList(grid, x + 1, result);
+        if (xPosition - 1 >= 0) addRowToList(grid, xPosition - 1, result);
+        addRowToList(grid, xPosition, result);
+        if (xPosition + 1 < grid.length) addRowToList(grid, xPosition + 1, result);
 
         return result;
     }
 
     private void addRowToList(Tile[][] grid, int row, List<Tile> list) {
-        for (int y = 0; y < grid[row].length; y++) {
-            if (grid[row][y] != null) list.add(grid[row][y]);
+        for (int yPosition = 0; yPosition < grid[row].length; yPosition++) {
+            if (grid[row][yPosition] != null) list.add(grid[row][yPosition]);
         }
     }
 
@@ -152,25 +152,25 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
-        int y = centerTile.getCol();
+        int xPosition = centerTile.getRow();
+        int yPosition = centerTile.getCol();
         Tile[][] grid = gameData.getGamePlay();
 
         if (grid == null) return result;
 
-        int r, c;
+        int rowIndex, colIndex;
         // up right
-        r = x - 1; c = y + 1;
-        while (r >= 0 && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r--; c++; }
+        rowIndex = xPosition - 1; colIndex = yPosition + 1;
+        while (rowIndex >= 0 && colIndex < grid[0].length) { if (grid[rowIndex][colIndex] != null) result.add(grid[rowIndex][colIndex]); rowIndex--; colIndex++; }
         // down right
-        r = x + 1; c = y + 1;
-        while (r < grid.length && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r++; c++; }
+        rowIndex = xPosition + 1; colIndex = yPosition + 1;
+        while (rowIndex < grid.length && colIndex < grid[0].length) { if (grid[rowIndex][colIndex] != null) result.add(grid[rowIndex][colIndex]); rowIndex++; colIndex++; }
         // up left
-        r = x - 1; c = y - 1;
-        while (r >= 0 && c >= 0) { if (grid[r][c] != null) result.add(grid[r][c]); r--; c--; }
+        rowIndex = xPosition - 1; colIndex = yPosition - 1;
+        while (rowIndex >= 0 && colIndex >= 0) { if (grid[rowIndex][colIndex] != null) result.add(grid[rowIndex][colIndex]); rowIndex--; colIndex--; }
         // down left
-        r = x + 1; c = y - 1;
-        while (r < grid.length && c >= 0) { if (grid[r][c] != null) result.add(grid[r][c]); r++; c--; }
+        rowIndex = xPosition + 1; colIndex = yPosition - 1;
+        while (rowIndex < grid.length && colIndex >= 0) { if (grid[rowIndex][colIndex] != null) result.add(grid[rowIndex][colIndex]); rowIndex++; colIndex--; }
 
         return result;
     }
@@ -179,43 +179,25 @@ public class TiledService {
         List<Tile> result = new ArrayList<>();
         if (centerTile == null) return result;
 
-        int x = centerTile.getRow();
-        int y = centerTile.getCol();
+        int xPosition = centerTile.getRow();
+        int yPosition = centerTile.getCol();
         Tile[][] grid = gameData.getGamePlay();
 
         if (grid == null) return result;
 
         // up
-        for (int i = x - 1; i >= 0; i--) if (grid[i][y] != null) result.add(grid[i][y]);
+        for (int index = xPosition - 1; index >= 0; index--) if (grid[index][yPosition] != null) result.add(grid[index][yPosition]);
         // down
-        for (int i = x + 1; i < grid.length; i++) if (grid[i][y] != null) result.add(grid[i][y]);
+        for (int index2 = xPosition + 1; index2 < grid.length; index2++) if (grid[index2][yPosition] != null) result.add(grid[index2][yPosition]);
         // backward
-        for (int j = y - 1; j >= 0; j--) if (grid[x][j] != null) result.add(grid[x][j]);
+        for (int innerIndex = yPosition - 1; innerIndex >= 0; innerIndex--) if (grid[xPosition][innerIndex] != null) result.add(grid[xPosition][innerIndex]);
         // up right
-        int r = x - 1, c = y + 1;
-        while (r >= 0 && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r--; c++; }
+        int rowIndex = xPosition - 1, c = yPosition + 1;
+        while (rowIndex >= 0 && c < grid[0].length) { if (grid[rowIndex][c] != null) result.add(grid[rowIndex][c]); rowIndex--; c++; }
         // down right
-        r = x + 1; c = y + 1;
-        while (r < grid.length && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r++; c++; }
+        rowIndex = xPosition + 1; c = yPosition + 1;
+        while (rowIndex < grid.length && c < grid[0].length) { if (grid[rowIndex][c] != null) result.add(grid[rowIndex][c]); rowIndex++; c++; }
 
-        return result;
-    }
-
-    public List<Tile> getEmptyWaterTiles() {
-        List<Tile> result = new ArrayList<>();
-        Tile[][] grid = gameData.getGamePlay();
-
-        if (grid == null) return result;
-
-        for (int x = 0; x < grid.length; x++) {
-            for (int y = 0; y < grid[x].length; y++) {
-                if (grid[x][y] != null) {
-                    if (y < Game.PLAYABLE_COLS && grid[x][y].getType() == TileType.WATER && grid[x][y].isEmpty()) {
-                        result.add(grid[x][y]);
-                    }
-                }
-            }
-        }
         return result;
     }
 

@@ -24,7 +24,7 @@ abstract class Menu {
             default:
                 try {
                     return MenuMode.valueOf(rawName.trim().toUpperCase().replace('-', '_'));
-                } catch (IllegalArgumentException e) {
+                } catch (IllegalArgumentException exception) {
                     return null;
                 }
         }

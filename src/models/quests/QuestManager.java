@@ -40,7 +40,7 @@ public class QuestManager {
         LocalDate today = LocalDate.now();
         if (lastDailyDate == null || !lastDailyDate.equals(today)) {
             lastDailyDate = today;
-            quests.removeIf(q -> q.getCategory() == QuestCategory.DAILY);
+            quests.removeIf(element -> element.getCategory() == QuestCategory.DAILY);
             buildDailyQuests();
         }
     }
@@ -148,26 +148,10 @@ public class QuestManager {
     public List<Quest> getByCategory(QuestCategory category) {
         checkAndUpdateDaily();
         List<Quest> out = new ArrayList<>();
-        for (Quest q : quests) {
-            if (q.getCategory() == category) out.add(q);
+        for (Quest quest : quests) {
+            if (quest.getCategory() == category) out.add(quest);
         }
-        out.sort(Comparator.comparingInt(q -> q.getPriority().getRank()));
+        out.sort(Comparator.comparingInt(element -> element.getPriority().getRank()));
         return out;
-    }
-
-    public void resetDailyQuests() {
-        for (Quest q : quests) {
-            if (q.getCategory() == QuestCategory.DAILY) q.reset();
-        }
-    }
-
-    public int countCompleted(boolean daily) {
-        checkAndUpdateDaily();
-        int count = 0;
-        for (Quest q : quests) {
-            boolean isDaily = q.getCategory() == QuestCategory.DAILY;
-            if (q.isCompleted() && isDaily == daily) count++;
-        }
-        return count;
     }
 }

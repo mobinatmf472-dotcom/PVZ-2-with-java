@@ -37,18 +37,6 @@ public class WallNutAction implements PlantAction {
         this.reactionDurationTicks = reactionDurationTicks;
     }
 
-    public void onTakeDamage(Plant plant, Object attacker, int damageAmount) {
-        if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
-            return;
-        }
-
-        if (plant.getState() == PlantState.IDLE) {
-            this.lastAttacker = attacker;
-            plant.setState(PlantState.ACTIONING);
-            this.currentTick = 0;
-        }
-    }
-
     @Override
     // هر تیک وضعیت دفاعی گردو را بر اساس سلامتی‌اش به‌روز می‌کند
     public String update(Plant plant) {
@@ -114,7 +102,7 @@ public class WallNutAction implements PlantAction {
 
             case DROP_SUN:
                 models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " suns!");
-                for (int i = 0; i < 5; i++) {
+                for (int index = 0; index < 5; index++) {
                     new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
                 }
                 break;

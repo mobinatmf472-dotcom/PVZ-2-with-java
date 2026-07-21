@@ -30,8 +30,8 @@ public class CollectionMenuService {
         if (type == null) return CollectionMenuMessages.PLANT_NOT_EXIST.getFormatted(plantName);
 
         boolean owned = false;
-        for (PlantType p : player.getOpenedPlants()) {
-            if (p == type) { owned = true; break; }
+        for (PlantType plantType : player.getOpenedPlants()) {
+            if (plantType == type) { owned = true; break; }
         }
         if (!owned) return CollectionMenuMessages.DONT_OWN_PLANT.getFormatted();
 
@@ -69,8 +69,8 @@ public class CollectionMenuService {
     public static boolean processPurchase(Player player, String plantName, int cost) {
         // ۱. بررسی اینکه بازیکن از قبل این گیاه را نداشته باشد
         // (باگ قبلی: PlantType با String مقایسه می‌شد و همیشه false بود)
-        for (PlantType p : player.getOpenedPlants()) {
-            if (p.getPlantName().equalsIgnoreCase(plantName)) {
+        for (PlantType plantType : player.getOpenedPlants()) {
+            if (plantType.getPlantName().equalsIgnoreCase(plantName)) {
                 return false;
             }
         }

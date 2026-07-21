@@ -22,6 +22,4 @@ public class SettingsService {
         if (ram != null) ram.setHardness(level);
     }
 
-    public double getZombieHealthMultiplier() { return getCurrentDifficulty() / 3.0; }
-    public double getSunDropRateMultiplier() { return 3.0 / getCurrentDifficulty(); }
 }

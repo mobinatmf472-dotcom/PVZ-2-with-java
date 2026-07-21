@@ -20,7 +20,7 @@ public class Inventory implements Reward {
         List<PlantType> pool = player.getOpenedPlants().isEmpty()
                 ? List.of(PlantType.values())
                 : List.copyOf(player.getOpenedPlants());
-        for (int i = 0; i < seedPacketCount; i++) {
+        for (int index = 0; index < seedPacketCount; index++) {
             player.getSeedPackets().add(pool.get(random.nextInt(pool.size())));
         }
         return seedPacketCount + " seed packets added to your inventory";

@@ -15,8 +15,8 @@ public enum QuestCategory {
 
     public static QuestCategory fromPageName(String name) {
         if (name == null) return null;
-        for (QuestCategory c : values()) {
-            if (c.pageName.equalsIgnoreCase(name) || c.name().equalsIgnoreCase(name)) return c;
+        for (QuestCategory questCategory : values()) {
+            if (questCategory.pageName.equalsIgnoreCase(name) || questCategory.name().equalsIgnoreCase(name)) return questCategory;
         }
         return null;
     }

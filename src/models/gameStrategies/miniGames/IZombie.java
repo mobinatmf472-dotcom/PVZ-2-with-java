@@ -44,15 +44,15 @@ public class IZombie implements GameStrategy {
         if (gameData == null) return;
 
         gameData.clearLawnMovers();
-        for (int i = 0; i < 5; i++) {
-            brainsEaten[i] = false;
+        for (int index = 0; index < 5; index++) {
+            brainsEaten[index] = false;
         }
 
         gameData.setSunAmount(150);
 
-        for (int r = 0; r < 5; r++) {
-            for (int c = 0; c < 5; c++) {
-                Tile tile = gameData.findTile(r, c);
+        for (int rowIndex = 0; rowIndex < 5; rowIndex++) {
+            for (int colIndex = 0; colIndex < 5; colIndex++) {
+                Tile tile = gameData.findTile(rowIndex, colIndex);
                 if (tile != null && tile.getPlants().isEmpty()) {
                     int index = (int) (Math.random() * 1000) % GeneralApp.getInstance().getAllPlants().size();
                     PlantType chosenType = GeneralApp.getInstance().getAllPlants().get(index);
@@ -61,7 +61,7 @@ public class IZombie implements GameStrategy {
 
                     plant.setTile(tile);
                     if (plant.getPosition() == null) {
-                             plant.setPosition(new models.gameModels.Vec2(c * 100 + 50, r * 100 + 50));
+                             plant.setPosition(new models.gameModels.Vec2(colIndex * 100 + 50, rowIndex * 100 + 50));
                     }
 
                     gameData.spawnPlant(plant);
@@ -70,8 +70,8 @@ public class IZombie implements GameStrategy {
             }
         }
 
-        for (int r = 0; r < 5; r++) {
-            Zombie sunGenZombie = ZombieFactory.createNewZombie(ZombieType.BUCKET_HEAD, gameData.findTile(r, 9));
+        for (int rowIndex = 0; rowIndex < 5; rowIndex++) {
+            Zombie sunGenZombie = ZombieFactory.createNewZombie(ZombieType.BUCKET_HEAD, gameData.findTile(rowIndex, 9));
             gameData.spawnZombie(sunGenZombie);
             sunGenerators.add(sunGenZombie);
             generatorTicks.put(sunGenZombie, 0);
@@ -121,9 +121,9 @@ public class IZombie implements GameStrategy {
 
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (zombie.isAlive() && zombie.getColumn() <= 0) {
-                int r = zombie.getRow();
-                if (r >= 0 && r < 5 && !brainsEaten[r]) {
-                    brainsEaten[r] = true;
+                int rowIndex = zombie.getRow();
+                if (rowIndex >= 0 && rowIndex < 5 && !brainsEaten[rowIndex]) {
+                    brainsEaten[rowIndex] = true;
                     gameData.unregisterEntity(zombie);
                 }
             }

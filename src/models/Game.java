@@ -63,9 +63,9 @@ public class Game {
                 int chapter, int chapterLevel, GameStrategyType strategyType) {
         gameplay = new Tile[ROWS][TOTAL_COLS];
 
-        for (int i = 0; i < ROWS; i++) {
-            for (int j = 0; j < TOTAL_COLS; j++) {
-                gameplay[i][j] = new Tile(TileType.NORMAL, i, j);
+        for (int index = 0; index < ROWS; index++) {
+            for (int innerIndex = 0; innerIndex < TOTAL_COLS; innerIndex++) {
+                gameplay[index][innerIndex] = new Tile(TileType.NORMAL, index, innerIndex);
             }
         }
 
@@ -81,10 +81,6 @@ public class Game {
 
     public Tile[][] getGameplay() {
         return gameplay;
-    }
-
-    public void setGameplay(Tile[][] gameplay) {
-        this.gameplay = gameplay;
     }
 
     public CurrentGameData getCurrentGameData() {
@@ -157,10 +153,6 @@ public class Game {
 
     public void setAllowedPlants(List<PlantType> allowedPlants) {
         this.allowedPlants = (allowedPlants != null) ? allowedPlants : new ArrayList<>();
-    }
-
-    public List<Sun> getGameSuns() {
-        return gameSuns;
     }
 
     public int getElapsedTick() {

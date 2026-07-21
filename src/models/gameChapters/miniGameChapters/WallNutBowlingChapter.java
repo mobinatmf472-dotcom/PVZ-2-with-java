@@ -17,9 +17,6 @@ public class WallNutBowlingChapter extends miniGameChapter {
     private static final int[] WAVE_COSTS_LEVEL_2 = {10000, 11000, 12000, 13000};
     private static final int[] WAVE_COSTS_LEVEL_3 = {10000, 11000, 12000, 13000, 14000};
 
-    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(ZombieType.DEFAULT, ZombieType.ALLSTAR);
-    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(ZombieType.DEFAULT, ZombieType.ALLSTAR);
-    private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(ZombieType.DEFAULT, ZombieType.ALLSTAR);
 
     private static final int ZOMBIES_PER_WAVE_LEVEL_1 = 20;
     private static final int ZOMBIES_PER_WAVE_LEVEL_2 = 25;
@@ -65,7 +62,7 @@ public class WallNutBowlingChapter extends miniGameChapter {
                 wave.setZombies(new ArrayList<>());
             }
 
-            for (int i = 0; i < zombiesPerWave; i++) {
+            for (int index = 0; index < zombiesPerWave; index++) {
                 ZombieType type = (Math.random() > 0.3) ? ZombieType.DEFAULT : ZombieType.ALLSTAR;
                 int randomRow = (int) (Math.random() * 5);
                 int spawnCol = 9;

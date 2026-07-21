@@ -62,8 +62,8 @@ public abstract class Chapter {
         game.setCurrentGameData(gameData);
 
         int[] waveCosts = getWaveCosts(level);
-        for (int i = 0; i < waveCosts.length; i++) {
-            game.getWaves().add(new Wave(waveCosts[i], i));
+        for (int index = 0; index < waveCosts.length; index++) {
+            game.getWaves().add(new Wave(waveCosts[index], index));
         }
 
         setUpLevelGround(game, level);
@@ -94,10 +94,6 @@ public abstract class Chapter {
         } else if (nextChapter != null) {
             nextChapter.setUnlocked(true);
         }
-    }
-
-    public boolean isChapterCompleted() {
-        return completedLevels >= IMPLEMENTED_LEVELS;
     }
 
     public boolean isLevelUnlocked(int level) {

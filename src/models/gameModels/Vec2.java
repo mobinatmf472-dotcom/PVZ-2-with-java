@@ -4,9 +4,9 @@ public class Vec2 {
    public float x;
    public float y;
 
-    public Vec2(float x, float y) {
-        this.x = x;
-        this.y = y;
+    public Vec2(float xPosition, float yPosition) {
+        this.x = xPosition;
+        this.y = yPosition;
     }
 
     public float distanceTo(Vec2 other) {

@@ -51,10 +51,6 @@ public class PlantProjectile extends Projectile {
         this.pierceRemaining = pierceRemaining;
     }
 
-    public int getPierceRemaining() {
-        return pierceRemaining;
-    }
-
     public boolean consumePierce() {
         if (pierceRemaining > 0) {
             pierceRemaining--;

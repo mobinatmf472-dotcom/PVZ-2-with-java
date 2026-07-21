@@ -61,11 +61,11 @@ public class VaseBreakerController {
         return currentGameData != null && currentGameData.getCurrGame() != null;
     }
 
-    public String breakVase(int x, int y) {
+    public String breakVase(int xPosition, int yPosition) {
         if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
 
         // در کانوکشن داک: x = ستون، y = سطر
-        Tile tile = currentGameData.findTile(y, x);
+        Tile tile = currentGameData.findTile(yPosition, xPosition);
         if (tile == null) {
             return VaseBreakerMessages.INVALID_LOCATION.getFormatted();
         }
@@ -77,9 +77,9 @@ public class VaseBreakerController {
         } catch (Exception ignored) {
             for (Entity entity : currentGameData.getCurrentLivingThings()) {
                 if (entity instanceof Vase) {
-                    Vase v = (Vase) entity;
-                    if (v.getRow() == y && v.getColumn() == x) {
-                        vase = v;
+                    Vase vase2 = (Vase) entity;
+                    if (vase2.getRow() == yPosition && vase2.getColumn() == xPosition) {
+                        vase = vase2;
                         break;
                     }
                 }
@@ -104,7 +104,7 @@ public class VaseBreakerController {
                 ZombieType gargType = ZombieType.fromString("gargantuar");
                 if (gargType == null) gargType = ZombieType.DEFAULT;
                 Zombie gargantuar = ZombieFactory.createNewZombie(gargType, tile);
-                setupZombiePosition(gargantuar, x, y);
+                setupZombiePosition(gargantuar, xPosition, yPosition);
                 currentGameData.spawnZombie(gargantuar);
                 return VaseBreakerMessages.GARGANTUAR_VASE_BROKEN.getFormatted();
 
@@ -120,24 +120,24 @@ public class VaseBreakerController {
             case NORMAL:
             default:
                 Zombie zombie = ZombieFactory.createNewZombie(ZombieType.DEFAULT, tile);
-                setupZombiePosition(zombie, x, y);
+                setupZombiePosition(zombie, xPosition, yPosition);
                 currentGameData.spawnZombie(zombie);
                 return VaseBreakerMessages.NORMAL_VASE_BROKEN.getFormatted();
         }
     }
 
-    private void setupZombiePosition(Zombie zombie, int x, int y) {
+    private void setupZombiePosition(Zombie zombie, int xPosition, int yPosition) {
         if (zombie.getPosition() != null) {
-            zombie.getPosition().x = x * 100 + 50;
-            zombie.getPosition().y = y * 100 + 50;
+            zombie.getPosition().x = xPosition * 100 + 50;
+            zombie.getPosition().y = yPosition * 100 + 50;
         }
-        zombie.setRow(y);
+        zombie.setRow(yPosition);
     }
 
-    public String plantPlant(String plantName, int x, int y) {
+    public String plantPlant(String plantName, int xPosition, int yPosition) {
         if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
 
-        Tile tile = currentGameData.findTile(y, x);
+        Tile tile = currentGameData.findTile(yPosition, xPosition);
         if (tile == null) {
             return VaseBreakerMessages.INVALID_LOCATION.getFormatted();
         }
@@ -155,8 +155,8 @@ public class VaseBreakerController {
         boolean tileHasVase = false;
         for (Entity entity : currentGameData.getCurrentLivingThings()) {
             if (entity instanceof Vase) {
-                Vase v = (Vase) entity;
-                if (v.getRow() == y && v.getColumn() == x) {
+                Vase vase = (Vase) entity;
+                if (vase.getRow() == yPosition && vase.getColumn() == xPosition) {
                     tileHasVase = true;
                     break;
                 }
@@ -171,14 +171,14 @@ public class VaseBreakerController {
         service.addPlant(newPlant, tile, currentGameData);
         hand.remove(toPlant);
 
-        return VaseBreakerMessages.PLANTED.getFormatted(toPlant.getPlantName(), y, x);
+        return VaseBreakerMessages.PLANTED.getFormatted(toPlant.getPlantName(), yPosition, xPosition);
     }
 
     public String showHand() {
         if (hand.isEmpty()) return VaseBreakerMessages.HAND_EMPTY.getFormatted();
         StringBuilder sb = new StringBuilder("=== Plants in Hand ===\n");
-        for (int i = 0; i < hand.size(); i++) {
-            sb.append("[").append(i + 1).append("] ").append(hand.get(i).getPlantName()).append("\n");
+        for (int index = 0; index < hand.size(); index++) {
+            sb.append("[").append(index + 1).append("] ").append(hand.get(index).getPlantName()).append("\n");
         }
         return sb.toString();
     }

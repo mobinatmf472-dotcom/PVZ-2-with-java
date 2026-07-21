@@ -220,8 +220,8 @@ public class ShootAction implements PlantAction {
         Zombie target;
         if (prioritizeStrongestTarget) {
             target = allEnemies.get(0);
-            for (Zombie z : allEnemies) {
-                if (z.getHp() > target.getHp()) target = z;
+            for (Zombie zombie : allEnemies) {
+                if (zombie.getHp() > target.getHp()) target = zombie;
             }
         } else {
             target = allEnemies.get(new Random().nextInt(allEnemies.size()));
@@ -233,9 +233,9 @@ public class ShootAction implements PlantAction {
         if (damage > 0) {
             List<Zombie> magicEnemies = getAllEnemiesOnBoard();
             Zombie hypnoTarget = null;
-            for (Zombie z : magicEnemies) {
-                if (z.isHypnotized() || z.getZombieState() == ZombieState.DEAD) continue;
-                if (hypnoTarget == null || z.getHp() > hypnoTarget.getHp()) hypnoTarget = z;
+            for (Zombie zombie : magicEnemies) {
+                if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
+                if (hypnoTarget == null || zombie.getHp() > hypnoTarget.getHp()) hypnoTarget = zombie;
             }
             if (hypnoTarget != null) {
                 hypnoTarget.setHypnotized(true);
@@ -336,10 +336,6 @@ public class ShootAction implements PlantAction {
         }
         return enemies;
     }
-
-    private boolean isMetalArmor(ArmorType armorType) {
-        return armorType == ArmorType.HELMET || armorType == ArmorType.BUCKET || armorType == ArmorType.CHAIN_MAIL;
-    }
     private Zombie findMetalArmoredZombieNearTile(Tile centerTile) {
         if (centerTile == null) return null;
         for (Tile tile : TiledService.getInstance().getTilesInRadius(centerTile, Math.max(1, rangeInTiles))) {
@@ -376,12 +372,12 @@ public class ShootAction implements PlantAction {
     private void applyWarmth(Plant plant) {
         if (plant.getTile() == null) return;
         for (Tile tile : TiledService.getInstance().getTilesInRadius(plant.getTile(), warmthRadius)) {
-            for (Plant p : tile.getPlants()) {
-                models.gameModels.effects.PlantFrozen frozenEffect = p.getFrozenEffect();
+            for (Plant plant2 : tile.getPlants()) {
+                models.gameModels.effects.PlantFrozen frozenEffect = plant2.getFrozenEffect();
                 if (frozenEffect != null) {
                     models.gameModels.CurrentGameData.postMessage("Pepper-pult's warmth is melting the ice on "
-                            + p.getPlantType().getPlantName() + " at (" + p.getColumn() + ", " + p.getRow() + ")!");
-                    frozenEffect.melt(p);
+                            + plant2.getPlantType().getPlantName() + " at (" + plant2.getColumn() + ", " + plant2.getRow() + ")!");
+                    frozenEffect.melt(plant2);
                 }
             }
         }

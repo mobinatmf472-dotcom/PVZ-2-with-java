@@ -16,10 +16,6 @@ public class LeaderBoardMenuService {
         return sessionService.loadAllPlayers();
     }
 
-    public String showAllPlayers() {
-        return showLeaderboard("level", false);
-    }
-
     public String showLeaderboard(String field, boolean ascending) {
         List<Player> players = new ArrayList<>(getAllPlayers());
         if (players.isEmpty()) return MainMenuMessages.NO_PLAYERS_FOUND.getFormatted();
@@ -27,7 +23,7 @@ public class LeaderBoardMenuService {
         String normalizedField = field == null ? "level" : field.toLowerCase();
         Comparator<Player> comparator = comparatorFor(normalizedField);
         if (!ascending) comparator = comparator.reversed();
-        comparator = comparator.thenComparing(p -> safe(p.getUsername()));
+        comparator = comparator.thenComparing(element -> safe(element.getUsername()));
         players.sort(comparator);
 
         StringBuilder sb = new StringBuilder("Leaderboard (sorted by " + normalizedField
@@ -37,15 +33,15 @@ public class LeaderBoardMenuService {
                 "#", "username", "last completed", "minigames", "daily quests", "other quests", "best score"));
         sb.append("-".repeat(96)).append("\n");
         int rank = 1;
-        for (Player p : players) {
+        for (Player element : players) {
             sb.append(String.format(rowFormat,
                     rank++,
-                    safe(p.getUsername()),
-                    lastCompletedText(p),
-                    p.getPassedMinigames(),
-                    p.getDailyQuestsDone(),
-                    p.getOtherQuestsDone(),
-                    p.getHighestMewpoint()));
+                    safe(element.getUsername()),
+                    lastCompletedText(element),
+                    element.getPassedMinigames(),
+                    element.getDailyQuestsDone(),
+                    element.getOtherQuestsDone(),
+                    element.getHighestMewpoint()));
         }
         return sb.toString();
     }
@@ -67,25 +63,25 @@ public class LeaderBoardMenuService {
         }
     }
 
-    private int progressKey(Player p) {
-        int[] last = resolveLastCompleted(p);
+    private int progressKey(Player player) {
+        int[] last = resolveLastCompleted(player);
         return last == null ? 0 : last[0] * 10 + last[1];
     }
 
-    private String lastCompletedText(Player p) {
-        int[] last = resolveLastCompleted(p);
+    private String lastCompletedText(Player player) {
+        int[] last = resolveLastCompleted(player);
         if (last == null) return "-";
         return MainMenuMessages.LAST_COMPLETED_FORMAT.getFormatted(last[1], last[0]);
     }
 
-    private int[] resolveLastCompleted(Player p) {
-        if (p.getLastCompletedChapter() > 0 && p.getLastCompletedLevel() > 0) {
-            return new int[]{p.getLastCompletedChapter(), p.getLastCompletedLevel()};
+    private int[] resolveLastCompleted(Player player) {
+        if (player.getLastCompletedChapter() > 0 && player.getLastCompletedLevel() > 0) {
+            return new int[]{player.getLastCompletedChapter(), player.getLastCompletedLevel()};
         }
-        if (p.getChapterProgress() == null || p.getChapterProgress().isEmpty()) return null;
+        if (player.getChapterProgress() == null || player.getChapterProgress().isEmpty()) return null;
         int[] best = null;
         for (Chapter chapter : AdventureManager.getInstance().getChapters()) {
-            ObjectDTO.ChapterProgressDTO dto = p.getChapterProgress().get(chapter.getChapterName());
+            ObjectDTO.ChapterProgressDTO dto = player.getChapterProgress().get(chapter.getChapterName());
             if (dto == null || dto.completedLevels <= 0) continue;
             if (best == null || chapter.getChapterNumber() > best[0]) {
                 best = new int[]{chapter.getChapterNumber(), dto.completedLevels};
@@ -94,7 +90,7 @@ public class LeaderBoardMenuService {
         return best;
     }
 
-    private String safe(String s) {
-        return s == null ? "" : s;
+    private String safe(String text) {
+        return text == null ? "" : text;
     }
 }

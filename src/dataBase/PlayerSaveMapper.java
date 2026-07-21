@@ -6,68 +6,68 @@ import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 
 public class PlayerSaveMapper {
-    public static PlayerDTO toDTO(Player p) {
+    public static PlayerDTO toDTO(Player player) {
         PlayerDTO dto = new PlayerDTO();
-        dto.username = p.getUsername();
-        dto.passwordHash = p.getPasswordHash();
-        dto.nickname = p.getNickname();
-        dto.email = p.getEmail();
-        dto.gender = p.getGender();
-        dto.securityQuestionNumber = p.getSecurityQuestionNumber();
-        dto.securityAnswer = p.getSecurityAnswer();
-        dto.coins = p.getCoins();
-        dto.diamonds = p.getDiamonds();
-        dto.pots = p.getPots();
-        dto.passedMinigames = p.getPassedMinigames();
-        dto.lastCompletedChapter = p.getLastCompletedChapter();
-        dto.lastCompletedLevel = p.getLastCompletedLevel();
-        dto.dailyQuestsDone = p.getDailyQuestsDone();
-        dto.otherQuestsDone = p.getOtherQuestsDone();
-        dto.foodEffectsHave = p.getFoodEffectsHave();
-        dto.gamesPlayed = p.getGamesPlayed();
-        dto.levelsPassed = p.getLevelsPassed();
-        dto.highestMewpoint = p.getHighestMewpoint();
-        dto.hardness = p.getRamApp() != null ? p.getRamApp().getHardness() : 3;
-        dto.openedPlants.addAll(p.getOpenedPlants());
-        dto.openedZombies.addAll(p.getOpenedZombies());
-        dto.seedPackets.addAll(p.getSeedPackets());
-        dto.plantLevels.putAll(p.getPlantLevels());
-        if (p.getRamApp() != null) dto.activeGameSaves.addAll(p.getRamApp().getActiveGameSaves());
-        if (p.getChapterProgress() != null) dto.chapterProgress.putAll(p.getChapterProgress());
+        dto.username = player.getUsername();
+        dto.passwordHash = player.getPasswordHash();
+        dto.nickname = player.getNickname();
+        dto.email = player.getEmail();
+        dto.gender = player.getGender();
+        dto.securityQuestionNumber = player.getSecurityQuestionNumber();
+        dto.securityAnswer = player.getSecurityAnswer();
+        dto.coins = player.getCoins();
+        dto.diamonds = player.getDiamonds();
+        dto.pots = player.getPots();
+        dto.passedMinigames = player.getPassedMinigames();
+        dto.lastCompletedChapter = player.getLastCompletedChapter();
+        dto.lastCompletedLevel = player.getLastCompletedLevel();
+        dto.dailyQuestsDone = player.getDailyQuestsDone();
+        dto.otherQuestsDone = player.getOtherQuestsDone();
+        dto.foodEffectsHave = player.getFoodEffectsHave();
+        dto.gamesPlayed = player.getGamesPlayed();
+        dto.levelsPassed = player.getLevelsPassed();
+        dto.highestMewpoint = player.getHighestMewpoint();
+        dto.hardness = player.getRamApp() != null ? player.getRamApp().getHardness() : 3;
+        dto.openedPlants.addAll(player.getOpenedPlants());
+        dto.openedZombies.addAll(player.getOpenedZombies());
+        dto.seedPackets.addAll(player.getSeedPackets());
+        dto.plantLevels.putAll(player.getPlantLevels());
+        if (player.getRamApp() != null) dto.activeGameSaves.addAll(player.getRamApp().getActiveGameSaves());
+        if (player.getChapterProgress() != null) dto.chapterProgress.putAll(player.getChapterProgress());
 
         // 🌟 باگ‌فیکس سیو: پیشرفت مینی‌گیم‌ها هم باید داخل فایل سیو برود
-        if (p.getMiniGameProgress() != null) dto.miniGameProgress.putAll(p.getMiniGameProgress());
+        if (player.getMiniGameProgress() != null) dto.miniGameProgress.putAll(player.getMiniGameProgress());
         return dto;
     }
 
     public static Player fromDTO(PlayerDTO dto) {
-        Player p = new Player(dto.username, dto.passwordHash, dto.nickname, dto.email, dto.gender);
-        p.setSecurityQuestionNumber(dto.securityQuestionNumber);
-        p.setSecurityAnswer(dto.securityAnswer);
-        p.setCoins(dto.coins);
-        p.setDiamonds(dto.diamonds);
-        p.setPots(dto.pots);
-        p.setPassedMinigames(dto.passedMinigames);
-        p.setLastCompletedChapter(dto.lastCompletedChapter);
-        p.setLastCompletedLevel(dto.lastCompletedLevel);
-        p.setDailyQuestsDone(dto.dailyQuestsDone);
-        p.setOtherQuestsDone(dto.otherQuestsDone);
-        p.setFoodEffectsHave(dto.foodEffectsHave);
-        p.setGamesPlayed(dto.gamesPlayed);
-        p.setLevelsPassed(dto.levelsPassed);
-        p.setHighestMewpoint(dto.highestMewpoint);
-        if (dto.openedPlants != null) for (PlantType t : dto.openedPlants) p.unlockPlant(t);
-        if (dto.openedZombies != null) for (ZombieType t : dto.openedZombies) p.unlockZombie(t);
-        if (dto.seedPackets != null) p.getSeedPackets().addAll(dto.seedPackets);
-        if (dto.plantLevels != null) p.getPlantLevels().putAll(dto.plantLevels);
-        if (dto.chapterProgress != null) p.getChapterProgress().putAll(dto.chapterProgress);
+        Player player = new Player(dto.username, dto.passwordHash, dto.nickname, dto.email, dto.gender);
+        player.setSecurityQuestionNumber(dto.securityQuestionNumber);
+        player.setSecurityAnswer(dto.securityAnswer);
+        player.setCoins(dto.coins);
+        player.setDiamonds(dto.diamonds);
+        player.setPots(dto.pots);
+        player.setPassedMinigames(dto.passedMinigames);
+        player.setLastCompletedChapter(dto.lastCompletedChapter);
+        player.setLastCompletedLevel(dto.lastCompletedLevel);
+        player.setDailyQuestsDone(dto.dailyQuestsDone);
+        player.setOtherQuestsDone(dto.otherQuestsDone);
+        player.setFoodEffectsHave(dto.foodEffectsHave);
+        player.setGamesPlayed(dto.gamesPlayed);
+        player.setLevelsPassed(dto.levelsPassed);
+        player.setHighestMewpoint(dto.highestMewpoint);
+        if (dto.openedPlants != null) for (PlantType plantType : dto.openedPlants) player.unlockPlant(plantType);
+        if (dto.openedZombies != null) for (ZombieType plantType2 : dto.openedZombies) player.unlockZombie(plantType2);
+        if (dto.seedPackets != null) player.getSeedPackets().addAll(dto.seedPackets);
+        if (dto.plantLevels != null) player.getPlantLevels().putAll(dto.plantLevels);
+        if (dto.chapterProgress != null) player.getChapterProgress().putAll(dto.chapterProgress);
 
         // 🌟 باگ‌فیکس سیو: برگرداندن پیشرفت مینی‌گیم‌ها هنگام لود سشن بعدی
-        if (dto.miniGameProgress != null) p.getMiniGameProgress().putAll(dto.miniGameProgress);
-        if (p.getRamApp() != null) {
-            p.getRamApp().setHardness(dto.hardness);
-            if (dto.activeGameSaves != null) p.getRamApp().getActiveGameSaves().addAll(dto.activeGameSaves);
+        if (dto.miniGameProgress != null) player.getMiniGameProgress().putAll(dto.miniGameProgress);
+        if (player.getRamApp() != null) {
+            player.getRamApp().setHardness(dto.hardness);
+            if (dto.activeGameSaves != null) player.getRamApp().getActiveGameSaves().addAll(dto.activeGameSaves);
         }
-        return p;
+        return player;
     }
 }

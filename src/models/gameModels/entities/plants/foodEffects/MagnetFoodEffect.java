@@ -45,9 +45,9 @@ public class MagnetFoodEffect implements PlantFoodEffect {
         for (Zombie zombie : allZombies) {
             java.util.List<models.gameModels.enums.ArmorType> armors = zombie.getArmors();
             if (armors == null) continue;
-            for (int i = armors.size() - 1; i >= 0; i--) {
-                if (armors.get(i).isMetallic()) {
-                    armors.remove(i);
+            for (int index = armors.size() - 1; index >= 0; index--) {
+                if (armors.get(index).isMetallic()) {
+                    armors.remove(index);
                     metalObjectsCollected++;
                 }
             }
@@ -58,9 +58,9 @@ public class MagnetFoodEffect implements PlantFoodEffect {
             Collections.shuffle(targets);
             Tile startTile = plant.getTile();
 
-            for (int i = 0; i < metalObjectsCollected; i++) {
+            for (int index = 0; index < metalObjectsCollected; index++) {
                 if (targets.isEmpty()) break;
-                Zombie target = targets.get(i % targets.size());
+                Zombie target = targets.get(index % targets.size());
                 Vec2 homingSpeed = calculateHomingSpeed(startTile, target);
 
                 PlantProjectile projectile = new PlantProjectile(startTile, PlantProjectileType.CABBAGE, damagePerMetal, homingSpeed);

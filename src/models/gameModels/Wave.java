@@ -99,7 +99,9 @@ public class Wave {
     }
 
     private void fillRemainderWithBasicZombies(int cost) {
-        while (cost >= ZombieType.DEFAULT.getWaveCost()) {
+        int basicZombieCost = Math.max(1, (int) Math.round(
+                ZombieType.DEFAULT.getWaveCost() * GeneralApp.difficultyDecreaseFactor()));
+        while (cost >= basicZombieCost) {
             int spawnRow = (int) (rnd() * 5);
             Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
             Zombie zombie=ZombieFactory.createNewZombie(ZombieType.DEFAULT,tile);
@@ -120,9 +122,5 @@ public class Wave {
 
     public int getAllHp() {
         return allHp;
-    }
-
-    public void setAllHp(int allHp) {
-        this.allHp = allHp;
     }
 }

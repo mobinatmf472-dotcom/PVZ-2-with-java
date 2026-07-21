@@ -135,14 +135,14 @@ public class FrozenLandStrategy extends NormalGame {
         for (int dr = -1; dr <= 1; dr++) {
             for (int dc = -1; dc <= 1; dc++) {
                 if (dr == 0 && dc == 0) continue;
-                int r = row + dr;
-                int c = col + dc;
-                if (r < 0 || r >= Game.ROWS || c < 0 || c >= Game.PLAYABLE_COLS) continue;
+                int rowIndex = row + dr;
+                int colIndex = col + dc;
+                if (rowIndex < 0 || rowIndex >= Game.ROWS || colIndex < 0 || colIndex >= Game.PLAYABLE_COLS) continue;
 
-                Tile tile = gameData.findTile(r, c);
+                Tile tile = gameData.findTile(rowIndex, colIndex);
                 if (tile == null) continue;
-                for (Plant p : tile.getPlants()) {
-                    if (p.hasTag(PlantTag.FIRE)) return true;
+                for (Plant plant : tile.getPlants()) {
+                    if (plant.hasTag(PlantTag.FIRE)) return true;
                 }
             }
         }

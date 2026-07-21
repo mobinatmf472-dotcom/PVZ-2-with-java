@@ -17,10 +17,6 @@ public class PlantFrozen extends Effect {
         return level;
     }
 
-    public int getIceHp() {
-        return iceHp;
-    }
-
     public boolean isFullyFrozen() {
         return level >= FULL_FREEZE_LEVEL;
     }

@@ -78,8 +78,8 @@ public class WallNutBowling implements GameStrategy {
         if (!currentWave.isAllSpwaned()) return;
 
         int allHp = 0;
-        for (int i = 0; i < livingThings.size(); i++) {
-            if (livingThings.get(i) instanceof Zombie) allHp += ((Zombie) livingThings.get(i)).getHp();
+        for (int index = 0; index < livingThings.size(); index++) {
+            if (livingThings.get(index) instanceof Zombie) allHp += ((Zombie) livingThings.get(index)).getHp();
         }
 
         if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
@@ -114,8 +114,8 @@ public class WallNutBowling implements GameStrategy {
     public boolean checkWining() {
         if (currentWave.getIndex() + 1 == waves.size() && currentWave.isAllSpwaned()) {
             boolean noZombiesAlive = true;
-            for (Entity e : livingThings) {
-                if (e instanceof Zombie && ((Zombie) e).getHp() > 0) {
+            for (Entity entity : livingThings) {
+                if (entity instanceof Zombie && ((Zombie) entity).getHp() > 0) {
                     noZombiesAlive = false;
                     break;
                 }

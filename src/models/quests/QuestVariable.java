@@ -9,28 +9,28 @@ public class QuestVariable {
     private String chapterName;
     private int number;
 
-    public static QuestVariable ofNumber(int n) {
-        QuestVariable v = new QuestVariable();
-        v.number = n;
-        return v;
+    public static QuestVariable ofNumber(int count) {
+        QuestVariable questVariable = new QuestVariable();
+        questVariable.number = count;
+        return questVariable;
     }
 
-    public static QuestVariable ofPlant(PlantType p) {
-        QuestVariable v = new QuestVariable();
-        v.plantType = p;
-        return v;
+    public static QuestVariable ofPlant(PlantType plantType) {
+        QuestVariable questVariable = new QuestVariable();
+        questVariable.plantType = plantType;
+        return questVariable;
     }
 
-    public static QuestVariable ofFamily(PlantCategory f) {
-        QuestVariable v = new QuestVariable();
-        v.family = f;
-        return v;
+    public static QuestVariable ofFamily(PlantCategory plantCategory) {
+        QuestVariable questVariable = new QuestVariable();
+        questVariable.family = plantCategory;
+        return questVariable;
     }
 
     public static QuestVariable ofChapter(String chapterName) {
-        QuestVariable v = new QuestVariable();
-        v.chapterName = chapterName;
-        return v;
+        QuestVariable questVariable = new QuestVariable();
+        questVariable.chapterName = chapterName;
+        return questVariable;
     }
 
     public PlantType getPlantType() { return plantType; }

@@ -24,11 +24,6 @@ public class ChoosePlantController extends Menu {
     // 🌟 حالا از نوع اینام PlantType (قبلا String بود)
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
 
-    // متدی برای تغییر ظرفیت در صورتی که مرحله خاصی جای کمتری بخواهد
-    public void setMaxSlots(int maxSlots) {
-        this.maxSlots = maxSlots;
-    }
-
     /** 🌟 آیا مرحله فعلی ویژه «گیاهان زندانی» است؟ (نوع اول: از هر خانواده فقط یک گیاه) */
     private boolean isLockedPlantsLevel() {
         Player player = GeneralApp.getCurrentPlayer();
@@ -73,8 +68,8 @@ public class ChoosePlantController extends Menu {
         List<PlantType> available = new ArrayList<>();
         if (opened == null) return available;
         List<PlantType> allowed = getLevelAllowedPlants();
-        for (PlantType p : opened) {
-            if (allowed.contains(p)) available.add(p);
+        for (PlantType plantType : opened) {
+            if (allowed.contains(plantType)) available.add(plantType);
         }
         return available;
     }
@@ -90,10 +85,10 @@ public class ChoosePlantController extends Menu {
         // "All plants" = every plant the PLAYER has unlocked so far
         List<PlantType> allowed = getLevelAllowedPlants();
         StringBuilder sb = new StringBuilder("--- All Plants (Unlocked) ---\n");
-        for (PlantType p : opened) {
-            sb.append("- ").append(p.getPlantName())
-                    .append(" (Sun: ").append(p.getSunCost()).append(")");
-            if (!allowed.contains(p)) sb.append(" [NOT ALLOWED IN THIS LEVEL]");
+        for (PlantType plantType : opened) {
+            sb.append("- ").append(plantType.getPlantName())
+                    .append(" (Sun: ").append(plantType.getSunCost()).append(")");
+            if (!allowed.contains(plantType)) sb.append(" [NOT ALLOWED IN THIS LEVEL]");
             sb.append("\n");
         }
         return sb.toString().trim();
@@ -108,15 +103,15 @@ public class ChoosePlantController extends Menu {
         }
 
         StringBuilder sb = new StringBuilder("--- Available Plants (Allowed In This Level & Unlocked) ---\n");
-        for (PlantType p : available) {
-            sb.append("- ").append(p.getPlantName())
-                    .append(" (Sun: ").append(p.getSunCost()).append(")");
-            if (selectedPlants.contains(p)) sb.append(" [SELECTED]");
-            if (boostedPlantTypes.contains(p)) sb.append(" [BOOSTED]");
+        for (PlantType plantType : available) {
+            sb.append("- ").append(plantType.getPlantName())
+                    .append(" (Sun: ").append(plantType.getSunCost()).append(")");
+            if (selectedPlants.contains(plantType)) sb.append(" [SELECTED]");
+            if (boostedPlantTypes.contains(plantType)) sb.append(" [BOOSTED]");
 
-            PlantType locker = getFamilyLocker(p);
+            PlantType locker = getFamilyLocker(plantType);
             if (locker != null) {
-                sb.append(" [").append(p.getFamily())
+                sb.append(" [").append(plantType.getFamily())
                         .append(" family taken by '").append(locker.getPlantName()).append("']");
             }
             sb.append("\n");
@@ -132,17 +127,17 @@ public class ChoosePlantController extends Menu {
 
         // The player may ONLY pick plants that are allowed in this level AND unlocked
         PlantType targetPlant = null;
-        for (PlantType p : getAvailablePlants()) {
-            if (p.getPlantName().equalsIgnoreCase(type.trim())) {
-                targetPlant = p;
+        for (PlantType plantType : getAvailablePlants()) {
+            if (plantType.getPlantName().equalsIgnoreCase(type.trim())) {
+                targetPlant = plantType;
                 break;
             }
         }
 
         if (targetPlant == null) {
             boolean existsInGame = false;
-            for (PlantType p : PlantType.values()) {
-                if (p.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
+            for (PlantType plantType : PlantType.values()) {
+                if (plantType.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
             }
             if (!existsInGame) {
                 return ChoosePlantMenuMessages.PLANT_NOT_FOUND.getFormatted(type);
@@ -164,10 +159,10 @@ public class ChoosePlantController extends Menu {
     }
 
     public String removePlant(String type) {
-        for (int i = 0; i < selectedPlants.size(); i++) {
-            if (selectedPlants.get(i).getPlantName().equalsIgnoreCase(type.trim())) {
-                String name = selectedPlants.get(i).getPlantName();
-                selectedPlants.remove(i);
+        for (int index = 0; index < selectedPlants.size(); index++) {
+            if (selectedPlants.get(index).getPlantName().equalsIgnoreCase(type.trim())) {
+                String name = selectedPlants.get(index).getPlantName();
+                selectedPlants.remove(index);
                 return ChoosePlantMenuMessages.PLANT_REMOVED.getFormatted(name);
             }
         }
@@ -177,17 +172,17 @@ public class ChoosePlantController extends Menu {
     public String boostPlant(String type) {
         // Boost only makes sense for plants the player can actually take into this level
         PlantType targetPlant = null;
-        for (PlantType p : getAvailablePlants()) {
-            if (p.getPlantName().equalsIgnoreCase(type.trim())) {
-                targetPlant = p;
+        for (PlantType plantType : getAvailablePlants()) {
+            if (plantType.getPlantName().equalsIgnoreCase(type.trim())) {
+                targetPlant = plantType;
                 break;
             }
         }
 
         if (targetPlant == null) {
             boolean existsInGame = false;
-            for (PlantType p : PlantType.values()) {
-                if (p.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
+            for (PlantType plantType : PlantType.values()) {
+                if (plantType.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
             }
             if (!existsInGame) {
                 return ChoosePlantMenuMessages.PLANT_NOT_FOUND.getFormatted(type);

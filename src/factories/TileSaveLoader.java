@@ -12,9 +12,9 @@ public class TileSaveLoader {
 
         // ۱. ابتدا کل زمین را با تایل‌های خام پر می‌کنیم
 
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                grid[r][c] = TileFactory.createRawTile(r, c);
+        for (int rowIndex = 0; rowIndex < rows; rowIndex++) {
+            for (int colIndex = 0; colIndex < cols; colIndex++) {
+                grid[rowIndex][colIndex] = TileFactory.createRawTile(rowIndex, colIndex);
             }
         }
 

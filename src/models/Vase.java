@@ -27,11 +27,11 @@ public class Vase extends Entity {
         switch (type) {
             case NORMAL -> {
                 int rand = (int)(Math.random() * 100);
-                int x = rand % 3;
-                if (x == 0) {
+                int xPosition = rand % 3;
+                if (xPosition == 0) {
                     containedZombie = null;
                     containedSeed = null;
-                } else if (x == 1) {
+                } else if (xPosition == 1) {
                     containedZombie = null;
                     int plantsSize = GeneralApp.getInstance().getAllPlants().size();
                     if (plantsSize > 0) {
