@@ -150,7 +150,6 @@ public class CollisionService {
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
 
-            // 🌟 تیر منجنیقی از روی قبر رد میشه و کاری بهش نداره
             if (plantProj.isLobbed()) continue;
 
             int row = plantProj.getRow();
@@ -159,14 +158,11 @@ public class CollisionService {
             if (isValidTileCoordinate(col, row, tiles)) {
                 Tile currentTile = tiles[row][col];
 
-                // قبر جلوی تیرهای مستقیم گیاهان را می‌گیرد (مصر باستان / عصر تاریکی)
                 if (currentTile.hasGrave()) {
                     currentTile.getGrave().decreaseHP(plantProj.getDamage());
                     plantProj.destroy();
                 }
 
-                // Barrel Roller doc: the barrel also blocks straight shots (it lives on the
-                // CurrentGameData grid, the same grid used by show map and Tomb Raiser graves)
                 if (!plantProj.isDestroyed() && game.getCurrentGameData() != null) {
                     Tile[][] dataTiles = game.getCurrentGameData().getGamePlay();
                     if (isValidTileCoordinate(col, row, dataTiles) && dataTiles[row][col] != null
@@ -185,13 +181,9 @@ public class CollisionService {
         }
     }
 
-    /**
-     * فصل غارهای یخی: تیر گیاهان به یخِ گیاهانِ کاملا یخ‌زده می‌خورد و آن را خراب می‌کند.
-     * تیر آتشین (Fire Pea) یخ را بلافاصله از بین می‌برد (طبق داک).
-     */
     private void checkProjectilesWithFrozenPlantIce() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
-        Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay();
 
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (!(projectile instanceof PlantProjectile)) continue;
@@ -207,7 +199,7 @@ public class CollisionService {
                 if (!plant.isFullyFrozen()) continue;
 
                 if (plantProj.getType() == PlantProjectileType.FIRE_PEA) {
-                    plant.getFrozenEffect().melt(plant); // تیر آتشین یخ را فورا آب می‌کند
+                    plant.getFrozenEffect().melt(plant); // fire pea melt the ice
                 } else {
                     plant.getFrozenEffect().damageIce(plant, plantProj.getDamage());
                 }
@@ -217,39 +209,29 @@ public class CollisionService {
         }
     }
 
-    // متد کمکی برای تشخیص رسیدن تیر افقی به زامبی
     private boolean isHitting(Projectile projectile, Zombie zombie) {
-        // فاصله مجاز برای برخورد. اگر تیر از زامبی رد شده باشد یا به او رسیده باشد برخورد ثبت می‌شود.
         return projectile.getPosition().x >= zombie.getPosition().x;
     }
 
     private void checkZombiesWithPlantsCollisions() {
-        Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay();
         List<Zombie> allZombies = game.getCurrentGameData().getZombies();
 
         for (Zombie zombie : allZombies) {
             if (zombie.isHypnotized()) continue;
 
-            // Dodo/Prospector: a flying zombie passes OVER plants and must not stop to eat them
             if (zombie.isFlyingNow()) continue;
 
             if (isValidTileCoordinate(zombie.getColumn(), zombie.getRow(), tiles)) {
-                // gamePlay به شکل [row][col] ایندکس می‌شود
                 Tile tile = tiles[zombie.getRow()][zombie.getColumn()];
 
-                // چون ممکن است چند گیاه روی یک خانه باشند (stack)،
-                // زامبی همیشه اول گیاه محافظ (Pumpkin) و بعد بالاترین گیاه را می‌خورد
                 Plant targetPlant = tile.getTargetPlantForZombie();
                 if (targetPlant != null && targetPlant.getHp() > 0) {
-                    // Dark Ages: cat plants are not eaten; zombies walk right past them
                     if (targetPlant.isCatCursed()) continue;
-                    // Dark Ages: the Wizard never eats a plant it reaches; it turns it into a cat instead
                     if (zombie.getType() == models.gameModels.enums.ZombieType.WIZARD) {
                         targetPlant.getEffects().add(new models.gameModels.effects.CatCurse(zombie));
                         continue;
                     }
-                    // doc (Arcade/Troglobite): while the zombie still pushes its machine/ice
-                    // block, any plant it reaches is crushed instantly and it keeps moving
                     if (zombie.hasTag(models.gameModels.enums.ZombieTagType.ICE_OR_ARCADE_PUSHER)
                             && zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
                         targetPlant.die();
