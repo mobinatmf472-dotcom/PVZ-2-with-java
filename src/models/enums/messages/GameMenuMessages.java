@@ -48,8 +48,6 @@ public enum GameMenuMessages {
             + "cheat spawn-zombie -t <zombie-type> -l (<x>, <y>)\n"
             + "cheat complete level\n"
             + "show chapters\n"
-            + "menu enter chapter -c <chaptername> -l <level>\n"
-            + "enter level -l <level>\n"
             + "save game | menu save\n"
             + "show\n"
             + "exit | menu exit");
