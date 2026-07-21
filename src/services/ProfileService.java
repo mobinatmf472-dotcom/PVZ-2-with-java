@@ -17,11 +17,6 @@ public class ProfileService {
         return GeneralApp.getCurrentPlayer();
     }
 
-    /**
-     * تغییر username باید هم در آبجکت RAM اعمال شود و هم در فایل JSON بازیکن.
-     * چون اسم فایل بازیکن بر اساس username است، بعد از ذخیره با username جدید،
-     * فایل JSON قدیمی حذف می‌شود تا دو کاربر تکراری باقی نماند.
-     */
     public boolean updateUsername(String username) {
         Player player = getCurrentPlayer();
         if (player == null) return false;

@@ -19,9 +19,10 @@ public class PlayerSessionService {
 
     public Player createNewPlayer(Player player) {
         if (player == null) return null;
-        // بعد از ثبت‌نام فقط این دو گیاه باز هستند؛ همه زامبی‌ها قفل و دیده‌نشده می‌مانند
+        // plant unlocked by default
         player.unlockPlant(PlantType.SUNFLOWER);
         player.unlockPlant(PlantType.PEASHOOTER);
+
         userLoader.savePlayer(player);
         GeneralApp.getInstance().setCurrentPlayer(player);
         return player;

@@ -5,19 +5,6 @@ import models.Player;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
 
-/**
- * Score Game (MioPoint) scoring - doc: "5 scoring patterns so that different
- * strategies earn different amounts of MioPoint".
- *
- * The 5 patterns:
- *  1. Kill a zombie:                                   +20
- *  2. Quick kill (<=10s after the zombie entered):     +30
- *  3. Long-range kill (zombie dies at column >= 6):    +15
- *  4. Simultaneous kills (2+ zombies die on one tick): +40 per extra zombie
- *  5. Combo streak (kills at most 3s apart):           +10 x (streak-1), capped at +50
- *
- * All messages go through the CurrentGameData message queue (no printing here).
- */
 public class MioPointService {
 
     public static final int KILL_POINTS = 20;
@@ -51,7 +38,6 @@ public class MioPointService {
         return active && data != null && data.getCurrGame() != null && data.getCurrGame().isScoreGame();
     }
 
-    /** Called from Zombie.update() whenever a zombie dies. Only scores inside the Score Game. */
     public static void onZombieKilled(Zombie zombie) {
         if (zombie == null || !isScoreGameRunning()) return;
         CurrentGameData data = CurrentGameData.getCurrentGameData();
@@ -92,7 +78,7 @@ public class MioPointService {
         CurrentGameData.postMessage("[MioPoint] +" + gained + " (" + reasons + ") | total: " + score);
     }
 
-    /** Called by the GameEngine when the Score Game ends (win or lose). Records the player's best. */
+    // to check win and lose and record
     public static String finalizeRun() {
         if (!isScoreGameRunning()) return "";
         active = false;

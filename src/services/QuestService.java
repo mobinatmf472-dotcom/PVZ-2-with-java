@@ -8,16 +8,11 @@ import models.gameModels.entities.zombies.Zombie;
 import models.quests.Quest;
 import models.quests.QuestManager;
 
-/**
- * سیم‌کشی کوئست‌ها به رویدادهای بازی.
- * فقط دیسپچ رویداد به همه‌ی کوئست‌ها؛ منطق هر شرط داخل خود اینام QuestCondition است (بدون switch-case).
- * پاداش‌ها هنگام کامل شدن کوئست خودکار روی پروفایل بازیکن اعمال می‌شوند.
- */
 public final class QuestService {
 
     private QuestService() {}
 
-    /** دیسپچ یک رویداد به همه‌ی کوئست‌ها؛ پیام کوئست‌های کامل‌شده را برمی‌گرداند */
+   //dispatch for all quest events
     private static <T> String dispatch(QuestEvent event, T payload) {
         StringBuilder sb = new StringBuilder();
         for (Quest q : QuestManager.getInstance().getQuests()) {
@@ -26,30 +21,26 @@ public final class QuestService {
         return sb.toString();
     }
 
-    /** جمع‌آوری خورشید (Daily Sun Collector) */
     public static String onSunCollected(int amount) {
         if (amount <= 0) return "";
         return dispatch(QuestEvent.SUN_COLLECTED, amount);
     }
 
-    /** کشته شدن یک زامبی (Chapter Hunter، Quick Action، Almost Winner) */
     public static String onZombieKilled(Zombie zombie) {
         Chapter chapter = currentChapter();
-        if (chapter != null) chapter.increaseKilledZombies(); // آمار کشتار فصل (برای لیدربورد هم استفاده می‌شود)
+        if (chapter != null) chapter.increaseKilledZombies(); // each chapter killing stat
         return dispatch(QuestEvent.ZOMBIE_KILLED, zombie);
     }
 
-    /** کشتن زامبی با چمن‌زن (Mowing Time) */
+    // killed by lawn mover
     public static String onLawnMowerKill() {
         return dispatch(QuestEvent.LAWN_MOWER_KILL, null);
     }
 
-    /** باخت مرحله (ریست زنجیره Win after Win) */
     public static void onLevelLost() {
         dispatch(QuestEvent.LEVEL_LOST, null);
     }
 
-    /** برد مرحله: ارزیابی همه‌ی کوئست‌های شرطی */
     public static String onLevelWon(Game game) {
         return dispatch(QuestEvent.LEVEL_WON, game);
     }

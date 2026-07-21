@@ -346,8 +346,6 @@ public class BeghouledBoardService {
         return count;
     }
 
-    // ==================== ارتقا ====================
-
     public int countPlantsOfType(PlantType type) {
         int count = 0;
         for (int row = 0; row < rows(); row++) {

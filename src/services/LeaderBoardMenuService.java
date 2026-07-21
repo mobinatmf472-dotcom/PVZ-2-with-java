@@ -9,24 +9,13 @@ import java.util.Comparator;
 import java.util.List;
 import models.enums.messages.MainMenuMessages;
 
-/**
- * جدول امتیازات کل بازی (طبق داک لیدربرد): نام کاربری همه بازیکنان ثبت‌نام‌شده + ۴ ستون:
- * 1) آخرین مرحله/فصلی که بازیکن با موفقیت تمام کرده (مثلا مرحله ۱ فصل ۳)
- * 2) تعداد مینی‌گیم‌های انجام‌شده
- * 3) تعداد کوئست‌های روزانه و غیرروزانه (به طور مجزا)
- * 4) بالاترین امتیاز بازی امتیازی (MioPoint)
- * مرتب‌سازی صعودی/نزولی روی هر ستون با دستور sort leaderboard انجام می‌شود
- * (معادل CLI کلیک روی ستون‌ها در داک).
- */
 public class LeaderBoardMenuService {
     private final PlayerSessionService sessionService = new PlayerSessionService();
 
-    /** لیست تمام پلیرهای ذخیره‌شده برای استفاده در Leaderboard */
     public List<Player> getAllPlayers() {
         return sessionService.loadAllPlayers();
     }
 
-    /** نمایش پیش‌فرض (سازگار با کد قبلی): مرتب بر اساس پیشرفت داستانی، نزولی */
     public String showAllPlayers() {
         return showLeaderboard("level", false);
     }
@@ -38,7 +27,6 @@ public class LeaderBoardMenuService {
         String normalizedField = field == null ? "level" : field.toLowerCase();
         Comparator<Player> comparator = comparatorFor(normalizedField);
         if (!ascending) comparator = comparator.reversed();
-        // نام کاربری به عنوان tie-breaker همیشه صعودی
         comparator = comparator.thenComparing(p -> safe(p.getUsername()));
         players.sort(comparator);
 
@@ -74,7 +62,7 @@ public class LeaderBoardMenuService {
                 return Comparator.comparingInt(Player::getHighestMewpoint);
             case "level":
             default:
-                // فصل مهم‌تر از مرحله است: کلید مقایسه = فصل × ۱۰ + مرحله
+                // فصل مهم‌تر از مرحله است = فصل × ۱۰ + مرحله
                 return Comparator.comparingInt(this::progressKey);
         }
     }
@@ -90,11 +78,6 @@ public class LeaderBoardMenuService {
         return MainMenuMessages.LAST_COMPLETED_FORMAT.getFormatted(last[1], last[0]);
     }
 
-    /**
-     * آخرین مرحله/فصل انجام‌شده: {شماره فصل, شماره مرحله} یا null.
-     * برای سیوهای قدیمی که فیلد جدید را ندارند، از chapterProgress ذخیره‌شده
-     * استخراج می‌شود (بالاترین فصلی که مرحله تمام‌شده دارد).
-     */
     private int[] resolveLastCompleted(Player p) {
         if (p.getLastCompletedChapter() > 0 && p.getLastCompletedLevel() > 0) {
             return new int[]{p.getLastCompletedChapter(), p.getLastCompletedLevel()};

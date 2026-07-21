@@ -17,82 +17,12 @@ import models.gameModels.enums.PlantProjectileType;
 import models.gameModels.enums.ZombieState;
 
 public class CollisionService {
-
     private final Game game;
-    private static final int TILE_WIDTH = 100; // عرض هر خانه (در کل پروژه: ۱ خانه = ۱۰۰ پیکسل)
+    private static final int TILE_WIDTH = 100; // a consist in game
 
     public CollisionService(Game game) {
         this.game = game;
     }
-
-    private boolean checkZombieCollistonWithProjectTile(PlantProjectile plantProj, Zombie zombie) {
-        if (plantProj.isDestroyed()) return false;
-        if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) return false;
-        if (plantProj.getRow() != zombie.getRow()) return false;
-        if (plantProj.hasAlreadyHit(zombie)) return false;
-        // doc (Big Wave Beach): the Parasol/Umbrella zombie deflects ALL lobbed shots
-        if (zombie.getType() == models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) return false;
-
-        boolean canHit;
-        if (plantProj.isLobbed()) {
-            canHit = plantProj.hasLanded() && isHitting(plantProj, zombie);
-        } else {
-            canHit = isHitting(plantProj, zombie);
-        }
-
-        if (!canHit) return false;
-
-        plantProj.markHit(zombie);
-
-        if (plantProj.getType() != PlantProjectileType.FUME) {
-            if (!plantProj.consumePierce()) {
-                plantProj.destroy();
-            }
-        }
-
-        if (plantProj.getType() == PlantProjectileType.POISON_PEA) {
-            zombie.addEffect(new Poisoned(game.getElapsedTime(), plantProj.getDamage()));
-        } else if (plantProj.getType() == PlantProjectileType.BUTTER) {
-            zombie.addEffect(new Butter(game.getElapsedTime()));
-            zombie.takeDamage(plantProj.getDamage());
-        } else {
-            zombie.takeDamage(plantProj.getDamage());
-        }
-
-        // در فصل غارهای یخی، زامبی‌ها با تیر یخی گیاهان یخ/سرما نمی‌زنند (طبق داک)
-        if ((plantProj.getType() == PlantProjectileType.SNOW_PEA
-            || plantProj.getType() == PlantProjectileType.WINTER_MELON)
-            && game.getStrategyType() != GameStrategyType.FROZEN_LAND) {
-            int duration = plantProj.getEffectDurationTicks() > 0
-                ? plantProj.getEffectDurationTicks()
-                : Chilled.DEFAULT_DURATION_TICKS;
-            zombie.addEffect(new Chilled(game.getElapsedTime(), duration));
-        }
-
-        if (plantProj.getType() == PlantProjectileType.FIRE_PEA
-            || plantProj.getType() == PlantProjectileType.PEPPER) {
-            for (Effect effect : new ArrayList<>(zombie.getEffects())) {
-                if (effect instanceof Chilled) {
-                    ((Chilled) effect).expireNow();
-                }
-                if (effect instanceof ZombieFrozen) {
-                    ((ZombieFrozen) effect).expireNow();
-                }
-            }
-        }
-
-        if (plantProj.getSplashDamage() > 0) {
-            for (Zombie other : game.getCurrentGameData().getZombies()) {
-                if (other == zombie || other.isHypnotized() || other.getZombieState() == ZombieState.DEAD) continue;
-                if (other.getRow() == zombie.getRow() && other.getColumn() == zombie.getColumn()) {
-                    other.takeDamage(plantProj.getSplashDamage());
-                }
-            }
-        }
-
-        return true;
-    }
-
 
     public void updateCollisions() {
         checkZombiesWithPlantsCollisions();
@@ -293,10 +223,6 @@ public class CollisionService {
         return projectile.getPosition().x >= zombie.getPosition().x;
     }
 
-    // ==========================================
-    // بقیه متدهایی که قبلاً با هم نوشتیم
-    // ==========================================
-
     private void checkZombiesWithPlantsCollisions() {
         Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
         List<Zombie> allZombies = game.getCurrentGameData().getZombies();
@@ -350,7 +276,6 @@ public class CollisionService {
                 if (normalZombie.getRow() == hypnotizedZombie.getRow() &&
                     normalZombie.getColumn() == hypnotizedZombie.getColumn()) {
 
-                    // doc (Arcade/Troglobite): the pushed machine/ice block kills a hypnotized zombie on contact
                     if (normalZombie.hasTag(models.gameModels.enums.ZombieTagType.ICE_OR_ARCADE_PUSHER)
                             && normalZombie.getArmors() != null && !normalZombie.getArmors().isEmpty()) {
                         hypnotizedZombie.takeDamage(hypnotizedZombie.getHp());
@@ -365,16 +290,8 @@ public class CollisionService {
     }
 
     private boolean isValidTileCoordinate(int column, int row, Tile[][] tiles) {
-        // gamePlay به شکل [row][col] است: row باید کوچکتر از tiles.length باشد
         return row >= 0 && row < tiles.length && column >= 0 && column < tiles[0].length;
     }
-
-    // ==========================================
-    // LawnMover methods
-    // این متدها از داخل updateCollisions() کال می‌شوند:
-    // 1) checkZombieReachedEndAndTriggerLawnMover()
-    // 2) checkLawnMoverWithZombie()
-    // ==========================================
 
     private String checkZombieReachedEndAndTriggerLawnMover() {
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
@@ -387,21 +304,19 @@ public class CollisionService {
             if (zombie == null) continue;
             if (zombie.isHypnotized()) continue;
             if (zombie.getZombieState() == ZombieState.DEAD) continue;
-            if (!zombies.contains(zombie)) continue; // در همین تیک توسط ماشین کشته شده
+            if (!zombies.contains(zombie)) continue;
 
             if (!hasZombieReachedEnd(zombie)) continue;
 
             int row = zombie.getRow();
             LawnMover mower = findLawnMoverByRow(row, mowers);
 
-            // بار دوم: ماشین این ردیف قبلا مصرف شده — بازیکن می‌بازد
             if (mower == null || mower.isDestroyed()) {
                 sb.append(GameMechanismMessages.GAME_OVER_LOSER.getFormatted());
                 game.setGameOver(true);
                 return sb.toString();
             }
 
-            // بار اول: فعال شدن ماشین + کشتن همه زامبی‌های همین ردیف (به جز رئیس)
             if (!mower.isActive()) {
                 mower.setActive(true);
                 sb.append(GameMechanismMessages.LAWN_MOWER_TRIGGERED.getFormatted(row));
@@ -412,8 +327,6 @@ public class CollisionService {
     }
 
     private boolean hasZombieReachedEnd(Zombie zombie) {
-        // \ud83c\udf1f ستون 0 خودش خانه قابل بازی است؛ «انتهای ردیف» یعنی عبور از لبه چپ ستون 0
-        // (مبدا مختصات بالا-چپ است و زامبی‌ها به سمت x کمتر حرکت می‌کنند)
         return zombie.getPosition() != null && zombie.getPosition().x <= 0;
     }
 
@@ -449,7 +362,6 @@ public class CollisionService {
 
                 boolean isHit = zombie.getPosition() == null || zombie.getPosition().x <= mowerX;
                 if (isHit) {
-                    // dying() زامبی را از تایل و همه لیست‌های CurrentGameData حذف می‌کند
                     sb.append("Lawn mower in row ").append(mowerRow).append(" killed: ")
                             .append(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName()).append("\n");
                     game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
@@ -460,10 +372,6 @@ public class CollisionService {
         return sb.toString();
     }
 
-    /**
-     * برخورد پرتابه‌ها با گیاهان: پرتابه زامبی‌ها (ZombieProjectile) و تیرهای
-     * منعکس‌شده (سرعت x منفی) به گیاهِ روی همان خانه دمیج می‌زنند.
-     */
     private void checkProjectilesWithPlantsCollisions() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
         Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
@@ -476,7 +384,7 @@ public class CollisionService {
                     || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0);
             if (!movesTowardPlants) continue;
 
-            // پرتابه منجنیقی فقط بعد از فرود دمیج می‌زند
+            // after being show it deal damage
             if (projectile.isLobbed() && !projectile.hasLanded()) continue;
 
             int row = projectile.getRow();
@@ -488,8 +396,6 @@ public class CollisionService {
 
             Plant targetPlant = tile.getTargetPlantForZombie();
             if (targetPlant != null && targetPlant.getHp() > 0) {
-                // doc (Big Wave Beach): the Octopus throws an octopus that sticks to the plant
-                // and disables it (like freezing) instead of damaging it
                 boolean octopusShot = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile ozp
                         && ozp.getThrower() != null
                         && ozp.getThrower().getType() == models.gameModels.enums.ZombieType.OCTOPUS;
@@ -503,8 +409,6 @@ public class CollisionService {
                         && zp.getThrower() != null
                         && zp.getThrower().getType() == models.gameModels.enums.ZombieType.HUNTER;
                 if (hunterIceShot) {
-                    // doc: Hunter throws ice at the nearest plant in its row; each hit raises
-                    // the freeze level by one (3 hits = fully frozen). It deals no damage.
                     targetPlant.increaseFreezeLevel();
                     if (targetPlant.isFullyFrozen()) {
                         models.gameModels.CurrentGameData.postMessage(targetPlant.getPlantType().getPlantName() + " at ("
@@ -514,7 +418,6 @@ public class CollisionService {
                     projectile.destroy();
                     continue;
                 }
-                // doc (Juggler): a reflected ICY shot freezes the plant like a Hunter ice shot
                 boolean reflectedIcyShot = projectile instanceof PlantProjectile icyPp
                         && (icyPp.getType() == PlantProjectileType.SNOW_PEA
                             || icyPp.getType() == PlantProjectileType.WINTER_MELON);
@@ -524,12 +427,11 @@ public class CollisionService {
                     continue;
                 }
                 targetPlant.takeDamage(projectile.getDamage());
-                projectile.destroy(); // حذف خودکار از لیست پرتابه‌ها
+                projectile.destroy();
             }
         }
     }
 
-    /** برخورد یک پرتابه با یک زامبی (برای DefenceSpin و ...) */
     public static boolean checkZombieCollisionWithProjectile(Projectile projectile, Zombie zombie) {
         if (projectile == null || zombie == null) return false;
         if (projectile.isDestroyed()) return false;
@@ -544,7 +446,6 @@ public class CollisionService {
         return zombie.getClass().getSimpleName().toLowerCase().contains("boss");
     }
 
-    /** \ud83c\udf1f نقطه ورود موتور بازی: منطق ماشین چمن‌زنی؛ پیام‌ها را برای چاپ در خروجی همان تیک برمی‌گرداند */
     public String updateLawnMowers() {
         StringBuilder sb = new StringBuilder();
         sb.append(checkZombieReachedEndAndTriggerLawnMover());
@@ -552,7 +453,6 @@ public class CollisionService {
         return sb.toString();
     }
 
-    /** کشتن همه زامبی‌های غیر رئیس ردیف ماشین در لحظه فعال شدن؛ نام کشته‌شده‌ها را برمی‌گرداند */
     private String mowZombiesInRow(LawnMover mower) {
         StringBuilder sb = new StringBuilder();
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
@@ -562,7 +462,7 @@ public class CollisionService {
             if (z == null || z.getZombieState() == ZombieState.DEAD) continue;
             if (!zombies.contains(z)) continue;
             if (z.getRow() != mower.getLine()) continue;
-            if (isBossZombie(z)) continue; // زامبی رئیس با ماشین چمن‌زنی کشته نمی‌شود
+            if (isBossZombie(z)) continue; // boss skip the lawn mover
 
             sb.append("- ").append(z.getType() != null ? z.getType().getZombieName() : z.getClass().getSimpleName()).append("\n");
             game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
