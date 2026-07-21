@@ -12,6 +12,7 @@ import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.PlantType;
 
 import java.util.List;
+import models.enums.messages.GameMenuMessages;
 
 public class PlayerSessionService {
     private final UserLoader userLoader = new UserLoader();
@@ -44,14 +45,14 @@ public class PlayerSessionService {
         Player player = GeneralApp.getCurrentPlayer();
         CurrentGameData data = GeneralApp.getCurrentGameData();
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
-        if (player == null) return "No logged in player.";
-        if (data == null || data.getCurrGame() == null || chapter == null) return "No running game to save.";
+        if (player == null) return GameMenuMessages.NO_LOGGED_IN_PLAYER.getFormatted();
+        if (data == null || data.getCurrGame() == null || chapter == null) return GameMenuMessages.NO_RUNNING_GAME_TO_SAVE.getFormatted();
         GameSaveDTO dto = GameSaveService.createDTO(data, chapter.getChapterName());
-        if (dto == null) return "No running game to save.";
+        if (dto == null) return GameMenuMessages.NO_RUNNING_GAME_TO_SAVE.getFormatted();
         unlockSeenObjects(player, data);
         player.getRamApp().putActiveGameSave(dto);
         userLoader.savePlayer(player);
-        return "Game saved for " + dto.chapterName + " level " + dto.chapterLevel + ".";
+        return GameMenuMessages.GAME_SAVED_FOR.getFormatted(dto.chapterName, dto.chapterLevel);
     }
 
     public boolean hasSavedGame(Player player, String chapterName, int level) {

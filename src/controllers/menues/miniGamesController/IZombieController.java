@@ -9,6 +9,8 @@ import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.ZombieType;
 import models.gameStrategies.miniGames.IZombie;
+import models.enums.messages.IZombieMessages;
+import models.enums.messages.GameMenuMessages;
 
 public class IZombieController {
     private CurrentGameData currentGameData;
@@ -16,35 +18,35 @@ public class IZombieController {
 
     // متد جدید که نام زامبی را می‌گیرد
     public String spawnZombie(String zombieName, int row, int col) {
-        if (!ensureActiveGame()) return "Error: No active game.";
+        if (!ensureActiveGame()) return IZombieMessages.NO_ACTIVE_GAME.getFormatted();
 
         // ۱. بررسی اینکه بازی در حالت I Zombie است
         if (!(currentGameData.getCurrGame().getGameStrategy() instanceof IZombie)) {
-            return "Error: The current game is not I, Zombie mode!";
+            return IZombieMessages.NOT_IZOMBIE_MODE.getFormatted();
         }
 
         // ۲. محدودیت خط قرمز: در مینی‌گیم زامبی‌ها باید از ستون ۵ به بعد (سمت راست) کاشته شوند
         int ZOMBIE_SPAWN_LINE = 5;
         if (col < ZOMBIE_SPAWN_LINE) {
-            return "You can only place zombies on the right side of the red line (col " + ZOMBIE_SPAWN_LINE + " or greater).";
+            return IZombieMessages.RED_LINE_LIMIT.getFormatted(ZOMBIE_SPAWN_LINE);
         }
 
         // ۳. بررسی معتبر بودن مکان (استفاده از متد امن findTile)
         Tile targetTile = currentGameData.findTile(row, col);
         if (targetTile == null) {
-            return "Error: Invalid location.";
+            return IZombieMessages.INVALID_LOCATION.getFormatted();
         }
 
         // ۴. پیدا کردن نوع زامبی (Enum)
         ZombieType type = ZombieType.fromString(zombieName);
         if (type == null) {
-            return "Error: Unknown zombie type '" + zombieName + "'.";
+            return IZombieMessages.UNKNOWN_ZOMBIE_TYPE.getFormatted(zombieName);
         }
 
         // ۵. بررسی میزان خورشید بازیکن (با استفاده از متدهای IZombie و CurrentGameData)
         int cost = IZombie.getZombiePrice(type);
         if (currentGameData.getSunAmount() < cost) {
-            return "Error: Not enough sun! You need " + cost + " sun. You have " + currentGameData.getSunAmount() + ".";
+            return IZombieMessages.NOT_ENOUGH_SUN.getFormatted(cost, currentGameData.getSunAmount());
         }
 
         // ۶. کم کردن خورشید
@@ -56,15 +58,15 @@ public class IZombieController {
         // متد spawnZombie خودش زامبی را در لیست‌ها رجیستر کرده و به Tile اضافه می‌کند!
         currentGameData.spawnZombie(zombieToSpawn);
 
-        return "Spawned " + zombieName + " at row " + row + ", col " + col + ". Remaining Sun: " + currentGameData.getSunAmount();
+        return IZombieMessages.ZOMBIE_SPAWNED.getFormatted(zombieName, row, col, currentGameData.getSunAmount());
     }
 
     public String showMap() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
 
-        if (grid == null) return "Map is empty.";
+        if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
 
         mapBuilder.append("Current Game Map (I, Zombie):\n");
         mapBuilder.append("(B = brain | X = brain eaten | G/G$/GF = grave | P = plant | Z = zombie | _ = empty)\n");
@@ -112,13 +114,13 @@ public class IZombieController {
     }
 
     public String showAvailableZombies() {
-        return "=== Available Zombies ===\n" +
-                "1. Default - " + IZombie.getZombiePrice(ZombieType.DEFAULT) + " Sun\n" +
-                "2. Bucket_Head - " + IZombie.getZombiePrice(ZombieType.BUCKET_HEAD) + " Sun\n" +
-                "3. AllStar - " + IZombie.getZombiePrice(ZombieType.ALLSTAR) + " Sun\n" +
-                "4. King - " + IZombie.getZombiePrice(ZombieType.KING) + " Sun\n" +
-                "5. Dodo - " + IZombie.getZombiePrice(ZombieType.DODO) + " Sun\n" +
-                "Current Sun: " + (currentGameData != null ? currentGameData.getSunAmount() : 0);
+        return IZombieMessages.AVAILABLE_ZOMBIES.getFormatted(
+                IZombie.getZombiePrice(ZombieType.DEFAULT),
+                IZombie.getZombiePrice(ZombieType.BUCKET_HEAD),
+                IZombie.getZombiePrice(ZombieType.ALLSTAR),
+                IZombie.getZombiePrice(ZombieType.KING),
+                IZombie.getZombiePrice(ZombieType.DODO),
+                (currentGameData != null ? currentGameData.getSunAmount() : 0));
     }
 
     private void refreshCurrentGame() {

@@ -1,6 +1,6 @@
 package controllers.menues;
 
-import models.gameChapters.mminiGameChapters.MiniGameManager;
+import models.gameChapters.miniGameChapters.MiniGameManager;
 import models.enums.MenuMode;
 
 public class MiniGamePageController extends Menu {

@@ -3,6 +3,7 @@ package controllers.menues;
 import models.enums.MenuMode;
 import models.enums.QuestCategory;
 import services.TravelLogMenuService;
+import models.enums.messages.TravelLogMenuMessages;
 
 /**
  * کنترلر منوی travel log: نمایش صفحات کوئست‌ها (بر اساس دسته‌بندی) و صفحه مینی‌گیم.
@@ -20,7 +21,7 @@ public class TravelLogMenuController extends Menu {
 
     /** تغییر صفحه: travel log page <page_name> */
     public String changePage(String pageName) {
-        if (pageName == null || pageName.isBlank()) return "Error: page name is required.";
+        if (pageName == null || pageName.isBlank()) return TravelLogMenuMessages.PAGE_NAME_REQUIRED.getFormatted();
         String target = pageName.trim().toLowerCase();
 
         if (target.equals("progress")) {
@@ -31,11 +32,11 @@ public class TravelLogMenuController extends Menu {
         if (target.equals("minigame") || target.equals("minigames")) {
             currentPage = "minigame";
             exitTo(MenuMode.MINI_GAME_MENU);
-            return "now we are in mini games";
+            return TravelLogMenuMessages.ENTERED_MINI_GAMES.getFormatted();
         }
 
         QuestCategory category = QuestCategory.fromPageName(target);
-        if (category == null) return "Error: page '" + pageName + "' does not exist in travel log.";
+        if (category == null) return TravelLogMenuMessages.PAGE_NOT_FOUND.getFormatted(pageName);
         currentPage = category.getPageName();
         return service.buildQuestPage(category);
     }

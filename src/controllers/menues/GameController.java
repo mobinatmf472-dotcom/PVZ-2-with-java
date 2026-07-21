@@ -26,6 +26,7 @@ import models.Player;
 import models.enums.MenuMode;
 
 import java.util.ArrayList;
+import models.enums.messages.GameMenuMessages;
 
 public class GameController {
 
@@ -39,7 +40,7 @@ public class GameController {
     }
 
     public String collectSun(String input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         int x = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.COLLECT_SUN.getGroup(input, "y"));
 
@@ -65,49 +66,49 @@ public class GameController {
         }
 
         if (collected) {
-            return "Sun collected successfully." + (questMessages.isEmpty() ? "" : "\n" + questMessages);
+            return GameMenuMessages.SUN_COLLECTED.getFormatted() + (questMessages.isEmpty() ? "" : "\n" + questMessages);
         }
-        return "No sun found at this location.";
+        return GameMenuMessages.NO_SUN_FOUND.getFormatted();
     }
 
     public String cheatAddSun(String input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         int count = Integer.parseInt(GameMenuCommands.CHEAT_ADD_SUN.getGroup(input, "count"));
         currentGameData.increaseSun(count);
         return count + " suns added to your balance (Cheat activated).";
     }
 
     public String cheatRemoveCooldown() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         // Cheat: cooldowns stay at 0 for the whole game round (not just a one-time reset)
         currentGameData.setCooldownsRemoved(true);
         if (currentGameData.getLastPlantingTicks() != null) {
             currentGameData.getLastPlantingTicks().clear();
         }
-        return "All plant cooldowns have been removed for this game (Cheat activated).";
+        return GameMenuMessages.COOLDOWNS_REMOVED.getFormatted();
     }
 
     public String cheatAddPlantFood() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         if (currentGameData != null) {
             currentGameData.increasePlantFood();
         }
         int pfTotal = (currentGameData != null) ? currentGameData.getPlantFoodCount() : 0;
-        return "1 Plant Food added. Total: " + pfTotal + " (Cheat activated).";
+        return GameMenuMessages.PLANT_FOOD_ADDED.getFormatted(pfTotal);
     }
 
     public String cheatShowPlantFood() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
-        return "You currently have " + currentGameData.getPlantFoodCount() + " plant food(s) stored.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        return GameMenuMessages.PLANT_FOOD_STORED.getFormatted(currentGameData.getPlantFoodCount());
     }
 
     // ==================== zombies info & cheat spawn-zombie ====================
 
     /** Shows info of all zombies currently on the lawn (per the doc format). */
     public String zombiesInfo() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         ArrayList<Zombie> zombies = currentGameData.getZombies();
-        if (zombies == null || zombies.isEmpty()) return "No zombies on the ground.";
+        if (zombies == null || zombies.isEmpty()) return GameMenuMessages.NO_ZOMBIES_ON_GROUND.getFormatted();
 
         int currentTick = currentGameData.getElapsedTick();
         StringBuilder sb = new StringBuilder();
@@ -129,19 +130,20 @@ public class GameController {
                 if (effect == null) continue;
                 sb.append(effect.getInfoLabel(currentTick)).append("\n");
             }
+            sb.append("\n");
         }
         return sb.toString().trim();
     }
 
     /** Cheat: cheat spawn-zombie -t <zombie-type> -l <x, y> -- spawns the zombie at column x, row y. */
     public String cheatSpawnZombie(String input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         String typeName = GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "type").trim();
         int x = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "y"));
 
         ZombieType type = ZombieType.fromString(typeName);
-        if (type == null) return "Error: Zombie type '" + typeName + "' does not exist.";
+        if (type == null) return GameMenuMessages.ZOMBIE_TYPE_NOT_FOUND.getFormatted(typeName);
 
         Tile tile = currentGameData.findTile(y, x);
         if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
@@ -153,7 +155,7 @@ public class GameController {
         }
         zombie.setRow(tile.getRow());
         currentGameData.spawnZombie(zombie);
-        return "Zombie '" + type.getZombieName() + "' spawned at (" + x + ", " + y + ") (Cheat activated).";
+        return GameMenuMessages.ZOMBIE_SPAWNED.getFormatted(type.getZombieName(), x, y);
     }
 
     /** Sun marker for show map: "[ * ] " = landed, "[^* ] " = still falling; null = no sun on this tile. */
@@ -251,14 +253,7 @@ public class GameController {
         refreshCurrentGame();
         GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
 
-        return "Entered Score Game (" + today + ")! MioPoint is your score.\n"
-                + "Today's zombie waves are generated with the same algorithm for all players.\n"
-                + "Scoring patterns:\n"
-                + "  1. Kill a zombie: +20\n"
-                + "  2. Quick kill (within 10s of the zombie entering the field): +30\n"
-                + "  3. Long-range kill (zombie dies at column 6 or further): +15\n"
-                + "  4. Simultaneous kills (2+ zombies die on the same tick): +40 per extra zombie\n"
-                + "  5. Combo streak (kills at most 3s apart): +10 x (streak-1), up to +50\n"
+        return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted(today)
                 + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
     }
 
@@ -291,12 +286,12 @@ public class GameController {
     }
 
     public String showMap() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
         // not completed
 
-        if (grid == null) return "Map is empty.";
+        if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
 
         mapBuilder.append("Current Game Map:\n");
         mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G = grave | G$ = grave with 50 sun | GF = grave with plant food | B = barrel | P = plant | Z = zombie (2Z = two zombies) | * = sun on ground | ^ = falling sun | _ = empty | / = slope up | \\ = slope down | ~ = water | @ = low beach | & = necromancy ground)\n");
@@ -376,7 +371,7 @@ public class GameController {
     }
 
     public String plantPlant(String input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         String name = GameMenuCommands.PLANT_PLANT.getGroup(input, "type");
         int x = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.PLANT_PLANT.getGroup(input, "y"));
@@ -428,7 +423,7 @@ public class GameController {
     }
 
     public String pluckPlant(String input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         int x = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "y"));
 
@@ -448,7 +443,7 @@ public class GameController {
     }
 
     public String showPlantsStatus() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder sb = new StringBuilder();
 
         int currentSun = currentGameData.getSunAmount();
@@ -522,7 +517,7 @@ public class GameController {
     }
 
     public String showTileStatus(String Input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         int x = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "x"));
         int y = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "y"));
         Tile tile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
@@ -533,7 +528,7 @@ public class GameController {
     }
 
     public String feedPlant(String input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         //left
         int x = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "x"));
         int y = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "y"));
@@ -541,30 +536,30 @@ public class GameController {
         Tile targetTile = currentGameData.findTile(y, x); // doc convention: x = column, y = row
 
         if ((targetTile == null) || (targetTile.getPlant() == null)) {
-            return "invalid location";
+            return GameMenuMessages.INVALID_LOCATION.getFormatted();
         }
 
         Plant targetPlant = targetTile.getPlant();
         if (targetPlant == null) {
-            return "no plant found in this tile";
+            return GameMenuMessages.NO_PLANT_IN_TILE.getFormatted();
         }
 
         if (currentGameData.getPlantFoodCount() <= 0) {
-            return "not enough plant food in inventory";
+            return GameMenuMessages.NOT_ENOUGH_PLANT_FOOD.getFormatted();
         }
 
         if (!targetPlant.hasFoodEffect()) {
-            return "this plant has no food effect";
+            return GameMenuMessages.PLANT_HAS_NO_FOOD_EFFECT.getFormatted();
         }
         currentGameData.decreasePlantFood();
 
         targetPlant.activatePlantFood();
 
-        return "plant fed successfully";
+        return GameMenuMessages.PLANT_FED.getFormatted();
     }
 
     public String advanceTime(String input) {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         int tick = Integer.parseInt(GameMenuCommands.ADVANCE_TIME.getGroup(input, "count"));
         gameEngine.setTick(tick);
         currentGameData.getCurrGame().setElapsedTick(currentGameData.getElapsedTick() + tick);
@@ -608,10 +603,10 @@ public class GameController {
     }
 
     public String saveGame() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         // Score game is a daily one-shot run - it cannot be saved/resumed
         if (currentGameData.getCurrGame() != null && currentGameData.getCurrGame().isScoreGame())
-            return "Score Game cannot be saved!";
+            return GameMenuMessages.SCORE_GAME_NOT_SAVABLE.getFormatted();
         return new PlayerSessionService().saveCurrentGame();
     }
 
@@ -635,7 +630,7 @@ public class GameController {
             sessionService.persistCurrentPlayer();
         }
         refreshCurrentGame();
-        return "Saved game loaded for " + chapterName + " level " + level + ".";
+        return GameMenuMessages.SAVED_GAME_LOADED_FOR.getFormatted(chapterName, level);
     }
 
 }

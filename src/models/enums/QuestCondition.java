@@ -18,11 +18,6 @@ import models.quests.QuestVariable;
 
 import java.util.List;
 
-/**
- * شرط تکمیل هر کوئست - یک ثابت به ازای هر ردیف جدول quests.xlsx.
- * منطق پیشرفت هر شرط به صورت polymorphic داخل خود ثابت اینام است:
- * هر ثابت متد جنریک onEvent را override می‌کند (بدون هیچ switch-case در سرویس‌ها).
- */
 public enum QuestCondition {
 
     DAILY_SUN_COLLECTOR("Collect {n} sun during one day") {
@@ -48,7 +43,7 @@ public enum QuestCondition {
     PLANT_SPECIALIST("Kill 10 zombies using only '{p}'") {
         @Override
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
-            // mid-game quest: completes during the game, not on level win
+
             if (event != QuestEvent.ZOMBIE_KILLED) return "";
             CurrentGameData data = gameData();
             QuestVariable v = quest.getVariable();
@@ -61,7 +56,7 @@ public enum QuestCondition {
     ONLY_CACTUS("Kill 10 zombies using only Cactus") {
         @Override
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
-            // mid-game quest: completes during the game, not on level win
+
             if (event != QuestEvent.ZOMBIE_KILLED) return "";
             CurrentGameData data = gameData();
             if (data == null) return "";
@@ -96,7 +91,7 @@ public enum QuestCondition {
             if (event != QuestEvent.ZOMBIE_KILLED) return "";
             CurrentGameData data = gameData();
             if (data == null) return "";
-            // the 30s window starts at the recorded first-wave start tick (not at tick 0)
+
             int waveStart = data.getFirstWaveStartTick();
             if (waveStart < 0) return "";
             int sinceWave = data.getElapsedTick() - waveStart;
@@ -155,7 +150,7 @@ public enum QuestCondition {
             CurrentGameData data = gameData();
             Game game = as(payload, Game.class);
             if (data == null) return "";
-            // روز/شب مثل منوها از SpecialLevelType خوانده می‌شود
+
             return (isDayLevel(game) && onlyMushrooms(data.getPlantedPlantTypes())) ? quest.markCompleted() : "";
         }
     },
@@ -168,9 +163,9 @@ public enum QuestCondition {
                 return "";
             }
             if (event != QuestEvent.LEVEL_WON) return "";
-            // سختی در RamApp است و منوی تنظیمات تغییرش می‌دهد؛ فقط برد با بیشترین سختی می‌شمرد
+
             if (currentHardness() >= MAX_HARDNESS) return quest.addProgress(1);
-            if (!quest.isCompleted()) quest.reset(); // برد با سختی کمتر زنجیره را می‌شکند
+            if (!quest.isCompleted()) quest.reset();
             return "";
         }
     },
@@ -197,7 +192,7 @@ public enum QuestCondition {
         public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
             if (event != QuestEvent.LEVEL_WON) return "";
             CurrentGameData data = gameData();
-            // NOT simply !isGardenSymmetric: NO column may be mirror-symmetric (middle row excluded)
+
             return (data != null && isGardenFullyAsymmetric(data)) ? quest.markCompleted() : "";
         }
     },
@@ -254,10 +249,8 @@ public enum QuestCondition {
         }
     };
 
-    /** ۳۰ ثانیه × ۱۰ تیک بر ثانیه */
     private static final int FAST_KILL_WINDOW_TICKS = 300;
 
-    /** بیشترین درجه سختی قابل انتخاب در منوی تنظیمات */
     private static final int MAX_HARDNESS = 5;
 
     private final String template;
@@ -266,15 +259,10 @@ public enum QuestCondition {
         this.template = template;
     }
 
-    /**
-     * هندل جنریک رویدادها؛ هر ثابت منطق خودش را override می‌کند.
-     * خروجی: پیام کامل شدن کوئست (یا رشته خالی)
-     */
     public <T> String onEvent(Quest quest, QuestEvent event, T payload) {
         return "";
     }
 
-    /** توضیح شرط با جایگذاری متغیرهای کوئست */
     public String describe(QuestVariable v) {
         String s = template;
         if (v != null) {
@@ -286,9 +274,6 @@ public enum QuestCondition {
         return s;
     }
 
-    // ================== کمکی‌های مشترک شرط‌ها ==================
-
-    /** تبدیل جنریک و امن payload به نوع مورد انتظار رویداد */
     private static <R> R as(Object payload, Class<R> type) {
         return type.isInstance(payload) ? type.cast(payload) : null;
     }
@@ -305,19 +290,16 @@ public enum QuestCondition {
         }
     }
 
-    /** سختی فعلی از RamApp بازیکن (همان مقداری که منوی تنظیمات تغییر می‌دهد) */
     private static int currentHardness() {
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null || player.getRamApp() == null) return 3;
         return player.getRamApp().getHardness();
     }
 
-    /** مرحله «روز» = مرحله‌ای که شب عملیات (NIGHT_OPS) نیست */
     private static boolean isDayLevel(Game game) {
         return game == null || game.getSpecialLevelType() != SpecialLevelType.NIGHT_OPS;
     }
 
-    /** کشتارهای گیاهان = کل کشتار منهای کشتار چمن‌زن */
     private static int plantKills(CurrentGameData data) {
         return Math.max(0, data.getKilledZombies() - data.getZombiesKilledWithLawnMover());
     }
@@ -354,7 +336,6 @@ public enum QuestCondition {
         return count;
     }
 
-    /** فقط قارچ‌ها (گیاهان شب با تگ PlantTag.SHOORM) کاشته شده باشند */
     private static boolean onlyMushrooms(List<PlantType> planted) {
         if (planted.isEmpty()) return false;
         for (PlantType p : planted) {
@@ -363,7 +344,6 @@ public enum QuestCondition {
         return true;
     }
 
-    /** تقارن باغچه نسبت به ردیف وسط */
     private static boolean isGardenSymmetric(CurrentGameData data) {
         Tile[][] grid = data.getGamePlay();
         int rows = grid.length;
@@ -375,12 +355,6 @@ public enum QuestCondition {
         return true;
     }
 
-    /**
-     * "No OCD": the garden must have NO mirror symmetry at all (middle row excluded).
-     * Every column that contains at least one plant must be asymmetric, and at least one
-     * planted column must exist. Intentionally a separate function from isGardenSymmetric:
-     * a garden can be "not fully symmetric" while still having some symmetric columns.
-     */
     private static boolean isGardenFullyAsymmetric(CurrentGameData data) {
         Tile[][] grid = data.getGamePlay();
         int rows = grid.length;
@@ -394,9 +368,9 @@ public enum QuestCondition {
                 if (top != null || bottom != null) columnHasPlant = true;
                 if (top != bottom) columnSymmetric = false;
             }
-            if (!columnHasPlant) continue; // fully empty columns are neutral
+            if (!columnHasPlant) continue;
             hasPlantedColumn = true;
-            if (columnSymmetric) return false; // even one symmetric column fails the quest
+            if (columnSymmetric) return false;
         }
         return hasPlantedColumn;
     }

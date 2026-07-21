@@ -7,7 +7,7 @@ public enum IZombieMiniGame {
     PUT_ZOMBIE("put (?<zombieName>[a-zA-Z]+) in (?<row>\\d+),(?<col>\\d+)"),
     ADVANCE_TIME("advance time -t (?<ticks>\\d+)"),
     SHOW_MAP("show map"),
-    SHOW_ZOMBIES("show zombies"), // برای دیدن لیست زامبی‌های قابل خرید و قیمتشان
+    SHOW_ZOMBIES("show zombies"),
     EXIT("exit");
 
     private final String pattern;

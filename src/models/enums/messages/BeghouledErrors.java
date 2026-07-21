@@ -1,9 +1,5 @@
 package models.enums.messages;
 
-/**
- * ارورهای مینی‌گیم Beghouled.
- * طبق اصل مسئولیت: کنترلر این ارورها را برمی‌گرداند و ویو فقط چاپشان می‌کند.
- */
 public enum BeghouledErrors {
 
     NO_ACTIVE_GAME("Error: No active game. Start the Beghouled mini-game first."),

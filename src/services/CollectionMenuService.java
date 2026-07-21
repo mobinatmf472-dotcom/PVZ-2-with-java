@@ -3,26 +3,21 @@ package services;
 import models.Player;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
+import models.enums.messages.CollectionMenuMessages;
 
 public class CollectionMenuService {
 
     // 🌟 اطلاعات مستقیم از اینام PlantType خوانده می‌شود؛ بدون ساخت آبجکت Plant
     public static String getPlantInfo(String plantName) {
         PlantType plant = PlantType.fromString(plantName);
-        if (plant == null) return "Error: Plant '" + plantName + "' does not exist.";
-        return "Plant: " + plant.getPlantName()
-                + " | HP: " + plant.getFirstHp()
-                + " | Sun Cost: " + plant.getSunCost()
-                + " | Recharge: " + plant.getRechargeSeconds() + "s";
+        if (plant == null) return CollectionMenuMessages.PLANT_NOT_EXIST.getFormatted(plantName);
+        return CollectionMenuMessages.PLANT_INFO.getFormatted(plant.getPlantName(), plant.getFirstHp(), plant.getSunCost(), plant.getRechargeSeconds());
     }
 
     public static String getZombieInfo(String zombieName) {
         ZombieType zombie = ZombieType.fromString(zombieName);
-        if (zombie == null) return "Error: Zombie '" + zombieName + "' does not exist.";
-        return "Zombie: " + zombie.getZombieName()
-                + " | HP: " + zombie.getFirstHp()
-                + " | Eat DPS: " + zombie.getEatDps()
-                + " | Wave Cost: " + zombie.getWaveCost();
+        if (zombie == null) return CollectionMenuMessages.ZOMBIE_NOT_EXIST.getFormatted(zombieName);
+        return CollectionMenuMessages.ZOMBIE_INFO.getFormatted(zombie.getZombieName(), zombie.getFirstHp(), zombie.getEatDps(), zombie.getWaveCost());
     }
 
     // ================== ارتقای گیاه (طبق داک) ==================
@@ -32,17 +27,17 @@ public class CollectionMenuService {
 
     public static String processUpgrade(Player player, String plantName) {
         PlantType type = PlantType.fromString(plantName);
-        if (type == null) return "Error: Plant '" + plantName + "' does not exist.";
+        if (type == null) return CollectionMenuMessages.PLANT_NOT_EXIST.getFormatted(plantName);
 
         boolean owned = false;
         for (PlantType p : player.getOpenedPlants()) {
             if (p == type) { owned = true; break; }
         }
-        if (!owned) return "Error: You don't own this plant.";
+        if (!owned) return CollectionMenuMessages.DONT_OWN_PLANT.getFormatted();
 
         int currentLevel = player.getPlantLevel(type);
         if (currentLevel >= MAX_PLANT_LEVEL) {
-            return "Error: " + type.getPlantName() + " is already at max level (" + MAX_PLANT_LEVEL + ").";
+            return CollectionMenuMessages.ALREADY_MAX_LEVEL.getFormatted(type.getPlantName(), MAX_PLANT_LEVEL);
         }
 
         int cost = type.getSunCost();
@@ -62,16 +57,13 @@ public class CollectionMenuService {
         int seedsHave = player.countSeedPackets(type);
 
         if (player.getCoin() < coinsNeeded || seedsHave < seedsNeeded) {
-            return "Error: Insufficient coins or seed packets! (need " + coinsNeeded + " coins & "
-                    + seedsNeeded + " seed packets of " + type.getPlantName()
-                    + "; you have " + player.getCoin() + " coins & " + seedsHave + " seed packets)";
+            return CollectionMenuMessages.INSUFFICIENT_UPGRADE_FUNDS.getFormatted(coinsNeeded, seedsNeeded, type.getPlantName(), player.getCoin(), seedsHave);
         }
 
         player.setCoin(player.getCoin() - coinsNeeded);
         player.spendSeedPackets(type, seedsNeeded);
         player.setPlantLevel(type, currentLevel + 1);
-        return type.getPlantName() + " upgraded to level " + (currentLevel + 1)
-                + "! (-" + coinsNeeded + " coins, -" + seedsNeeded + " seed packets)";
+        return CollectionMenuMessages.PLANT_UPGRADED.getFormatted(type.getPlantName(), currentLevel + 1, coinsNeeded, seedsNeeded);
     }
 
     public static boolean processPurchase(Player player, String plantName, int cost) {

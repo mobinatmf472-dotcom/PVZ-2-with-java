@@ -12,9 +12,10 @@ public enum GameChapterMenuMessages {
             + "menu enter score game\n"
             + "menu coin-wallet\n"
             + "menu gem-wallet\n"
-            + "menu cheat add <amount> <coin|gem|diamond>\n"
+            + "menu cheat add <amount> <coin|diamond|gem>\n"
             + "menu show current\n"
-            + "exit");
+            + "show\n"
+            + "exit | menu exit");
 
     private final String pattern;
 

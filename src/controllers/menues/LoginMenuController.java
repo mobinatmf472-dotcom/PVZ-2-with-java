@@ -31,18 +31,18 @@ public class LoginMenuController extends Menu {
     public String handleLogin(String playername, String password, boolean stayLoggedIn) {
         Player player = loginService.loadPlayer(playername);
         if (player == null) {
-            return "Error: Playername does not exist!";
+            return LoginMenuMessages.PLAYER_NOT_FOUND.getFormatted();
         }
 
         int remainingDelay = loginService.getRemainingDelaySeconds(playername);
         if (remainingDelay > 0) {
-            return "Error: Too many wrong password attempts. Please try again in " + remainingDelay + " seconds.";
+            return LoginMenuMessages.TOO_MANY_ATTEMPTS.getFormatted(remainingDelay);
         }
 
         if (!loginService.isPasswordCorrect(player, password)) {
             loginService.registerWrongPasswordAttempt(playername);
             int newDelay = loginService.getRemainingDelaySeconds(playername);
-            return "Error: Password incorrect! You must wait " + newDelay + " seconds for the next try.";
+            return LoginMenuMessages.WRONG_PASSWORD_WAIT.getFormatted(newDelay);
         }
 
         loginService.resetWrongPasswordAttempts(playername);
@@ -55,7 +55,7 @@ public class LoginMenuController extends Menu {
             loginService.clearStayLoggedIn();
         }
 
-        return "SUCCESS";
+        return LoginMenuMessages.SUCCESS.getFormatted();
     }
 
     public static void handleAutoLogin(Player player) {
@@ -64,44 +64,44 @@ public class LoginMenuController extends Menu {
 
     public String handleForgotPasswordStep1(String playername) {
         Player player = loginService.loadPlayer(playername);
-        if (player == null) return "Error: Playername does not exist!";
+        if (player == null) return LoginMenuMessages.PLAYER_NOT_FOUND.getFormatted();
 
         int questionNum = player.getSecurityQuestionNumber();
         SecurityQuestion question = SecurityQuestion.getByNumber(questionNum);
 
-        if (question == null) return "Error: This Player has not set a security question.";
+        if (question == null) return LoginMenuMessages.NO_SECURITY_QUESTION.getFormatted();
 
         this.isWaitingForPasswordReset = true;
         this.resetPlayername = playername;
 
-        return "SECURITY_QUESTION: " + question.getQuestionText();
+        return LoginMenuMessages.SECURITY_QUESTION_PREFIX.getFormatted(question.getQuestionText());
     }
 
     public String handleForgotPasswordStep2(String answer, String newPassword, String newPasswordConfirm) {
         Player player = loginService.loadPlayer(this.resetPlayername);
-        if (player == null) return "Error: Playername does not exist!";
+        if (player == null) return LoginMenuMessages.PLAYER_NOT_FOUND.getFormatted();
 
         if (!player.getSecurityAnswer().equalsIgnoreCase(answer.trim())) {
-            return "Error: Wrong answer to the security question.";
+            return LoginMenuMessages.WRONG_SECURITY_ANSWER.getFormatted();
         }
         if (!newPassword.equals(newPasswordConfirm)) {
-            return "Error: Password confirmation does not match.";
+            return LoginMenuMessages.PASSWORD_CONFIRM_MISMATCH.getFormatted();
         }
 
         if(!authService.isPasswordLengthValid(newPassword)){
-            return " new Password is to short!";
+            return LoginMenuMessages.PASSWORD_TOO_SHORT.getFormatted();
         }
         if(!authService.hasPasswordDigit(newPassword)){
-            return "new password should have at least 1 digit.";
+            return LoginMenuMessages.PASSWORD_NEEDS_DIGIT.getFormatted();
         }
         if(!authService.hasPasswordSpecialChar(newPassword)){
-            return "new password should have at least 1 Special character.";
+            return LoginMenuMessages.PASSWORD_NEEDS_SPECIAL.getFormatted();
         }
         if(!authService.hasPasswordLowercase(newPassword)){
-            return " new Password should have at least 1 small letter.";
+            return LoginMenuMessages.PASSWORD_NEEDS_LOWERCASE.getFormatted();
         }
         if(!authService.hasPasswordUppercase(newPassword)){
-            return "new Password should have at least 1 capital character";
+            return LoginMenuMessages.PASSWORD_NEEDS_UPPERCASE.getFormatted();
         }
 
 
@@ -112,7 +112,7 @@ public class LoginMenuController extends Menu {
         this.isWaitingForPasswordReset = false;
         this.resetPlayername = "";
 
-        return "SUCCESS: Password changed successfully!";
+        return LoginMenuMessages.PASSWORD_CHANGED.getFormatted();
     }
 
     public static Player getLoggedInPlayer() {
@@ -132,7 +132,7 @@ public class LoginMenuController extends Menu {
 
     public String cancelResetPassword(){
         this.isWaitingForPasswordReset = false;
-        return "password resetting canceled.";
+        return LoginMenuMessages.RESET_CANCELED.getFormatted();
     }
 
     @Override

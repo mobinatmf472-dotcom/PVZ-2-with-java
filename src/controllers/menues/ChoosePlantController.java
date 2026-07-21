@@ -4,7 +4,6 @@ import models.Game;
 import models.GeneralApp;
 import models.Player;
 import models.enums.MenuMode;
-import models.gameChapters.mminiGameChapters.MiniGameManager;
 import models.gameModels.CurrentGameData;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.SpecialLevelType;
@@ -12,6 +11,7 @@ import models.gameStrategies.miniGames.Zombotany;
 
 import java.util.ArrayList;
 import java.util.List;
+import models.enums.messages.ChoosePlantMenuMessages;
 
 public class ChoosePlantController extends Menu {
     @Override
@@ -84,7 +84,7 @@ public class ChoosePlantController extends Menu {
         List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
 
         if (opened == null || opened.isEmpty()) {
-            return "Error: You haven't unlocked any plants yet!";
+            return ChoosePlantMenuMessages.NO_UNLOCKED_PLANTS.getFormatted();
         }
 
         // "All plants" = every plant the PLAYER has unlocked so far
@@ -104,7 +104,7 @@ public class ChoosePlantController extends Menu {
         List<PlantType> available = getAvailablePlants();
 
         if (available.isEmpty()) {
-            return "Error: None of your unlocked plants are allowed in this level!";
+            return ChoosePlantMenuMessages.NONE_ALLOWED_IN_LEVEL.getFormatted();
         }
 
         StringBuilder sb = new StringBuilder("--- Available Plants (Allowed In This Level & Unlocked) ---\n");
@@ -127,7 +127,7 @@ public class ChoosePlantController extends Menu {
 
     public String addPlant(String type) {
         if (selectedPlants.size() >= maxSlots) {
-            return "Error: Your seed slots are full! (Maximum " + maxSlots + " slots)";
+            return ChoosePlantMenuMessages.SLOTS_FULL.getFormatted(maxSlots);
         }
 
         // The player may ONLY pick plants that are allowed in this level AND unlocked
@@ -145,23 +145,22 @@ public class ChoosePlantController extends Menu {
                 if (p.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
             }
             if (!existsInGame) {
-                return "Error: Plant '" + type + "' does not exist!";
+                return ChoosePlantMenuMessages.PLANT_NOT_FOUND.getFormatted(type);
             }
-            return "Error: Plant '" + type + "' is not available! It must be unlocked AND allowed in this level.";
+            return ChoosePlantMenuMessages.PLANT_NOT_AVAILABLE.getFormatted(type);
         }
 
         if (selectedPlants.contains(targetPlant)) {
-            return "Error: Plant '" + type + "' is already selected.";
+            return ChoosePlantMenuMessages.PLANT_ALREADY_SELECTED.getFormatted(type);
         }
 
         PlantType locker = getFamilyLocker(targetPlant);
         if (locker != null) {
-            return "Error: Plant '" + targetPlant.getPlantName() + "' is locked! You already picked '"
-                    + locker.getPlantName() + "' from the " + targetPlant.getFamily() + " family.";
+            return ChoosePlantMenuMessages.FAMILY_LOCKED.getFormatted(targetPlant.getPlantName(), locker.getPlantName(), targetPlant.getFamily());
         }
 
         selectedPlants.add(targetPlant);
-        return "Plant '" + targetPlant.getPlantName() + "' added successfully.";
+        return ChoosePlantMenuMessages.PLANT_ADDED.getFormatted(targetPlant.getPlantName());
     }
 
     public String removePlant(String type) {
@@ -169,10 +168,10 @@ public class ChoosePlantController extends Menu {
             if (selectedPlants.get(i).getPlantName().equalsIgnoreCase(type.trim())) {
                 String name = selectedPlants.get(i).getPlantName();
                 selectedPlants.remove(i);
-                return "Plant '" + name + "' removed from selection.";
+                return ChoosePlantMenuMessages.PLANT_REMOVED.getFormatted(name);
             }
         }
-        return "Error: Plant '" + type + "' is not in your selected list.";
+        return ChoosePlantMenuMessages.PLANT_NOT_IN_SELECTION.getFormatted(type);
     }
 
     public String boostPlant(String type) {
@@ -191,27 +190,27 @@ public class ChoosePlantController extends Menu {
                 if (p.getPlantName().equalsIgnoreCase(type.trim())) { existsInGame = true; break; }
             }
             if (!existsInGame) {
-                return "Error: Plant '" + type + "' does not exist!";
+                return ChoosePlantMenuMessages.PLANT_NOT_FOUND.getFormatted(type);
             }
-            return "Error: Plant '" + type + "' is not available! It must be unlocked AND allowed in this level.";
+            return ChoosePlantMenuMessages.PLANT_NOT_AVAILABLE.getFormatted(type);
         }
 
         if (boostedPlantTypes.contains(targetPlant)) {
-            return "Error: This plant is already boosted.";
+            return ChoosePlantMenuMessages.ALREADY_BOOSTED.getFormatted();
         }
 
         if (GeneralApp.getCurrentPlayer().getGem() < 2) {
-            return "Error: You need 2 Gems to boost a plant.";
+            return ChoosePlantMenuMessages.NEED_TWO_GEMS_TO_BOOST.getFormatted();
         }
 
         GeneralApp.getCurrentPlayer().setGem(GeneralApp.getCurrentPlayer().getGem() - 2);
         boostedPlantTypes.add(targetPlant);
-        return "Plant '" + targetPlant.getPlantName() + "' boosted successfully! (-2 Gems)";
+        return ChoosePlantMenuMessages.PLANT_BOOSTED.getFormatted(targetPlant.getPlantName());
     }
 
     public String startGame() {
         if (selectedPlants.isEmpty()) {
-            return "Error: You must select at least one plant to start the game.";
+            return ChoosePlantMenuMessages.SELECT_AT_LEAST_ONE.getFormatted();
         }
 
         Player player = GeneralApp.getCurrentPlayer();
@@ -220,7 +219,7 @@ public class ChoosePlantController extends Menu {
         Game currGame = player.getRamApp().getCurrentGame();
 
         if (currGame == null) {
-            return "Error: No level selected. Please go back to map.";
+            return ChoosePlantMenuMessages.NO_LEVEL_SELECTED.getFormatted();
         }
 
         // 🌟 Reuse the CurrentGameData built in Chapter.buildLevel — waves, tiles and zombies are wired to it.
@@ -253,6 +252,6 @@ public class ChoosePlantController extends Menu {
         selectedPlants = new ArrayList<>();
         boostedPlantTypes = new ArrayList<>();
 
-        return "Game started successfully with " + selectedCount + " plants!";
+        return ChoosePlantMenuMessages.GAME_STARTED.getFormatted(selectedCount);
     }
 }

@@ -1,4 +1,4 @@
-package models.gameChapters.mminiGameChapters;
+package models.gameChapters.miniGameChapters;
 
 import models.Game;
 import models.gameModels.enums.GameStrategyType;

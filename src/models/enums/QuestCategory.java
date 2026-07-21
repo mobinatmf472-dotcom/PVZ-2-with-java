@@ -1,12 +1,9 @@
 package models.enums;
 
-/**
- * چهار دسته‌ی کلی کوئست‌ها (طبق داک). هر دسته یک صفحه‌ی جدا در travel log دارد.
- */
 public enum QuestCategory {
-    MAIN("main"),     // اصلی
-    DAILY("daily"),   // روزانه و تکرارپذیر
-    EPIC("epic");     // چالش‌های Epic با پاداش الماس
+    MAIN("main"),
+    DAILY("daily"),
+    EPIC("epic");
 
     private final String pageName;
 

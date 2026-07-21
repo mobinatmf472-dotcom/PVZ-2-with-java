@@ -1,10 +1,5 @@
 package models.enums.messages;
 
-/**
- * پیام‌ها/اعلان‌های مینی‌گیم Beghouled: انجام شدن دستورها، اضافه شدن خورشید،
- * مچ‌ها، چاله‌ها، ریست تخته و رسیدن به هدف. پیام‌های داخل تیک (مثل چاله) با
- * CurrentGameData.postMessage به صورت خودکار در خروجی advance time نمایش داده می‌شوند.
- */
 public enum BeghouledMessages {
 
     SWAP_DONE("Swap done: (%d, %d) <-> (%d, %d)\n"),

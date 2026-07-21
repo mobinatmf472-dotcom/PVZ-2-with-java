@@ -9,6 +9,7 @@ import services.CollectionMenuService;
 
 import java.util.ArrayList;
 import java.util.List;
+import models.enums.messages.CollectionMenuMessages;
 
 public class CollectionMenuController extends Menu {
 
@@ -61,7 +62,7 @@ public class CollectionMenuController extends Menu {
 
     // CHEAT: unlocks every plant in the game (debug helper)
     public String unlockAllPlantsCheat() {
-        if (getPlayer() == null) return "Error: No player is logged in!";
+        if (getPlayer() == null) return CollectionMenuMessages.NO_PLAYER_LOGGED_IN.getFormatted();
         int newlyUnlocked = 0;
         for (PlantType p : PlantType.values()) {
             if (!getPlayer().getOpenedPlants().contains(p)) {
@@ -69,8 +70,7 @@ public class CollectionMenuController extends Menu {
                 newlyUnlocked++;
             }
         }
-        return "Cheat activated! Unlocked " + newlyUnlocked + " new plants. (Total owned: "
-                + getPlayer().getOpenedPlants().size() + ")";
+        return CollectionMenuMessages.CHEAT_UNLOCK_ALL.getFormatted(newlyUnlocked, getPlayer().getOpenedPlants().size());
     }
 
     public String purchasePlant(String plantName) {

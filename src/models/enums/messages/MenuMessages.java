@@ -1,8 +1,5 @@
 package models.enums.messages;
 
-/**
- * پیام‌های مشترک ناوبری بین منوها.
- */
 public enum MenuMessages {
     INVALID_COMMAND("Invalid command!"),
     EXITED_TO("Exited to %s."),

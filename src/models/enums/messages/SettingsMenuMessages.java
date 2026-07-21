@@ -8,7 +8,8 @@ public enum SettingsMenuMessages {
     HELP("--- Settings Menu ---\n"
             + "change difficulty <1-5>\n"
             + "menu show current\n"
-            + "exit");
+            + "show\n"
+            + "exit | menu exit");
 
     private final String pattern;
 

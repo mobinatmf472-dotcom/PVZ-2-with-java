@@ -7,6 +7,7 @@ import models.gameChapters.Chapter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import models.enums.messages.MainMenuMessages;
 
 /**
  * جدول امتیازات کل بازی (طبق داک لیدربرد): نام کاربری همه بازیکنان ثبت‌نام‌شده + ۴ ستون:
@@ -32,7 +33,7 @@ public class LeaderBoardMenuService {
 
     public String showLeaderboard(String field, boolean ascending) {
         List<Player> players = new ArrayList<>(getAllPlayers());
-        if (players.isEmpty()) return "No players found.";
+        if (players.isEmpty()) return MainMenuMessages.NO_PLAYERS_FOUND.getFormatted();
 
         String normalizedField = field == null ? "level" : field.toLowerCase();
         Comparator<Player> comparator = comparatorFor(normalizedField);
@@ -86,7 +87,7 @@ public class LeaderBoardMenuService {
     private String lastCompletedText(Player p) {
         int[] last = resolveLastCompleted(p);
         if (last == null) return "-";
-        return "Level " + last[1] + " of Chapter " + last[0];
+        return MainMenuMessages.LAST_COMPLETED_FORMAT.getFormatted(last[1], last[0]);
     }
 
     /**

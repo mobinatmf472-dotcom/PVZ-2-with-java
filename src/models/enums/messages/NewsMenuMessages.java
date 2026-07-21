@@ -10,7 +10,8 @@ public enum NewsMenuMessages {
             + "show all\n"
             + "show unread\n"
             + "menu show current\n"
-            + "exit");
+            + "show\n"
+            + "exit | menu exit");
 
     private final String pattern;
 

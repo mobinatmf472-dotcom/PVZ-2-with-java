@@ -1,4 +1,4 @@
-package models.gameChapters.mminiGameChapters;
+package models.gameChapters.miniGameChapters;
 
 import models.gameChapters.Chapter;
 

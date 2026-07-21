@@ -16,11 +16,10 @@ public enum SecurityQuestion {
     public int getNumber() { return number; }
     public String getQuestionText() { return questionText; }
 
-    // متد کمکی برای پیدا کردن سوال بر اساس شماره ورودی کاربر
     public static SecurityQuestion getByNumber(int number) {
         for (SecurityQuestion q : values()) {
             if (q.getNumber() == number) return q;
         }
-        return null; // اگر شماره نامعتبر بود
+        return null;
     }
 }

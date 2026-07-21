@@ -2,12 +2,12 @@ package models.enums.messages;
 
 public enum GreenHouseMenuMessages {
     HELP("--- GreenHouse Menu ---\n"
-            + "greenhouse show\n"
-            + "plant pot -x <x> -y <y>\n"
-            + "collect -x <x> -y <y>\n"
-            + "grow -x <x> -y <y>\n"
+            + "show greenhouse\n"
+            + "plant pot at (<x>, <y>)\n"
+            + "collect (<x>, <y>)\n"
+            + "grow (<x>, <y>)\n"
             + "menu show current\n"
-            + "exit"),
+            + "exit | menu exit"),
     INVALID_COORDINATES("Error: Invalid coordinates. X must be 1-5, Y must be 1-4."),
     POT_LOCKED("Error: This pot is locked."),
     POT_ALREADY_FULL("Error: This pot is already full."),

@@ -5,6 +5,7 @@ import models.GeneralApp;
 import models.Player;
 
 import java.io.File;
+import models.enums.messages.ProfileMenuMessages;
 
 public class ProfileService {
 
@@ -74,19 +75,19 @@ public class ProfileService {
 
     public String updatePassword(String oldPass, String newPass) {
         Player player = getCurrentPlayer();
-        if (player == null) return "Error: No logged in player.";
+        if (player == null) return ProfileMenuMessages.NO_LOGGED_IN_PLAYER.getFormatted();
 
         if (oldPass == null || newPass == null) {
-            return "Error: Password cannot be empty.";
+            return ProfileMenuMessages.EMPTY_PASSWORD.getFormatted();
         }
 
         String oldHash = SecurityUtils.hashPassword(oldPass);
         if (!oldHash.equals(player.getPasswordHash())) {
-            return "Error: Old password is incorrect.";
+            return ProfileMenuMessages.OLD_PASSWORD_INCORRECT.getFormatted();
         }
 
         if (oldPass.equals(newPass)) {
-            return "Error: New password must be different from old password.";
+            return ProfileMenuMessages.SAME_AS_OLD_PASSWORD.getFormatted();
         }
 
         String passwordValidationError = getPasswordValidationError(newPass);
@@ -96,12 +97,12 @@ public class ProfileService {
 
         player.setPasswordHash(SecurityUtils.hashPassword(newPass));
         playerSessionService.persistCurrentPlayer();
-        return "Password updated successfully.";
+        return ProfileMenuMessages.PASSWORD_UPDATED.getFormatted();
     }
 
     public String fetchUserStats() {
         Player player = getCurrentPlayer();
-        if (player == null) return "No logged in player.";
+        if (player == null) return ProfileMenuMessages.NO_PLAYER.getFormatted();
 
         StringBuilder sb = new StringBuilder();
         sb.append("Username: ").append(nullToDash(player.getUsername())).append("\n");
@@ -123,19 +124,19 @@ public class ProfileService {
 
     private String getPasswordValidationError(String password) {
         if (!authService.isPasswordLengthValid(password)) {
-            return "Error: Password must be at least 8 characters long.";
+            return ProfileMenuMessages.PASSWORD_RULE_LENGTH.getFormatted();
         }
         if (!authService.hasPasswordLowercase(password)) {
-            return "Error: Password must contain at least one lowercase letter.";
+            return ProfileMenuMessages.PASSWORD_RULE_LOWERCASE.getFormatted();
         }
         if (!authService.hasPasswordUppercase(password)) {
-            return "Error: Password must contain at least one uppercase letter.";
+            return ProfileMenuMessages.PASSWORD_RULE_UPPERCASE.getFormatted();
         }
         if (!authService.hasPasswordDigit(password)) {
-            return "Error: Password must contain at least one digit.";
+            return ProfileMenuMessages.PASSWORD_RULE_DIGIT.getFormatted();
         }
         if (!authService.hasPasswordSpecialChar(password)) {
-            return "Error: Password must contain at least one special character.";
+            return ProfileMenuMessages.PASSWORD_RULE_SPECIAL.getFormatted();
         }
         return null;
     }

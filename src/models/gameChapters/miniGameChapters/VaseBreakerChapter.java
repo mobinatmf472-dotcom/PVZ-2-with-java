@@ -1,4 +1,4 @@
-package models.gameChapters.mminiGameChapters;
+package models.gameChapters.miniGameChapters;
 
 import models.Game;
 import models.GeneralApp;
@@ -6,7 +6,6 @@ import models.gameModels.enums.GameStrategyType;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class VaseBreakerChapter extends miniGameChapter {

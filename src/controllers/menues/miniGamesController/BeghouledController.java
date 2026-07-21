@@ -13,6 +13,7 @@ import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.PlantType;
 import models.gameStrategies.miniGames.Beghouled;
 import services.BeghouledBoardService;
+import models.enums.messages.GameMenuMessages;
 
 
 public class BeghouledController {
@@ -51,7 +52,7 @@ public class BeghouledController {
         BeghouledBoardService board = strategy.getBoardService();
 
         Tile[][] grid = currentGameData.getGamePlay();
-        if (grid == null) return "Map is empty.";
+        if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
 
         StringBuilder mapBuilder = new StringBuilder();
         mapBuilder.append("Current Game Map (Beghouled - Level ").append(strategy.getLevel()).append("):\n");

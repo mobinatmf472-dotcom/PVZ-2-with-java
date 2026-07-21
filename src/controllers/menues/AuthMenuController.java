@@ -28,54 +28,54 @@ public class AuthMenuController extends Menu {
                                      String email, String gender) {
 
         if (!authService.isUsernameValid(username)) {
-            return "Error: Invalid username format.";
+            return AuthMenuMessages.INVALID_USERNAME.getFormatted();
         }
         if (authService.isUsernameTaken(username)) {
-            return "Error: Username already exists.";
+            return AuthMenuMessages.USERNAME_EXISTS.getFormatted();
         }
         if (!authService.isPasswordLengthValid(password)) {
-            return "Error: Weak password. Reason: Must be at least 8 characters long.";
+            return AuthMenuMessages.WEAK_PASSWORD_LENGTH.getFormatted();
         }
         if (!authService.hasPasswordLowercase(password)) {
-            return "Error: Weak password. Reason: Must contain at least one lowercase letter.";
+            return AuthMenuMessages.WEAK_PASSWORD_LOWERCASE.getFormatted();
         }
         if (!authService.hasPasswordUppercase(password)) {
-            return "Error: Weak password. Reason: Must contain at least one uppercase letter.";
+            return AuthMenuMessages.WEAK_PASSWORD_UPPERCASE.getFormatted();
         }
         if (!authService.hasPasswordDigit(password)) {
-            return "Error: Weak password. Reason: Must contain at least one digit.";
+            return AuthMenuMessages.WEAK_PASSWORD_DIGIT.getFormatted();
         }
         if (!authService.hasPasswordSpecialChar(password)) {
-            return "Error: Weak password. Reason: Must contain at least one special character.";
+            return AuthMenuMessages.WEAK_PASSWORD_SPECIAL.getFormatted();
         }
         if (!password.equals(passwordConfirm)) {
-            return "Error: Password confirmation does not match.";
+            return AuthMenuMessages.PASSWORD_CONFIRM_MISMATCH.getFormatted();
         }
         if (!authService.isNicknameValid(nickname)) {
-            return "Error: Invalid nickname length. Must be between 3 and 30 characters.";
+            return AuthMenuMessages.INVALID_NICKNAME_LENGTH.getFormatted();
         }
         if (!authService.isEmailValid(email)) {
-            return "Error: Invalid email format.";
+            return AuthMenuMessages.INVALID_EMAIL.getFormatted();
         }
 
         String safePasswordHash = SecurityUtils.hashPassword(password);
         this.tempUser = new Player(username, safePasswordHash, nickname, email, gender);
 
-        return "SHOW_SECURITY_QUESTIONS";
+        return AuthMenuMessages.SHOW_SECURITY_QUESTIONS.getFormatted();
     }
 
     /** مرحله دوم ثبت‌نام: ولیدیشن اطلاعات امنیتی و ذخیره نهایی */
     public String handleSecurityQuestion(int questionNum, String answer, String answerConfirm) {
         if (this.tempUser == null) {
-            return "Error: Please register first before picking a security question.";
+            return AuthMenuMessages.REGISTER_FIRST.getFormatted();
         }
 
         SecurityQuestion question = SecurityQuestion.getByNumber(questionNum);
         if (question == null) {
-            return "Error: Invalid question number.";
+            return AuthMenuMessages.INVALID_QUESTION_NUMBER.getFormatted();
         }
         if (!answer.equals(answerConfirm)) {
-            return "Error: Answer confirmation does not match.";
+            return AuthMenuMessages.ANSWER_CONFIRM_MISMATCH.getFormatted();
         }
 
         this.tempUser.setSecurityQuestionNumber(questionNum);
@@ -86,7 +86,7 @@ public class AuthMenuController extends Menu {
 
         this.tempUser = null;
 
-        return "SUCCESS";
+        return AuthMenuMessages.SUCCESS.getFormatted();
     }
 
     public String enterLoginMenu() {

@@ -10,6 +10,8 @@ import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.miniGames.WallNutBowling;
 
 import java.util.List;
+import models.enums.messages.WallNutBowlingMessages;
+import models.enums.messages.GameMenuMessages;
 
 public class WallNutBowlingController {
     private CurrentGameData currentGameData;
@@ -54,7 +56,7 @@ public class WallNutBowlingController {
     }
 
     public String plantBowlings(int row, int col, int indexInTheList) {
-        if (!ensureActiveGame()) return "Error: No active game.";
+        if (!ensureActiveGame()) return WallNutBowlingMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder stringBuilder = new StringBuilder();
 
         // ۱. بررسی شرط خط قرمز
@@ -64,7 +66,7 @@ public class WallNutBowlingController {
 
         // ۲. اطمینان از اینکه بازی در استراتژی بولینگ قرار دارد
         if (!(currentGameData.getCurrGame().getGameStrategy() instanceof WallNutBowling)) {
-            return "Error: The current game is not Wall-nut Bowling mode!";
+            return WallNutBowlingMessages.NOT_BOWLING_MODE.getFormatted();
         }
 
         WallNutBowling strategy = (WallNutBowling) currentGameData.getCurrGame().getGameStrategy();
@@ -72,13 +74,13 @@ public class WallNutBowlingController {
 
         // ۳. بررسی معتبر بودن ایندکس انتخاب شده از نوار نقاله
         if (indexInTheList < 0 || indexInTheList >= conveyorBelt.size()) {
-            return "Error: Invalid plant index selected from conveyor belt.";
+            return WallNutBowlingMessages.INVALID_CONVEYOR_INDEX.getFormatted();
         }
 
         // ۴. پیدا کردن تایل مورد نظر بر اساس سطر و ستون
         Tile targetTile = currentGameData.findTile(row, col);
         if (targetTile == null) {
-            return "Error: Invalid location.";
+            return WallNutBowlingMessages.INVALID_LOCATION.getFormatted();
         }
 
         // ۵. برداشتن گردو از نوار نقاله
@@ -104,15 +106,15 @@ public class WallNutBowlingController {
         // ۹. حذف گردوی مصرف شده از روی نوار نقاله بازیکن
         conveyorBelt.remove(indexInTheList);
 
-        return "Planted " + nutToPlant.getClass().getSimpleName() + " at row " + row + ", col " + col;
+        return WallNutBowlingMessages.PLANTED.getFormatted(nutToPlant.getClass().getSimpleName(), row, col);
     }
 
     public String showMap() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
 
-        if (grid == null) return "Map is empty.";
+        if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
 
         mapBuilder.append("Current Game Map (Wall-nut Bowling):\n");
         mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | G/G$/GF = grave | B = barrel | P = plant | Z = zombie | W = wall-nut | * = sun | ^ = falling sun | _ = empty)\n");
@@ -161,18 +163,18 @@ public class WallNutBowlingController {
     }
 
     public String showConveyorBelt() {
-        if (!ensureActiveGame()) return "No active game.";
+        if (!ensureActiveGame()) return WallNutBowlingMessages.NO_ACTIVE_GAME_SHORT.getFormatted();
         CurrentGameData gameData = GeneralApp.getInstance().getCurrentGameData();
 
         if (!(gameData.getCurrGame().getGameStrategy() instanceof WallNutBowling)) {
-            return "Error: Not in Wall-nut Bowling mode!";
+            return WallNutBowlingMessages.NOT_BOWLING_MODE_SHORT.getFormatted();
         }
 
         WallNutBowling strategy = (WallNutBowling) gameData.getCurrGame().getGameStrategy();
         List<BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
 
         if (conveyorBelt == null || conveyorBelt.isEmpty()) {
-            return "The conveyor belt is currently empty! Wait for a few ticks.";
+            return WallNutBowlingMessages.CONVEYOR_EMPTY.getFormatted();
         }
 
         StringBuilder sb = new StringBuilder("=== Conveyor Belt ===\n");

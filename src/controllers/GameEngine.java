@@ -6,18 +6,12 @@ import models.Player;
 import models.enums.MenuMode;
 import models.gameChapters.AdventureManager;
 import models.gameChapters.Chapter;
-import models.gameChapters.mminiGameChapters.MiniGameManager;
 import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameStrategies.miniGames.IZombie;
-import models.quests.MiniGameChapter;
-import services.AdventureProgressService;
 import services.CollisionService;
 import services.PlayerSessionService;
-
-import java.util.List;
 
 public class GameEngine {
     private Game game;
@@ -159,7 +153,7 @@ public class GameEngine {
                     // اگر شماره چپتر بالای 100 باشه یعنی مینی‌گیمه (چون تو miniGameChapter گفتید شماره‌های بالا می‌دید)
                     if (game.getChapter() > 100) {
                         // 🌟 ثبت پیشرفت مینی‌گیم
-                        models.gameChapters.mminiGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
+                        models.gameChapters.miniGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
                     } else {
                         // 🌟 ثبت پیشرفت داستانی + آخرین مرحله/فصل انجام‌شده برای لیدربرد
                         player.recordLevelCompletion(chapter.getChapterNumber(), game.getChapterLevel());

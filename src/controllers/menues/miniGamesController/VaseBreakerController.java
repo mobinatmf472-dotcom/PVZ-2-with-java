@@ -18,6 +18,8 @@ import services.GameMechanismServices;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import models.enums.messages.VaseBreakerMessages;
+import models.enums.messages.GameMenuMessages;
 
 public class VaseBreakerController {
     private CurrentGameData currentGameData;
@@ -60,12 +62,12 @@ public class VaseBreakerController {
     }
 
     public String breakVase(int x, int y) {
-        if (!ensureActiveGame()) return "Error: No active game.";
+        if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
 
         // در کانوکشن داک: x = ستون، y = سطر
         Tile tile = currentGameData.findTile(y, x);
         if (tile == null) {
-            return "Error: Invalid location.";
+            return VaseBreakerMessages.INVALID_LOCATION.getFormatted();
         }
 
         Vase vase = null;
@@ -85,7 +87,7 @@ public class VaseBreakerController {
         }
 
         if (vase == null) {
-            return "Error: No vase found at this location.";
+            return VaseBreakerMessages.NO_VASE_FOUND.getFormatted();
         }
 
         // حذف کوزه از نقشه
@@ -104,7 +106,7 @@ public class VaseBreakerController {
                 Zombie gargantuar = ZombieFactory.createNewZombie(gargType, tile);
                 setupZombiePosition(gargantuar, x, y);
                 currentGameData.spawnZombie(gargantuar);
-                return "You broke a GARGANTUAR VASE! A Gargantuar has emerged!";
+                return VaseBreakerMessages.GARGANTUAR_VASE_BROKEN.getFormatted();
 
             case PLANT_VASE:
                 List<PlantType> allowed = currentGameData.getChosenPlants();
@@ -113,14 +115,14 @@ public class VaseBreakerController {
                 }
                 PlantType wonPlant = allowed.get((int) (Math.random() * allowed.size()));
                 hand.add(wonPlant);
-                return "You broke a PLANT VASE! Added " + wonPlant.getPlantName() + " to your hand.";
+                return VaseBreakerMessages.PLANT_VASE_BROKEN.getFormatted(wonPlant.getPlantName());
 
             case NORMAL:
             default:
                 Zombie zombie = ZombieFactory.createNewZombie(ZombieType.DEFAULT, tile);
                 setupZombiePosition(zombie, x, y);
                 currentGameData.spawnZombie(zombie);
-                return "You broke a NORMAL VASE! A zombie has spawned!";
+                return VaseBreakerMessages.NORMAL_VASE_BROKEN.getFormatted();
         }
     }
 
@@ -133,11 +135,11 @@ public class VaseBreakerController {
     }
 
     public String plantPlant(String plantName, int x, int y) {
-        if (!ensureActiveGame()) return "Error: No active game.";
+        if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
 
         Tile tile = currentGameData.findTile(y, x);
         if (tile == null) {
-            return "Error: Invalid location.";
+            return VaseBreakerMessages.INVALID_LOCATION.getFormatted();
         }
 
         PlantType toPlant = null;
@@ -148,7 +150,7 @@ public class VaseBreakerController {
             }
         }
 
-        if (toPlant == null) return "Error: You do not have this plant in your hand!";
+        if (toPlant == null) return VaseBreakerMessages.PLANT_NOT_IN_HAND.getFormatted();
 
         boolean tileHasVase = false;
         for (Entity entity : currentGameData.getCurrentLivingThings()) {
@@ -162,18 +164,18 @@ public class VaseBreakerController {
         }
 
         if (tile.getPlant() != null || tileHasVase) {
-            return "Error: This tile is already occupied!";
+            return VaseBreakerMessages.TILE_OCCUPIED.getFormatted();
         }
 
         Plant newPlant = plantFactory.createNewPlant(toPlant);
         service.addPlant(newPlant, tile, currentGameData);
         hand.remove(toPlant);
 
-        return "Planted " + toPlant.getPlantName() + " at row " + y + ", col " + x;
+        return VaseBreakerMessages.PLANTED.getFormatted(toPlant.getPlantName(), y, x);
     }
 
     public String showHand() {
-        if (hand.isEmpty()) return "Your hand is currently empty. Shatter more green Plant Vases!";
+        if (hand.isEmpty()) return VaseBreakerMessages.HAND_EMPTY.getFormatted();
         StringBuilder sb = new StringBuilder("=== Plants in Hand ===\n");
         for (int i = 0; i < hand.size(); i++) {
             sb.append("[").append(i + 1).append("] ").append(hand.get(i).getPlantName()).append("\n");
@@ -182,11 +184,11 @@ public class VaseBreakerController {
     }
 
     public String showMap() {
-        if (!ensureActiveGame()) return "No active game. Enter a chapter/level first.";
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
 
-        if (grid == null) return "Map is empty.";
+        if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
 
         mapBuilder.append("Current Game Map (Vase Breaker):\n");
         mapBuilder.append("(M = mower ready | ~M = mower moving | X = mower used | V = Normal Vase | PV = Plant Vase | GV = Gargantuar Vase | P = plant | Z = zombie | _ = empty)\n");

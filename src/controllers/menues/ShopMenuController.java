@@ -82,17 +82,17 @@ public class ShopMenuController extends Menu {
         Player player = GeneralApp.getCurrentPlayer();
         Product product = getProductById(id);
 
-        if (product == null) return "Error: Wrong item ID.";
+        if (product == null) return ShopMenuMessages.WRONG_ITEM_ID.getFormatted();
 
         if (id == 6 && isDailyBought) {
-            return "Error: You can only buy the daily offer once per day.";
+            return ShopMenuMessages.DAILY_ONCE_PER_DAY.getFormatted();
         }
 
         int totalCoinCost = count * product.getCoinCost();
         int totalGemCost = count * product.getGemCost();
 
         if (player.getGem() < totalGemCost || player.getCoin() < totalCoinCost) {
-            return "Error: You do not have enough coins or gems.";
+            return ShopMenuMessages.NOT_ENOUGH_FUNDS.getFormatted();
         }
 
         // بررسی شرایط خاص هر محصول
@@ -100,26 +100,26 @@ public class ShopMenuController extends Menu {
             case "pot":
                 int inactivePotsCount = getInactivePotsCount();
                 if (count > inactivePotsCount) {
-                    return "Error: Reached maximum greenhouse slots capacity (Max 20). You can only buy " + inactivePotsCount + " more.";
+                    return ShopMenuMessages.GREENHOUSE_CAPACITY_REACHED.getFormatted(inactivePotsCount);
                 }
                 break;
             case "plant food":
                 // Doc: plant food is not tied to a plant type; at most 3 can be stored
                 if (player.getFoodEffectsHave() + count > 3) {
-                    return "Error: Reached maximum plant food capacity (Max 3).";
+                    return ShopMenuMessages.PLANT_FOOD_CAPACITY_REACHED.getFormatted();
                 }
                 break;
             case "chosen seed":
                 if (targetPlantType == null || targetPlantType.isEmpty()) {
-                    return "Error: You must provide a plant type (-t) for chosen seeds.";
+                    return ShopMenuMessages.PLANT_TYPE_REQUIRED.getFormatted();
                 }
                 if (!hasUnlockedPlant(player, targetPlantType)) {
-                    return "Error: You haven't unlocked this plant yet or invalid plant name.";
+                    return ShopMenuMessages.PLANT_NOT_UNLOCKED.getFormatted();
                 }
                 break;
             case "random seed":
                 if (player.getOpenedPlants() == null || player.getOpenedPlants().isEmpty()) {
-                    return "Error: You haven't unlocked any plants yet.";
+                    return ShopMenuMessages.NO_UNLOCKED_PLANTS.getFormatted();
                 }
                 break;
         }
@@ -157,7 +157,7 @@ public class ShopMenuController extends Menu {
             case "exchange":
                 int gainedCoins = count * product.getCountOfProducts();
                 player.setCoin(player.getCoin() + gainedCoins);
-                return "Exchange successful! Spent " + totalGemCost + " gems, gained " + gainedCoins + " coins.";
+                return ShopMenuMessages.EXCHANGE_SUCCESS.getFormatted(totalGemCost, gainedCoins);
 
             case "daily offer":
                 isDailyBought = true; // علامت گذاری به عنوان خریداری شده
@@ -166,10 +166,10 @@ public class ShopMenuController extends Menu {
                 for (int i = 0; i < dailyPackets; i++) {
                     player.getSeedPackets().add(dailyPlant);
                 }
-                return "Daily offer bought successfully! " + dailyPackets + " packets of " + dailyPlantName + " added.";
+                return ShopMenuMessages.DAILY_BOUGHT.getFormatted(dailyPackets, dailyPlantName);
 
             default:
-                return "Error: Unknown product.";
+                return ShopMenuMessages.UNKNOWN_PRODUCT.getFormatted();
         }
     }
 
