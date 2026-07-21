@@ -18,7 +18,6 @@ public class StealSunFromBoard extends StealSun {
         super(stealer);
     }
 
-    /** Doc: Ra steals suns that are ON THE GROUND; the nearest one is pulled toward it. */
     private Sun findAvailableSun() {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData == null || gameData.getSunsOnFloor() == null) {
@@ -28,7 +27,7 @@ public class StealSunFromBoard extends StealSun {
         Sun nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         for (Sun sun : new ArrayList<>(gameData.getSunsOnFloor())) {
-            if (sun == null || !sun.isOnGround()) continue; // falling suns cannot be stolen
+            if (sun == null || !sun.isOnGround()) continue;
             double distance = distanceTo(sun);
             if (distance < nearestDistance) {
                 nearestDistance = distance;
@@ -48,6 +47,7 @@ public class StealSunFromBoard extends StealSun {
     }
 
     @Override
+    // خورشیدهای روی زمین را می‌دزدد
     public void stealSun() {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData == null) return;
@@ -61,7 +61,6 @@ public class StealSunFromBoard extends StealSun {
             return;
         }
 
-        // target disappeared (collected/expired) -> look for another one next tick
         if (!gameData.getSunsOnFloor().contains(targetSun) || !targetSun.isOnGround()) {
             targetSun = null;
             stealingProgressTicks = 0;
@@ -77,7 +76,6 @@ public class StealSunFromBoard extends StealSun {
             gameData.unregisterEntity(targetSun);
             increaseSunCount(sunValue);
 
-            // announce the steal so the player knows where the sun went
             models.gameModels.CurrentGameData.postMessage("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
 
             targetSun = null;

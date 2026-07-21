@@ -3,15 +3,11 @@ package models.quests;
 import models.gameModels.enums.PlantCategory;
 import models.gameModels.enums.PlantType;
 
-/**
- * متغیرهای یک کوئست (ستون F جدول quests.xlsx).
- * به جای آبجکت Plant از اینام PlantType استفاده می‌شود.
- */
 public class QuestVariable {
-    private PlantType plantType;   // مثل: plant باز حرفه‌ای
-    private PlantCategory family;  // خانواده‌ی گیاهان (کشتار خانوادگی، شکوفایی در محدودیت‌ها)
-    private String chapterName;    // هرکدام از فصل‌های بازی (شکارچی chapter)
-    private int number;            // مقادیر عددی مثل 3000-4000-5000 یا شماره سطر/ستون
+    private PlantType plantType;
+    private PlantCategory family;
+    private String chapterName;
+    private int number;
 
     public static QuestVariable ofNumber(int n) {
         QuestVariable v = new QuestVariable();

@@ -16,7 +16,6 @@ import java.util.List;
 
 public class TrapExplodeAction implements PlantAction {
 
-    // اینام جدید برای مدیریت افکت‌های ویژه تله‌ها
     public enum TrapSpecial {
         NONE,
         FREEZE_ZOMBIE,
@@ -33,12 +32,10 @@ public class TrapExplodeAction implements PlantAction {
     private boolean isArmed = false;
     private Tile lockedTargetTile = null;
 
-    // ===== فیلدهای ارتقا (Level Up) =====
-    private int freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_TICKS; // Freeze Time +2s
-    private int maxTargets = Integer.MAX_VALUE; // حداکثر زامبی‌هایی که تله روی‌شان اثر می‌کند (Tangle Kelp: ۱)
-    private int remainingUses = 1;              // Squash با Can crush 2x دو بار له می‌کند
+    private int freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_TICKS;
+    private int maxTargets = Integer.MAX_VALUE;
+    private int remainingUses = 1;
 
-    // سازنده اصلی با پشتیبانی از افکت ویژه
     public TrapExplodeAction(int damage, int armingDurationTicks, int animationDurationTicks, ExplosionPattern pattern, TrapSpecial specialEffect) {
         this.damage = damage;
         this.armingDurationTicks = armingDurationTicks;
@@ -46,24 +43,22 @@ public class TrapExplodeAction implements PlantAction {
         this.pattern = pattern;
         this.specialEffect = specialEffect;
 
-        // اگر زمان مسلح شدن صفر یا کمتر باشد، گیاه از همان لحظه کاشت آماده کار است
         if (this.armingDurationTicks <= 0) {
             this.isArmed = true;
         }
     }
 
-    // سازنده دوم (Overload) برای تله‌های معمولی که فقط دمیج می‌دهند (مثل Potato Mine)
     public TrapExplodeAction(int damage, int armingDurationTicks, int animationDurationTicks, ExplosionPattern pattern) {
         this(damage, armingDurationTicks, animationDurationTicks, pattern, TrapSpecial.NONE);
     }
 
-    // سازنده سوم: تله‌هایی که فقط روی تعداد محدودی زامبی اثر می‌کنند (مثل Tangle Kelp)
     public TrapExplodeAction(int damage, int armingDurationTicks, int animationDurationTicks, ExplosionPattern pattern, int maxTargets) {
         this(damage, armingDurationTicks, animationDurationTicks, pattern, TrapSpecial.NONE);
         this.maxTargets = maxTargets;
     }
 
     @Override
+    // هر تیک آماده‌سازی و فعال‌شدن تله را بررسی می‌کند
     public String update(Plant plant) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
             return "";
@@ -71,7 +66,6 @@ public class TrapExplodeAction implements PlantAction {
 
         PlantState effectiveState = plant.getState();
         if (effectiveState == PlantState.HIT) {
-            // (Potato Mine fix) being bitten must not freeze the trap logic
             effectiveState = (lockedTargetTile != null) ? PlantState.ACTIONING : PlantState.IDLE;
         }
         switch (effectiveState) {
@@ -89,27 +83,25 @@ public class TrapExplodeAction implements PlantAction {
         return "";
     }
 
-    /** phase 1: arming the trap - phase 2: waiting for prey */
     private void updateIdlePhase(Plant plant) {
         if (!isArmed) {
             currentTick++;
             if (currentTick >= armingDurationTicks) {
                 isArmed = true;
                 models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " is now armed and ready!");
-                currentTick = 0; // reset the timer for the next phase
+                currentTick = 0;
             }
         }
         else {
             Tile trigger = findTriggerTile(plant.getTile());
             if (trigger != null) {
-                this.lockedTargetTile = trigger; // lock on the tile where the zombie was seen
-                plant.setState(PlantState.ACTIONING); // start the jump / pop-out animation
+                this.lockedTargetTile = trigger;
+                plant.setState(PlantState.ACTIONING);
                 currentTick = 0;
             }
         }
     }
 
-    /** the trigger animation finished: explode, then either re-arm (Can crush 2x) or die */
     private void updateActioningPhase(Plant plant) {
         currentTick++;
         if (currentTick < animationDurationTicks) return;
@@ -117,53 +109,45 @@ public class TrapExplodeAction implements PlantAction {
         executeAction(plant);
         remainingUses--;
         if (remainingUses > 0) {
-            // Can crush 2x: the trap re-arms instead of dying
             currentTick = 0;
             lockedTargetTile = null;
             isArmed = true;
             plant.setState(PlantState.IDLE);
         } else {
-            plant.dying(); // the trap is destroyed after applying its effect
+            plant.dying();
         }
     }
 
     @Override
+    // تله را منفجر می‌کند و به زامبی‌های محدوده آسیب می‌زند
     public void executeAction(Plant plant) {
         List<Tile> affectedTiles = new ArrayList<>();
 
-        // تعیین خانه‌هایی که باید اثر ببینند بر اساس الگوی انفجار
         if (pattern == ExplosionPattern.DYNAMIC_ADJACENT && lockedTargetTile != null) {
             affectedTiles.add(lockedTargetTile);
         } else {
             affectedTiles = getTargetTiles(plant.getTile());
         }
 
-        // اعمال دمیج یا افکت به «همه» زامبی‌های حاضر در خانه‌های هدف
-        // (چند زامبی می‌توانند همزمان روی یک خانه باشند)
         int affectedCount = 0;
         for (Tile tile : affectedTiles) {
             for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
 
-                // تله روی زامبی خودی یا زامبی مرده اثر ندارد
                 if (!isValidTrigger(zombie)) continue;
 
-                // محدودیت تعداد هدف (Tangle Kelp: ۱ زامبی، با Targets +1: ۲ زامبی)
                 if (affectedCount >= maxTargets) return;
                 affectedCount++;
 
-                // ۱. اعمال دمیج
                 if (damage > 0) {
                     models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " triggered and dealt " + damage + " damage!");
                     zombie.takeDamage(damage);
                 }
 
-                // ۲. اعمال یخ‌زدگی
                 if (specialEffect == TrapSpecial.FREEZE_ZOMBIE) {
                     zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
                     models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " froze the zombie!");
                 }
 
-                // ۳. اعمال هیپنوتیزم
                 if (specialEffect == TrapSpecial.HYPNOTIZE) {
                     zombie.setHypnotized(true);
                     models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " hypnotized the zombie!");
@@ -172,17 +156,15 @@ public class TrapExplodeAction implements PlantAction {
         }
     }
 
-    // متد جستجوی ماشه: بررسی می‌کند که آیا زامبی وارد محدوده خطر شده است یا خیر
+    // تایلی که باعث فعال‌شدن تله می‌شود را پیدا می‌کند
     private Tile findTriggerTile(Tile centerTile) {
         if (centerTile == null) return null;
 
         if (pattern == ExplosionPattern.DYNAMIC_ADJACENT) {
-            // اولویت اول: چک کردن خانه خود گیاه
             if (hasValidTrigger(centerTile)) {
                 return centerTile;
             }
 
-            // اولویت دوم: چک کردن خانه‌های مجاور
             List<Tile> searchArea = TiledService.getInstance().getAdjacentFrontAndBackTiles(centerTile);
             for (Tile tile : searchArea) {
                 if (hasValidTrigger(tile)) {
@@ -190,7 +172,6 @@ public class TrapExplodeAction implements PlantAction {
                 }
             }
         } else {
-            // برای الگوهای دیگر
             if (hasValidTrigger(centerTile)) {
                 return centerTile;
             }
@@ -199,8 +180,6 @@ public class TrapExplodeAction implements PlantAction {
         return null;
     }
 
-    // چک می‌کند آیا «حداقل یکی» از زامبی‌های خانه ماشه معتبر است
-    // (قبلا فقط اولین زامبی چک می‌شد که با چند زامبی روی یک خانه غلط بود)
     private boolean hasValidTrigger(Tile tile) {
         if (tile == null) return false;
         for (Zombie zombie : tile.getZombies()) {
@@ -209,19 +188,15 @@ public class TrapExplodeAction implements PlantAction {
         return false;
     }
 
-    // متد کمکی برای بررسی اینکه آیا زامبیِ روی این خانه قابل هدف‌گیری هست یا نه
     private boolean isValidTrigger(Zombie zombie) {
-        // ۱. زامبی نباید مرده باشد
         if (zombie.getZombieState() != null && zombie.getZombieState() == ZombieState.DEAD) {
             return false;
         }
 
-        // ۲. زامبی‌های پرنده نباید توی تله‌های زمینی یا آبی بیفتند
         if (zombie.getZombieState() == ZombieState.FLYING) {
             return false;
         }
 
-        // ۳. تله با زامبی خودی (هیپنوتیزم‌شده) فعال نمی‌شود
         if (zombie.isHypnotized()) {
             return false;
         }
@@ -229,7 +204,7 @@ public class TrapExplodeAction implements PlantAction {
         return true;
     }
 
-    // استخراج خانه‌های هدف برای تله‌هایی که الگوی ثابت دارند
+    // تایل‌های محدوده‌ی تله را برمی‌گرداند
     private List<Tile> getTargetTiles(Tile centerTile) {
         TiledService service = TiledService.getInstance();
         List<Tile> targets = new ArrayList<>();
@@ -257,31 +232,30 @@ public class TrapExplodeAction implements PlantAction {
     public void applyBuff(String buffType) {
         if (buffType.equals("INSTANT_ARM")) {
             this.isArmed = true;
-            this.currentTick = this.armingDurationTicks; // برای اطمینان از رد شدن تایمر
+            this.currentTick = this.armingDurationTicks;
         }
     }
 
-    // اعمال ارتقای لول روی فیلدهای تله
-
     @Override
+    // ارتقای سطح را روی تله اعمال می‌کند
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
         this.damage += upgrade.dmg_chg;
 
         if (upgrade.special_modifier == null) return;
         switch (upgrade.special_modifier) {
-            case "Arm Time -1s": // Primal Potato Mine
+            case "Arm Time -1s":
                 this.armingDurationTicks = Math.max(0, this.armingDurationTicks - 10);
                 break;
-            case "Arm Time -3s": // Potato Mine
+            case "Arm Time -3s":
                 this.armingDurationTicks = Math.max(0, this.armingDurationTicks - 30);
                 break;
-            case "Freeze Time +2s": // Iceberg Lettuce
+            case "Freeze Time +2s":
                 this.freezeDurationTicks += 20;
                 break;
-            case "Can crush 2x": // Squash لول ۴
+            case "Can crush 2x":
                 this.remainingUses = 2;
                 break;
-            case "Targets +1": // Tangle Kelp لول ۳
+            case "Targets +1":
                 if (this.maxTargets != Integer.MAX_VALUE) {
                     this.maxTargets++;
                 }

@@ -19,49 +19,29 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * استراتژی مینی‌گیم Beghouled (ترکیب سه‌تایی) — طبق داک:
- * - کل زمین اول بازی با گیاهان تصادفی پر می‌شود (بدون مچ آماده).
- * - خورشید آسمانی نداریم؛ خورشید فقط از مچ‌ها به دست می‌آید و جدا از خورشید عادی است.
- * - مچ kتایی = (k-2) خورشید ۵۰تایی؛ مچ زنجیره‌ای (بعد از پر شدن تصادفی) یک خورشید بونوس دارد.
- * - خورده شدن گیاه توسط زامبی = چاله؛ دیگر هیچ‌چیز آنجا قرار نمی‌گیرد.
- * - برد = رسیدن به تعداد مچ هدف (هر مرحله بیشتر)؛ بعد همه زامبی‌های زمین نابود می‌شوند.
- * - موج زامبی‌ها بی‌پایان ادامه دارد تا بازیکن به هدف برسد یا ببازد.
- */
 public class Beghouled extends NormalGame {
 
-    /** تعداد مچ هدف هر مرحله (مرحله ۱ تا ۳) */
     private static final int[] TARGET_MATCHES = {10, 15, 20};
 
-    /** ارزش هر خورشید Beghouled طبق داک */
     public static final int SUN_VALUE = 50;
 
-    /** خورشید شروع بازی — به اندازه یک ارتقای معمولی تا بازیکن از همان اول استراتژی داشته باشد */
     public static final int STARTING_SUNS = 500;
 
     private final int level;
     private final BeghouledBoardService boardService;
 
-    /** جدول ارتقای مخصوص همین مرحله (LinkedHashMap تا ترتیب نمایش جدول حفظ شود) */
     private final Map<PlantType, BeghouledUpgrade> upgradeTable = new LinkedHashMap<>();
 
-    /** خورشیدهای Beghouled — کاملا جدا از sunAmount عادی CurrentGameData */
     private int beghouledSuns = STARTING_SUNS;
 
     private int matchesMade = 0;
 
-    /** گارد تا کارهای لحظه برد (نابودی زامبی‌ها + شمارنده پلیر) فقط یک بار انجام شود */
     private boolean victoryHandled = false;
 
-    // ==================== سواپ در انتظار (زمان فقط با دستور advance time می‌گذرد) ====================
-
-    /** چند تیک از advance time باید بگذرد تا سواپ انجام و مچ چک شود (هماهنگ با تایم اسپاون زامبی‌ها) */
     public static final int SWAP_RESOLVE_TICKS = 100;
 
-    /** سواپ در انتظار: {row1, col1, row2, col2} — null یعنی سواپی در صف نیست */
     private int[] pendingSwap = null;
 
-    /** چند تیک دیگر تا resolve شدن سواپ در انتظار مانده است */
     private int pendingSwapTicksLeft = 0;
 
     public Beghouled(Game game) {
@@ -71,13 +51,6 @@ public class Beghouled extends NormalGame {
         buildUpgradeTable();
     }
 
-    // ==================== تنظیمات هر مرحله ====================
-
-    /**
-     * گیاهان تصادفی تخته هر مرحله (طبق داک: گیاهان مراحل کمی با هم فرق دارند).
-     * نکته مهم: فقط گیاهان بدون طول عمر (lifespan) انتخاب شده‌اند تا مرگ طبیعی شروم‌ها
-     * به اشتباه چاله نسازد (چاله فقط برای خورده شدن توسط زامبی است).
-     */
     public List<PlantType> getBoardPlantTypes() {
         switch (level) {
             case 1:
@@ -92,12 +65,7 @@ public class Beghouled extends NormalGame {
         }
     }
 
-    /**
-     * جدول ارتقا طبق خواسته داک:
-     * - حداقل یک ارتقای دو مرحله‌ای (Cabbage-pult -> Melon-pult -> Winter Melon یا Repeater -> Mega Gatling Pea)
-     * - ارتقا برای حداقل سه گیاه متفاوت در هر مرحله
-     * - ارتقاهای مراحل کمی با هم فرق دارند
-     */
+    // جدول ارتقاهای مینی‌گیم بگولد را می‌سازد
     private void buildUpgradeTable() {
         switch (level) {
             case 1:
@@ -126,21 +94,16 @@ public class Beghouled extends NormalGame {
         upgradeTable.put(from, new BeghouledUpgrade(from, to, sunCost));
     }
 
-    // ==================== چرخه بازی ====================
-
-    /** پر کردن کل زمین با گیاهان تصادفی در شروع بازی (طبق داک) */
     @Override
     public void setUpSurrounding() {
         boardService.fillInitialBoard(getBoardPlantTypes());
     }
 
-    /** در Beghouled خورشید آسمانی نداریم؛ خورشید فقط از مچ‌ها به دست می‌آید */
     @Override
     public String sunMaking() {
         return "";
     }
 
-    /** موج‌ها بی‌پایان ادامه دارند: تا رسیدن به هدف، همیشه موج بعدی در راه است */
     @Override
     public void onTick() {
         makeWavesEndless();
@@ -156,12 +119,8 @@ public class Beghouled extends NormalGame {
         }
     }
 
-    /**
-     * شرط برد طبق داک: رسیدن به تعداد مچ هدف مرحله.
-     * در لحظه برد همه زامبی‌های داخل زمین نابود می‌شوند و شمارنده
-     * مینی‌گیم‌های پاس‌شده پلیر (مثل بقیه مینی‌گیم‌ها) زیاد می‌شود.
-     */
     @Override
+    // شرط برد مینی‌گیم بگولد را بررسی می‌کند
     public boolean checkWining() {
         ensureInitialized();
         if (matchesMade < getTargetMatches()) return false;
@@ -185,13 +144,6 @@ public class Beghouled extends NormalGame {
         return true;
     }
 
-    /**
-     * هوک مرگ گیاه (از Plant.dying صدا زده می‌شود):
-     * طبق داک اگر زامبی گیاهی را بخورد، جای آن چاله می‌شود و دیگر هیچ گیاهی
-     * آنجا قرار نمی‌گیرد. پیام چاله با postMessage در خروجی همان تیک نمایش داده می‌شود.
-     * نکته: حذف گیاهان توسط مچ/ارتقا از unregisterEntity استفاده می‌کند نه dying،
-     * پس فقط خورده شدن واقعی توسط زامبی به اینجا می‌رسد.
-     */
     @Override
     public void onPlantDying(Plant plant) {
         if (plant == null || plant.getTile() == null) return;
@@ -202,11 +154,8 @@ public class Beghouled extends NormalGame {
         CurrentGameData.postMessage(
                 BeghouledMessages.CRATER_CREATED.getFormatted(tile.getCol(), tile.getRow()));
 
-        // اگر با ایجاد چاله دیگر هیچ حرکت مچ‌سازی ممکن نباشد، تخته ریست می‌شود (طبق داک)
         boardService.ensureBoardHasMoves(null);
     }
-
-    // ==================== خورشیدها و مچ‌های Beghouled ====================
 
     public int getLevel() {
         return level;
@@ -232,7 +181,6 @@ public class Beghouled extends NormalGame {
         this.beghouledSuns += Math.max(0, amount);
     }
 
-    /** خرج کردن خورشید برای ارتقا؛ اگر کافی نباشد false برمی‌گردد و چیزی کم نمی‌شود */
     public boolean spendBeghouledSuns(int cost) {
         if (cost > beghouledSuns) return false;
         beghouledSuns -= cost;
@@ -247,8 +195,6 @@ public class Beghouled extends NormalGame {
         this.matchesMade += Math.max(0, count);
     }
 
-    // ==================== منطق سواپ در انتظار ====================
-
     public boolean hasPendingSwap() {
         return pendingSwap != null;
     }
@@ -261,13 +207,12 @@ public class Beghouled extends NormalGame {
         return pendingSwap;
     }
 
-    /** ثبت سواپ در صف؛ مچ همین الان چک نمی‌شود، بلکه بعد از گذشتن SWAP_RESOLVE_TICKS تیک از advance time */
     public void queueSwap(int row1, int col1, int row2, int col2) {
         pendingSwap = new int[]{row1, col1, row2, col2};
         pendingSwapTicksLeft = SWAP_RESOLVE_TICKS;
     }
 
-    /** هر تیک advance time یکی کم می‌شود (از onTick)؛ با رسیدن به صفر، سواپ انجام و مچ چک می‌شود */
+    // جابه‌جایی در انتظار گیاه‌ها را هر تیک جلو می‌برد
     private void tickPendingSwap() {
         if (pendingSwap == null) return;
         pendingSwapTicksLeft--;
@@ -277,7 +222,6 @@ public class Beghouled extends NormalGame {
         pendingSwap = null;
         pendingSwapTicksLeft = 0;
 
-        // در این فاصله ممکن است زامبی گیاه را خورده یا چاله ساخته باشد؛ دوباره چک می‌کنیم
         if (boardService.hasCrater(r1, c1) || boardService.hasCrater(r2, c2)
                 || boardService.livingPlantAt(r1, c1) == null || boardService.livingPlantAt(r2, c2) == null) {
             CurrentGameData.postMessage(BeghouledMessages.SWAP_CANCELLED.getFormatted(

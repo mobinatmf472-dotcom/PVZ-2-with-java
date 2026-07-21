@@ -15,18 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * استراتژی فصل ساحل موج بزرگ — طبق داک:
- * - چند ستون سمت راست زمین دریا هستند
- * - سطح آب با هر موج زامبی تغییر می‌کند (حداکثر تا یک خط مشخص)
- * - گیاهان غیرآبی که زیر آب بروند (بدون Lily Pad) از بین می‌روند
- * - ساحل پست: اگر زیر آب باشد، ممکن است از زیرش زامبی بیرون بیاید
- *
- * (قانون کاشت روی آب — فقط با Lily Pad یا گیاه آبی — در GameMechanismServices.checkCanPlant هندل شده)
- */
 public class WaterWaveStrategy extends NormalGame {
 
-    /** تعداد ستون‌های آبی فعلی (از سمت راست زمین واقعی ۹ ستونی) */
     private int waterColumns = BigWaveBeachChapter.INITIAL_WATER_COLUMNS;
 
     public WaterWaveStrategy(Game game) {
@@ -39,7 +29,6 @@ public class WaterWaveStrategy extends NormalGame {
         markLowBeachTiles();
     }
 
-    /** Marks the low beach tiles of this level (shown with @ in show map) on both grids. */
     private void markLowBeachTiles() {
         CurrentGameData gameData = game.getCurrentGameData();
         for (int[] pos : BigWaveBeachChapter.getLowBeachPositions(game.getChapterLevel())) {
@@ -51,12 +40,10 @@ public class WaterWaveStrategy extends NormalGame {
         }
     }
 
-    /** طبق داک: با هر موج زامبی سطح آب تغییر می‌کند */
     @Override
     protected String onWaveStart() {
         StringBuilder result = new StringBuilder();
 
-        // سطح جدید آب تصادفی بین ۱ تا حداکثر انتخاب می‌شود // to complete
         int newLevel = ThreadLocalRandom.current().nextInt(1, BigWaveBeachChapter.MAX_WATER_COLUMNS + 1);
         if (newLevel != waterColumns) {
             waterColumns = newLevel;
@@ -69,7 +56,6 @@ public class WaterWaveStrategy extends NormalGame {
         return result.toString();
     }
 
-    /** هر دو گرید (نقشه پایه Game و کپی در حال بازی) با سطح آب فعلی هماهنگ می‌شوند */
     private void applyWaterLevel() {
         int firstWaterCol = Game.PLAYABLE_COLS - waterColumns;
         CurrentGameData gameData = game.getCurrentGameData();
@@ -87,7 +73,7 @@ public class WaterWaveStrategy extends NormalGame {
         }
     }
 
-    /** طبق داک: گیاهان غیرآبی که بدون Lily Pad زیر آب بروند، غرق می‌شوند */
+    // گیاه‌های کاشته‌شده در جای نامعتبر آبی را غرق می‌کند
     private String drownInvalidPlants() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return "";
@@ -102,10 +88,10 @@ public class WaterWaveStrategy extends NormalGame {
                 for (Plant p : tile.getPlants()) {
                     if (p.hasTag(PlantTag.LILY_PAD)) { hasLilyPad = true; break; }
                 }
-                if (hasLilyPad) continue; // گیاهان روی Lily Pad در امان‌اند
+                if (hasLilyPad) continue;
 
                 for (Plant plant : new ArrayList<>(tile.getPlants())) {
-                    if (plant.hasTag(PlantTag.WATER)) continue; // گیاهان آبی غرق نمی‌شوند
+                    if (plant.hasTag(PlantTag.WATER)) continue;
                     plant.dying();
                     result.append(String.format("%s at (%d,%d) drowned in the rising water!%n",
                             plant.getPlantType().getPlantName(), col, row));
@@ -115,7 +101,7 @@ public class WaterWaveStrategy extends NormalGame {
         return result.toString();
     }
 
-    /** طبق داک: از ساحل پستِ زیر آب، گاهی زامبی بیرون می‌آید */
+    // زامبی‌های بخش کم‌عمق ساحل را اسپاون می‌کند
     private String spawnLowBeachZombies() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return "";
@@ -127,13 +113,12 @@ public class WaterWaveStrategy extends NormalGame {
 
         int[][] lowBeachPositions = BigWaveBeachChapter.getLowBeachPositions(game.getChapterLevel());
         for (int[] pos : lowBeachPositions) {
-            if (pos[1] < firstWaterCol) continue; // ساحل پست فقط وقتی زیر آب باشد فعال است
+            if (pos[1] < firstWaterCol) continue;
             if (ThreadLocalRandom.current().nextInt(100) >= BigWaveBeachChapter.LOW_BEACH_ZOMBIE_CHANCE_PERCENT) continue;
 
             Tile tile = gameData.findTile(pos[0], pos[1]);
             if (tile == null) continue;
 
-            // نوع زامبی بیرون‌آمده از ساحل پست تصادفی از زامبی‌های مجاز مرحله است // to complete
             ZombieType type = allowed.get(ThreadLocalRandom.current().nextInt(allowed.size()));
             Zombie zombie = ZombieFactory.createNewZombie(type, tile);
             gameData.spawnZombie(zombie);

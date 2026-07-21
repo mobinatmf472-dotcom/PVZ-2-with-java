@@ -2,9 +2,6 @@ package models.quests.qusetReward;
 
 import models.Player;
 
-/**
- * Currency: افزایش مقدار Coins یا Gems در پروفایل کاربر
- */
 public class Currency implements Reward {
     private final int increasingCoins;
     private final int increasingGems;

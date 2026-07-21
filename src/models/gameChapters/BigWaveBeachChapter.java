@@ -5,66 +5,41 @@ import models.gameModels.enums.*;
 
 import java.util.List;
 
-/**
- * فصل ساحل موج بزرگ (Big Wave Beach) — فصل سوم Adventure.
- *
- * ویژگی‌ها طبق داک:
- * - موج آب: تعدادی از ستون‌های سمت راست دریا هستند؛ کاشت روی آب فقط با Lily Pad
- *   (یا گیاهان آبی) ممکن است — قانونش در GameMechanismServices.checkCanPlant هندل شده
- * - سطح آب با هر موج زامبی تغییر می‌کند (تا یک خط حداکثر) و گیاهان غیرآبیِ زیر آب از بین می‌روند
- * - ساحل پست: اگر آب رویشان باشد ممکن است زامبی از زیرشان بیرون بیاید
- * (منطق حین بازی در WaterWaveStrategy است)
- *
- * فقط مرحله‌های ۱ و ۲ پیاده شده‌اند؛ مرحله ۳ (ویژه) و ۴ (رئیس) بعدا اضافه می‌شوند.
- */
 public class BigWaveBeachChapter extends Chapter {
 
-    // ==========================================================
-    // تنظیمات سلیقه‌ای این فصل
-    // ==========================================================
+    public static final int INITIAL_WATER_COLUMNS = 3;
 
-    /** تعداد ستون‌های آبی ابتدای مرحله (از سمت راست زمین واقعی ۹ ستونی) */
-    public static final int INITIAL_WATER_COLUMNS = 3; // to complete
+    public static final int MAX_WATER_COLUMNS = 5;
 
-    /** خط حداکثر آب: سطح آب هیچوقت بیشتر از این تعداد ستون بالا نمی‌آید */
-    public static final int MAX_WATER_COLUMNS = 5; // to complete
-
-    /** خانه‌های ساحل پست — هر لول موقعیت‌های متفاوتی دارد */
-    public static final int[][] LOW_BEACH_POSITIONS_LEVEL_1 = { // to complete
+    public static final int[][] LOW_BEACH_POSITIONS_LEVEL_1 = {
             {1, 6},
             {4, 8},
     };
-    public static final int[][] LOW_BEACH_POSITIONS_LEVEL_2 = { // to complete
+    public static final int[][] LOW_BEACH_POSITIONS_LEVEL_2 = {
             {0, 7},
             {2, 6},
             {3, 5},
     };
-    public static final int[][] LOW_BEACH_POSITIONS_LEVEL_3 = { // to complete
+    public static final int[][] LOW_BEACH_POSITIONS_LEVEL_3 = {
             {1, 5},
             {2, 8},
             {4, 6},
     };
 
-    /** انتخاب خانه‌های ساحل پست بر اساس شماره مرحله (برای WaterWaveStrategy) */
     public static int[][] getLowBeachPositions(int level) {
         if (level == 1) return LOW_BEACH_POSITIONS_LEVEL_1;
         if (level == 2) return LOW_BEACH_POSITIONS_LEVEL_2;
         return LOW_BEACH_POSITIONS_LEVEL_3;
     }
 
-    /** از دست نده: با از بین رفتن این تعداد گیاه، بازیکن می‌بازد */
-    public static final int MAX_PLANT_LOSSES = 5; // to complete
+    public static final int MAX_PLANT_LOSSES = 5;
 
-    /** شانس بیرون آمدن زامبی از هر ساحل پستِ زیر آب در شروع هر موج (درصد) */
-    public static final int LOW_BEACH_ZOMBIE_CHANCE_PERCENT = 30; // to complete
+    public static final int LOW_BEACH_ZOMBIE_CHANCE_PERCENT = 30;
 
-    private static final int[] WAVE_COSTS_LEVEL_1 = {1200, 1600}; // to complete
-    private static final int[] WAVE_COSTS_LEVEL_2 = {1300, 1700, 2300}; // to complete
-    /** cost موج‌های مرحله ۳ (ویژه — از دست نده) */
-    private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 1900, 2500}; // to complete
+    private static final int[] WAVE_COSTS_LEVEL_1 = {1200, 1600};
+    private static final int[] WAVE_COSTS_LEVEL_2 = {1300, 1700, 2300};
+    private static final int[] WAVE_COSTS_LEVEL_3 = {1500, 1900, 2500};
 
-    /** زامبی‌های عمومی + زامبی‌های مخصوص این فصل (Snorkel، Fisherman، Octopus) */
-    // Allowed zombies PER LEVEL - adjust each level list freely
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
             ZombieType.DEFAULT,
             ZombieType.DEFAULT,
@@ -98,8 +73,6 @@ public class BigWaveBeachChapter extends Chapter {
             ZombieType.ALLSTAR
     );
 
-    // Allowed plants PER LEVEL - "available plants" in the choose plant menu =
-    // (this list) AND (plants the player has unlocked). Adjust freely.
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
             PlantType.SUNFLOWER,
             PlantType.PEASHOOTER,
@@ -143,15 +116,9 @@ public class BigWaveBeachChapter extends Chapter {
             PlantType.CHOMPER
     );
 
-    // ==========================================================
-    // پیاده‌سازی تنظیمات فصل
-    // ==========================================================
-
     public BigWaveBeachChapter() {
-        // فصل سوم Adventure؛ با تمام شدن غارهای یخی باز می‌شود
         super("Big Wave Beach", 3, false);
     }
-
 
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {
@@ -186,11 +153,8 @@ public class BigWaveBeachChapter extends Chapter {
     @Override
     protected void setUpLevelGround(Game game, int level) {
         checkLevelImplemented(level);
-        // ستون‌های آبی اولیه در WaterWaveStrategy.setUpSurrounding اعمال می‌شوند
-        // (چون سطح آب وسط بازی هم تغییر می‌کند و منطقش باید یکجا باشد)
     }
 
-    /** 🌟 مرحله ۳ این فصل = مرحله ویژه «از دست نده» (Love Your Plants) */
     @Override
     protected void configureSpecialLevel(Game game, int level) {
         if (level == 3) {
@@ -199,7 +163,6 @@ public class BigWaveBeachChapter extends Chapter {
         }
     }
 
-    /** فقط مرحله ۴ (رئیس) هنوز پیاده نشده است */
     private void checkLevelImplemented(int level) {
         if (level > 3) {
             throw new UnsupportedOperationException(

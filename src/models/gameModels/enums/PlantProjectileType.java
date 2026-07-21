@@ -1,7 +1,6 @@
 package models.gameModels.enums;
 
 public enum PlantProjectileType {
-    // تیرهای مستقیم (isLobbed = false)
     PEA(false),
     SNOW_PEA(false),
     FIRE_PEA(false),
@@ -16,7 +15,6 @@ public enum PlantProjectileType {
     STAR(false),
     DIAGONAL_PEA(false),
 
-    // تیرهای منجنیقی و هوایی (isLobbed = true)
     CABBAGE(true),
     KERNEL(true),
     BUTTER(true),

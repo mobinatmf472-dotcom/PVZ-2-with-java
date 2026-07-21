@@ -24,7 +24,7 @@ public enum PlantTagsMap {
     STARFRUIT(List.of()),
     GOO_PEASHOOTER(List.of(PlantTag.POISON)),
     MEGA_GATLING_PEA(List.of(PlantTag.PEA)),
-    SEA_SHROOM(List.of(PlantTag.SHOORM, PlantTag.NIGHT, PlantTag.WATER)), // aquatic: planted directly on water (doc)
+    SEA_SHROOM(List.of(PlantTag.SHOORM, PlantTag.NIGHT, PlantTag.WATER)),
     PUFF_SHROOM(List.of(PlantTag.SHOORM, PlantTag.NIGHT)),
     FUME_SHROOM(List.of(PlantTag.SHOORM, PlantTag.NIGHT)),
     CABBAGE_PULT(List.of()),

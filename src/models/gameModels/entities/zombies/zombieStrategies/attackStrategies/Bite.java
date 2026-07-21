@@ -15,6 +15,7 @@ public class Bite implements AttackStrategy {
     }
 
     @Override
+    // حمله‌ی گازگرفتن زامبی به گیاه را اجرا می‌کند
     public void attack(CombatLivings target) {
 
         if (target == null || target.getHp() <= 0) {
@@ -26,14 +27,12 @@ public class Bite implements AttackStrategy {
 
         if (tickCounter >= coolDown) {
 
-            // اگر هدف زامبی باشد (مثل زمانی که زامبی هیپنوتیزم شده است)
             if (target instanceof Zombie) {
                 ((Zombie) target).takeDamage(damagePerBite);
             }
-            // اگر هدف گیاه باشد
             else if (target instanceof Plant) {
                 Plant plant = (Plant) target;
-                plant.takeDamage(damagePerBite); // respects plant armor + hit state; death handled by Plant.update()
+                plant.takeDamage(damagePerBite);
                 models.gameModels.CurrentGameData.postMessage("A zombie bit "
                         + plant.getPlantType().getPlantName()
                         + " at (" + plant.getColumn() + ", " + plant.getRow() + ")! (-" + damagePerBite + " HP)");

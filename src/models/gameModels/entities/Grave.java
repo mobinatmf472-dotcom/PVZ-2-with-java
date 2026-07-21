@@ -2,13 +2,8 @@ package models.gameModels.entities;
 
 import models.gameModels.entities.tiles.Tile;
 
-/**
- * سنگ قبر — یک ویژگی روی تایل است (نه نوع تایل).
- * بعضی قبرها در عصر تاریکی جایزه دارند.
- */
 public class Grave extends Living implements GridObject {
 
-    /** نوع جایزه‌ای که با نابود شدن قبر به بازیکن می‌رسد */
     public enum GraveBonus {
         NONE,
         SUN_50,
@@ -18,12 +13,10 @@ public class Grave extends Living implements GridObject {
     private final GraveBonus bonus;
     private Tile tile;
 
-    /** قبر معمولی بدون جایزه (مصر باستان) */
     public Grave() {
         this(GraveBonus.NONE);
     }
 
-    /** قبر با جایزه (عصر تاریکی) */
     public Grave(GraveBonus bonus) {
         super(700);
         this.bonus = (bonus != null) ? bonus : GraveBonus.NONE;

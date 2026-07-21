@@ -49,7 +49,6 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
             Zombie target = validTargets.get(i);
             Vec2 homingSpeed = calculateHomingSpeed(startTile, target);
             PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, homingSpeed);
-            // models.Game.getCurrentGameData().getProjectiles().add(newProjectile);
         }
     }
 
@@ -68,7 +67,6 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
     private List<Zombie> getValidEnemies() {
         List<Zombie> enemies = new ArrayList<>();
         for (Tile tile : TiledService.getInstance().getAllTiles()) {
-            // همه زامبی‌های هر خانه بررسی می‌شوند نه فقط اولین زامبی
             for (Zombie zombie : tile.getZombies()) {
                 if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
                     enemies.add(zombie);

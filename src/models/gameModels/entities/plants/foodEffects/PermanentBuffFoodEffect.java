@@ -28,8 +28,6 @@ public class PermanentBuffFoodEffect implements PlantFoodEffect {
 
     @Override
     public void executeEffect(Plant plant) {
-        // اعمال باف روی اکشنِ خود گیاه (با استفاده از متد default در اینترفیس PlantAction)
-        // Hypno-shroom plant food: summon a hypnotized Gargantuar on the plant's tile
         if ("GARGANTUAR".equals(buffType)) {
             models.gameModels.entities.zombies.Zombie gargantuar =
                     new models.gameModels.entities.zombies.Zombie(

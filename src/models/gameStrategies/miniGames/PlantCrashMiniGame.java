@@ -1,6 +1,5 @@
 package models.gameStrategies.miniGames;
 
-
 import models.gameStrategies.GameStrategy;
 
 public class PlantCrashMiniGame implements GameStrategy {

@@ -26,7 +26,6 @@ public abstract class Entity {
         return position;
     }
 
-
     public int getRow(){
         return (int)(position.y/100);
     }
@@ -37,10 +36,6 @@ public abstract class Entity {
 
     public abstract String update();
 
-    /**
-     * 🌟 حذف کامل این موجود از بازی از طریق سیستم مرکزی چرخه حیات.
-     * از همه لیست‌های CurrentGameData (و تایل مربوطه) یکجا حذف می‌شود.
-     */
     public void removeFromGame() {
         models.gameModels.CurrentGameData gameData = models.gameModels.CurrentGameData.getCurrentGameData();
         if (gameData != null) {

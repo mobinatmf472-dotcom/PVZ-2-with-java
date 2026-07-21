@@ -42,7 +42,6 @@ public class Wave {
         this.allSpwaned = allSpwaned;
     }
 
-    // Score game: seedable random source so the daily zombie generation is identical for all users
     private static java.util.Random scoreRandom = null;
     public static void setScoreRandom(java.util.Random random) { scoreRandom = random; }
     private static double rnd() { return scoreRandom != null ? scoreRandom.nextDouble() : Math.random(); }
@@ -59,19 +58,18 @@ public class Wave {
         determineTheZombies();
     }
 
-
     private int index;
-    private int WaveCost; //the difficulty
+    private int WaveCost;
     private List<Zombie> zombies = new ArrayList<>();
     List<ZombieType> zombies1 = GeneralApp.getCurrentGameData().getCurrGame().getAllowedZombies();
 
     private boolean allSpwaned = false;
     private int allHp=0;
 
+    // زامبی‌های این موج را مشخص می‌کند
     public void determineTheZombies() {
         int cost = this.WaveCost;
 
-        // make sure the game data exists
         if (GeneralApp.getInstance().getCurrentGameData() == null ||
                 GeneralApp.getInstance().getCurrentGameData().getCurrGame() == null) {
             return;
@@ -84,7 +82,7 @@ public class Wave {
                 fillRemainderWithBasicZombies(cost);
                 break;
             }
-            int spawnRow = (int) (rnd() * 5); // random row per zombie (was: index % 5)
+            int spawnRow = (int) (rnd() * 5);
             Tile  tile = GeneralApp.getCurrentGameData().findTile(spawnRow,9);
             Zombie zombie = tile != null ? ZombieFactory.createNewZombie(zombies1.get(rand), tile) : null;
 
@@ -100,7 +98,6 @@ public class Wave {
         }
     }
 
-    /** fill the remaining budget with basic zombies: random row 0..4, hp added to allHp, cost deducted */
     private void fillRemainderWithBasicZombies(int cost) {
         while (cost >= ZombieType.DEFAULT.getWaveCost()) {
             int spawnRow = (int) (rnd() * 5);
@@ -113,10 +110,9 @@ public class Wave {
         }
     }
 
-    /** put the freshly built zombie on the last column of its random row */
     private void placeZombieAtSpawn(Zombie zombie, int spawnRow) {
         if (zombie.getPosition() != null) {
-            zombie.getPosition().x = 9*100 + 50; // last column of the board
+            zombie.getPosition().x = 9*100 + 50;
             zombie.getPosition().y = spawnRow * 100 + 50;
         }
         zombie.setRow(spawnRow);

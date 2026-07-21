@@ -5,12 +5,6 @@ import models.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * مدیریت بخش Adventure:
- * - ساخت و نگهداری چهار فصل به ترتیب داک (مصر باستان ← غارهای یخی ← ساحل موج بزرگ ← قرون وسطی)
- * - تغییر فصل (enterChapter) و تغییر مرحله (enterLevel) با چک قفل بودن
- * - ثبت برد مرحله (completeCurrentLevel) که مرحله/فصل بعدی را باز می‌کند
- */
 public class AdventureManager {
 
     private static AdventureManager instance;
@@ -25,7 +19,6 @@ public class AdventureManager {
         Chapter bigWaveBeach = new BigWaveBeachChapter();
         Chapter darkAges = new DarkAgesChapter();
 
-        // زنجیره باز شدن فصل‌ها: با تمام شدن هر فصل، فصل بعدی باز می‌شود
         ancientEgypt.setNextChapter(frozenCaves);
         frozenCaves.setNextChapter(bigWaveBeach);
         bigWaveBeach.setNextChapter(darkAges);
@@ -55,7 +48,6 @@ public class AdventureManager {
         return currentGame;
     }
 
-    /** پیدا کردن فصل با اسم (بدون حساسیت به بزرگی/کوچکی حروف) */
     public Chapter findChapter(String name) {
         if (name == null) return null;
         for (Chapter chapter : chapters) {
@@ -64,7 +56,6 @@ public class AdventureManager {
         return null;
     }
 
-    /** تغییر adventure (فصل): اگر فصل باز باشد، فصل فعلی عوض و مرحله فعلی‌اش ساخته می‌شود */
     public String enterChapter(String name) {
         Chapter chapter = findChapter(name);
         if (chapter == null) return "No chapter found with name: " + name;
@@ -75,7 +66,6 @@ public class AdventureManager {
         return enterLevel(chapter.getCurrentLevel());
     }
 
-    /** Enter a chapter at a specific level; errors if that level is locked (win the previous level to unlock it). */
     public String enterChapter(String name, int level) {
         Chapter chapter = findChapter(name);
         if (chapter == null) return "No chapter found with name: " + name;
@@ -86,7 +76,6 @@ public class AdventureManager {
         return enterLevel(level);
     }
 
-    /** تغییر مرحله داخل فصل فعلی: مرحله جدید ساخته و جایگزین بازی فعلی می‌شود */
     public String enterLevel(int level) {
         if (currentChapter == null) return "No chapter selected!";
         if (level < 1 || level > Chapter.LEVELS_PER_CHAPTER)
@@ -98,13 +87,11 @@ public class AdventureManager {
             currentChapter.setCurrentLevel(level);
             currentGame = currentChapter.buildLevel(level);
         } catch (UnsupportedOperationException e) {
-            // مرحله‌های ویژه/رئیس هنوز پیاده نشده‌اند
             return e.getMessage();
         }
         return "Entered " + currentChapter.getChapterName() + " - Level " + level;
     }
 
-    /** با بردن مرحله صدا زده شود: پیشرفت ثبت و مرحله/فصل بعدی باز می‌شود */
     public String completeCurrentLevel() {
         if (currentChapter == null) return "No chapter selected!";
         boolean finishedLastImplemented = currentChapter.getCurrentLevel() >= Chapter.IMPLEMENTED_LEVELS;
@@ -113,7 +100,6 @@ public class AdventureManager {
         if (finishedLastImplemented) {
             Chapter next = currentChapter.getNextChapter();
             if (next != null) {
-                // مرحله ۴ (رئیس) هنوز وجود ندارد؛ مستقیم به مرحله ۱ فصل بعد می‌رویم
                 currentChapter = next;
                 String enterMessage = enterLevel(1);
                 return "Level 4 of this chapter does not exist yet!\n"
@@ -127,7 +113,6 @@ public class AdventureManager {
                 + " of " + currentChapter.getChapterName();
     }
 
-    /** لیست فصل‌ها و وضعیتشان برای نمایش */
     public String showChapters() {
         StringBuilder result = new StringBuilder("Adventure chapters:\n");
         for (Chapter chapter : chapters) {

@@ -14,7 +14,6 @@ public class BurstSunFoodEffect implements PlantFoodEffect {
 
     @Override
     public void extendDuration(int ticks) {
-        // Duration +1s ← تولید خورشید بیشتر در زمان اضافه
         this.totalSunsToProduce += Math.max(1, ticks / Math.max(1, ticksBetweenSuns));
     }
 

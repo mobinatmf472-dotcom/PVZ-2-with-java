@@ -7,9 +7,9 @@ import models.gameModels.entities.zombies.Zombie;
 public class Poisoned extends Effect {
 
     private final int gotPoisonedTick;
-    private final int durationTicks=60;      // کل زمانی که زامبی مسموم می‌ماند
-    private final int damageAmount;       // مقدار دمیجی که هر بار وارد می‌شود
-    private final int damageIntervalTicks=10; // فاصله زمانی بین هر بار دمیج خوردن (مثلا هر ۶۰ فریم)
+    private final int durationTicks=60;
+    private final int damageAmount;
+    private final int damageIntervalTicks=10;
 
     private int lastDamageTick;
 
@@ -31,14 +31,11 @@ public class Poisoned extends Effect {
             Zombie zombie = (Zombie) effected;
             int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
 
-            // ۱. بررسی زمان اعمال دمیج دوره‌ای
             if (currentTick - lastDamageTick >= damageIntervalTicks) {
-                // اگر متد خاصی برای دمیج دور زدن زره دارید (مثلا true = ignoreArmor) می‌توانید اینجا پاس بدهید
                 zombie.takeDamage(damageAmount);
                 lastDamageTick = currentTick;
             }
 
-            // ۲. بررسی اتمام کل زمان مسمومیت
             if (currentTick - gotPoisonedTick >= durationTicks) {
                 effected.removeEffect(this);
             }

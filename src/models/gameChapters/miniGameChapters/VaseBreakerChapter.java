@@ -16,7 +16,6 @@ public class VaseBreakerChapter extends miniGameChapter {
 
     @Override
     protected List<ZombieType> getAllowedZombies(int level) {
-        // زامبی‌های داخل کوزه‌ها (متناسب با مرحله سخت‌تر می‌شود)
         if (level == 1) return List.of(ZombieType.DEFAULT, ZombieType.CONE_HEAD, ZombieType.GARGANTUAR);
         if (level == 2) return List.of(ZombieType.DEFAULT, ZombieType.BUCKET_HEAD, ZombieType.GARGANTUAR);
         return List.of(ZombieType.DEFAULT, ZombieType.GARGANTUAR, ZombieType.JUGGLER);
@@ -24,12 +23,12 @@ public class VaseBreakerChapter extends miniGameChapter {
 
     @Override
     protected List<PlantType> getAllowedPlants(int level) {
-        return GeneralApp.getInstance().getAllPlants(); // گیاهان داخل کوزه‌ها هستند
+        return GeneralApp.getInstance().getAllPlants();
     }
 
     @Override
     protected int[] getWaveCosts(int level) {
-        return new int[0]; // کوزه‌شکن موج زامبی ندارد
+        return new int[0];
     }
 
     @Override
@@ -39,6 +38,5 @@ public class VaseBreakerChapter extends miniGameChapter {
 
     @Override
     protected void setUpLevelGround(Game game, int level) {
-        // تنظیمات کوزه‌ها روی زمین در متد strategy.setUpSurrounding انجام می‌شود
     }
 }

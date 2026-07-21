@@ -3,7 +3,7 @@ package models.gameModels.entities.plants.foodEffects;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.effects.ZombieFrozen; // استفاده از افکت‌های شما
+import models.gameModels.effects.ZombieFrozen;
 import services.TiledService;
 
 public class BoardWideDebuffFoodEffect implements PlantFoodEffect {
@@ -33,7 +33,6 @@ public class BoardWideDebuffFoodEffect implements PlantFoodEffect {
     @Override
     public void executeEffect(Plant plant) {
         for (Tile tile : TiledService.getInstance().getAllTiles()) {
-            // افکت باید روی «همه» زامبی‌های هر خانه اعمال شود
             for (Zombie zombie : tile.getZombies()) {
                 if (!zombie.isHypnotized()) {
                     if (debuffType.equals("FREEZE")) {

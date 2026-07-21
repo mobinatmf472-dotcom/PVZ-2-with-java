@@ -9,14 +9,6 @@ import models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
 
-/**
- * پرتاب تیر توسط زامبی:
- * - Hunter: تیر مستقیم به نزدیک‌ترین گیاهِ همان ردیف
- * - Octopus: تیر منجنیقی به همه گیاهان همان ردیف
- *
- * نکته: ZombieProjectile موقع new شدن خودش را در CurrentGameData ثبت می‌کند،
- * پس اینجا هیچ add دستی لازم نیست.
- */
 public class ThrowProjectile implements ZombieAbility {
 
     private static final int COOLDOWN_TICKS = 50;
@@ -34,6 +26,7 @@ public class ThrowProjectile implements ZombieAbility {
         return self != null && self.getType() == ZombieType.HUNTER;
     }
 
+    // هدف‌های پرتاب گلوله‌ی زامبی را پیدا می‌کند
     private ArrayList<Plant> findTargets() {
         ArrayList<Plant> targets = new ArrayList<>();
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
@@ -47,7 +40,7 @@ public class ThrowProjectile implements ZombieAbility {
             if (plant.getPosition() == null || self.getPosition() == null) continue;
 
             float dx = self.getPosition().x - plant.getPosition().x;
-            if (dx < 0 || dx > RANGE_TILES * 100) continue; // فقط گیاهان سمت چپ و داخل برد
+            if (dx < 0 || dx > RANGE_TILES * 100) continue;
 
             if (nearestOnly) {
                 if (nearest == null || plant.getPosition().x > nearest.getPosition().x) {
@@ -63,9 +56,8 @@ public class ThrowProjectile implements ZombieAbility {
     }
 
     private void throwAt(Plant target) {
-        boolean lobbed = !isHunter(); // اختاپوس منجنیقی، شکارچی مستقیم
+        boolean lobbed = !isHunter();
 
-        // 🌟 ساخت پرتابه؛ خودش به صورت خودکار به CurrentGameData اضافه می‌شود
         ZombieProjectile projectile = new ZombieProjectile(self, DAMAGE, lobbed);
 
         if (lobbed && target.getPosition() != null) {

@@ -19,7 +19,6 @@ public class GarlicFoodEffect implements PlantFoodEffect {
 
     @Override
     public void extendDuration(int ticks) {
-        // Duration +1s ← استان طولانی‌تر زامبی‌ها
         this.stunDurationTicks += ticks;
     }
 
@@ -47,7 +46,6 @@ public class GarlicFoodEffect implements PlantFoodEffect {
         List<Tile> rowTiles = TiledService.getInstance().getRowTiles(plant.getTile());
 
         for (Tile tile : rowTiles) {
-            // همه زامبی‌های خانه (نه فقط اولین) باید جابه‌جا شوند
             for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
                 if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
                     zombie.shiftLane();

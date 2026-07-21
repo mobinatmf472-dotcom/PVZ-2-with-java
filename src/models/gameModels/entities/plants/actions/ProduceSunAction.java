@@ -9,7 +9,6 @@ import models.gameModels.enums.SunType;
 
 public class ProduceSunAction implements PlantAction {
 
-    //come
     private boolean shouldIncrease;
 
     private int currentSunCount;
@@ -20,9 +19,7 @@ public class ProduceSunAction implements PlantAction {
 
     private int currentTick = 0;
 
-    // ارتقای لول ۴ (Double Sun Chance): شانس ۵۰٪ تولید دوبرابر
     private boolean doubleSunChance = false;
-    // ارتقای Grow Time -5s (Sun-shroom): در فاز رشد، چرخه تولید کوتاه‌تر می‌شود
     private int growTimeReductionTicks = 0;
 
     public ProduceSunAction(int baseSunCount, int coolDownInTicks, int animationDurationTicks, boolean shouldIncrease) {
@@ -33,6 +30,7 @@ public class ProduceSunAction implements PlantAction {
     }
 
     @Override
+    // هر تیک زمان تولید خورشید گیاه را بررسی و در صورت رسیدن، خورشید می‌سازد
     public String update(Plant plant) {
 
         if (plant.getState() != null && plant.getState().toString().equals("DEAD")) {
@@ -56,7 +54,6 @@ public class ProduceSunAction implements PlantAction {
 
             default:
                 currentTick++;
-                // در فاز رشد، Grow Time -5s چرخه را کوتاه‌تر می‌کند
                 int effectiveCoolDown = coolDownInTicks;
                 if (shouldIncrease && currentSunCount < MAX_SUN_COUNT) {
                     effectiveCoolDown = Math.max(1, coolDownInTicks - growTimeReductionTicks);
@@ -74,12 +71,10 @@ public class ProduceSunAction implements PlantAction {
     @Override
     public void applyBuff(String buffType) {
         if (buffType.equals("MAX_GROWTH")) {
-            // باف مخصوص Sun-shroom: تولید خورشید به سایز نهایی (۷۵) می‌رسد
             this.currentSunCount = 75;
-            this.shouldIncrease = false; // دیگر نیازی به رشد تدریجی ندارد
+            this.shouldIncrease = false;
         }
     }
-
 
     @Override
     public void executeAction(Plant plant) {
@@ -100,24 +95,21 @@ public class ProduceSunAction implements PlantAction {
         }
     }
 
-    // اعمال ارتقای لول روی فیلدهای تولید خورشید
-
     @Override
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
-        // Prod. Time -Xs (interval_chg بر حسب ثانیه، هر ثانیه = ۱۰ تیک)
         if (upgrade.interval_chg != 0) {
             this.coolDownInTicks = Math.max(1, this.coolDownInTicks + (int) Math.round(upgrade.interval_chg * 10));
         }
 
         if (upgrade.special_modifier == null) return;
         switch (upgrade.special_modifier) {
-            case "Sun +50": // Gold Bloom
+            case "Sun +50":
                 this.currentSunCount += 50;
                 break;
-            case "Double Sun Chance": // Sunflower / Sun-shroom لول ۴
+            case "Double Sun Chance":
                 this.doubleSunChance = true;
                 break;
-            case "Grow Time -5s": // Sun-shroom: ۵ ثانیه زودتر به سایز نهایی می‌رسد
+            case "Grow Time -5s":
                 this.growTimeReductionTicks += 50;
                 break;
         }

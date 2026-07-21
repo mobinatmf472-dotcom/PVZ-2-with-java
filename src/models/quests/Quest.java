@@ -42,18 +42,12 @@ public class Quest {
     public int getProgress() { return progress; }
     public boolean isCompleted() { return completed; }
 
-    /** توضیح شرط تکمیلی با مقادیر متغیرها */
     public String getDescription() { return condition.describe(variable); }
 
-    /**
-     * هندل رویداد به صورت polymorphic توسط خود اینام شرط (بدون switch-case).
-     * خروجی: پیام کامل شدن کوئست یا رشته خالی.
-     */
     public <T> String onEvent(QuestEvent event, T payload) {
         return condition == null ? "" : condition.onEvent(this, event, payload);
     }
 
-    /** پیشرفت تدریجی (مثل کشتن زامبی، جمع خورشید)؛ در صورت رسیدن به هدف، پاداش اعمال می‌شود */
     public String addProgress(int amount) {
         if (completed || amount <= 0) return "";
         progress += amount;
@@ -65,7 +59,6 @@ public class Quest {
         return "";
     }
 
-    /** sync progress to a computed value (mid-game quests like Pro Plant Player / Only Cactus) */
     public String syncProgress(int value) {
         if (completed) return "";
         progress = Math.max(progress, Math.min(targetAmount, Math.max(0, value)));
@@ -76,7 +69,6 @@ public class Quest {
         return "";
     }
 
-    /** برای کوئست‌های شرطی (مثل بردن مرحله با شرایط خاص) */
     public String markCompleted() {
         if (completed) return "";
         progress = targetAmount;
@@ -84,13 +76,11 @@ public class Quest {
         return checkCompleted();
     }
 
-    /** اگر کوئست کامل شده باشد، پاداش را (فقط یک بار) اعمال می‌کند */
     private String checkCompleted() {
         if (!completed || rewardApplied) return "";
         rewardApplied = true;
         Player player = GeneralApp.getCurrentPlayer();
 
-        // 🌟 شمارش کوئست‌های انجام‌شده برای لیدربرد (روزانه و غیرروزانه جدا — طبق داک)
         if (player != null) {
             if (category == QuestCategory.DAILY) player.increaseDailyQuestsDone();
             else player.increaseOtherQuestsDone();
@@ -101,14 +91,12 @@ public class Quest {
                 + (rewardMsg.isEmpty() ? "" : " (" + rewardMsg + ")") + "\n";
     }
 
-    /** ریست برای کوئست‌های روزانه/تکرارپذیر */
     public void reset() {
         progress = 0;
         completed = false;
         rewardApplied = false;
     }
 
-    /** یک خط وضعیت برای نمایش در travel log */
     public String statusLine() {
         String box = completed ? "[DONE]" : "[" + progress + "/" + targetAmount + "]";
         return box + " (" + priority.getDisplayName() + ") " + questName

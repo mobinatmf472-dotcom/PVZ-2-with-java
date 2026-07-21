@@ -11,7 +11,6 @@ import ObjectDTO.GameSaveDTO;
 
 public class RamApp {
 
-    /** درجه سختی بازی (۱ تا ۵) — پیش‌فرض طبق داک ۳؛ فقط از منوی تنظیمات تغییر می‌کند */
     private int hardness = 3;
     private int sunAmount;
     private List<Sun> gameSuns;
@@ -22,8 +21,6 @@ public class RamApp {
     private Game currentGame;
     private ArrayList<Quest> quests;
     private List<GameSaveDTO> activeGameSaves = new ArrayList<>();
-
-    // نکته: منوی فعلی دیگر اینجا نگهداری نمی‌شود؛ فقط در GeneralApp است.
 
     public int getCoinAmount() {
         return coinAmount;
@@ -37,7 +34,6 @@ public class RamApp {
         this.currentGame = currentGame;
     }
 
-    /** سختی فعلی (۱ تا ۵) — کوئست «برد پشت برد» و ضریب‌های بازی از همین مقدار می‌خوانند */
     public int getHardness() {
         return hardness;
     }
@@ -67,5 +63,4 @@ public class RamApp {
     }
 
     public void setCoinAmount(int coinAmount) { this.coinAmount = Math.max(0, coinAmount); }
-    //hold ramMemory
 }

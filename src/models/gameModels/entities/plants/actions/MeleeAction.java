@@ -27,14 +27,11 @@ public class MeleeAction implements PlantAction {
 
     private int currentTick;
     private int aliveTicks = 0;
-    // حداکثر مرحله رشد (Kiwibeast: Max Size +1 ← یک مرحله بیشتر)
     private int maxGrowthStage = 3;
 
-    // Wasabi Whip: گرم‌کننده محیط (آب کردن یخ گیاهان اطراف)
     private boolean warming = false;
     private int warmthTick = 0;
 
-    // برد ضربه بر حسب خانه (ارتقای Range +1 Tile)
     private int reachTiles = 1;
 
     public MeleeAction(int damage, int coolDownInTicks, int animationDurationTicks, MeleeTargetPattern pattern, boolean scalesOverTime) {
@@ -50,13 +47,13 @@ public class MeleeAction implements PlantAction {
         this(damage, coolDownInTicks, animationDurationTicks, pattern, false);
     }
 
-    // فعال کردن خاصیت گرم‌کنندگی (برای Wasabi Whip)
     public MeleeAction withWarming() {
         this.warming = true;
         return this;
     }
 
     @Override
+    // هر تیک بررسی می‌کند زامبی در برد حمله‌ی نزدیک هست یا نه و حمله می‌کند
     public String update(Plant plant) {
         if (plant.getState() != null && plant.getState().toString().equals("DEAD")) {
             return "";
@@ -64,7 +61,6 @@ public class MeleeAction implements PlantAction {
 
         aliveTicks++;
 
-        // Wasabi Whip: هر ۲ ثانیه محیط اطراف را گرم می‌کند
         if (warming) {
             warmthTick++;
             if (warmthTick >= 20) {
@@ -101,28 +97,24 @@ public class MeleeAction implements PlantAction {
     }
 
     @Override
+    // حمله‌ی نزدیک را روی هدف‌ها اجرا می‌کند
     public void executeAction(Plant plant) {
         List<Tile> targetTiles = getTargetTiles(plant.getTile());
         int finalDamage = damage;
 
         if (scalesOverTime) {
-            // هر ۱۵۰ تیک یک مرحله رشد؛ دمیج هر مرحله ۱۵ واحد بیشتر
             int stage = Math.min(aliveTicks / 150 + 1, maxGrowthStage);
             finalDamage = 15 * stage;
         }
 
         for (Tile tile : targetTiles) {
-            // ضربه باید به «همه» زامبی‌های داخل خانه هدف بخورد نه فقط اولین زامبی
-            // (کپی می‌گیریم چون takeDamage ممکن است لیست را تغییر دهد)
             for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
-                if (zombie.isSubmerged()) continue; // doc: melee cannot reach an underwater Snorkel
+                if (zombie.isSubmerged()) continue;
 
-                // حمله فقط به زامبی‌های دشمنِ زنده
                 if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
                     models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() + " dealt " + finalDamage + " melee damage!");
                     zombie.takeDamage(finalDamage);
 
-                    // ضربه داغ: سرمازدگی/یخ‌زدگی زامبی ضربه‌خورده را آب می‌کند
                     if (warming) {
                         meltZombie(zombie);
                     }
@@ -134,9 +126,8 @@ public class MeleeAction implements PlantAction {
     private boolean hasTarget(Plant plant) {
         List<Tile> targetTiles = getTargetTiles(plant.getTile());
         for (Tile tile : targetTiles) {
-            // باید همه زامبی‌های خانه چک شوند؛ ممکن است اولی هیپنوتیزم باشد ولی دومی دشمن باشد
             for (Zombie zombie : tile.getZombies()) {
-                if (zombie.isSubmerged()) continue; // an underwater Snorkel is not a reachable melee target
+                if (zombie.isSubmerged()) continue;
                 if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
                     return true;
                 }
@@ -145,7 +136,6 @@ public class MeleeAction implements PlantAction {
         return false;
     }
 
-    // گرم کردن محیط: آب کردن یخ (PlantFrozen) گیاهان خانه‌های اطراف
     private void applyWarmth(Plant plant) {
         if (plant.getTile() == null) return;
         List<Tile> warmTiles = new ArrayList<>(getTargetTiles(plant.getTile()));
@@ -157,7 +147,6 @@ public class MeleeAction implements PlantAction {
         }
     }
 
-    // از بین بردن افکت‌های سرما روی زامبی ضربه‌خورده
     private void meltZombie(Zombie zombie) {
         for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
             if (effect instanceof models.gameModels.effects.Chilled) {
@@ -169,6 +158,7 @@ public class MeleeAction implements PlantAction {
         }
     }
 
+    // تایل‌های هدف حمله‌ی نزدیک را برمی‌گرداند
     private List<Tile> getTargetTiles(Tile centerTile) {
         List<Tile> tiles = new ArrayList<>();
         if (centerTile == null) return tiles;
@@ -183,8 +173,6 @@ public class MeleeAction implements PlantAction {
                     for (int i = 0; i < Math.min(reachTiles, aheadList.size()); i++) tiles.add(aheadList.get(i));
                     for (int i = 0; i < Math.min(reachTiles, behindList.size()); i++) tiles.add(behindList.get(i));
                 }
-                // zombies eat a plant while standing on ITS OWN tile, so the plant must
-                // also be able to punch the zombie right on top of it
                 tiles.add(centerTile);
                 break;
             case AREA_3X3:
@@ -200,9 +188,8 @@ public class MeleeAction implements PlantAction {
         return tiles;
     }
 
-    // اعمال ارتقای لول روی فیلدهای ضربه فیزیکی
-
     @Override
+    // ارتقای سطح را روی حمله‌ی نزدیک اعمال می‌کند
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
         this.damage += upgrade.dmg_chg;
 
@@ -212,19 +199,19 @@ public class MeleeAction implements PlantAction {
 
         if (upgrade.special_modifier == null) return;
         switch (upgrade.special_modifier) {
-            case "Atk Speed +10%": // Bonk Choy / Phat Beet
+            case "Atk Speed +10%":
                 this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.9));
                 break;
-            case "Digest -2s": // Chomper
+            case "Digest -2s":
                 this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 20);
                 break;
-            case "Digest -3s": // Chomper
+            case "Digest -3s":
                 this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 30);
                 break;
-            case "Range +1 Tile": // Wasabi Whip
+            case "Range +1 Tile":
                 this.reachTiles++;
                 break;
-            case "Max Size +1": // Kiwibeast: یک مرحله رشد بیشتر (دمیج تا ۶۰)
+            case "Max Size +1":
                 this.maxGrowthStage++;
                 break;
         }

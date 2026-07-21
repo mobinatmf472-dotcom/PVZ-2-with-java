@@ -24,14 +24,11 @@ public class WallNutAction implements PlantAction {
     private ReactionType type;
     private int effectValue;
 
-    // متغیرهای جدید برای مدیریت زمان در آپدیت
     private int reactionDurationTicks;
     private int currentTick = 0;
 
-    // شمارنده پالس جذب برای Sweet Potato
     private int attractTick = 0;
 
-    // ذخیره موقت زامبی‌ای که گاز گرفته تا موقع executeAction بتونیم روش تاثیر بذاریم
     private Object lastAttacker;
 
     public WallNutAction(ReactionType type, int effectValue, int reactionDurationTicks) {
@@ -40,13 +37,11 @@ public class WallNutAction implements PlantAction {
         this.reactionDurationTicks = reactionDurationTicks;
     }
 
-    // این متد فقط ماشه رو می‌کشه و استیت رو عوض می‌کنه
     public void onTakeDamage(Plant plant, Object attacker, int damageAmount) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
             return;
         }
 
-        // فقط در صورتی واکنش نشون میده که قبلاً در حال انجام واکنش دیگه‌ای نباشه
         if (plant.getState() == PlantState.IDLE) {
             this.lastAttacker = attacker;
             plant.setState(PlantState.ACTIONING);
@@ -55,12 +50,12 @@ public class WallNutAction implements PlantAction {
     }
 
     @Override
+    // هر تیک وضعیت دفاعی گردو را بر اساس سلامتی‌اش به‌روز می‌کند
     public String update(Plant plant) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
             return "";
         }
 
-        // Sweet Potato: جذب دوره‌ای زامبی‌های لاین‌های مجاور به لاین خودش
         if (type == ReactionType.ATTRACT_ZOMBIES) {
             attractTick++;
             if (attractTick >= reactionDurationTicks) {
@@ -70,7 +65,6 @@ public class WallNutAction implements PlantAction {
             return "";
         }
 
-        // Garlic: تشخیص خودکار زامبی‌ای که مشغول گاز زدن گیاه است
         if (type == ReactionType.SHIFT_LANE && plant.getState() == PlantState.IDLE) {
             Zombie eater = findEater(plant);
              if (eater != null) {
@@ -80,15 +74,12 @@ public class WallNutAction implements PlantAction {
             }
         }
 
-        // آپدیت زمان‌بندی واکنش
         switch (plant.getState()) {
             case ACTIONING:
                 currentTick++;
                 if (currentTick >= reactionDurationTicks) {
-                    // زمان واکنش تموم شد، حالا تاثیرش رو اعمال کن
                     executeAction(plant);
 
-                    // ریست کردن و برگشتن به حالت عادی
                     currentTick = 0;
                     plant.setState(PlantState.IDLE);
                     lastAttacker = null;
@@ -102,8 +93,8 @@ public class WallNutAction implements PlantAction {
     }
 
     @Override
+    // منطق دفاعی گردو هنگام درگیری با زامبی را اجرا می‌کند
     public void executeAction(Plant plant) {
-        // اطمینان از اینکه مهاجم حتماً زامبی است و هیپنوتیزم نشده است
         boolean isEnemyZombie = (lastAttacker instanceof Zombie) && !((Zombie) lastAttacker).isHypnotized();
 
         switch (type) {
@@ -117,7 +108,6 @@ public class WallNutAction implements PlantAction {
             case SHIFT_LANE:
                 if (isEnemyZombie) {
                     models.gameModels.CurrentGameData.postMessage("Garlic forced zombie to change lane!");
-                    // اگر متد تغییر لاین در کلاس زامبی آماده است، آن را از کامنت خارج کنید:
                     ((Zombie) lastAttacker).shiftLane();
                 }
                 break;
@@ -134,8 +124,6 @@ public class WallNutAction implements PlantAction {
         }
     }
 
-    // متدی که در لحظه صفر شدن جان گیاه، از کلاس Plant باید صدا زده شود
-    // پیدا کردن زامبی‌ای که مشغول خوردن این گیاه است (برای Garlic)
     private Zombie findEater(Plant plant) {
         if (plant.getTile() == null) return null;
         for (Zombie zombie : plant.getTile().getZombies()) {
@@ -146,7 +134,6 @@ public class WallNutAction implements PlantAction {
         return null;
     }
 
-    // Sweet Potato: کشیدن زامبی‌های لاین‌های دیگر به لاین خودش
     private void attractZombies(Plant plant) {
         if (plant.getTile() == null) return;
         int myRow = plant.getTile().getRow();
@@ -161,28 +148,22 @@ public class WallNutAction implements PlantAction {
         }
     }
 
-    // اتصال به هوک مرگ گیاه (Explode-o-nut از اینجا منفجر می‌شود)
     @Override
     public void onPlantDeath(Plant plant) {
         onDeath(plant);
     }
 
     public void onDeath(Plant plant) {
-        // تغییر استیت به مرده
         plant.setState(PlantState.DEAD);
 
-        // اگر نوع گیاه انفجاری است، به اطراف دمیج بزن
         if (type == ReactionType.EXPLODE_ON_DEATH) {
             models.gameModels.CurrentGameData.postMessage("Explode-o-nut died! Exploding for " + effectValue + " damage!");
 
-            // استخراج خانه‌های ۳x۳ اطراف گیاه
             List<Tile> affectedTiles = TiledService.getInstance().getTilesIn3x3Area(plant.getTile());
 
             for (Tile tile : affectedTiles) {
-                // انفجار باید به «همه» زامبی‌های روی هر خانه دمیج بزند نه فقط اولین زامبی
                 for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
 
-                    // اعمال دمیج فقط به زامبی‌های دشمن (فیلتر کردن یار خودی)
                     if (!zombie.isHypnotized()) {
                         zombie.takeDamage(effectValue);
                     }
@@ -191,15 +172,12 @@ public class WallNutAction implements PlantAction {
         }
     }
 
-    // اعمال ارتقای لول روی فیلدهای واکنش دیوار دفاعی
     @Override
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
-        // Reflect Dmg +5 (Endurian) و Explode Dmg +200 (Explode-o-nut) در dmg_chg ذخیره شده‌اند
         this.effectValue += upgrade.dmg_chg;
 
-        if ("Sun Drop +5".equals(upgrade.special_modifier)) { // Sun Bean
+        if ("Sun Drop +5".equals(upgrade.special_modifier)) {
             this.effectValue += 5;
         }
-        // hp_chg ها (HP +1000 و ...) در خود Plant اعمال می‌شوند
     }
 }

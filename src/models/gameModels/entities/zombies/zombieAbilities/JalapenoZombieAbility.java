@@ -9,7 +9,7 @@ import java.util.List;
 
 public class JalapenoZombieAbility implements ZombieAbility {
     private int timerTicks = 0;
-    private final int EXPLODE_TIME = 100; // ۱۰ ثانیه = ۱۰۰ تیک در سیستم ۱۰تیک/ثانیه شما
+    private final int EXPLODE_TIME = 100;
     private Zombie zombie;
 
     public JalapenoZombieAbility(Zombie zombie) {
@@ -26,6 +26,7 @@ public class JalapenoZombieAbility implements ZombieAbility {
         }
     }
 
+    // انفجار زامبی هالوپینو را اجرا می‌کند
     private void explode() {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null) return;
@@ -35,19 +36,16 @@ public class JalapenoZombieAbility implements ZombieAbility {
 
         System.out.println("Jalapeno Zombie exploded on row " + row + "!");
 
-        // سوزاندن و نابود کردن تمامی گیاهان آن ردیف
         for (int col = 0; col < gamePlay[row].length; col++) {
             Tile tile = gamePlay[row][col];
             if (tile != null) {
-                // کپی گرفتن از لیست برای جلوگیری از خطای همزمانی (ConcurrentModificationException)
                 List<Plant> plants = new ArrayList<>(tile.getPlants());
                 for (Plant plant : plants) {
-                    plant.decreaseHP(2000); // دمیج سنگین جهت از بین بردن قطعی گیاه
+                    plant.decreaseHP(2000);
                 }
             }
         }
 
-        // خود زامبی فلفل نیز در اثر این انفجار نابود می‌شود
         zombie.takeDamageDirectly(9999);
     }
 }

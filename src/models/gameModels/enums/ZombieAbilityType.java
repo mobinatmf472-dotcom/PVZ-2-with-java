@@ -11,7 +11,7 @@ public enum ZombieAbilityType {
     FISH_PLANT { @Override public ZombieAbility createAbility(Zombie zombie) { return new FishPlant(zombie); } },
     KNIGHT_ZOMBIES { @Override public ZombieAbility createAbility(Zombie zombie) { return new KnightZombies(zombie); } },
 
-    PLAY_PIANO { @Override public ZombieAbility createAbility(Zombie zombie) { return new PlayPiano(zombie, 50); } }, // ۵۰ تیک برای کول‌داون
+    PLAY_PIANO { @Override public ZombieAbility createAbility(Zombie zombie) { return new PlayPiano(zombie, 50); } },
     STEAL_SUN_FROM_BOARD { @Override public ZombieAbility createAbility(Zombie zombie) { return new StealSunFromBoard(zombie); } },
     STEAL_SUN_FROM_PLAYER { @Override public ZombieAbility createAbility(Zombie zombie) { return new StealSunFromPlayer(zombie); } },
     THROW_IMP { @Override public ZombieAbility createAbility(Zombie zombie) { return new ThrowImp(zombie); } },
@@ -31,6 +31,5 @@ public enum ZombieAbilityType {
         }
     };
 
-    // این متد باید خود زامبی را بگیرد تا به کلاس توانایی‌اش پاس دهد
     public abstract ZombieAbility createAbility(Zombie zombie);
 }

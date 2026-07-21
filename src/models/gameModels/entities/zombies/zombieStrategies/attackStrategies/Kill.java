@@ -13,6 +13,7 @@ public class Kill implements AttackStrategy {
     }
 
     @Override
+    // حمله‌ای که گیاه را فوری نابود می‌کند اجرا می‌کند
     public void attack(CombatLivings target) {
         if (target == null || target.getHp() <= 0) {
             tickCounter = 0;
@@ -23,11 +24,9 @@ public class Kill implements AttackStrategy {
 
         if (tickCounter >= animationTicks) {
 
-            // اگر هدف زامبی باشد
             if (target instanceof Zombie) {
-                ((Zombie) target).takeDamage(target.getHp()); // با اندازه کل جانش به او دمیج می‌زنیم
+                ((Zombie) target).takeDamage(target.getHp());
             }
-            // اگر هدف گیاه باشد
             else if (target instanceof Plant) {
                 Plant plant = (Plant) target;
                 models.gameModels.CurrentGameData.postMessage("A zombie killed "

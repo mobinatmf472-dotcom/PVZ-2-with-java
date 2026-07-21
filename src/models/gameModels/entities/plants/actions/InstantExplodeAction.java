@@ -28,11 +28,10 @@ public class InstantExplodeAction implements PlantAction {
     private ExplosionPattern pattern;
     private ExplosionSpecial specialEffect;
 
-    // ===== فیلدهای ارتقا (Level Up) =====
-    private int freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_TICKS; // Freeze Time +2s
-    private int bounceCount = 0;             // Grapeshot: Bounces +1
-    private boolean explodeOnFinish = false; // Hot Potato / Grave Buster لول ۴
-    private static final int FINISH_EXPLOSION_DAMAGE = 300; // دمیج انفجار پایانی
+    private int freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_TICKS;
+    private int bounceCount = 0;
+    private boolean explodeOnFinish = false;
+    private static final int FINISH_EXPLOSION_DAMAGE = 300;
 
     public InstantExplodeAction(int damage, int animationDurationTicks, ExplosionPattern pattern, ExplosionSpecial specialEffect) {
         this.damage = damage;
@@ -46,6 +45,7 @@ public class InstantExplodeAction implements PlantAction {
     }
 
     @Override
+    // هر تیک زمان انفجار گیاه را بررسی می‌کند
     public String update(Plant plant) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
             return"";
@@ -71,6 +71,7 @@ public class InstantExplodeAction implements PlantAction {
     }
 
     @Override
+    // انفجار فوری گیاه را اجرا می‌کند
     public void executeAction(Plant plant) {
         List<Tile> affectedTiles = getTargetTiles(plant.getTile());
 
@@ -87,22 +88,17 @@ public class InstantExplodeAction implements PlantAction {
             }
         }
 
-        // Bounces +1 upgrade (Grapeshot): the explosion jumps to zombies outside the main area
         if (bounceCount > 0) {
             applyBounces(affectedTiles);
         }
 
-        // Explode on Finish upgrade (Hot Potato / Grave Buster level 4): a 3x3 blast around the plant
         if (explodeOnFinish) {
             explodeOnFinishBlast(plant);
         }
     }
 
-    /** the explosion must hit ALL zombies on the tile, not just the first one */
     private void damageZombiesOnTile(Tile tile) {
-        // (copy the list because takeDamage may modify the zombie list)
         for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
-            // ignore friendly (hypnotized) zombies
             if (zombie.isHypnotized()) {
                 continue;
             }
@@ -117,7 +113,7 @@ public class InstantExplodeAction implements PlantAction {
         }
     }
 
-    /** Hot Potato: melts the ice of every frozen plant and frozen zombie on the tile (doc) */
+    // یخ تایل را باز می‌کند
     private void thawTile(Tile tile, Plant plant) {
         for (Plant targetPlant : tile.getPlants()) {
             if (targetPlant == plant) continue;
@@ -140,7 +136,6 @@ public class InstantExplodeAction implements PlantAction {
         }
     }
 
-    /** Explode on Finish: after the main effect, a 3x3 explosion happens around the plant */
     private void explodeOnFinishBlast(Plant plant) {
         for (Tile tile : TiledService.getInstance().getTilesIn3x3Area(plant.getTile())) {
             for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
@@ -151,7 +146,6 @@ public class InstantExplodeAction implements PlantAction {
         }
     }
 
-    // پرش انفجار (Bounce): به ازای هر پرش، یک زامبیِ خارج از خانه‌های منفجرشده دمیج می‌خورد
     private void applyBounces(List<Tile> alreadyHitTiles) {
         List<Zombie> candidates = new ArrayList<>();
         for (Tile tile : TiledService.getInstance().getAllTiles()) {
@@ -167,6 +161,7 @@ public class InstantExplodeAction implements PlantAction {
         }
     }
 
+    // تایل‌های محدوده‌ی انفجار را برمی‌گرداند
     private List<Tile> getTargetTiles(Tile centerTile) {
         TiledService service = TiledService.getInstance();
         List<Tile> targets = new ArrayList<>();
@@ -194,29 +189,26 @@ public class InstantExplodeAction implements PlantAction {
         return targets;
     }
 
-    // اعمال ارتقای لول روی فیلدهای انفجار آنی
-
     @Override
+    // ارتقای سطح را روی انفجار اعمال می‌کند
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
-        // Dmg +X (مثلا Cherry Bomb: Dmg +600)
         this.damage += upgrade.dmg_chg;
-        // recharge_chg (Cooldown -Xs) در خود Plant اعمال می‌شود
 
         if (upgrade.special_modifier == null) return;
         switch (upgrade.special_modifier) {
-            case "Freeze Time +2s": // Ice-shroom
+            case "Freeze Time +2s":
                 this.freezeDurationTicks += 20;
                 break;
-            case "Bounces +1": // Grapeshot
+            case "Bounces +1":
                 this.bounceCount++;
                 break;
-            case "Melt Area 3x3": // Hot Potato: به جای یک خانه، ۳x۳ را آب می‌کند
+            case "Melt Area 3x3":
                 this.pattern = ExplosionPattern.AREA_3X3;
                 break;
-            case "Explode on Finish": // Hot Potato / Grave Buster لول ۴
+            case "Explode on Finish":
                 this.explodeOnFinish = true;
                 break;
-            case "Eat Time -1s": // Grave Buster: خوردن قبر یک ثانیه سریع‌تر
+            case "Eat Time -1s":
                 this.animationDurationTicks = Math.max(1, this.animationDurationTicks - 10);
                 break;
         }

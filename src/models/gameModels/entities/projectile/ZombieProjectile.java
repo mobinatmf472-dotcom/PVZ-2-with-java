@@ -4,18 +4,13 @@ import ObjectDTO.ProjectileDTO;
 import models.gameModels.Vec2;
 import models.gameModels.entities.zombies.Zombie;
 
-/**
- * پرتابه زامبی‌ها (مثل Hunter و Octopus).
- * به سمت چپ (سمت گیاهان) حرکت می‌کند؛ سرعت x منفی است.
- * ثبت/حذف خودکار در CurrentGameData از طریق کلاس پایه Projectile انجام می‌شود.
- */
 public class ZombieProjectile extends Projectile {
 
-    private static final float STRAIGHT_SPEED = -8f; // تیر مستقیم
-    private static final float LOBBED_SPEED = -5f;   // تیر منجنیقی
+    private static final float STRAIGHT_SPEED = -8f;
+    private static final float LOBBED_SPEED = -5f;
 
     private final Zombie thrower;
-    private float targetX = -1; // نقطه فرود برای تیر منجنیقی (-1 یعنی تعیین نشده)
+    private float targetX = -1;
 
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed) {
         super(thrower != null ? thrower.getRow() : 0,
@@ -34,7 +29,6 @@ public class ZombieProjectile extends Projectile {
         setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 
-    /** برای پرتابه منجنیقی: تعیین نقطه فرود روی x مشخص */
     public void setTargetX(float targetX) {
         this.targetX = targetX;
     }
@@ -51,7 +45,6 @@ public class ZombieProjectile extends Projectile {
     public String update() {
         String output = updatePhysics();
 
-        // تیر منجنیقی: وقتی به x هدف رسید، همان‌جا فرود بیاید
         if (!isDestroyed() && isLobbed() && targetX >= 0
                 && getPosition() != null && getPosition().x <= targetX) {
             getPosition().x = targetX;
@@ -61,13 +54,10 @@ public class ZombieProjectile extends Projectile {
         return output;
     }
 
-    // ================== متدهای سیستم ذخیره‌سازی و بازیابی (Save/Load) ==================
-
     public ProjectileDTO toDTO() {
         ProjectileDTO dto = new ProjectileDTO();
         dto.isPlantProjectile = false;
 
-        // مقادیر کلاس پدر
         dto.row = this.row;
         dto.x = this.position.x;
         dto.y = this.position.y;
@@ -80,7 +70,6 @@ public class ZombieProjectile extends Projectile {
         dto.startX = this.startX;
         dto.maxTravelTiles = this.maxTravelTiles;
 
-        // مقادیر مخصوص زامبی
         dto.targetX = this.targetX;
 
         return dto;

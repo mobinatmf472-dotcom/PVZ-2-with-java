@@ -130,7 +130,6 @@ public class GameController {
                 if (effect == null) continue;
                 sb.append(effect.getInfoLabel(currentTick)).append("\n");
             }
-            sb.append("\n");
         }
         return sb.toString().trim();
     }

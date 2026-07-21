@@ -17,10 +17,6 @@ public abstract  class Effect {
         this.effectType = effectType;
     }
 
-    /**
-     * برچسب نمایشی افکت برای دستور zombies info
-     * (نام افکت + زمان باقی‌مانده در افکت‌های زمان‌دار).
-     */
     public String getInfoLabel(int currentTick) {
         return getClass().getSimpleName().toLowerCase();
     }

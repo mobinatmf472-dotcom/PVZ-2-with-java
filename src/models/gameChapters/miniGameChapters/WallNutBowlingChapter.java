@@ -13,25 +13,17 @@ import java.util.List;
 
 public class WallNutBowlingChapter extends miniGameChapter {
 
-    // ==========================================================
-    // 🎨 تنظیمات سلیقه‌ای مراحل بولینگ گردو
-    // ==========================================================
-
-    // کاست موج‌ها (در این بازی تعداد موج‌ها با شماره مرحله برابر است)
     private static final int[] WAVE_COSTS_LEVEL_1 = {10000, 11000, 12000};
     private static final int[] WAVE_COSTS_LEVEL_2 = {10000, 11000, 12000, 13000};
     private static final int[] WAVE_COSTS_LEVEL_3 = {10000, 11000, 12000, 13000, 14000};
 
-    // زامبی‌های مجاز برای هر مرحله
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(ZombieType.DEFAULT, ZombieType.ALLSTAR);
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(ZombieType.DEFAULT, ZombieType.ALLSTAR);
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(ZombieType.DEFAULT, ZombieType.ALLSTAR);
 
-    // تعداد زامبی‌هایی که در هر موج از زمین اسپاون می‌شوند
     private static final int ZOMBIES_PER_WAVE_LEVEL_1 = 20;
     private static final int ZOMBIES_PER_WAVE_LEVEL_2 = 25;
     private static final int ZOMBIES_PER_WAVE_LEVEL_3 = 30;
-
 
     public WallNutBowlingChapter() {
         super("Wall-nut Bowling", 102, true);
@@ -45,7 +37,6 @@ public class WallNutBowlingChapter extends miniGameChapter {
 
     @Override
     protected List<PlantType> getAllowedPlants(int level) {
-        // در این بازی گیاهان از طریق نوار نقاله داده می‌شوند
         return new ArrayList<>();
     }
 
@@ -69,17 +60,15 @@ public class WallNutBowlingChapter extends miniGameChapter {
                 : (level == 2) ? ZOMBIES_PER_WAVE_LEVEL_2
                 : ZOMBIES_PER_WAVE_LEVEL_3;
 
-        // پر کردن موج‌های ساخته شده با زامبی‌ها
         for (Wave wave : game.getWaves()) {
             if (wave.getZombies() == null) {
                 wave.setZombies(new ArrayList<>());
             }
 
             for (int i = 0; i < zombiesPerWave; i++) {
-                // شانس ۳۰ درصد AllStar و ۷۰ درصد معمولی
                 ZombieType type = (Math.random() > 0.3) ? ZombieType.DEFAULT : ZombieType.ALLSTAR;
                 int randomRow = (int) (Math.random() * 5);
-                int spawnCol = 9; // خط اسپاون زامبی‌ها
+                int spawnCol = 9;
 
                 wave.getZombies().add(new Zombie(type, randomRow, spawnCol));
             }

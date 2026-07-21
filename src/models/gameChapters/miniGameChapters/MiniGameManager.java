@@ -11,14 +11,12 @@ public class MiniGameManager {
     private static MiniGameManager instance;
     private Game currentGame;
 
-    // ثبت فصل‌های مینی‌گیم
     private final VaseBreakerChapter vaseBreakerChapter;
     private final WallNutBowlingChapter wallNutBowlingChapter;
     private final IZombieChapter iZombieChapter;
     private final ZombotanyChapter zombotanyChapter;
     private final BeghouledChapter beghouledChapter;
 
-    // 🌟 فصلی که بازی جاری از روی آن ساخته شده (برای ثبت درست پیشرفت هنگام برد)
     private miniGameChapter currentChapter;
 
     private MiniGameManager() {
@@ -40,17 +38,14 @@ public class MiniGameManager {
         return currentGame;
     }
 
-    /** استارت مینی‌گیم کوزه‌شکن (با دریافت مرحله ۱ تا ۳) */
     public String startVaseBreaker(int level) {
         return startGameFromChapter(vaseBreakerChapter, level);
     }
 
-    /** استارت مینی‌گیم بولینگ گردو (با دریافت مرحله ۱ تا ۳) */
     public String startWallNutBowling(int level) {
         return startGameFromChapter(wallNutBowlingChapter, level);
     }
 
-    /** استارت مینی‌گیم من زامبی (با دریافت مرحله ۱ تا ۳) */
     public String startIZombie(int level) {
         return startGameFromChapter(iZombieChapter, level);
     }
@@ -59,18 +54,16 @@ public class MiniGameManager {
         return startGameFromChapter(zombotanyChapter, level);
     }
 
-    /** استارت مینی‌گیم Beghouled ترکیب سه‌تایی (با دریافت مرحله ۱ تا ۳) */
     public String startBeghouled(int level) {
         return startGameFromChapter(beghouledChapter, level);
     }
 
-    // 🌟 متد واحد برای اجرای هر مینی‌گیم با استفاده از معماری زیبای Chapter
+    // بازی مینی‌گیم انتخاب‌شده را از روی چپتر راه‌اندازی می‌کند
     private String startGameFromChapter(miniGameChapter chapter, int level) {
         if (level < 1 || level > 3) {
             return "Error: Level must be between 1 and 3!";
         }
 
-        // locked-level check
         Player player = GeneralApp.getCurrentPlayer();
         if (player != null) {
             int unlockedLevel = player.getMiniGameUnlockedLevel(chapter.getChapterName());
@@ -82,19 +75,15 @@ public class MiniGameManager {
         try {
             chapter.setCurrentLevel(level);
 
-            // building the Game, wiring CurrentGameData, setting the waves and
-            // running setUpSurrounding are all handled automatically inside buildLevel!
             Game game = chapter.buildLevel(level);
             this.currentGame = game;
             this.currentChapter = chapter;
 
-            // shop-bought plant foods enter this game's storage (max 3) and never carry over
             if (game.getCurrentGameData() != null
                     && game.getCurrentGameData().absorbPurchasedPlantFood(player)) {
                 new services.PlayerSessionService().persistCurrentPlayer();
             }
 
-            // hand the player over to the game
             if (player != null) {
                 player.getRamApp().setCurrentGame(game);
             }
@@ -107,7 +96,6 @@ public class MiniGameManager {
         }
     }
 
-    /** open the dedicated menu of the selected mini-game */
     private void openMiniGameMenu(miniGameChapter chapter) {
         switch (chapter.getChapterName()) {
             case "Zombotany":
@@ -128,25 +116,19 @@ public class MiniGameManager {
         }
     }
 
-    // 🏆 متد جدید برای باز کردن مرحله بعدی هنگام پیروزی
     public void completeCurrentMiniGameLevel() {
         if (currentGame == null) return;
 
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null) return;
 
-        // 🌟 باگ‌فیکس: قبلا اسم فصل از AdventureManager (فصل‌های داستانی) خوانده می‌شد،
-        // نه مینی‌گیم جاری؛ در نتیجه پیشرفت زیر اسم اشتباه ثبت می‌شد!
         String chapterName = (currentChapter != null)
                 ? currentChapter.getChapterName()
                 : AdventureManager.getInstance().getCurrentChapter().getChapterName();
         int currentLevel = currentGame.getChapterLevel();
 
-        // 🌟 باگ‌فیکس: باز کردن بدون شرط؛ پاس شدن مرحله ۳ هم باید ثبت شود
-        // (unlocked = 4 یعنی هر ۳ مرحله پاس شده؛ برای شمارش تراول لاگ لازم است)
         player.unlockMiniGameLevel(chapterName, currentLevel + 1);
 
-        // ذخیره کردن پیشرفت بازیکن در فایل سیو (JSON)
         try {
             new PlayerSessionService().persistCurrentPlayer();
         } catch (Exception e) {

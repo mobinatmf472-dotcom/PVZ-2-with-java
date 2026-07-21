@@ -14,17 +14,15 @@ import services.TiledService;
 import java.util.ArrayList;
 import java.util.List;
 
-// Torchwood: تیرهای نخودی که از آن عبور می‌کنند را آتشین می‌کند (دمیج دو برابر + ذوب یخ)
 public class TorchwoodAction implements PlantAction {
 
-    // ضریب دمیج تیر آتشی (با پلنت‌فود «شعله آبی» ۳ می‌شود)
     private int damageMultiplier = 2;
 
-    // ارتقا: انفجار ۳x۳ هنگام مرگ
     private boolean aoeOnDeath = false;
     private static final int DEATH_EXPLOSION_DAMAGE = 300;
 
     @Override
+    // هر تیک گلوله‌های عبوری از مشعل‌چوب را آتشین می‌کند
     public String update(Plant plant) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) return "";
         if (plant.getTile() == null) return "";
@@ -43,7 +41,6 @@ public class TorchwoodAction implements PlantAction {
             if (plantProj.getRow() != torchRow) continue;
             if (!isPeaProjectile(plantProj.getType())) continue;
 
-            // تیر وارد خانه مشعل شده => آتشین می‌شود
             if (plantProj.getColumn() == torchCol) {
                 plantProj.setType(PlantProjectileType.FIRE_PEA);
                 plantProj.setDamage(plantProj.getDamage() * damageMultiplier);
@@ -53,7 +50,6 @@ public class TorchwoodAction implements PlantAction {
         return "";
     }
 
-    // فقط تیرهای خانواده نخود (FIRE_PEA دیگر شامل نمی‌شود تا دوباره تقویت نشود)
     private boolean isPeaProjectile(PlantProjectileType type) {
         return type == PlantProjectileType.PEA
                 || type == PlantProjectileType.SNOW_PEA
@@ -64,10 +60,8 @@ public class TorchwoodAction implements PlantAction {
 
     @Override
     public void executeAction(Plant plant) {
-        // Torchwood شلیک مستقیم ندارد؛ همه کارش در update انجام می‌شود
     }
 
-    // پلنت‌فود: شعله آبی (دمیج تیرها ۳ برابر)
     @Override
     public void applyBuff(String buffType) {
         if ("BLUE_FLAME".equals(buffType)) {
@@ -75,7 +69,6 @@ public class TorchwoodAction implements PlantAction {
         }
     }
 
-    // ارتقای سطح ۳: انفجار ۳x۳ هنگام مرگ
     @Override
     public void onPlantDeath(Plant plant) {
         if (!aoeOnDeath || plant.getTile() == null) return;

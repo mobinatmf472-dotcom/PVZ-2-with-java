@@ -18,7 +18,6 @@ public class CombatLivings extends Living{
         return "";
     }
 
-
     public List<Effect> getEffects() {
         return effects;
     }
@@ -46,6 +45,5 @@ public class CombatLivings extends Living{
         }
         return false;
     }
-
 
 }

@@ -37,6 +37,7 @@ public class MagnetFoodEffect implements PlantFoodEffect {
     }
 
     @Override
+    // افکت غذای گیاهی مگنت را اجرا می‌کند
     public void executeEffect(Plant plant) {
         List<Zombie> allZombies = getValidEnemies();
         int metalObjectsCollected = 0;
@@ -62,9 +63,7 @@ public class MagnetFoodEffect implements PlantFoodEffect {
                 Zombie target = targets.get(i % targets.size());
                 Vec2 homingSpeed = calculateHomingSpeed(startTile, target);
 
-                // شلیک کلاه‌های جمع آوری شده (می‌توانید METAL_TRASH به Enum اضافه کنید)
                 PlantProjectile projectile = new PlantProjectile(startTile, PlantProjectileType.CABBAGE, damagePerMetal, homingSpeed);
-                // models.Game.getCurrentGameData().getProjectiles().add(projectile);
             }
         }
     }
@@ -84,7 +83,6 @@ public class MagnetFoodEffect implements PlantFoodEffect {
     private List<Zombie> getValidEnemies() {
         List<Zombie> enemies = new ArrayList<>();
         for (Tile tile : TiledService.getInstance().getAllTiles()) {
-            // همه زامبی‌های هر خانه بررسی می‌شوند نه فقط اولین زامبی
             for (Zombie zombie : tile.getZombies()) {
                 if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
                     enemies.add(zombie);

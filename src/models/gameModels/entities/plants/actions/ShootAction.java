@@ -18,37 +18,32 @@ import java.util.Random;
 
 public class ShootAction implements PlantAction {
 
-    // ویژگی‌های اصلی
     private int coolDownInTicks;
     private int animationDurationTicks;
     private PlantProjectileType plantProjectileType;
     private int damage;
 
-    // ویژگی‌های سیستم رگبار (Burst Fire)
     private int burstCount;
     private int burstDelayTicks;
     private int burstTickTimer = 0;
     private int shotsFired = 0;
 
-    // ویژگی‌های سیستم پرتابه جایگزین (شانس‌دار)
     private PlantProjectileType altProjectileType = null;
     private int altDamage = 0;
     private int altProbability = 0;
 
     private int currentTick = 0;
 
-    // ===== فیلدهای ارتقا (Level Up) =====
-    private int pierceCount = 0;            // تعداد زامبی‌های اضافه که تیر از آنها عبور می‌کند (Cactus)
-    private int splashDamage = 0;           // آسیب مساحتی (Melon-pult / Winter Melon)
-    private int rangeInTiles = -1;          // برد بر حسب خانه (-1 یعنی نامحدود)
-    private int chillDurationTicks = 50;    // مدت کند شدن زامبی (Snow Pea / Winter Melon)
-    private boolean prioritizeStrongestTarget = false; // Electric Blueberry لول ۳
-    private int warmthRadius = 1;           // شعاع گرمای Pepper-pult
+    private int pierceCount = 0;
+    private int splashDamage = 0;
+    private int rangeInTiles = -1;
+    private int chillDurationTicks = 50;
+    private boolean prioritizeStrongestTarget = false;
+    private int warmthRadius = 1;
     private int warmthTick = 0;
-    private int lifespanBonusTicks = 0;     // Lifespan +10s شروم‌ها
+    private int lifespanBonusTicks = 0;
     private boolean plantLinkedStateInitialized = false;
 
-    // ۱. سازنده کامل (دارای رگبار + پرتابه جایگزین)
     public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType, int damage,
                        int burstCount, int burstDelayTicks,
                        PlantProjectileType altProjectileType, int altDamage, int altProbability) {
@@ -62,40 +57,35 @@ public class ShootAction implements PlantAction {
         this.altDamage = altDamage;
         this.altProbability = altProbability;
 
-        // مقداردهی خودکار بر اساس نوع پرتابه
         if (plantProjectileType == PlantProjectileType.SPIKE) {
-            this.pierceCount = 2; // کاکتوس: عبور از ۳ زامبی (۱ اصابت + ۲ عبور)
+            this.pierceCount = 2;
         }
         if (plantProjectileType == PlantProjectileType.SPORE) {
-            this.rangeInTiles = 3; // برد کوتاه Puff-shroom / Sea-shroom
+            this.rangeInTiles = 3;
         }
         if (plantProjectileType == PlantProjectileType.FUME) {
-            this.rangeInTiles = 4; // برد مه Fume-shroom
+            this.rangeInTiles = 4;
         }
         if (plantProjectileType == PlantProjectileType.MAGIC) {
-            this.rangeInTiles = 2; // شعاع کار آهن‌ربا
+            this.rangeInTiles = 2;
         }
         if (plantProjectileType == PlantProjectileType.MELON || plantProjectileType == PlantProjectileType.WINTER_MELON) {
-            this.splashDamage = 40; // آسیب مساحتی پایه هندوانه
+            this.splashDamage = 40;
         }
     }
 
-    // ۲. سازنده مخصوص رگبار (بدون پرتابه جایگزین) - مثلا Repeater
     public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType, int damage, int burstCount, int burstDelayTicks) {
         this(coolDownInTicks, animationDurationTicks, plantProjectileType, damage, burstCount, burstDelayTicks, null, 0, 0);
     }
 
-    // ۳. سازنده مخصوص پرتابه جایگزین (بدون رگبار) - مثلا Kernel-pult
     public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType primaryType, int primaryDamage, PlantProjectileType altType, int altDamage, int altProbability) {
         this(coolDownInTicks, animationDurationTicks, primaryType, primaryDamage, 1, 0, altType, altDamage, altProbability);
     }
 
-    // ۴. سازنده معمولی (تک شلیک ساده) - مثلا Peashooter
     public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType, int damage) {
         this(coolDownInTicks, animationDurationTicks, plantProjectileType, damage, 1, 0, null, 0, 0);
     }
 
-    // اعمال تغییرات و ارتقاهای دائمی روی گیاه
     @Override
     public void applyBuff(String buffType) {
         switch (buffType) {
@@ -109,23 +99,21 @@ public class ShootAction implements PlantAction {
                 this.coolDownInTicks = Math.max(1, this.coolDownInTicks / 2);
                 break;
             case "PIERCE_UP":
-                this.pierceCount += 2; // Cactus plant food: shots pierce through 2 extra zombies
+                this.pierceCount += 2;
                 break;
             case "BUTTER_PROBABILITY_UP":
-                this.altProbability += 5; // ارتقای لول آپ برای Kernel-pult
+                this.altProbability += 5;
                 break;
-            // میتوانید باف‌های دیگری هم اینجا اضافه کنید
         }
     }
 
     @Override
+    // هر تیک آماده‌بودن شلیک گیاه را بررسی می‌کند و در صورت وجود هدف شلیک می‌کند
     public String update(Plant plant) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) return "";
 
-        // مقداردهی طول عمر محدود شروم‌ها (فقط یک بار)
         initPlantLinkedState(plant);
 
-        // گرمای Pepper-pult: هر ۲ ثانیه یخ گیاهان اطراف را آب می‌کند
         if (plantProjectileType == PlantProjectileType.PEPPER) {
             warmthTick++;
             if (warmthTick >= 20) {
@@ -157,7 +145,6 @@ public class ShootAction implements PlantAction {
                         currentTick = 0;
                         burstTickTimer = burstDelayTicks;
                         plant.setState(PlantState.ACTIONING);
-                        // to debug
                         return plant.getPlantType().getPlantName() + " has shooted";
                     }
                 } else {
@@ -169,6 +156,7 @@ public class ShootAction implements PlantAction {
     }
 
     @Override
+    // بر اساس نوع گیاه، نوع شلیک مناسب را اجرا می‌کند
     public void executeAction(Plant plant) {
         Tile startTile = plant.getTile();
         float baseSpeed = 9f;
@@ -213,7 +201,6 @@ public class ShootAction implements PlantAction {
         }
     }
 
-    /** Split Pea: forward shot only as the first shot, backward shot whenever a zombie is behind */
     private void executeSplitPea(Tile startTile, float baseSpeed) {
         boolean zombieAhead = hasEnemyInTiles(TiledService.getInstance().getTilesAheadInRow(startTile));
         boolean zombieBehind = hasEnemyInTiles(TiledService.getInstance().getTilesBehindInRow(startTile));
@@ -226,14 +213,12 @@ public class ShootAction implements PlantAction {
         }
     }
 
-    /** Lightning: hits a random zombie (or the strongest one with Target Priority Up) anywhere on the board */
     private void executeLightning() {
         List<Zombie> allEnemies = getAllEnemiesOnBoard();
         if (allEnemies.isEmpty()) return;
 
         Zombie target;
         if (prioritizeStrongestTarget) {
-            // Target Priority Up: the strongest zombie becomes the target
             target = allEnemies.get(0);
             for (Zombie z : allEnemies) {
                 if (z.getHp() > target.getHp()) target = z;
@@ -244,10 +229,8 @@ public class ShootAction implements PlantAction {
         target.takeDamage(damage);
     }
 
-    /** Magic: Caulipower hypnotizes the strongest zombie; Magnet-shroom removes metal armor */
     private void executeMagic(Tile startTile) {
         if (damage > 0) {
-            // Caulipower: its magic hypnotizes the strongest zombie on the board (no projectile)
             List<Zombie> magicEnemies = getAllEnemiesOnBoard();
             Zombie hypnoTarget = null;
             for (Zombie z : magicEnemies) {
@@ -260,7 +243,6 @@ public class ShootAction implements PlantAction {
             }
             return;
         }
-        // Magnet-shroom: detach metal armor (bucket/helmet/chainmail) from a zombie
         Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
         if (armoredTarget != null) {
             removeOneMetalArmor(armoredTarget);
@@ -268,11 +250,11 @@ public class ShootAction implements PlantAction {
         }
     }
 
+    // گلوله‌ی جدید می‌سازد و به سمت هدف پرتاب می‌کند
     private void spawnProj(Tile startTile, Vec2 customSpeed) {
         PlantProjectileType typeToShoot = this.plantProjectileType;
         int damageToDeal = this.damage;
 
-        // سیستم شانس برای پرتابه جایگزین
         if (this.altProjectileType != null) {
             int rand = new Random().nextInt(100);
             if (rand < this.altProbability) {
@@ -283,16 +265,15 @@ public class ShootAction implements PlantAction {
 
         PlantProjectile newProjectile = new PlantProjectile(startTile, typeToShoot, damageToDeal, customSpeed);
 
-        // اعمال تنظیمات ارتقاها روی پرتابه
         if (pierceCount > 0) newProjectile.setPierceRemaining(pierceCount);
         if (splashDamage > 0) newProjectile.setSplashDamage(splashDamage);
         if (rangeInTiles > 0) newProjectile.setMaxTravelTiles(rangeInTiles);
         if (typeToShoot == PlantProjectileType.SNOW_PEA || typeToShoot == PlantProjectileType.WINTER_MELON) {
             newProjectile.setEffectDurationTicks(chillDurationTicks);
         }
-        // models.Game.getCurrentGameData().getProjectiles().add(newProjectile);
     }
 
+    // بررسی می‌کند گیاه، هدف را در مسیر شلیکش می‌بیند یا نه
     private boolean canSeeTarget(Plant plant) {
         Tile centerTile = plant.getTile();
         TiledService service = TiledService.getInstance();
@@ -304,8 +285,7 @@ public class ShootAction implements PlantAction {
                 return hasEnemyInTiles(service.getAllTiles());
 
             case MAGIC:
-                // آهن‌ربا فقط وقتی زامبی با زره فلزی در بردش باشد فعال می‌شود
-                if (damage > 0) return hasEnemyInTiles(service.getAllTiles()); // Caulipower: any zombie
+                if (damage > 0) return hasEnemyInTiles(service.getAllTiles());
                 return findMetalArmoredZombieNearTile(centerTile) != null;
 
             case SPLIT_PEA:
@@ -326,7 +306,6 @@ public class ShootAction implements PlantAction {
 
             default:
                 List<Tile> aheadTiles = service.getTilesAheadInRow(centerTile);
-                // برد محدود (Range): فقط چند خانه اول جلو دیده می‌شود
                 if (rangeInTiles > 0 && aheadTiles.size() > rangeInTiles) {
                     aheadTiles = aheadTiles.subList(0, rangeInTiles);
                 }
@@ -336,7 +315,6 @@ public class ShootAction implements PlantAction {
 
     private boolean hasEnemyInTiles(List<Tile> tiles) {
         for (Tile tile : tiles) {
-            // باید «همه» زامبی‌های خانه چک شوند نه فقط اولین زامبی (ممکن است اولی هیپنوتیزم باشد)
             for (Zombie zombie : tile.getZombies()) {
                 if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
                     return true;
@@ -350,7 +328,6 @@ public class ShootAction implements PlantAction {
         List<Zombie> enemies = new ArrayList<>();
         List<Tile> allTiles = TiledService.getInstance().getAllTiles();
         for (Tile tile : allTiles) {
-            // همه زامبی‌های هر خانه (ممکن است چند زامبی روی یک خانه باشند)
             for (Zombie zombie : tile.getZombies()) {
                 if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
                     enemies.add(zombie);
@@ -359,11 +336,6 @@ public class ShootAction implements PlantAction {
         }
         return enemies;
     }
-
-    // اعمال ارتقای لول روی فیلدهای این اکشن (هر ثانیه = ۱۰ تیک)
-
-    // مقداردهی اولیه وابسته به خود گیاه (فقط یک بار، اولین آپدیت بعد از کاشت)
-    // ===== Magnet-shroom (خلع سلاح) =====
 
     private boolean isMetalArmor(ArmorType armorType) {
         return armorType == ArmorType.HELMET || armorType == ArmorType.BUCKET || armorType == ArmorType.CHAIN_MAIL;
@@ -374,9 +346,7 @@ public class ShootAction implements PlantAction {
             for (Zombie zombie : tile.getZombies()) {
                 if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
 
-                // از آرمورهای زامبی استفاده می‌کنیم
                 for (ArmorType armorType : zombie.getArmors()) {
-                    // 🌟 جادوی Enum: الان خیلی تمیز شد!
                     if (armorType.isMetallic()) return zombie;
                 }
             }
@@ -387,7 +357,6 @@ public class ShootAction implements PlantAction {
     private void removeOneMetalArmor(Zombie zombie) {
         if (zombie.getArmors() == null) return;
 
-        // پیدا کردن اولین زره فلزی برای حذف
         for (ArmorType armorType : zombie.getArmors()) {
             if (armorType.isMetallic()) {
                 zombie.getArmors().remove(armorType);
@@ -400,11 +369,10 @@ public class ShootAction implements PlantAction {
         if (plantLinkedStateInitialized) return;
         plantLinkedStateInitialized = true;
         if (plantProjectileType == PlantProjectileType.SPORE) {
-            plant.setLifespanTicks(600 + lifespanBonusTicks); // طول عمر ۶۰ ثانیه شروم‌ها
+            plant.setLifespanTicks(600 + lifespanBonusTicks);
         }
     }
 
-    // گرمای Pepper-pult: آب کردن یخِ گیاهانِ خانه‌های اطراف
     private void applyWarmth(Plant plant) {
         if (plant.getTile() == null) return;
         for (Tile tile : TiledService.getInstance().getTilesInRadius(plant.getTile(), warmthRadius)) {
@@ -413,7 +381,7 @@ public class ShootAction implements PlantAction {
                 if (frozenEffect != null) {
                     models.gameModels.CurrentGameData.postMessage("Pepper-pult's warmth is melting the ice on "
                             + p.getPlantType().getPlantName() + " at (" + p.getColumn() + ", " + p.getRow() + ")!");
-                    frozenEffect.melt(p); // melt() also posts the ice-melted detail message
+                    frozenEffect.melt(p);
                 }
             }
         }
@@ -421,10 +389,8 @@ public class ShootAction implements PlantAction {
 
     @Override
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
-        // Dmg +X
         this.damage += upgrade.dmg_chg;
 
-        // interval_chg is in seconds; every second = 10 ticks
         if (upgrade.interval_chg != 0) {
             this.coolDownInTicks = Math.max(1, this.coolDownInTicks + (int) Math.round(upgrade.interval_chg * 10));
         }
@@ -433,17 +399,16 @@ public class ShootAction implements PlantAction {
         applySpecialModifier(plant, upgrade.special_modifier);
     }
 
-    /** cooldown / attack-speed related special modifiers; returns true when handled */
     private boolean applyAttackSpeedModifier(String specialModifier) {
         switch (specialModifier) {
-            case "Atk Speed +10%": // Starfruit / Phat Beet
+            case "Atk Speed +10%":
                 this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.9));
                 return true;
-            case "Atk Speed +15%": // Cabbage-pult
+            case "Atk Speed +15%":
                 this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.85));
                 return true;
-            case "Charge Time -1s": // Citron
-            case "Regen -1s": // Bowling Bulb
+            case "Charge Time -1s":
+            case "Regen -1s":
                 this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 10);
                 return true;
             default:
@@ -451,44 +416,44 @@ public class ShootAction implements PlantAction {
         }
     }
 
-    /** the rest of the per-plant special upgrade modifiers */
+    // افکت‌های ویژه‌ی گلوله مثل یخ و آتش را روی شلیک اعمال می‌کند
     private void applySpecialModifier(Plant plant, String specialModifier) {
         if (applyAttackSpeedModifier(specialModifier)) return;
         switch (specialModifier) {
-            case "Butter +5%": // Kernel-pult
+            case "Butter +5%":
                 this.altProbability += 5;
                 break;
-            case "Dmg/Tick +5": // Goo Peashooter
+            case "Dmg/Tick +5":
                 this.damage += 5;
                 break;
-            case "Pierce +1": // Cactus: pierces one more zombie
+            case "Pierce +1":
                 this.pierceCount++;
                 break;
-            case "Range +1 Tile": // Sea-shroom / Puff-shroom / Fume-shroom
+            case "Range +1 Tile":
                 if (this.rangeInTiles > 0) {
                     this.rangeInTiles++;
                 }
                 break;
-            case "Chill Time +2s": // Snow Pea
+            case "Chill Time +2s":
                 this.chillDurationTicks += 20;
                 break;
-            case "AoE Dmg +15": // Melon-pult / Winter Melon
+            case "AoE Dmg +15":
                 this.splashDamage += 15;
                 break;
-            case "Lifespan +10s": // Sea-shroom / Puff-shroom
+            case "Lifespan +10s":
                 if (plant.getLifespanTicks() > 0) {
                     plant.addLifespanTicks(100);
                 } else {
                     this.lifespanBonusTicks += 100;
                 }
                 break;
-            case "Target Priority Up": // Electric Blueberry
+            case "Target Priority Up":
                 this.prioritizeStrongestTarget = true;
                 break;
-            case "Warmth Radius +1": // Pepper-pult
+            case "Warmth Radius +1":
                 this.warmthRadius++;
                 break;
-            case "Plant Food Chance +5%": // Mega Gatling Pea
+            case "Plant Food Chance +5%":
                 plant.addPlantFoodChanceBonus(5);
                 break;
         }

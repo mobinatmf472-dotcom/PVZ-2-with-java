@@ -20,7 +20,6 @@ public abstract class Living extends Entity{
         hp += increasing;
     }
 
-
     public int getHp() {
         return hp;
     }
@@ -32,11 +31,8 @@ public abstract class Living extends Entity{
     public void die(){
         hp =0;
         isAlive=false;
-        // 🌟 حذف خودکار از تمام لیست‌های CurrentGameData و تایل (سیستم مرکزی چرخه حیات)
         removeFromGame();
     }
-
-
 
     public int getFirstHp() {
         return firstHp;

@@ -2,11 +2,6 @@ package models.gameModels;
 
 import models.gameModels.enums.PlantType;
 
-/**
- * یک قانون ارتقا در مینی‌گیم Beghouled (طبق بخش «انواع ارتقا» داک):
- * گیاه مبدا -> گیاه مقصد با هزینه خورشید مشخص.
- * طبق داک با پرداخت هزینه، «تمام» گیاهان هم‌نوع داخل زمین یکجا ارتقا می‌یابند.
- */
 public class BeghouledUpgrade {
 
     private final PlantType from;

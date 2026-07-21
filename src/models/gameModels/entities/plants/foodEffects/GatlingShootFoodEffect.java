@@ -18,7 +18,6 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
 
     @Override
     public void extendDuration(int ticks) {
-        // Duration +1s ← شلیک گلوله‌های بیشتر در زمان اضافه
         this.totalProjectilesToShoot += Math.max(1, ticks / Math.max(1, ticksBetweenShots));
     }
 
@@ -46,7 +45,6 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
     @Override
     public void executeEffect(Plant plant) {
         PlantProjectile newProjectile = new PlantProjectile(plant.getTile(), projectileType, damage, customSpeed);
-        // models.Game.getCurrentGameData().getProjectiles().add(newProjectile);
     }
 
     @Override

@@ -71,7 +71,6 @@ public enum PlantActionType {
     HOT_POTATO { @Override public PlantAction createAction() { return new InstantExplodeAction(0, 10, ExplosionPattern.SINGLE_TILE, InstantExplodeAction.ExplosionSpecial.THAW_PLANTS); } },
     GRAVE_BUSTER { @Override public PlantAction createAction() { return new InstantExplodeAction(0, 40, ExplosionPattern.SINGLE_TILE, InstantExplodeAction.ExplosionSpecial.DESTROY_GRAVE); } },
 
-    // خانواده Mint ها
     ENLIGHTEN_MINT { @Override public PlantAction createAction() { return null; } },
     APPEASE_MINT { @Override public PlantAction createAction() { return null; } },
     ARMA_MINT { @Override public PlantAction createAction() { return null; } },

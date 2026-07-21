@@ -18,19 +18,19 @@ import java.util.List;
 
 public class Zombie extends CombatLivings implements Moveable {
 
-    private final ZombieType type; // final
+    private final ZombieType type;
     private Vec2 speed;
     private ZombieState zombieState;
     private final List<ZombieAbility> abilities = new ArrayList<>();
     private List<ZombieTagType> tags;
     private NormalMovement movementStrategy;
-    private AttackStrategy attackStrategy; // final
+    private AttackStrategy attackStrategy;
     private int row;
     private LandType land;
-    private boolean CanSpawnPlantFood; // final
-    private int cost; // final
-    private int eatDps; // final
-    private int wavePointCost; // final
+    private boolean CanSpawnPlantFood;
+    private int cost;
+    private int eatDps;
+    private int wavePointCost;
 
     private CombatLivings target = null;
 
@@ -39,62 +39,43 @@ public class Zombie extends CombatLivings implements Moveable {
     private int currentHitTick = 0;
 
     private ArrayList<ArmorType> armors;
-    private ArrayList<Integer> armorsHp; // لیست موازی برای نگه داشتن جان هر آرمور
+    private ArrayList<Integer> armorsHp;
 
     private boolean isUnderWater = false;
     private boolean hasEatenPlant = false;
     private boolean isHypnotized;
 
-    // کانستراکتور اصلی برای ساخت زامبی از روی دیتای ZombieType
-    /**
-     * کانستراکتور اصلی: زامبی با موقعیت دقیق پیکسلی (x,y) ساخته می‌شود.
-     * ردیف از y مشتق می‌شود (row = y / 100).
-     * برای ساخت روی تایل از ZombieFactory.createNewZombie استفاده کنید.
-     */
+    // زامبی را بر اساس نوعش می‌سازد و توانایی‌هایش را تنظیم می‌کند
     public Zombie(ZombieType type, float x, float y) {
-        super(type.getFirstHp()); // مقداردهی HP اولیه
-        this.type = type;         // استفاده از اینام ZombieType
-        // ردیف از مختصات y مشتق می‌شود
+        super(type.getFirstHp());
+        this.type = type;
         this.row = (int)(y / 100);
 
-        // 🌟 مقادیر پایه از فایل اکسل (داخل اینام ZombieType)
-        this.cost = type.getWaveCost();          // هزینه‌ای که از بودجه موج مصرف می‌شود
+        this.cost = type.getWaveCost();
         this.wavePointCost = type.getWaveCost();
         this.eatDps = type.getEatDps();
 
-        // مقداردهی استراتژی حمله
         this.attackStrategy = type.createAttackStrategy();
 
-        // مقداردهی تگ‌ها
         this.tags = new ArrayList<>(type.getTags());
 
-        // مقداردهی قابلیت‌های ویژه (Ability)
         ZombieAbility ability = type.createAbility(this);
         if (ability != null) {
             this.abilities.add(ability);
         }
 
-        // مقداردهی آرمورهای پیش‌فرض
         this.armors = new ArrayList<>(type.getDefaultArmors());
         this.armorsHp = new ArrayList<>();
-        syncArmors(); // همگام‌سازی لیست جان زره‌ها با آرمورهای اضافه شده
+        syncArmors();
 
-        // مقداردهی اولیه وضعیت
         this.zombieState = ZombieState.MOVING;
         this.movementStrategy= new NormalMovement();
 
-        // موقعیت دقیق پیکسلی که از بیرون داده شده
         this.position = new Vec2(x, y);
         this.speed = new Vec2(-type.getSpeedPerTick(), 0);
         this.isHypnotized = false;
     }
 
-    // ==========================================
-    // متدهای مدیریت آرمور
-    // ==========================================
-
-    // این متد جادویی باعث میشه حتی اگر از کلاس‌های دیگه با getArmors().add زره اضافه کردید،
-    // جان زره به طور خودکار به لیست armorsHp اضافه بشه تا ارور نگیرید!
     private void syncArmors() {
         if (armors == null) armors = new ArrayList<>();
         if (armorsHp == null) armorsHp = new ArrayList<>();
@@ -112,7 +93,6 @@ public class Zombie extends CombatLivings implements Moveable {
         return armors;
     }
 
-    /** HP of each armor (parallel to getArmors()); used by the zombies info command. */
     public ArrayList<Integer> getArmorsHp() {
         syncArmors();
         return armorsHp;
@@ -124,18 +104,13 @@ public class Zombie extends CombatLivings implements Moveable {
         syncArmors();
     }
 
-    // ==========================================
-    // متدهای مدیریت دریافت دمیج (عادی و مستقیم)
-    // ==========================================
-
-    // دریافت دمیج عادی (اول زره‌ها دمیج می‌خورند)
+    // آسیب واردشده به زامبی را با درنظرگرفتن زره اعمال می‌کند
     public void takeDamage(int damage) {
         if (zombieState != null && zombieState == ZombieState.DEAD) return;
 
         syncArmors();
         int remainingDamage = damage;
 
-        // دمیج اول به بیرونی‌ترین زره (آخرین عضو لیست) می‌خورد
         for (int i = armors.size() - 1; i >= 0; i--) {
             if (remainingDamage <= 0) break;
 
@@ -150,7 +125,6 @@ public class Zombie extends CombatLivings implements Moveable {
             }
         }
 
-        // اگر دمیجی از زره‌ها عبور کرد، از جان خود زامبی کم می‌شود
         if (remainingDamage > 0) {
             this.hp -= remainingDamage;
         }
@@ -158,7 +132,6 @@ public class Zombie extends CombatLivings implements Moveable {
         checkOrHit();
     }
 
-    // دریافت دمیج مستقیم (بای‌پس کردن زره‌ها، مناسب برای سم و قارچ‌های بنفش)
     public void takeDamageDirectly(int damage) {
         if (zombieState != null && zombieState == ZombieState.DEAD) return;
 
@@ -166,8 +139,6 @@ public class Zombie extends CombatLivings implements Moveable {
         checkOrHit();
     }
 
-    // unified hp: external decreaseHP goes through the zombie damage flow so that
-    // death is always handled by update() -> dying() (not Living.die() directly)
     @Override
     public void decreaseHP(int decreasing) {
         takeDamageDirectly(decreasing);
@@ -182,25 +153,21 @@ public class Zombie extends CombatLivings implements Moveable {
             this.currentHitTick = 0;
     }
 
+    // مرگ زامبی را پردازش می‌کند: جایزه، پیام مرگ و حذف از بازی
     public String dying() {
-        // 🌟 die() به صورت خودکار زامبی را از تمام لیست‌های CurrentGameData و تایلش حذف می‌کند
         die();
         this.zombieState = ZombieState.DEAD;
 
-        // شمارش زامبی‌های کشته‌شده در این مرحله (برای مرحله ویژه نبرد زمان‌دار و آمار)
         if (CurrentGameData.getCurrentGameData() != null) {
             CurrentGameData.getCurrentGameData().increaseKilledZombies();
         }
 
-        // برگرداندن خورشیدهای دزدیده‌شده هنگام مرگ
         for (ZombieAbility ability : abilities) {
             if (ability instanceof models.gameModels.entities.zombies.zombieAbilities.StealSun stealSunAbility) {
                 stealSunAbility.returnSuns();
             }
         }
 
-        // Barrel Roller (doc): if the zombie dies before its barrel breaks, the barrel stays
-        // in place as a tile feature (just like a grave). Straight shots hit it, zombies walk through it.
         if (type == ZombieType.BARREL_ROLLER && getArmors().contains(ArmorType.BARREL)
                 && CurrentGameData.getCurrentGameData() != null) {
             Tile[][] gamePlay = CurrentGameData.getCurrentGameData().getGamePlay();
@@ -215,26 +182,19 @@ public class Zombie extends CombatLivings implements Moveable {
 
         models.gameModels.CurrentGameData.postMessage(type + " died!");
 
-        // 🌟 طبق داک: با کشته شدن زامبی ۱۰٪ شانس درپ آیتم وجود دارد
-        // آپدیت پیشرفت کوئست‌ها (شکارچی chapter، سرعت عمل، تقریبا پیروز)
         String questMessages = services.QuestService.onZombieKilled(this);
         String dropMessage = rollItemDrop();
         String result = questMessages + dropMessage;
-        // چون صداکننده‌های dying() خروجی را چاپ نمی‌کنند، پیام دراپ/کوئست همین‌جا چاپ می‌شود
         if (!result.isEmpty()) {
             CurrentGameData.postMessage(result);
         }
         return result;
     }
 
-    /**
-     * طبق داک: هر زامبی که کشته می‌شود با شانس ۱۰٪ یکی از این‌ها را درپ می‌کند:
-     * ۱ الماس یا ۵۰ سکه یا ۱ گلدان (به صورت تصادفی). آیتم مستقیم به دارایی یوزر اضافه می‌شود.
-     * پیام درپ برگردانده می‌شود (رشته خالی یعنی چیزی درپ نشده).
-     */
+    // شانس افتادن آیتم از زامبی مرده را محاسبه می‌کند
     private String rollItemDrop() {
         java.util.Random random = new java.util.Random();
-        if (random.nextInt(100) >= 10) return ""; // فقط ۱۰٪ مواقع
+        if (random.nextInt(100) >= 10) return "";
 
         models.Player player = models.GeneralApp.getCurrentPlayer();
         if (player == null) return "";
@@ -270,14 +230,10 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    // ==========================================
-    // متد اصلی آپدیت
-    // ==========================================
-
-    // Score game: the tick this zombie entered the field (for the quick-kill scoring pattern)
     private int spawnTick = -1;
     public int getSpawnTick() { return spawnTick; }
 
+    // هر تیک حرکت، حمله و توانایی‌های زامبی را به‌روز می‌کند
     public String update() {
         StringBuilder output= new StringBuilder();
         if (zombieState != null && zombieState == ZombieState.DEAD) {
@@ -296,9 +252,6 @@ public class Zombie extends CombatLivings implements Moveable {
         }
         updateHit();
 
-        // HIT is now only a visual state; it no longer freezes the zombie (stunlock fix)
-
-        // frozen zombies are completely stopped: no abilities, no biting (doc)
         boolean frozenSolid = isFrozenSolid();
 
         if (!frozenSolid) {
@@ -315,7 +268,6 @@ public class Zombie extends CombatLivings implements Moveable {
         return output.toString();
     }
 
-    /** death message + drops + score (MioPoint) once hp reaches 0 */
     private String buildDeathOutput(StringBuilder output) {
         String dropMessage = dying();
         services.MioPointService.onZombieKilled(this);
@@ -326,12 +278,10 @@ public class Zombie extends CombatLivings implements Moveable {
         return output.toString();
     }
 
-    /** drop the current target once it is dead or cat-cursed */
     private void releaseFinishedTarget() {
         if (target != null && (target.getHp() <= 0
                 || (target instanceof models.gameModels.entities.plants.Plant
                     && ((models.gameModels.entities.plants.Plant) target).isCatCursed()))) {
-            // the zombie finished eating/killing a plant (used by the Allstar slow-down)
             if (target instanceof models.gameModels.entities.plants.Plant && target.getHp() <= 0) {
                 hasEatenPlant = true;
             }
@@ -340,7 +290,6 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    /** bite the current target (enraged newspaper zombie eats ~3x faster - doc) */
     private void attackTarget(boolean frozenSolid) {
         if (target != null && attackStrategy != null && !frozenSolid) {
             if (type == ZombieType.NEWS_PAPER && (armors == null || armors.isEmpty())) {
@@ -351,10 +300,8 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    /** keep walking (or flying) when there is no target */
     private void moveWhenNoTarget() {
         if (target == null) {
-            // Fisherman: stays fixed once it reaches the rightmost playable column (doc)
             if (type == ZombieType.FISHERMAN && position != null && speed != null
                     && position.x <= (models.Game.PLAYABLE_COLS - 1) * 100f) {
                 speed.x = 0;
@@ -364,21 +311,15 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    // ==========================================
-    // گترها و سترها
-    // ==========================================
-
     public boolean isUnderWater() { return isUnderWater; }
     public void setUnderWater(boolean underWater) { this.isUnderWater = underWater; }
 
-    /** Is this zombie currently flying (Dodo over an obstacle / launched Prospector)? */
     public boolean isFlyingNow() {
         return movementStrategy != null
                 && movementStrategy.getFlyingMovement() != null
                 && !movementStrategy.getFlyingMovement().isOnGround();
     }
 
-    /** Snorkel: true while it moves under a water tile; only lobbed shots can hit it (doc). */
     public boolean isSubmerged() {
         if (!hasTag(ZombieTagType.CAN_GO_UNDER_WATER)) return false;
         if (target != null || zombieState == ZombieState.ATTACKING) return false;
@@ -388,7 +329,6 @@ public class Zombie extends CombatLivings implements Moveable {
         return tile != null && tile.getType() == TileType.WATER;
     }
 
-    /** True while the ZombieFrozen effect is active: a frozen zombie does nothing at all. */
     public boolean isFrozenSolid() {
         for (models.gameModels.effects.Effect effect : getEffects()) {
             if (effect instanceof models.gameModels.effects.ZombieFrozen) return true;
@@ -420,7 +360,7 @@ public class Zombie extends CombatLivings implements Moveable {
     public void setMovementStrategy(NormalMovement movementStrategy) { this.movementStrategy = movementStrategy; }
 
     public void destroyPushingObj() {}
-    public void removeArmor() {} // این‌ها را در آینده می‌توانید با منطق جدید هماهنگ کنید
+    public void removeArmor() {}
     public void addArmor() {}
 
     public int getCost() { return cost; }
@@ -446,10 +386,7 @@ public class Zombie extends CombatLivings implements Moveable {
         this.isHypnotized = hypnotized;
     }
 
-    // ==========================================
-    // جابجایی بین لاین‌ها (Garlic / Sweet Potato)
-    // ==========================================
-
+    // زامبی را به ردیف مقصد جابه‌جا می‌کند
     public void moveToRow(int newRow) {
         if (newRow < 0 || newRow > 4 || newRow == this.row) return;
         if (zombieState != null && zombieState == ZombieState.DEAD) return;
@@ -485,11 +422,7 @@ public class Zombie extends CombatLivings implements Moveable {
         return CurrentGameData.getCurrentGameData().findTile(getRow(), getColumn());
     }
 
-
-    /**
-     * تبدیل وضعیت فعلی زامبی به یک شیء سبک DTO جهت ذخیره در فایل JSON.
-     * @return داده‌های تفکیک‌شده زامبی
-     */
+    // وضعیت زامبی را برای ذخیره‌سازی به DTO تبدیل می‌کند
     public ZombieDTO toDTO() {
         ZombieDTO dto = new ZombieDTO();
 
@@ -498,7 +431,6 @@ public class Zombie extends CombatLivings implements Moveable {
         dto.zombieState = this.zombieState;
         dto.row = this.row;
 
-        // ذخیره موقعیت دقیق پیکسلی زامبی
         if (this.position != null) {
             dto.x = this.position.x;
             dto.y = this.position.y;
@@ -508,17 +440,12 @@ public class Zombie extends CombatLivings implements Moveable {
         dto.hasEatenPlant = this.hasEatenPlant;
         dto.isHypnotized = this.isHypnotized;
 
-        // شبیه‌سازی و کپی عمیق زره‌ها و جان آن‌ها
         dto.armors = (this.armors != null) ? new ArrayList<>(this.armors) : new ArrayList<>();
         dto.armorsHp = (this.armorsHp != null) ? new ArrayList<>(this.armorsHp) : new ArrayList<>();
 
         return dto;
     }
 
-    /**
-     * اعمال اطلاعات فایل سیو و بازگردانی وضعیت زامبی روی آبجکت خام.
-     * @param dto اطلاعات لود شده زامبی از فایل JSON
-     */
     public void restoreFromDTO(ZombieDTO dto) {
         this.hp = dto.hp;
         this.zombieState = dto.zombieState;
@@ -526,18 +453,15 @@ public class Zombie extends CombatLivings implements Moveable {
         this.hasEatenPlant = dto.hasEatenPlant;
         this.row = dto.row;
 
-        // استفاده از متد داخلی خودت برای فعال‌سازی ویژگی هیپنوتیزم
         if (dto.isHypnotized) {
             this.setHypnotized(true);
         }
 
-        // بازنویسی مستقیم موقعیت پیکسلی روی شیء پوزیشن اصلی زامبی
         if (this.position != null) {
             this.position.x = dto.x;
             this.position.y = dto.y;
         }
 
-        // بازیابی وضعیت دقیق زره‌ها و جان باقی‌مانده آن‌ها در لحظه سیو
         this.armors = (dto.armors != null) ? new ArrayList<>(dto.armors) : new ArrayList<>();
         this.armorsHp = (dto.armorsHp != null) ? new ArrayList<>(dto.armorsHp) : new ArrayList<>();
     }

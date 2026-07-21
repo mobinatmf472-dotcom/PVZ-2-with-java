@@ -14,7 +14,6 @@ public class Player {
         ramApp = new RamApp();
     }
 
-    // ادغام User در Player: سازنده ثبت‌نام با اطلاعات حساب
     public Player(String username, String passwordHash, String nickname, String email, String gender) {
         this();
         this.username = username;
@@ -32,10 +31,8 @@ public class Player {
 
     private Chapter currChapter;
     private java.util.Map<String, Integer> miniGameProgress = new java.util.HashMap<>();
-    // \u06cc\u06a9 \u0633\u062a\u0627\u0631\u0647: \u0627\u06cc\u0646\u0627\u0645 \u0628\u0647 \u062c\u0627\u06cc \u0622\u0628\u062c\u06a9\u062a \u2014 \u0632\u0627\u0645\u0628\u06cc/\u06af\u06cc\u0627\u0647 \u0648\u0627\u0642\u0639\u06cc \u0641\u0642\u0637 \u0645\u0648\u0642\u0639 \u0648\u0631\u0648\u062f \u0628\u0647 \u0632\u0645\u06cc\u0646 \u0633\u0627\u062e\u062a\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f
     private ArrayList<ZombieType> openedZombies = new ArrayList<>();
     private ArrayList<PlantType> openedPlants = new ArrayList<>();
-    // ================== اطلاعات حساب (ادغام‌شده از کلاس User) ==================
     private String username;
     private String passwordHash;
     private String nickname;
@@ -43,7 +40,7 @@ public class Player {
     private String gender;
     private int securityQuestionNumber;
     private String securityAnswer;
-    private int pots = 0; // گلدان‌هایی که زامبی‌ها دراپ می‌کنند
+    private int pots = 0;
     private ArrayList<Quest> quests = new ArrayList<>();
 
     private int coin = 100;
@@ -56,8 +53,7 @@ public class Player {
     private HashMap<String, ObjectDTO.ChapterProgressDTO> chapterProgress = new HashMap<>();
     private int passedMinigames = 0;
 
-    // 🌟 فیلدهای لیدربرد (طبق داک): آخرین مرحله/فصل انجام‌شده + شمارش جدای کوئست‌های روزانه و غیرروزانه
-    private int lastCompletedChapter = 0; // 0 یعنی هنوز هیچ مرحله‌ای تمام نشده
+    private int lastCompletedChapter = 0;
     private int lastCompletedLevel = 0;
     private int dailyQuestsDone = 0;
     private int otherQuestsDone = 0;
@@ -92,7 +88,6 @@ public class Player {
     public int getLastCompletedLevel() { return lastCompletedLevel; }
     public void setLastCompletedLevel(int level) { this.lastCompletedLevel = Math.max(0, level); }
 
-    /** ثبت آخرین مرحله/فصلی که بازیکن با موفقیت تمام کرده (برای لیدربرد) */
     public void recordLevelCompletion(int chapterNumber, int level) {
         this.lastCompletedChapter = chapterNumber;
         this.lastCompletedLevel = level;
@@ -105,19 +100,16 @@ public class Player {
     public int getOtherQuestsDone() { return otherQuestsDone; }
     public void setOtherQuestsDone(int count) { this.otherQuestsDone = Math.max(0, count); }
     public void increaseOtherQuestsDone() { this.otherQuestsDone++; }
-    // 🌟 برای سیو/لود پیشرفت مینی‌گیم‌ها (PlayerSaveMapper) و تراول لاگ
     public java.util.Map<String, Integer> getMiniGameProgress() {
         return miniGameProgress;
     }
 
     public int getMiniGameUnlockedLevel(String miniGameName) {
-        // به صورت پیش‌فرض مرحله ۱ باز است
         return miniGameProgress.getOrDefault(miniGameName, 1);
     }
 
     public void unlockMiniGameLevel(String miniGameName, int level) {
         int currentUnlocked = getMiniGameUnlockedLevel(miniGameName);
-        // فقط اگر مرحله‌ای که می‌خواهیم باز کنیم بالاتر از پیشرفت فعلی است، آن را آپدیت کن
         if (level > currentUnlocked) {
             miniGameProgress.put(miniGameName, level);
         }
@@ -125,8 +117,6 @@ public class Player {
 
     public void getLockedPlants() {}
 
-    // ================== لول انواع گیاهان (ویژگی نوع، نه شی کاشته‌شده) ==================
-    // لول در منوی کلکسیون روی «نوع گیاه» قرار می‌گیرد؛ هر گیاه تازه‌کاشته‌شده با لول فعلی نوعش به دنیا می‌آید
     private HashMap<PlantType, Integer> plantLevels = new HashMap<>();
 
     public int getPlantLevel(PlantType type) {
@@ -141,7 +131,6 @@ public class Player {
 
     public HashMap<PlantType, Integer> getPlantLevels() { return plantLevels; }
 
-    /** تعداد seed packet های موجود از یک نوع گیاه */
     public int countSeedPackets(PlantType type) {
         int count = 0;
         for (PlantType p : seedPackets) {
@@ -150,7 +139,6 @@ public class Player {
         return count;
     }
 
-    /** مصرف seed packet؛ اگر کافی نباشد false برمی‌گرداند و چیزی کم نمی‌شود */
     public boolean spendSeedPackets(PlantType type, int amount) {
         if (countSeedPackets(type) < amount) return false;
         int removed = 0;
@@ -163,7 +151,6 @@ public class Player {
         return true;
     }
 
-    // ================== متدهای حساب (ادغام‌شده از کلاس User) ==================
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
     public String getPasswordHash() { return passwordHash; }
@@ -178,7 +165,6 @@ public class Player {
     public String getSecurityAnswer() { return securityAnswer; }
     public void setSecurityAnswer(String answer) { this.securityAnswer = answer; }
 
-    // ---- سکه: همان کیف پول coin (دیگر دو کیف پول جدا نداریم) ----
     public int getCoins() { return coin; }
     public void setCoins(int coins) { this.coin = Math.max(0, coins); }
     public void addCoins(int amount) { if (amount > 0) this.coin += amount; }
@@ -188,7 +174,6 @@ public class Player {
         return true;
     }
 
-    // ---- الماس: همان gem ----
     public int getDiamonds() { return gem; }
     public void setDiamonds(int diamonds) { this.gem = Math.max(0, diamonds); }
     public void addDiamonds(int amount) { if (amount > 0) this.gem += amount; }
@@ -198,7 +183,6 @@ public class Player {
         return true;
     }
 
-    // ---- گلدان (Pot) ----
     public int getPots() { return pots; }
     public void setPots(int pots) { this.pots = Math.max(0, pots); }
     public void addPots(int amount) { if (amount > 0) this.pots += amount; }
@@ -207,7 +191,6 @@ public class Player {
         this.pots -= amount;
         return true;
     }
-
 
     public void unlockPlant(PlantType type) {
         if (type != null && !openedPlants.contains(type)) openedPlants.add(type);

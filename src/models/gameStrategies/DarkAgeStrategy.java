@@ -14,20 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * استراتژی فصل قرون وسطی / عصر تاریکی — طبق داک:
- * - شب است و از آسمان خورشید نمی‌افتد
- * - اول هر موج، روی بعضی خانه‌های بدون گیاه قبر سبز می‌شود؛ بعضی قبرها
- *   ۵۰ خورشید یا غذای گیاه دارند (بازیکن با پیام و نمایش روی مپ مطلع می‌شود)
- * - نکرومنسی: خانه‌های NECROMANCY اگر قبر داشته باشند، اول هر موج زامبی بیرون می‌دهند
- */
 public class DarkAgeStrategy extends NormalGame {
 
     public DarkAgeStrategy(Game game) {
         super(game);
     }
 
-    /** طبق داک: شب است و از آسمان خورشید نمی‌افتد (تولید خورشید فقط با گیاهان) */
     @Override
     public String sunMaking() {
         return "";
@@ -41,7 +33,7 @@ public class DarkAgeStrategy extends NormalGame {
         return result.toString();
     }
 
-    /** اول هر موج: قبرهای تصادفی روی خانه‌های بدون گیاه و بدون قبر */
+    // قبرهای تصادفی روی زمین می‌سازد
     private String spawnRandomGraves() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return "";
@@ -52,15 +44,12 @@ public class DarkAgeStrategy extends NormalGame {
 
         for (int i = 0; i < count; i++) {
             Tile tile = pickRandomFreeTile(gameData);
-            if (tile == null) break; // خانه خالی نمانده
+            if (tile == null) break;
 
             Grave.GraveBonus bonus = rollGraveBonus();
             tile.setGrave(new Grave(bonus));
-            // نقشه پایه Game هم قبر می‌گیرد تا دو گرید هماهنگ بمانند
-            // (بدون جایزه، که جایزه دوبار حساب نشود)
             game.getGameplay()[tile.getRow()][tile.getCol()].setGrave(new Grave());
 
-            // طبق داک: بازیکن باید از جنس قبر مطلع شود
             String bonusName = (bonus == Grave.GraveBonus.SUN_50) ? "sun (50)"
                     : (bonus == Grave.GraveBonus.PLANT_FOOD) ? "plant food" : "normal";
             result.append(String.format("A %s grave rose at (%d,%d)!%n", bonusName, tile.getCol(), tile.getRow()));
@@ -68,7 +57,6 @@ public class DarkAgeStrategy extends NormalGame {
         return result.toString();
     }
 
-    /** یک خانه تصادفی بدون گیاه و بدون قبر از زمین واقعی (ستون‌های ۰ تا ۸) */
     private Tile pickRandomFreeTile(CurrentGameData gameData) {
         List<Tile> candidates = new ArrayList<>();
         for (int row = 0; row < Game.ROWS; row++) {
@@ -83,12 +71,11 @@ public class DarkAgeStrategy extends NormalGame {
         return candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
     }
 
-    /** جنس قبر جدید: با شانس مشخص ۵۰ خورشید یا غذای گیاه دارد */
     private Grave.GraveBonus rollGraveBonus() {
         return DarkAgesChapter.rollGraveBonus();
     }
 
-    /** نکرومنسی: هر خانه NECROMANCY که قبر دارد، اول موج یک زامبی بیرون می‌دهد */
+    // از قبرهای روی زمین زامبی احضار می‌کند
     private String spawnNecromancyZombies() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return "";
@@ -101,7 +88,6 @@ public class DarkAgeStrategy extends NormalGame {
                 Tile tile = gameData.findTile(row, col);
                 if (tile == null || tile.getType() != TileType.NECROMANCY || !tile.hasGrave()) continue;
 
-                // نوع زامبی احضارشده تصادفی از زامبی‌های مجاز مرحله است // to complete
                 ZombieType type = allowed.get(ThreadLocalRandom.current().nextInt(allowed.size()));
                 Zombie zombie = ZombieFactory.createNewZombie(type, tile);
                 gameData.spawnZombie(zombie);

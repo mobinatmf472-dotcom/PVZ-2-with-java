@@ -4,7 +4,7 @@ public class Product {
     private String type;
     private int id;
     private String description;
-    private int countOfProducts; // مقداری که با یک بار خرید گیر بازیکن می‌آید
+    private int countOfProducts;
     private int coinCost;
     private int gemCost;
 

@@ -10,4 +10,3 @@ public interface AttackStrategy {
         target =null;
     }
 }
-

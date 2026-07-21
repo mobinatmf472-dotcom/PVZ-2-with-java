@@ -45,19 +45,16 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
         return finished;
     }
 
-
     @Override
+    // با غذای گیاهی یک کپی از گیاه در تایل خالی مجاور می‌سازد
     public void executeEffect(Plant plant) {
-        // ۱. مسلح شدن آنی گیاه اصلی از طریق ارسال باف به اکشن
-        // (اگر اسم گترِ اکشن در کلاس Plant شما چیز دیگری است، آن را جایگزین کنید)
         if (plant.getNormalAction() != null) {
             plant.getNormalAction().applyBuff("INSTANT_ARM");
         }
 
-        // ۲. پیدا کردن تایل‌های خالی
         List<Tile> emptyTiles = new ArrayList<>();
         for (Tile tile : TiledService.getInstance().getAllTiles()) {
-            if (tile.getPlants().isEmpty()) { // TODO: canPlant check with controller
+            if (tile.getPlants().isEmpty()) {
                 emptyTiles.add(tile);
             }
         }
@@ -65,8 +62,6 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
         Collections.shuffle(emptyTiles);
         int spawned = 0;
 
-        // ۳. پرتاب کلون‌ها و مسلح کردن آنی آن‌ها
-        // Plant Food: spawn armed clones of this plant on random empty tiles
         GameMechanismServices mechanismServices = new GameMechanismServices();
         for (Tile tile : emptyTiles) {
             if (spawned >= clonesToSpawn) break;
@@ -76,7 +71,6 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
 
             mechanismServices.addPlant(clone, tile, models.gameModels.CurrentGameData.getCurrentGameData());
 
-            // arm the freshly planted clone instantly (e.g. Potato Mine)
             if (clone.getNormalAction() != null) {
                 clone.getNormalAction().applyBuff("INSTANT_ARM");
             }

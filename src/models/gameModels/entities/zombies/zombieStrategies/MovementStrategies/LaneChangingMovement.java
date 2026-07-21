@@ -31,6 +31,7 @@ public class LaneChangingMovement extends MovementStrategy {
     }
 
     @Override
+    // حرکت زامبی با قابلیت تغییر خط را اعمال می‌کند
     public void applyMovement(Zombie zombie) {
         if (!changingLane) {
             zombie.getSpeed().y = (0);
@@ -75,6 +76,7 @@ public class LaneChangingMovement extends MovementStrategy {
         return count;
     }
 
+    // ردیف مقصد زامبی برای تغییر خط را انتخاب می‌کند
     private int decideTargetRow(int currentRow, int currentCount, int upCount, int downCount) {
         if (currentCount >= upCount && currentCount >= downCount) {
             return NO_TARGET_ROW;

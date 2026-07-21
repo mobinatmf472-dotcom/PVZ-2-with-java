@@ -1,9 +1,9 @@
 package models;
 
 public class Pot {
-    private boolean isActive = false; // نشان‌دهنده قفل بودن یا نبودن
-    private String plantName = null;  // نام گیاهی که کاشته شده
-    private long lastTakeIn;          // زمان کاشته شدن به صورت ثانیه مطلق (Epoch)
+    private boolean isActive = false;
+    private String plantName = null;
+    private long lastTakeIn;
 
     public boolean isActive() {
         return isActive;

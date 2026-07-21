@@ -6,7 +6,6 @@ import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.ZombieType;
 
-
 public class FlyingMovement extends MovementStrategy {
 
     private boolean onGround = true;
@@ -17,7 +16,6 @@ public class FlyingMovement extends MovementStrategy {
     private static final int FLYING_SPEED_X = 200;
     private static final int PROSPECTOR_ACTIVATION_DELAY = 10;
 
-    // one message per takeoff/landing (string-return message system, no printing)
     private boolean dodoWasFlying = false;
 
     @Override
@@ -34,10 +32,11 @@ public class FlyingMovement extends MovementStrategy {
         switch (zombie.getType()) {
             case ZombieType.DODO -> applyDodoRiderMovement(zombie);
             case ZombieType.PROSPECTOR -> applyProspectorMovement(zombie);
-            default -> { } // ordinary zombies keep their own speed
+            default -> { }
         }
     }
 
+    // وضعیت پرواز و فرود زامبی دودوسوار را به‌روز می‌کند
     private void updateDodoRiderState(Zombie zombie, CurrentGameData gameData) {
         onGround = true;
 
@@ -54,8 +53,6 @@ public class FlyingMovement extends MovementStrategy {
                 continue;
             }
 
-            // only obstacles just AHEAD of the Dodo matter (it walks to the left):
-            // it takes off shortly before the obstacle and lands right after passing over it
             float dx = zombie.getPosition().x - plant.getPosition().x;
             if (dx < 0 || dx > 150) {
                 continue;
@@ -94,7 +91,7 @@ public class FlyingMovement extends MovementStrategy {
         if (onGround) {
             zombie.getSpeed().x = -base;
         } else {
-            zombie.getSpeed().x = -base * 4; // flying: 4x its own base speed
+            zombie.getSpeed().x = -base * 4;
         }
     }
 
@@ -106,7 +103,7 @@ public class FlyingMovement extends MovementStrategy {
         }
 
         if (!onGround) {
-            zombie.getSpeed().x = -base * 8; // launched: flies fast toward the left end
+            zombie.getSpeed().x = -base * 8;
 
             if (zombie.getPosition().x <= 0) {
                 onGround = true;
@@ -118,13 +115,6 @@ public class FlyingMovement extends MovementStrategy {
         }
     }
 
-    /**
-     * doc: obstacles for the Dodo = high-HP plants (e.g. Wall-nut), plants that move
-     * zombies to another row, and dangerous plants such as mines.
-     * It does NOT fly over Tall-nut.
-     * (the old version compared misspelled name strings, so the Dodo never flew;
-     * now the PlantType enum is checked directly)
-     */
     private boolean isTriggerPlant(models.gameModels.entities.plants.Plant plant) {
         return switch (plant.getPlantType()) {
             case WALL_NUT, EXPLODE_O_NUT, ENDURIAN, SUN_BEAN,

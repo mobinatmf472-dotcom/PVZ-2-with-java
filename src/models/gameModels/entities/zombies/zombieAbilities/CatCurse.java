@@ -44,7 +44,6 @@ public class CatCurse implements ZombieAbility {
         java.util.List<Plant> plants = CurrentGameData.getCurrentGameData().getPlants();
         if (plants == null || plants.isEmpty()) return;
 
-        // only plants that are not already cats can be cursed
         java.util.List<Plant> candidates = new java.util.ArrayList<>();
         for (Plant plant : plants) {
             if (plant != null && !plant.isCatCursed()) candidates.add(plant);
@@ -59,7 +58,6 @@ public class CatCurse implements ZombieAbility {
         return currentTick - lastTickOfDoingIt >= COOLDOWN_TICKS;
     }
 
-    /** آیا زامبی به گیاه هدف رسیده است؟ (هم‌خانه بودن) */
     private boolean isTouchingTarget() {
         if (target == null || self == null) return false;
         if (self.getPosition() == null || target.getPosition() == null) return false;
@@ -67,13 +65,13 @@ public class CatCurse implements ZombieAbility {
     }
 
     @Override
+    // هر تیک روند طلسم گربه را مدیریت می‌کند
     public void update() {
         if (self == null) return;
         if (CurrentGameData.getCurrentGameData() == null) return;
 
         int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
 
-        // اگر زامبی به گیاه هدف رسیده باشد، curse فوری روی همان target اعمال شود
         if (target != null && !target.isCatCursed() && isTouchingTarget()) {
             target.getEffects().add(new models.gameModels.effects.CatCurse(self));
             lastTickOfDoingIt = currentTick;
@@ -82,7 +80,6 @@ public class CatCurse implements ZombieAbility {
             return;
         }
 
-        // اگر در حال cast نیست و cooldown تمام شده، cast را شروع کن
         if (!isCasting) {
             if (canStartCasting()) {
                 startCasting();
@@ -90,14 +87,12 @@ public class CatCurse implements ZombieAbility {
             return;
         }
 
-        // اگر cast شروع شده ولی target از بین رفته/null شده، cast کنسل شود
         if (target == null) {
             isCasting = false;
             animationStartTick = -1;
             return;
         }
 
-        // اگر مدت انیمیشن تمام شد، curse اعمال شود
         if (currentTick - animationStartTick >= ANIMATION_DURATION_TICKS) {
             applyCurse();
         }

@@ -3,10 +3,9 @@ package models.gameModels.effects;
 import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.zombies.Zombie;
 
-// افکت یخ‌زدگی زمان‌دار: زامبی برای مدت مشخصی کاملا متوقف می‌شود
 public class ZombieFrozen extends Effect {
 
-    public static final int DEFAULT_DURATION_TICKS = 40; // ۴ ثانیه
+    public static final int DEFAULT_DURATION_TICKS = 40;
 
     private final int durationTicks;
     private int elapsedTicks = 0;
@@ -18,12 +17,10 @@ public class ZombieFrozen extends Effect {
         this(DEFAULT_DURATION_TICKS);
     }
 
-    // ارتقاهایی مثل Freeze Time +2s از این سازنده استفاده می‌کنند
     public ZombieFrozen(int durationTicks) {
         this.durationTicks = durationTicks;
     }
 
-    // پایان فوری افکت (سرعت در آپدیت بعدی برمی‌گردد)
     public void expireNow() {
         this.elapsedTicks = durationTicks;
     }
@@ -35,11 +32,11 @@ public class ZombieFrozen extends Effect {
     }
 
     @Override
+    // هر تیک مدت یخ‌زدگی زامبی را کم می‌کند
     public void update(CombatLivings effected) {
         if (!(effected instanceof Zombie)) return;
         Zombie zombie = (Zombie) effected;
 
-        // فقط در اولین تیک: توقف کامل زامبی
         if (!isApplied) {
             if (zombie.getSpeed() != null) {
                 originalSpeedX = zombie.getSpeed().x;
@@ -50,7 +47,6 @@ public class ZombieFrozen extends Effect {
 
         elapsedTicks++;
         if (elapsedTicks >= durationTicks) {
-            // پایان یخ‌زدگی: برگشت سرعت و حذف افکت
             if (zombie.getSpeed() != null) {
                 zombie.getSpeed().x = originalSpeedX;
             }

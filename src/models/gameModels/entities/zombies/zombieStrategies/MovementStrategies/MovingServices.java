@@ -7,13 +7,8 @@ import models.gameModels.entities.zombies.Zombie;
 import java.util.Map;
 import java.util.Random;
 
-
-//service for non-logic movements
 public class MovingServices {
     public static void normalLaneChanging (Zombie zombie) {
-        // old code set speed.y = +/-40 and never reset it, so the zombie drifted
-        // vertically forever and its row field was never updated.
-        // shiftLane() swaps to a random neighbour row and fixes tile registration too.
         zombie.shiftLane();
     }
 

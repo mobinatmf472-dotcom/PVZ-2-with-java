@@ -6,9 +6,6 @@ import models.gameModels.enums.PlantType;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Inventory: اضافه کردن آیتم‌های مصرفی مثل بسته‌های بذر (Seed Packet) به انبار کاربر
- */
 public class Inventory implements Reward {
     private final int seedPacketCount;
     private final Random random = new Random();
@@ -20,7 +17,6 @@ public class Inventory implements Reward {
     @Override
     public String applyReward(Player player) {
         if (player == null || seedPacketCount <= 0) return "";
-        // پک دانه از بین گیاهان باز شده‌ی کاربر (و اگر خالی بود از همه گیاهان) انتخاب می‌شود
         List<PlantType> pool = player.getOpenedPlants().isEmpty()
                 ? List.of(PlantType.values())
                 : List.copyOf(player.getOpenedPlants());

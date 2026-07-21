@@ -8,20 +8,14 @@ import models.gameModels.enums.PlantProjectileType;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * پرتابه گیاهان.
- * ثبت/حذف خودکار در CurrentGameData از طریق کلاس پایه Projectile انجام می‌شود؛
- * پس بعد از new شدن نیازی به add دستی نیست و destroy() هم خودش حذف می‌کند.
- */
 public class PlantProjectile extends Projectile {
 
     private PlantProjectileType type;
 
-    // ===== فیلدهای ارتقا (Level Up) =====
-    private int pierceRemaining = 0;      // تعداد زامبی‌هایی که تیر می‌تواند از آنها رد شود
-    private int splashDamage = 0;         // دمیج ناحیه‌ای اطراف نقطه برخورد
-    private int effectDurationTicks = 0;  // مدت افکت (مثلا سرمازدگی) که این تیر اعمال می‌کند
-    private final Set<Object> hitTargets = new HashSet<>(); // برای تیرهای چندهدفه (Fume و ...)
+    private int pierceRemaining = 0;
+    private int splashDamage = 0;
+    private int effectDurationTicks = 0;
+    private final Set<Object> hitTargets = new HashSet<>();
 
     public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vec2 customSpeed) {
         super(startTile.getRow(),
@@ -49,7 +43,6 @@ public class PlantProjectile extends Projectile {
         return type;
     }
 
-    /** برای Torchwood: تبدیل تیر در حال عبور (مثلا نخود به نخود آتشین) */
     public void setType(PlantProjectileType type) {
         this.type = type;
     }
@@ -62,7 +55,6 @@ public class PlantProjectile extends Projectile {
         return pierceRemaining;
     }
 
-    /** یک واحد از قابلیت عبور تیر مصرف می‌شود؛ true یعنی تیر هنوز ادامه می‌دهد */
     public boolean consumePierce() {
         if (pierceRemaining > 0) {
             pierceRemaining--;
@@ -95,13 +87,11 @@ public class PlantProjectile extends Projectile {
         hitTargets.add(target);
     }
 
-    // ================== متدهای سیستم ذخیره‌سازی و بازیابی (Save/Load) ==================
-
+    // وضعیت گلوله‌ی گیاه را برای ذخیره‌سازی به DTO تبدیل می‌کند
     public ProjectileDTO toDTO() {
         ProjectileDTO dto = new ProjectileDTO();
         dto.isPlantProjectile = true;
 
-        // مقادیر کلاس پدر
         dto.row = this.row;
         dto.x = this.position.x;
         dto.y = this.position.y;
@@ -114,7 +104,6 @@ public class PlantProjectile extends Projectile {
         dto.startX = this.startX;
         dto.maxTravelTiles = this.maxTravelTiles;
 
-        // مقادیر مخصوص گیاه
         dto.plantProjectileType = this.type;
         dto.pierceRemaining = this.pierceRemaining;
         dto.splashDamage = this.splashDamage;

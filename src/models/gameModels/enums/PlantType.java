@@ -4,13 +4,6 @@ import models.gameModels.entities.plants.actions.PlantAction;
 import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
 import java.util.List;
 
-/**
- * اطلاعات پایه هر نوع گیاه، مطابق فایل اکسل plants.xlsx:
- * - firstHp: ستون Base HP
- * - sunCost: ستون Cost (هزینه کاشت بر حسب خورشید)
- * - actionIntervalSeconds: ستون (Action Interval (s — مقدار -1 یعنی گیاه اکشن دوره‌ای ندارد (در اکسل «-»)
- * - rechargeSeconds: ستون (Recharge (s — کول‌داون کارت گیاه بعد از کاشت
- */
 public enum PlantType {
     SUNFLOWER("Sunflower", PlantActionType.SUNFLOWER, PlantTagsMap.SUNFLOWER, PlantFoodEffectType.SUNFLOWER, 300, 50, 24, 5),
     TWIN_SUNFLOWER("Twin Sunflower", PlantActionType.TWIN_SUNFLOWER, PlantTagsMap.TWIN_SUNFLOWER, PlantFoodEffectType.TWIN_SUNFLOWER, 300, 125, 24, 15),
@@ -94,9 +87,9 @@ public enum PlantType {
     private final PlantTagsMap tagsMap;
     private final PlantFoodEffectType foodEffectType;
     private final int firstHp;
-    private final int sunCost;                    // هزینه کاشت (خورشید) — ستون Cost اکسل
-    private final double actionIntervalSeconds;   // فاصله بین اکشن‌ها (ثانیه) — «-» در اکسل = -1
-    private final double rechargeSeconds;         // کول‌داون کارت (ثانیه) — ستون Recharge اکسل
+    private final int sunCost;
+    private final double actionIntervalSeconds;
+    private final double rechargeSeconds;
 
     PlantType(String plantName, PlantActionType actionType, PlantTagsMap tagsMap, PlantFoodEffectType foodEffectType,
               int firstHp, int sunCost, double actionIntervalSeconds, double rechargeSeconds) {
@@ -130,18 +123,15 @@ public enum PlantType {
         return rechargeSeconds;
     }
 
-    /** کول‌داون کارت بر حسب تیک (هر ثانیه = ۱۰ تیک، هماهنگ با بقیه پروژه) */
     public int getRechargeTicks() {
         return (int) Math.round(rechargeSeconds * 10);
     }
 
-    /** فاصله اکشن بر حسب تیک؛ -1 یعنی اکشن دوره‌ای ندارد */
     public int getActionIntervalTicks() {
         if (actionIntervalSeconds < 0) return -1;
         return (int) Math.round(actionIntervalSeconds * 10);
     }
 
-    // متدهای میان‌بر (Facade Methods) برای دسترسی مستقیم
     public PlantAction createAction() {
         return actionType.createAction();
     }
@@ -166,10 +156,7 @@ public enum PlantType {
         return null;
     }
 
-    /**
-     * \ud83c\udf1f خانواده گیاه برای مرحله ویژه «گیاهان زندانی» (نوع اول):
-     * با انتخاب یک گیاه از هر خانواده، بقیه اعضای همان خانواده در منوی choose plant قفل می‌شوند.
-     */
+    // خانواده‌ی این نوع گیاه را برمی‌گرداند
     public PlantCategory getFamily() {
         switch (this) {
             case SUNFLOWER: case TWIN_SUNFLOWER: case SUN_SHROOM: case PRIMAL_SUNFLOWER: case GOLD_BLOOM:
@@ -202,11 +189,10 @@ public enum PlantType {
             case REINFORCE_MINT:
                 return PlantCategory.WALL_NUT;
             default:
-                return PlantCategory.MODIFIER; // Torchwood، Hypno-shroom، Imitater، Lily Pad، Enchant-mint
+                return PlantCategory.MODIFIER;
         }
     }
 
-    /** آیا این گیاه مینت است؟ (ردیف‌های ۶۱ تا ۶۹ فایل اکسل) */
     public boolean isMint() {
         switch (this) {
             case ENLIGHTEN_MINT: case APPEASE_MINT: case ARMA_MINT: case BOMBARD_MINT: case ENFORCE_MINT:

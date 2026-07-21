@@ -7,13 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Unlockable: تغییر وضعیت یک گیاه (یا مرحله) از Locked به Available
- */
 public class Unlockable implements Reward {
-    private final PlantType plant; // اگر null باشد یک گیاه قفل تصادفی باز می‌شود (گیاه جدید شانسی)
+    private final PlantType plant;
     private final Random random = new Random();
-    // to doooooooo
 
     public Unlockable(PlantType plant) {
         this.plant = plant;
@@ -41,5 +37,4 @@ public class Unlockable implements Reward {
     public String describe() {
         return plant == null ? "A random new plant" : "Unlock '" + plant.getPlantName() + "'";
     }
-    // to complete: باز کردن مرحله (level) هم طبق داک می‌تواند Unlockable باشد
 }

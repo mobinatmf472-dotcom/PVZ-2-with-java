@@ -9,7 +9,6 @@ public class Vec2 {
         this.y = y;
     }
 
-
     public float distanceTo(Vec2 other) {
         return (float) Math.hypot(other.x - this.x, other.y - this.y);
     }
