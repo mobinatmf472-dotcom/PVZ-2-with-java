@@ -1,13 +1,17 @@
 package services;
 
+import controllers.GameEngine;
+import controllers.menues.GameController;
 import models.Game;
 import models.GeneralApp;
-import models.enums.MenuMode;
+import models.Player;
+import models.enums.messages.GameMenuMessages;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.PlantTag;
+import models.gameModels.enums.PlantType;
 import models.gameModels.enums.TileType;
 
 public class GameMechanismServices {
@@ -75,20 +79,8 @@ public class GameMechanismServices {
     }
 
     public void removePlant(Plant plant, Tile tile, CurrentGameData gameData) {
-        // حذف فیزیکی از خانه
         if (tile != null) tile.removePlant(plant);
-
-        // 🌟 حذف منطقی از همه لیست‌ها فقط از طریق سیستم مرکزی چرخه حیات
         gameData.unregisterEntity(plant);
-    }
-
-    public boolean canPlant(int currentSun,
-                            int sunCost,
-                            int currentTick,
-                            int lastPlantedTick,
-                            int cooldownDurationTicks) {
-        return currentSun >= sunCost &&
-            currentTick - lastPlantedTick >= cooldownDurationTicks;
     }
 
     public int getRemainingCooldownTicks(int currentTick,
@@ -107,21 +99,17 @@ public class GameMechanismServices {
         return currentTick - lastPlantedTick >= cooldownDurationTicks;
     }
 
-    // طبق داک، show tile status باید «همه» گیاهان و «همه» زامبی‌های خانه را نشان دهد
     public String getFormattedTileStatus(Tile tile) {
 
         StringBuilder sb = new StringBuilder();
         sb.append("Tile Status at (").append(tile.getRow()).append(", ").append(tile.getCol()).append(")\n");
         sb.append("----------------------------\n");
-
-        // 1. اطلاعات کلی تایل
-        sb.append("Tile:\n");
+        sb.append("Tile:\n"); // overview
         sb.append("  - Has Sun: ").append(!tile.getSuns().isEmpty() ? "Yes" : "No").append("\n");
         sb.append("  - Plants Count: ").append(tile.getPlants().size()).append("\n");
         sb.append("  - Zombies Count: ").append(tile.getZombies().size()).append("\n\n");
 
-        // 2. اطلاعات همه گیاهان این خانه (از پایین به بالا)
-        sb.append("Plants:\n");
+        sb.append("Plants:\n"); // its plants
         if (tile.getPlants().isEmpty()) {
             sb.append("  - None\n");
         } else {
@@ -147,8 +135,7 @@ public class GameMechanismServices {
         }
         sb.append("\n");
 
-        // 3. اطلاعات همه زامبی‌های این خانه (چند زامبی می‌توانند همزمان روی یک خانه باشند)
-        sb.append("Zombies:\n");
+        sb.append("Zombies:\n"); // its zombies
         if (tile.getZombies().isEmpty()) {
             sb.append("  - None\n");
         } else {
@@ -170,5 +157,96 @@ public class GameMechanismServices {
         return sb.toString();
     }
 
+    public String normalizeAdvanceTimeOutput(String raw) {
+        if (raw == null) return "";
+        StringBuilder cleaned = new StringBuilder();
+        for (String line : raw.split("\n")) {
+            String trimmedLine = line.replace("\r", "").trim();
+            if (trimmedLine.isEmpty()) continue;
+            if (cleaned.length() > 0) cleaned.append('\n');
+            cleaned.append(trimmedLine);
+        }
+        return cleaned.toString();
+    }
 
+    public String getLawnMowerMark(int row, CurrentGameData currentGameData) {
+        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
+        for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
+            if (mower != null && mower.getLine() == row) {
+                if (mower.isDestroyed()) return "(X   ) ";
+                return mower.isActive() ? "(~M  ) " : "(M   ) ";
+            }
+        }
+        return "(X   ) "; // it got out of range
+    }
+
+    public String tryLoadSavedGame(String chapterName, int level, GameController gameController) {
+        Player player = GeneralApp.getCurrentPlayer();
+        if (player == null) return "";
+        PlayerSessionService sessionService = new PlayerSessionService();
+        if (!sessionService.hasSavedGame(player, chapterName, level)) return "";
+        CurrentGameData loaded = sessionService.loadSavedGame(player, chapterName, level);
+        if (loaded == null) return "";
+        if (loaded.absorbPurchasedPlantFood(player)) {
+            sessionService.persistCurrentPlayer();
+        }
+        refreshCurrentGame(gameController);
+        return GameMenuMessages.SAVED_GAME_LOADED_FOR.getFormatted(chapterName, level);
+    }
+
+    public int effectiveRechargeTicks(PlantType type, CurrentGameData currentGameData) {
+        if (currentGameData != null && currentGameData.isCooldownsRemoved()) return 0;
+        int ticks = type.getRechargeTicks();
+        Player player = GeneralApp.getCurrentPlayer();
+        if (player != null && type.isMint() && player.getPlantLevel(type) >= 3) {
+            ticks = Math.max(0, ticks - 50);
+        }
+        return ticks;
+    }
+
+    public String buildPlantStatusText(PlantType plantType, int currentSun, int currentTick, CurrentGameData currentGameData) {
+        StringBuilder sb = new StringBuilder();
+        String typeName = plantType.getPlantName();
+
+        int sunCost = plantType.getSunCost();
+        int cooldownDurationTicks = effectiveRechargeTicks(plantType, currentGameData); // لول ۳ مینت: Cooldown -5s
+        int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(typeName, -9999);
+        boolean hasEnoughSun = hasEnoughSun(currentSun, sunCost);
+        boolean isCooldownFinished = isCooldownFinished(currentTick, lastPlantedTick, cooldownDurationTicks);
+        boolean canPlant = hasEnoughSun && isCooldownFinished;
+        int remainingTicks = getRemainingCooldownTicks(currentTick, lastPlantedTick, cooldownDurationTicks);
+
+        sb.append(typeName).append(":\n");
+        sb.append("  - Sun Cost: ").append(sunCost).append("\n");
+
+        if (canPlant) {
+            sb.append("  - Status: Ready to plant!\n");
+        } else {
+            sb.append("  - Status: Not ready (");
+
+            if (!hasEnoughSun) {
+                sb.append("Need ").append(sunCost - currentSun).append(" more sun");
+                if (!isCooldownFinished) {
+                    sb.append(" & ");
+                }
+            }
+            if (!isCooldownFinished) {
+                sb.append("Cooldown: ").append(remainingTicks).append(" ticks remaining");
+            }
+            sb.append(")\n");
+        }
+        sb.append("\n");
+        return sb.toString();
+    }
+
+    public void refreshCurrentGame(GameController gameController) {
+        gameController.setCurrentGameData(GeneralApp.getInstance().getCurrentGameData());
+        CurrentGameData currentGameData = gameController.getCurrentGameData();
+        if (currentGameData != null && currentGameData.getCurrGame() != null) {
+            if (gameController.getGameEngine() == null) gameController.setGameEngine(new GameEngine(currentGameData.getCurrGame()));
+            else gameController.getGameEngine().setGame(currentGameData.getCurrGame());
+            Player player = GeneralApp.getCurrentPlayer();
+            if (player != null) player.getRamApp().setCurrentGame(currentGameData.getCurrGame());
+        }
+    }
 }

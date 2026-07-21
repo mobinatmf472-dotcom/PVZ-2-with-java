@@ -27,7 +27,7 @@ public class VaseBreakerController {
     private final PlantFactory plantFactory = new PlantFactory();
     private final GameMechanismServices service = new GameMechanismServices();
 
-    // ذخیره کارت‌های گیاهی به دست آمده در دست کنترلر
+    // the found seed packets in hand and access
     private final List<PlantType> hand = new ArrayList<>();
 
     private String getLawnMowerMark(int row) {
@@ -38,7 +38,7 @@ public class VaseBreakerController {
                 return mower.isActive() ? "(~M  ) " : "(M   ) ";
             }
         }
-        return "(X   ) "; // ماشین از لیست حذف شده = مصرف‌شده
+        return "(X   ) "; // it is gone
     }
 
     private void refreshCurrentGame() {
@@ -64,7 +64,6 @@ public class VaseBreakerController {
     public String breakVase(int xPosition, int yPosition) {
         if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
 
-        // در کانوکشن داک: x = ستون، y = سطر
         Tile tile = currentGameData.findTile(yPosition, xPosition);
         if (tile == null) {
             return VaseBreakerMessages.INVALID_LOCATION.getFormatted();
@@ -90,7 +89,7 @@ public class VaseBreakerController {
             return VaseBreakerMessages.NO_VASE_FOUND.getFormatted();
         }
 
-        // حذف کوزه از نقشه
+        // remove the vase
         try {
             java.lang.reflect.Method setVaseMethod = tile.getClass().getMethod("setVase", Vase.class);
             setVaseMethod.invoke(tile, (Vase) null);
@@ -98,7 +97,6 @@ public class VaseBreakerController {
 
         currentGameData.getCurrentLivingThings().remove(vase);
 
-        // پردازش محتویات کوزه
         switch (vase.getType()) {
             case GARGANTUAR_VASE:
                 ZombieType gargType = ZombieType.fromString("gargantuar");
@@ -207,7 +205,7 @@ public class VaseBreakerController {
                 } else {
                     StringBuilder cellBuilder = new StringBuilder();
 
-                    // چک کردن وجود کوزه در این خانه
+                    // is there a vase
                     Vase tileVase = tile.getVase();
 
                     if (tileVase != null) {
@@ -223,11 +221,8 @@ public class VaseBreakerController {
 
                     cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
                 }
-
-                // عرض ثابت برای تراز ماندن ستون‌ها حتی با وجود چند انتیتی همزمان
                 cell = String.format("%-4s", cell);
 
-                // ستون آخر (محل اسپاون زامبی) با پرانتز نشان داده می‌شود نه براکت
                 if (col >= models.Game.PLAYABLE_COLS) {
                     mapBuilder.append("(").append(cell).append(") ");
                 } else {

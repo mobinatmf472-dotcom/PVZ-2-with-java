@@ -6,8 +6,8 @@ import models.gameModels.enums.ZombieType;
 import models.enums.messages.CollectionMenuMessages;
 
 public class CollectionMenuService {
+    public static final int MAX_PLANT_LEVEL = 4;
 
-    // 🌟 اطلاعات مستقیم از اینام PlantType خوانده می‌شود؛ بدون ساخت آبجکت Plant
     public static String getPlantInfo(String plantName) {
         PlantType plant = PlantType.fromString(plantName);
         if (plant == null) return CollectionMenuMessages.PLANT_NOT_EXIST.getFormatted(plantName);
@@ -19,11 +19,6 @@ public class CollectionMenuService {
         if (zombie == null) return CollectionMenuMessages.ZOMBIE_NOT_EXIST.getFormatted(zombieName);
         return CollectionMenuMessages.ZOMBIE_INFO.getFormatted(zombie.getZombieName(), zombie.getFirstHp(), zombie.getEatDps(), zombie.getWaveCost());
     }
-
-    // ================== ارتقای گیاه (طبق داک) ==================
-    // سکه: لول 1→2 بیست درصد cost، لول 2→3 سی درصد cost
-    // بذر: لول 1→2 پانزده درصد cost، لول 2→3 بیست درصد cost
-    public static final int MAX_PLANT_LEVEL = 4;
 
     public static String processUpgrade(Player player, String plantName) {
         PlantType type = PlantType.fromString(plantName);
@@ -44,7 +39,7 @@ public class CollectionMenuService {
         int coinsNeeded;
         int seedsNeeded;
         if (type.isMint()) {
-            // مینت‌ها (cost صفر): سکه از ۲۰ شروع، هر مرحله +۱۰ ← 20/30/40
+            // سکه از ۲۰ شروع، هر مرحله +۱۰ ← 20/30/40
             coinsNeeded = 20 + (currentLevel - 1) * 10;
             // بذر از ۱۵ شروع، هر مرحله +۱۰ ← 15/25/35
             seedsNeeded = 15 + (currentLevel - 1) * 10;
@@ -67,19 +62,15 @@ public class CollectionMenuService {
     }
 
     public static boolean processPurchase(Player player, String plantName, int cost) {
-        // ۱. بررسی اینکه بازیکن از قبل این گیاه را نداشته باشد
-        // (باگ قبلی: PlantType با String مقایسه می‌شد و همیشه false بود)
         for (PlantType plantType : player.getOpenedPlants()) {
             if (plantType.getPlantName().equalsIgnoreCase(plantName)) {
                 return false;
             }
         }
 
-        // ۲. اعتبارسنجی نام گیاه قبل از کسر سکه
         PlantType newPlant = PlantType.fromString(plantName);
         if (newPlant == null) return false;
 
-        // ۳. بررسی بودجه سکه بازیکن
         if (player.getCoin() >= cost) {
             player.setCoin(player.getCoin() - cost);
             player.getOpenedPlants().add(newPlant);

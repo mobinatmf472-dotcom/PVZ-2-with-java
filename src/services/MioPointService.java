@@ -22,7 +22,6 @@ public class MioPointService {
     private static int lastKillTick = Integer.MIN_VALUE / 2;
     private static int comboStreak = 0;
 
-    /** Called when the player enters the Score Game from the game chapter menu. */
     public static void startNewRun() {
         active = true;
         score = 0;

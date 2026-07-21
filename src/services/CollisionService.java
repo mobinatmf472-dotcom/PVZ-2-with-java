@@ -31,29 +31,24 @@ public class CollisionService {
         checkProjectilesWithGrave();
         checkProjectilesWithFrozenPlantIce();
         checkProjectilesWithPlantsCollisions();
-        // lawn mower checks run separately in GameEngine via updateLawnMowers()
     }
 
     private void checkProjectilesWithZombiesCollisions() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
 
-        for (Projectile projectile : new ArrayList<>(projectiles)) { // کپی؛ چون destroy() خودش از لیست حذف می‌کند
-            // اطمینان از اینکه پرتابه متعلق به گیاهان است
+        for (Projectile projectile : new ArrayList<>(projectiles)) {
+
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
             if (plantProj.isDestroyed()) continue;
-            // a projectile reflected by a Juggler moves LEFT and now targets plants, not zombies
-            // (Rotobaga fix) diagonal shots can fly back-left and must still hit zombies;
-            // only straight left-moving shots are Juggler reflections that target plants
+
             if (plantProj.getSpeed() != null && plantProj.getSpeed().x < 0 && plantProj.getSpeed().y == 0) continue;
 
-            // 🌟 FUME عبوری است: به «همه» زامبی‌های در مسیر دمیج می‌زند
-            // (چون ممکن است چند زامبی همزمان روی یک خانه باشند، نباید بعد از اولی متوقف شویم)
             if (plantProj.getType() == PlantProjectileType.FUME) {
                 for (Zombie zombie : zombies) {
                     if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
-                    if (zombie.isSubmerged()) continue; // fume is not lobbed; an underwater Snorkel is safe
+                    if (zombie.isSubmerged()) continue; // fume is not lobbed and an underwater Snorkel is safe
                     if (plantProj.getRow() == zombie.getRow() && isHitting(plantProj, zombie)
                         && !plantProj.hasAlreadyHit(zombie)) {
                         plantProj.markHit(zombie);
@@ -63,15 +58,12 @@ public class CollisionService {
                 continue;
             }
 
-            // پرتابه معمولی: چون ممکن است چند زامبی روی یک خانه/مسیر باشند،
-            // باید فقط به «نزدیک‌ترین» زامبیِ برخوردکرده اصابت کند نه اولین زامبیِ لیست
+            // normal -> damage to the closest one
             Zombie hitTarget = null;
             for (Zombie zombie : zombies) {
                 if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
-                if (zombie.isSubmerged() && !plantProj.isLobbed()) continue; // doc: only lobbers hit an underwater Snorkel
-                // doc (Big Wave Beach): the Parasol/Umbrella zombie deflects ALL lobbed shots
+                if (zombie.isSubmerged() && !plantProj.isLobbed()) continue;
                 if (zombie.getType() == models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) continue;
-                // doc (Dark Ages): fiery shots have NO effect on the Imp Dragon
                 if (zombie.hasTag(models.gameModels.enums.ZombieTagType.FIRE_IMMUNE)
                         && (plantProj.getType() == PlantProjectileType.FIRE_PEA
                             || plantProj.getType() == PlantProjectileType.PEPPER)) continue;
@@ -80,10 +72,10 @@ public class CollisionService {
 
                 boolean canHit;
                 if (plantProj.isLobbed()) {
-                    // پرتابه منجنیقی فقط وقتی به زمین می‌خوره دمیج میده
+                    // damage only the time landed
                     canHit = plantProj.hasLanded() && isHitting(plantProj, zombie);
                 } else {
-                    // پرتابه مستقیم در هوا هم برخورد می‌کنه
+                    // no rule
                     canHit = isHitting(plantProj, zombie);
                 }
 
@@ -92,11 +84,10 @@ public class CollisionService {
                 }
             }
 
-            // اعمال دمیج و تخریب در صورت برخورد
+            // deal its damage when collided with the enemies
             if (hitTarget != null) {
                 plantProj.markHit(hitTarget);
 
-                // نفوذ (Pierce): اگر ظرفیت عبور باقی مانده باشد، تیر نابود نمی‌شود
                 if (!plantProj.consumePierce()) {
                     plantProj.destroy();
                 }
@@ -110,7 +101,7 @@ public class CollisionService {
                     hitTarget.takeDamage(plantProj.getDamage());
                 }
 
-                // سرمازدگی (Snow Pea / Winter Melon) — در فصل غارهای یخی اثر ندارد (طبق داک)
+                // snow pea
                 if ((plantProj.getType() == PlantProjectileType.SNOW_PEA
                     || plantProj.getType() == PlantProjectileType.WINTER_MELON)
                     && game.getStrategyType() != GameStrategyType.FROZEN_LAND) {
@@ -120,7 +111,7 @@ public class CollisionService {
                     hitTarget.addEffect(new Chilled(game.getElapsedTime(), duration));
                 }
 
-                // تیر آتشی (Torchwood): برخورد آن یخ‌زدگی و سرمازدگی زامبی را آب می‌کند
+                // fire pea
                 if (plantProj.getType() == PlantProjectileType.FIRE_PEA
                     || plantProj.getType() == PlantProjectileType.PEPPER) {
                     for (Effect effect : new ArrayList<>(hitTarget.getEffects())) {
@@ -129,7 +120,7 @@ public class CollisionService {
                     }
                 }
 
-                // آسیب مساحتی (Melon-pult / Winter Melon): بقیه زامبی‌های همان خانه هم دمیج می‌خورند
+                // splash damage peas
                 if (plantProj.getSplashDamage() > 0) {
                     for (Zombie other : zombies) {
                         if (other == hitTarget || other.isHypnotized() || other.getZombieState() == ZombieState.DEAD) continue;
@@ -144,9 +135,9 @@ public class CollisionService {
 
     private void checkProjectilesWithGrave() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
-        Tile[][] tiles = game.getCurrentGameData().getGamePlay(); // plants/graves live on the CurrentGameData grid
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay();
 
-        for (Projectile projectile : new ArrayList<>(projectiles)) { // کپی؛ چون destroy() خودش از لیست حذف می‌کند
+        for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
 
@@ -199,7 +190,7 @@ public class CollisionService {
                 if (!plant.isFullyFrozen()) continue;
 
                 if (plantProj.getType() == PlantProjectileType.FIRE_PEA) {
-                    plant.getFrozenEffect().melt(plant); // fire pea melt the ice
+                    plant.getFrozenEffect().melt(plant); // fire pea melt the ice immediately
                 } else {
                     plant.getFrozenEffect().damageIce(plant, plantProj.getDamage());
                 }

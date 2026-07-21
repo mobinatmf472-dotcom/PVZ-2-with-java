@@ -34,8 +34,9 @@ public class GameController {
     private PlantFactory plantFactory = new PlantFactory();
     private GameMechanismServices service = new GameMechanismServices();
     private GameEngine gameEngine;
+
     private boolean ensureActiveGame() {
-        refreshCurrentGame();
+        service.refreshCurrentGame(this);
         return currentGameData != null && currentGameData.getCurrGame() != null;
     }
 
@@ -50,13 +51,9 @@ public class GameController {
 
         if (suns != null) {
             for (Sun sun : new ArrayList<>(suns)) {
-                // A falling sun is collectible too: match by its TARGET tile,
-                // not only by its current (mid-air) position
                 boolean matchesTargetTile = sun.getTile() != null
                         && sun.getTile().getCol() == xPosition && sun.getTile().getRow() == yPosition;
                 if (matchesTargetTile || (sun.getColumn() == xPosition && sun.getRow() == yPosition)) {
-                    // sun.collect() already adds the sun AND updates the quest internally;
-                    // calling QuestService again here counted every sun twice
                     String collectResult = sun.collect();
                     if (collectResult != null) questMessages = collectResult;
                     collected = true;
@@ -64,7 +61,6 @@ public class GameController {
                 }
             }
         }
-
         if (collected) {
             return GameMenuMessages.SUN_COLLECTED.getFormatted() + (questMessages.isEmpty() ? "" : "\n" + questMessages);
         }
@@ -80,7 +76,6 @@ public class GameController {
 
     public String cheatRemoveCooldown() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        // Cheat: cooldowns stay at 0 for the whole game round (not just a one-time reset)
         currentGameData.setCooldownsRemoved(true);
         if (currentGameData.getLastPlantingTicks() != null) {
             currentGameData.getLastPlantingTicks().clear();
@@ -102,9 +97,7 @@ public class GameController {
         return GameMenuMessages.PLANT_FOOD_STORED.getFormatted(currentGameData.getPlantFoodCount());
     }
 
-    // ==================== zombies info & cheat spawn-zombie ====================
-
-    /** Shows info of all zombies currently on the lawn (per the doc format). */
+    // zombie functions
     public String zombiesInfo() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         ArrayList<Zombie> zombies = currentGameData.getZombies();
@@ -135,7 +128,6 @@ public class GameController {
         return sb.toString().trim();
     }
 
-    /** Cheat: cheat spawn-zombie -t <zombie-type> -l <x, y> -- spawns the zombie at column x, row y. */
     public String cheatSpawnZombie(String input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         String typeName = GameMenuCommands.CHEAT_SPAWN_ZOMBIE.getGroup(input, "type").trim();
@@ -158,7 +150,6 @@ public class GameController {
         return GameMenuMessages.ZOMBIE_SPAWNED.getFormatted(type.getZombieName(), xPosition, yPosition);
     }
 
-    /** Sun marker for show map: "[ * ] " = landed, "[^* ] " = still falling; null = no sun on this tile. */
     private String sunMarkAt(Tile tile) {
         if (tile == null || tile.getSuns() == null || tile.getSuns().isEmpty()) return null;
         boolean hasFallingSun = false;
@@ -170,27 +161,21 @@ public class GameController {
         return hasFallingSun ? "^" : null;
     }
 
-    // ==================== Adventure: تغییر فصل و مرحله ====================
+    // change the level & the chapter
+    public String showChapters() { return AdventureManager.getInstance().showChapters(); }
 
-    public String showChapters() {
-        return AdventureManager.getInstance().showChapters();
-    }
-
-    /** تغییر adventure (فصل): menu enter chapter -c <chaptername> */
     public String enterChapter(String input) {
         String name = GameMenuCommands.ENTER_CHAPTER.getGroup(input, "chaptername");
         int level = Integer.parseInt(GameMenuCommands.ENTER_CHAPTER.getGroup(input, "level"));
         String result = AdventureManager.getInstance().enterChapter(name, level);
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
-        refreshCurrentGame();
+        service.refreshCurrentGame(this);
         if (chapter != null && result.startsWith("Entered ")) {
-            String loadMessage = tryLoadSavedGame(chapter.getChapterName(), level);
-            if (!loadMessage.isEmpty()) {
-                // A save for this level was loaded -> continue that game right away
+            String loadMessage = service.tryLoadSavedGame(chapter.getChapterName(), level, this);
+            if (!loadMessage.isEmpty()) { // load the saved game
                 result += "\n" + loadMessage;
                 GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
-            } else {
-                // No saved game -> go pick plants before starting the game
+            } else { // no save
                 GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
                 result += "\n" + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
             }
@@ -198,29 +183,21 @@ public class GameController {
         return result;
     }
 
-    /** تغییر مرحله در فصل فعلی: enter level -l <level> */
     public String enterLevel(String input) {
         int level = Integer.parseInt(GameMenuCommands.ENTER_LEVEL.getGroup(input, "level"));
         String result = AdventureManager.getInstance().enterLevel(level);
-        refreshCurrentGame();
+        service.refreshCurrentGame(this);
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         if (chapter != null && result.startsWith("Entered ")) {
-            String loadMessage = tryLoadSavedGame(chapter.getChapterName(), level);
+            String loadMessage = service.tryLoadSavedGame(chapter.getChapterName(), level, this);
             if (!loadMessage.isEmpty()) result += "\n" + loadMessage;
         }
         return result;
     }
 
-    /**
-     * Score Game (MioPoint) - doc: like a normal adventure level, but what matters is
-     * the score (MioPoint) at the moment the game ends. The daily seed makes zombie
-     * generation identical for every user on the same day. ALL plants and ALL zombies
-     * of the game are allowed in this mode.
-     */
     public String enterScoreGame() {
         java.time.LocalDate today = java.time.LocalDate.now();
 
-        // all zombies of the game are allowed
         java.util.List<ZombieType> allZombies = new ArrayList<>();
         for (ZombieType zombieType : ZombieType.values()) {
             if (zombieType.getWaveCost() > 0) allZombies.add(zombieType);
@@ -229,17 +206,12 @@ public class GameController {
         models.Game game = new models.Game(allZombies, new ArrayList<>(), 0, 0,
                 models.gameModels.enums.GameStrategyType.NORMAL);
         game.setScoreGame(true);
-
-        // all plants of the game are allowed
         game.setAllowedPlants(new ArrayList<>(java.util.Arrays.asList(PlantType.values())));
-
-        // wire CurrentGameData (needed BEFORE building the waves - same order as Chapter.buildLevel)
         CurrentGameData gameData = new CurrentGameData(game);
         gameData.setCurrGame(game);
         GeneralApp.getInstance().setCurrentGameData(gameData);
         game.setCurrentGameData(gameData);
 
-        // today's waves: seed = current day => the same algorithm and result for all users today
         models.gameModels.Wave.setScoreRandom(new java.util.Random(today.toEpochDay()));
         int[] waveCosts = {600, 900, 1300, 1800, 2400};
         for (int index = 0; index < waveCosts.length; index++) {
@@ -250,47 +222,44 @@ public class GameController {
         game.setSurroundingSetUp(true); // normal surroundings, nothing special to set up
 
         services.MioPointService.startNewRun();
-        refreshCurrentGame();
+        service.refreshCurrentGame(this);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
 
         return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted(today)
                 + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
     }
 
-    /** ثبت برد مرحله فعلی (فعلا چیت؛ بعدا باید هنگام برد واقعی مرحله هم صدا زده شود) */
     public String completeLevelCheat() {
         Player player = GeneralApp.getCurrentPlayer();
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         int level = chapter != null ? chapter.getCurrentLevel() : -1;
         if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), level);
         if (player != null) { player.increaseGamesPlayed(); player.increaseLevelsPassed(); }
-        // 🌟 ثبت آخرین مرحله/فصل انجام‌شده برای لیدربرد
+        // record for use in leaderboard
         if (player != null && chapter != null) player.recordLevelCompletion(chapter.getChapterNumber(), level);
+
         String result = AdventureManager.getInstance().completeCurrentLevel();
         new services.AdventureProgressService().saveAdventureProgressToPlayer();
         new PlayerSessionService().persistCurrentPlayer();
-        refreshCurrentGame();
+        service.refreshCurrentGame(this);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
         return result;
     }
 
-    /** بعد از ساخته شدن مرحله جدید، رفرنس کنترلر و انجین باید به بازی جدید وصل شود */
-    private void refreshCurrentGame() {
-        this.currentGameData = GeneralApp.getInstance().getCurrentGameData();
-        if (currentGameData != null && currentGameData.getCurrGame() != null) {
-            if (gameEngine == null) gameEngine = new GameEngine(currentGameData.getCurrGame());
-            else gameEngine.setGame(currentGameData.getCurrGame());
-            Player player = GeneralApp.getCurrentPlayer();
-            if (player != null) player.getRamApp().setCurrentGame(currentGameData.getCurrGame());
-        }
-    }
+//    private void refreshCurrentGame() {
+//        this.currentGameData = GeneralApp.getInstance().getCurrentGameData();
+//        if (currentGameData != null && currentGameData.getCurrGame() != null) {
+//            if (gameEngine == null) gameEngine = new GameEngine(currentGameData.getCurrGame());
+//            else gameEngine.setGame(currentGameData.getCurrGame());
+//            Player player = GeneralApp.getCurrentPlayer();
+//            if (player != null) player.getRamApp().setCurrentGame(currentGameData.getCurrGame());
+//        }
+//    }
 
     public String showMap() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder mapBuilder = new StringBuilder();
         Tile[][] grid = currentGameData.getGamePlay();
-        // not completed
-
         if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
 
         mapBuilder.append("Current Game Map:\n");
@@ -298,7 +267,7 @@ public class GameController {
         mapBuilder.append("Entities sharing one tile are shown together, e.g. [GZ  ] = a zombie standing on a grave.\n");
         mapBuilder.append("Columns shown with ( ) are the mower column and the zombie spawn column, not planting tiles.\n");
         for (int row = 0; row < grid.length; row++) {
-            mapBuilder.append(getLawnMowerMark(row)); // \ud83c\udf1f وضعیت ماشین چمن‌زنی این ردیف (طبق داک باید در show map مشخص باشد)
+            mapBuilder.append(service.getLawnMowerMark(row, currentGameData)); // \ud83c\udf1f وضعیت ماشین چمن‌زنی این ردیف (طبق داک باید در show map مشخص باشد)
             for (int col = 0; col < grid[row].length; col++) {
                 Tile tile = grid[row][col];
                 String cell;
@@ -306,10 +275,8 @@ public class GameController {
                 if (tile == null) {
                     cell = "";
                 } else {
-                    // Show ALL entities sharing this tile (grave/plant/zombie/sun can overlap)
                     StringBuilder cellBuilder = new StringBuilder();
                     if (tile.hasGrave()) {
-                        // Dark Ages doc: grave type is shown too (G$ = holds 50 sun, GF = holds plant food)
                         switch (tile.getGrave().getBonus()) {
                             case SUN_50: cellBuilder.append("G$"); break;
                             case PLANT_FOOD: cellBuilder.append("GF"); break;
@@ -324,30 +291,23 @@ public class GameController {
                     String sunMark = sunMarkAt(tile);
                     if (sunMark != null) cellBuilder.append(sunMark);
                     String emptyMark = "_";
+                    // tile type sign
                     if (tile.getType() == models.gameModels.enums.TileType.SLIPPERY) {
-                        // sloped (slippery) ground: / = slope up, \\ = slope down
                         emptyMark = (tile.getSlipDirection() == models.gameModels.enums.Direction.UP) ? "/" : "\\";
                     }
                     else if (tile.getType() == models.gameModels.enums.TileType.WATER) {
-                        // Big Wave Beach: tiles under the waves are shown with ~, low beaches with @
                         emptyMark = tile.isLowBeach() ? "@" : "~";
                     }
                     else if (tile.isLowBeach()) {
-                        // low beach currently above the water line (still shown so the player knows the spot)
                         emptyMark = "@";
                     }
                     else if (tile.getType() == models.gameModels.enums.TileType.NECROMANCY) {
-                        // Dark Ages: necromancy ground is shown with &
                         emptyMark = "&";
                     }
                     cell = (cellBuilder.length() == 0) ? emptyMark : cellBuilder.toString();
                 }
-
-                // Fixed cell width so columns stay aligned even with multiple entities
                 cell = String.format("%-4s", cell);
 
-                // The rightmost column is the zombie spawn column (not a real gameplay tile).
-                // Like the mower column on the left, it is rendered with ( ) instead of [ ].
                 if (col >= models.Game.PLAYABLE_COLS) mapBuilder.append("(").append(cell).append(") ");
                 else mapBuilder.append("[").append(cell).append("] ");
             }
@@ -386,13 +346,12 @@ public class GameController {
 
         Plant newPlant = plantFactory.createNewPlant(type);
 
-        // 🌟 چک کردن خورشید کافی (ستون Cost فایل اکسل)
         if (!service.hasEnoughSun(currentGameData.getSunAmount(), newPlant.getSunCost()))
             return GameMechanismErrors.NOT_ENOUGH_SUN.getString();
 
-        // 🌟 چک کردن کول‌داون کارت گیاه (ستون Recharge فایل اکسل)
         int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(type.getPlantName(), -100000);
-        if (!service.isCooldownFinished(currentGameData.getElapsedTick(), lastPlantedTick, effectiveRechargeTicks(type)))
+        if (!service.isCooldownFinished(currentGameData.getElapsedTick(),
+                lastPlantedTick, service.effectiveRechargeTicks(type, currentGameData)))
             return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
 
         boolean tileISOutOfWorld = service.tileIsOutOfWorld(tile);
@@ -405,16 +364,16 @@ public class GameController {
         service.addPlant(newPlant, tile, currentGameData);
         currentGameData.decreaseSun(newPlant.getSunCost());
 
-        // آپدیت زمان کاشت این گیاه برای سیستم کول‌داون
+        // update for cooldown system
         currentGameData.getLastPlantingTicks().put(type.getPlantName(), currentGameData.getElapsedTick());
 
-        // ثبت کاشت برای کوئست‌ها (تقارن، ستون/سطر خالی، خانواده گیاهان و...)
+        // ... for quests
         currentGameData.recordPlanting(type, tile.getRow(), tile.getCol());
 
-        // مینت: اعمال پلنت فود روی هم‌خانواده‌ها در لحظه کاشت (+ آپگرید لول ۲/۴)
+        // do the plant on plant family
         newPlant.onPlanted();
 
-        // Boost (choose-plant menu): boosted plant types trigger their plant food effect on planting
+        // Boost (choose-plant menu): boosted plant types get their plant food effect in planting
         if (currentGameData.isBoosted(type)) {
             newPlant.activateFoodEffect(0);
         }
@@ -427,7 +386,7 @@ public class GameController {
         int xPosition = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "x"));
         int yPosition = Integer.parseInt(GameMenuCommands.PLUCK_PLANT.getGroup(input, "y"));
 
-        Tile tile = currentGameData.findTile(yPosition, xPosition); // doc convention: xPosition = column, yPosition = row
+        Tile tile = currentGameData.findTile(yPosition, xPosition);
 
         if (tile == null) {
             return GameMechanismErrors.INVALID_LOCATION.getString();
@@ -453,66 +412,16 @@ public class GameController {
         sb.append("Current Game Tick: ").append(currentTick).append("\n");
         sb.append("----------------------------\n");
 
-        // Show status for the plants chosen in the choose-plant menu (no per-game allowed plants)
+        // Show status for the plants chosen in the choose-plant menu
         java.util.List<PlantType> chosenPlants = currentGameData.getChosenPlants();
         if (chosenPlants == null || chosenPlants.isEmpty()) {
             sb.append("No plants chosen for this level.\n");
         } else {
             for (PlantType plantType : chosenPlants) {
-                sb.append(buildPlantStatusText(plantType, currentSun, currentTick));
+                sb.append(service.buildPlantStatusText(plantType, currentSun, currentTick, currentGameData));
             }
         }
 
-        return sb.toString();
-    }
-
-    /** ریچارج مؤثر کارت با احتساب آپگرید لول ۳ مینت‌ها (Cooldown -5s) */
-    private int effectiveRechargeTicks(PlantType type) {
-        // Cheat remove-cooldown: all cooldowns are always 0 for this game round
-        if (currentGameData != null && currentGameData.isCooldownsRemoved()) return 0;
-        int ticks = type.getRechargeTicks();
-        Player player = GeneralApp.getCurrentPlayer();
-        if (player != null && type.isMint() && player.getPlantLevel(type) >= 3) {
-            ticks = Math.max(0, ticks - 50); // -5 ثانیه
-        }
-        return ticks;
-    }
-
-    private String buildPlantStatusText(PlantType plantType, int currentSun, int currentTick) {
-        StringBuilder sb = new StringBuilder();
-        String typeName = plantType.getPlantName();
-        // 🌟 مقادیر واقعی از اینام PlantType (فایل اکسل)
-        int sunCost = plantType.getSunCost();
-        int cooldownDurationTicks = effectiveRechargeTicks(plantType); // لول ۳ مینت: Cooldown -5s
-
-        int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(typeName, -9999);
-
-        boolean hasEnoughSun = service.hasEnoughSun(currentSun, sunCost);
-        boolean isCooldownFinished = service.isCooldownFinished(currentTick, lastPlantedTick, cooldownDurationTicks);
-        boolean canPlant = hasEnoughSun && isCooldownFinished;
-
-        int remainingTicks = service.getRemainingCooldownTicks(currentTick, lastPlantedTick, cooldownDurationTicks);
-
-        sb.append(typeName).append(":\n");
-        sb.append("  - Sun Cost: ").append(sunCost).append("\n");
-
-        if (canPlant) {
-            sb.append("  - Status: Ready to plant!\n");
-        } else {
-            sb.append("  - Status: Not ready (");
-
-            if (!hasEnoughSun) {
-                sb.append("Need ").append(sunCost - currentSun).append(" more sun");
-                if (!isCooldownFinished) {
-                    sb.append(" & ");
-                }
-            }
-            if (!isCooldownFinished) {
-                sb.append("Cooldown: ").append(remainingTicks).append(" ticks remaining");
-            }
-            sb.append(")\n");
-        }
-        sb.append("\n");
         return sb.toString();
     }
 
@@ -533,7 +442,7 @@ public class GameController {
         int xPosition = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "x"));
         int yPosition = Integer.parseInt(GameMenuCommands.FEED_PLANT.getGroup(input, "y"));
 
-        Tile targetTile = currentGameData.findTile(yPosition, xPosition); // doc convention: xPosition = column, yPosition = row
+        Tile targetTile = currentGameData.findTile(yPosition, xPosition);
 
         if ((targetTile == null) || (targetTile.getPlant() == null)) {
             return GameMenuMessages.INVALID_LOCATION.getFormatted();
@@ -570,67 +479,37 @@ public class GameController {
             if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), currentGameData.getCurrGame().getChapterLevel());
             if (player != null) { player.increaseGamesPlayed(); new PlayerSessionService().persistCurrentPlayer(); }
         }
-        return normalizeAdvanceTimeOutput(result);
-    }
-
-    /**
-     * advance time output cleanup: every message on exactly one line with no
-     * blank lines in between; when there is no message an empty string is
-     * returned so the view's println shows a single new line.
-     */
-    private String normalizeAdvanceTimeOutput(String raw) {
-        if (raw == null) return "";
-        StringBuilder cleaned = new StringBuilder();
-        for (String line : raw.split("\n")) {
-            String trimmedLine = line.replace("\r", "").trim();
-            if (trimmedLine.isEmpty()) continue;
-            if (cleaned.length() > 0) cleaned.append('\n');
-            cleaned.append(trimmedLine);
-        }
-        return cleaned.toString();
-    }
-
-    /** وضعیت ماشین چمن‌زنی هر ردیف برای show map */
-    private String getLawnMowerMark(int row) {
-        if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
-        for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
-            if (mower != null && mower.getLine() == row) {
-                if (mower.isDestroyed()) return "(X   ) ";
-                return mower.isActive() ? "(~M  ) " : "(M   ) ";
-            }
-        }
-        return "(X   ) "; // ماشین از لیست حذف شده = مصرف‌شده
+        return service.normalizeAdvanceTimeOutput(result);
     }
 
     public String saveGame() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        // Score game is a daily one-shot run - it cannot be saved/resumed
         if (currentGameData.getCurrGame() != null && currentGameData.getCurrGame().isScoreGame())
             return GameMenuMessages.SCORE_GAME_NOT_SAVABLE.getFormatted();
         return new PlayerSessionService().saveCurrentGame();
     }
 
     public String exitGameMenu() {
-        String saveMessage =  "";//saveGame();
+        String saveMessage =  ""; //saveGame();
         new PlayerSessionService().persistCurrentPlayer();
         GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         GeneralApp.getInstance().setCurrentGameData(null);
         return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
     }
 
-    private String tryLoadSavedGame(String chapterName, int level) {
-        Player player = GeneralApp.getCurrentPlayer();
-        if (player == null) return "";
-        PlayerSessionService sessionService = new PlayerSessionService();
-        if (!sessionService.hasSavedGame(player, chapterName, level)) return "";
-        CurrentGameData loaded = sessionService.loadSavedGame(player, chapterName, level);
-        if (loaded == null) return "";
-        // plant foods bought after saving also enter the resumed game's storage (max 3)
-        if (loaded.absorbPurchasedPlantFood(player)) {
-            sessionService.persistCurrentPlayer();
-        }
-        refreshCurrentGame();
-        return GameMenuMessages.SAVED_GAME_LOADED_FOR.getFormatted(chapterName, level);
+    public CurrentGameData getCurrentGameData() {
+        return currentGameData;
     }
 
+    public GameEngine getGameEngine() {
+        return gameEngine;
+    }
+
+    public void setCurrentGameData(CurrentGameData currentGameData) {
+        this.currentGameData = currentGameData;
+    }
+
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
+    }
 }

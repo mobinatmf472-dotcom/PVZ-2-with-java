@@ -139,7 +139,7 @@ public class BeghouledBoardService {
         swapPlants(plant1, plant2);
 
         if (findAllMatches().isEmpty()) {
-            swapPlants(plant1, plant2); // برگرداندن به حالت قبل
+            swapPlants(plant1, plant2); // back to last state
             return null;
         }
 
@@ -217,7 +217,6 @@ public class BeghouledBoardService {
         return matches;
     }
 
-    /** حل مچ‌های موجود روی تخته (مثلا بعد از ارتقا)؛ بار اول عادی، بارهای بعد زنجیره‌ای */
     public String resolveExistingMatches() {
         return resolveExistingMatches(false);
     }
@@ -230,16 +229,12 @@ public class BeghouledBoardService {
             List<Match> matches = findAllMatches();
             if (matches.isEmpty()) break;
             resolveMatches(matches, cascade, report);
-            cascade = true; // مچ‌های بعدی حاصل پر شدن تصادفی هستند => بونوس زنجیره (طبق داک)
+            cascade = true; // other matches are bonus ones
         }
         ensureBoardHasMoves(report);
         return report.toString();
     }
 
-    /**
-     * خورشیددهی طبق داک:
-     * مچ ۳تایی = ۱ خورشید ۵۰تایی؛ مچ kتایی = (k-2) خورشید؛ مچ زنجیره‌ای یک خورشید اضافه.
-     */
     private void resolveMatches(List<Match> matches, boolean cascade, StringBuilder report) {
         for (Match match : matches) {
             int size = match.plants.size();
@@ -278,7 +273,7 @@ public class BeghouledBoardService {
             }
             int stackIndex = 0;
             for (int row = rows() - 1; row >= 0; row--) {
-                if (hasCrater(row, col)) continue; // گیاهان از روی چاله رد می‌شوند ولی رویش نمی‌نشینند
+                if (hasCrater(row, col)) continue; // sjip the crater
                 PlantType type = (stackIndex < stack.size())
                         ? stack.get(stackIndex++)
                         : types.get((int) (Math.random() * types.size()));
