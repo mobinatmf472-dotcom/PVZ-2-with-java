@@ -6,13 +6,12 @@ import models.Player;
 import models.enums.MenuMode;
 import models.gameChapters.AdventureManager;
 import models.gameChapters.Chapter;
-import models.gameChapters.mminiGameChapters.MiniGameManager;
+import models.gameChapters.miniGameChapters.MiniGameManager;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameStrategies.miniGames.IZombie;
-import models.quests.MiniGameChapter;
 import services.AdventureProgressService;
 import services.CollisionService;
 import services.PlayerSessionService;
@@ -157,7 +156,7 @@ public class GameEngine {
 
                     // if over 100 -> minigame
                     if (game.getChapter() > 100) {
-                        models.gameChapters.mminiGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
+                        models.gameChapters.miniGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
                     } else {
                         // update the progress in main game
                         player.recordLevelCompletion(chapter.getChapterNumber(), game.getChapterLevel());
