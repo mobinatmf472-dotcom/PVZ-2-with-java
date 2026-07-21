@@ -16,8 +16,7 @@ public class LoginMenuController extends Menu {
     private static Player loggedInPlayer;
       AuthService authService= new AuthService();
 
-    // حالت قفل برای فرایند بازیابی رمز عبور
-    private boolean isWaitingForPasswordReset = false;
+    private boolean isWaitingForPasswordReset = false; // a waiting state for resetting the password
     private String resetPlayername = "";
 
     public LoginMenuController() {

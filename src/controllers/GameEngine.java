@@ -6,12 +6,18 @@ import models.Player;
 import models.enums.MenuMode;
 import models.gameChapters.AdventureManager;
 import models.gameChapters.Chapter;
+import models.gameChapters.mminiGameChapters.MiniGameManager;
 import models.gameModels.CurrentGameData;
+import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameStrategies.miniGames.IZombie;
+import models.quests.MiniGameChapter;
+import services.AdventureProgressService;
 import services.CollisionService;
 import services.PlayerSessionService;
+
+import java.util.List;
 
 public class GameEngine {
     private Game game;
@@ -23,7 +29,7 @@ public class GameEngine {
     }
 
     public void setUpSurround() {
-        // ۱۰۰٪ یک‌باره در طول هر بازی — آماده‌سازی اولیه محیط فصل اگر مسیری آن را جا انداخته باشد
+        // set up surround before the game once
         if (game != null && !game.isSurroundingSetUp()) {
             if (game.getGameStrategy() != null) {
                 game.getGameStrategy().setUpSurrounding();
@@ -39,7 +45,7 @@ public class GameEngine {
             setUpSurround();
             GameStrategy gameStrategy = game.getGameStrategy();
 
-            // 1. بررسی شرط برد
+            // do we win
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
                 result.append(services.QuestService.onLevelWon(game));
@@ -49,7 +55,7 @@ public class GameEngine {
                 return result.toString();
             }
 
-            // 1.5) بررسی شرط باخت مرحله'های ویژه
+            // losing condition in special levels
             if (gameStrategy != null && !(gameStrategy instanceof IZombie)) {
                 String loseReason = gameStrategy.checkLosing();
                 if (loseReason != null) {
@@ -62,7 +68,7 @@ public class GameEngine {
                 }
             }
 
-            // تایمر نبرد زمان'دار
+            // timer of the timed war
             if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
                 CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
                 if (timedData != null && timedData.getElapsedTick() % 10 == 0) {
@@ -73,6 +79,7 @@ public class GameEngine {
                 }
             }
 
+            // check the winning or losing in IZombie minigame
             if (gameStrategy instanceof IZombie) {
                 boolean[] booleans = ((IZombie) gameStrategy).getBrainsEaten();
                 if (gameStrategy.checkWining()) {
@@ -91,7 +98,7 @@ public class GameEngine {
                 }
             }
 
-            // 3-4. آپدیت استراتژی و موجودات
+            // update the game according to its strategies
             if (gameStrategy != null) {
                 String sunResult = gameStrategy.sunMaking();
                 if (sunResult != null) result.append(sunResult);
@@ -121,7 +128,6 @@ public class GameEngine {
             CurrentGameData.getCurrentGameData().cleanupDeadEntities();
             result.append(CurrentGameData.drainMessages());
 
-            // 5. افزایش تیک
             int currentElapsed = CurrentGameData.getCurrentGameData().getElapsedTick();
             CurrentGameData.getCurrentGameData().setElapsedTick(currentElapsed + 1);
 
@@ -149,20 +155,17 @@ public class GameEngine {
                 if (!game.isGameOver()) {
                     player.increaseLevelsPassed();
 
-                    // تشخیص اینکه الان تو مینی‌گیم هستیم یا ادونچر اصلی:
-                    // اگر شماره چپتر بالای 100 باشه یعنی مینی‌گیمه (چون تو miniGameChapter گفتید شماره‌های بالا می‌دید)
+                    // if over 100 -> minigame
                     if (game.getChapter() > 100) {
-                        // 🌟 ثبت پیشرفت مینی‌گیم
-                        models.gameChapters.miniGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
+                        models.gameChapters.mminiGameChapters.MiniGameManager.getInstance().completeCurrentMiniGameLevel();
                     } else {
-                        // 🌟 ثبت پیشرفت داستانی + آخرین مرحله/فصل انجام‌شده برای لیدربرد
+                        // update the progress in main game
                         player.recordLevelCompletion(chapter.getChapterNumber(), game.getChapterLevel());
                         models.gameChapters.AdventureManager.getInstance().completeCurrentLevel();
                         new services.AdventureProgressService().saveAdventureProgressToPlayer();
                     }
                 }
 
-                // پاک کردن سیو موقت (فایل بازی ناتمام)
                 new services.PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
                 player.increaseGamesPlayed();
                 new services.PlayerSessionService().persistCurrentPlayer();
@@ -174,14 +177,12 @@ public class GameEngine {
 
         if (GeneralApp.getInstance() != null) {
             GeneralApp.getInstance().setCurrentGameData(null);
-            // برگشتن به منوی قبلی
+            // get back to its upper menu
             if (game != null && game.getChapter() > 100) {
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU); // یا منوی دلخواه مینی‌گیم
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU);
             } else {
                 GeneralApp.getInstance().setCurrentMenu(models.enums.MenuMode.GAME_CHAPTER_MENU);
             }
         }
     }
-
-
 }

@@ -19,8 +19,7 @@ public class LoginMenuView implements MenuView {
     public void handleCommand(String input) {
         input = input.trim();
 
-        // حالت قفل: منتظر پاسخ سوال امنیتی برای بازیابی رمز
-        if (controller.isWaitingForPasswordReset()) {
+        if (controller.isWaitingForPasswordReset()) { //make new password process in progress
 
                if(LoginMenuDocCommands.CANCEL_FORGOT_PASS.matches(input)){
                 System.out.println(controller.cancelResetPassword());

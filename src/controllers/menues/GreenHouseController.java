@@ -12,15 +12,12 @@ import java.util.List;
 public class GreenHouseController extends Menu {
 
     public static List<Pot> pots = new ArrayList<>();
-
-    // همه‌ی ۲۰ گلدان از ابتدا قفل هستند و فقط با خرید از فروشگاه باز می‌شوند
     static {
         for (int i = 0; i < 20; i++) {
             pots.add(new Pot());
         }
     }
 
-    /** دوره رشد: Marigold دو ساعت، بقیه گیاهان هشت ساعت */
     private static final long MARIGOLD_PERIOD_SECONDS = 7200;
     private static final long NORMAL_PERIOD_SECONDS = 28800;
 
@@ -95,7 +92,6 @@ public class GreenHouseController extends Menu {
         if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);
-        // اول وضعیت قفل بودن چک می‌شود، بعد خالی بودن
         if (!pot.isActive()) return GreenHouseMenuMessages.POT_LOCKED.getFormatted();
         if (pot.getPlantName() == null) return GreenHouseMenuMessages.POT_EMPTY.getFormatted();
 
@@ -118,7 +114,6 @@ public class GreenHouseController extends Menu {
         if (index == -1) return GreenHouseMenuMessages.INVALID_COORDINATES.getFormatted();
 
         Pot pot = pots.get(index);
-        // اول وضعیت قفل بودن چک می‌شود، بعد خالی بودن
         if (!pot.isActive()) return GreenHouseMenuMessages.POT_LOCKED.getFormatted();
         if (pot.getPlantName() == null) return GreenHouseMenuMessages.POT_EMPTY.getFormatted();
 
@@ -127,7 +122,7 @@ public class GreenHouseController extends Menu {
         long secondsLeft = totalPeriodSeconds - (currentTimeSeconds - pot.getLastTakeIn());
         if (secondsLeft <= 0) return GreenHouseMenuMessages.ALREADY_GROWN.getFormatted();
 
-        // هر ساعت باقی‌مانده یک جم هزینه دارد
+
         int hoursLeft = (int) Math.ceil(secondsLeft / 3600.0);
         if (GeneralApp.getCurrentPlayer().getGem() < hoursLeft) {
             return GreenHouseMenuMessages.NOT_ENOUGH_GEMS.getFormatted(hoursLeft);

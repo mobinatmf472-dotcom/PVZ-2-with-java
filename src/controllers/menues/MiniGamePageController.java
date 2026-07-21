@@ -25,7 +25,6 @@ public class MiniGamePageController extends Menu {
         return MiniGameManager.getInstance().startZombotany(level);
     }
 
-    /** استارت مینی‌گیم Beghouled (ترکیب سه‌تایی) */
     public String startBeghouled(int level) {
         return MiniGameManager.getInstance().startBeghouled(level);
     }

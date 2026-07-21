@@ -39,9 +39,6 @@ public class BeghouledBoardService {
         return Game.PLAYABLE_COLS;
     }
 
-    // ==================== دسترسی به تخته ====================
-
-    /** گیاه زنده روی یک خانه (مستقیم از لیست سراسری گیاهان، چون لیست تایل هر تیک بازسازی می‌شود) */
     public Plant livingPlantAt(int row, int col) {
         CurrentGameData data = gameData();
         if (data == null) return null;
@@ -65,15 +62,11 @@ public class BeghouledBoardService {
         return tile != null && tile.hasCrater();
     }
 
-    // ==================== پر کردن اولیه و ریست ====================
-
-    /** طبق داک: کل زمین اول بازی با گیاهان تصادفی پر می‌شود (بدون مچ آماده از اول) */
     public void fillInitialBoard(List<PlantType> types) {
         randomFillBoard(types);
         ensureBoardHasMoves(null);
     }
 
-    /** پر کردن تصادفی همه خانه‌های خالی غیرچاله، بدون ساختن مچ آماده */
     private void randomFillBoard(List<PlantType> types) {
         PlantType[][] board = new PlantType[rows()][cols()];
         for (int row = 0; row < rows(); row++) {
@@ -99,7 +92,6 @@ public class BeghouledBoardService {
                 || (row >= 2 && board[row - 1][col] == type && board[row - 2][col] == type);
     }
 
-    /** طبق داک: وقتی هیچ حرکت مچ‌سازی ممکن نیست، کل تخته با گیاهان تصادفی از نو چیده می‌شود */
     private void resetBoard() {
         for (int row = 0; row < rows(); row++) {
             for (int col = 0; col < cols(); col++) {
@@ -110,10 +102,7 @@ public class BeghouledBoardService {
         randomFillBoard(strategy.getBoardPlantTypes());
     }
 
-    /**
-     * تضمین وجود حداقل یک حرکت مچ‌ساز؛ در غیر این صورت ریست تخته + اعلان.
-     * اگر report=null باشد (مثلا وسط تیک بعد از ایجاد چاله) اعلان با postMessage خودکار چاپ می‌شود.
-     */
+    // to have at least one move to match
     public void ensureBoardHasMoves(StringBuilder report) {
         int guard = 0;
         while (!hasAnyPossibleMove() && guard++ < 20) {
@@ -123,8 +112,6 @@ public class BeghouledBoardService {
             else CurrentGameData.postMessage(message);
         }
     }
-
-    // ==================== ساخت/حذف گیاه (استفاده مجدد از کد پروژه) ====================
 
     public void placeNewPlant(int row, int col, PlantType type) {
         CurrentGameData data = gameData();
@@ -144,12 +131,6 @@ public class BeghouledBoardService {
         data.unregisterEntity(plant);
     }
 
-    // ==================== جابه‌جایی ====================
-
-    /**
-     * جابه‌جایی دو گیاه همسایه. طبق داک جابه‌جایی فقط وقتی مجاز است که مچ بسازد؛
-     * در غیر این صورت گیاهان برمی‌گردند و null برگشت داده می‌شود (کنترلر ارور می‌دهد).
-     */
     public String performSwap(int row1, int col1, int row2, int col2) {
         Plant plant1 = livingPlantAt(row1, col1);
         Plant plant2 = livingPlantAt(row2, col2);
@@ -180,9 +161,6 @@ public class BeghouledBoardService {
         tile1.addPlant(plant2);
     }
 
-    // ==================== تشخیص و حل مچ‌ها ====================
-
-    /** یک ردیف مچ‌شده (حداقل ۳ گیاه هم‌نوع پشت سر هم) که لحظه تشخیص ثبت می‌شود */
     public static class Match {
         final List<Plant> plants;
         final PlantType type;
@@ -193,7 +171,7 @@ public class BeghouledBoardService {
         }
     }
 
-    /** اسکن کامل تخته: همه ردیف‌های افقی و عمودی ۳+ هم‌نوع */
+    // determine the matches.....
     public List<Match> findAllMatches() {
         List<Match> matches = new ArrayList<>();
 
@@ -287,11 +265,6 @@ public class BeghouledBoardService {
         collapseAndRefill();
     }
 
-    /**
-     * جاذبه: گیاهان هر ستون به پایین‌ترین خانه‌های غیرچاله سقوط می‌کنند و خانه‌های
-     * خالی‌مانده با گیاه تصادفی پر می‌شوند. طبق داک همین پر شدن تصادفی می‌تواند
-     * مچ زنجیره‌ای بسازد (در حلقه resolveExistingMatches با بونوس حل می‌شود).
-     */
     private void collapseAndRefill() {
         List<PlantType> types = strategy.getBoardPlantTypes();
         for (int col = 0; col < cols(); col++) {
@@ -314,8 +287,7 @@ public class BeghouledBoardService {
         }
     }
 
-    // ==================== بررسی وجود حرکت (شبیه‌سازی روی نوع‌ها، بدون جابه‌جایی واقعی) ====================
-
+    // to look we can make a move or not
     public boolean hasAnyPossibleMove() {
         PlantType[][] board = snapshotBoard();
         for (int row = 0; row < rows(); row++) {
@@ -386,7 +358,7 @@ public class BeghouledBoardService {
         return count;
     }
 
-    /** طبق داک: با پرداخت هزینه، «تمام» گیاهان هم‌نوع داخل زمین یکجا تبدیل می‌شوند */
+    // change all plant with the same plant type in upgrade
     public int transformAll(PlantType from, PlantType to) {
         int count = 0;
         for (int row = 0; row < rows(); row++) {

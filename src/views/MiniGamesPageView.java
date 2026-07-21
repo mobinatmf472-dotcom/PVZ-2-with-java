@@ -23,7 +23,6 @@ public class MiniGamesPageView implements MenuView {
         Matcher matcher;
 
         if ((matcher = MiniGamesPageCommands.START_WALLNUT_MINIGAME.getMatcher(command)) != null) {
-            // استخراج عدد وارد شده توسط کاربر (گروه اول regex)
             int level = Integer.parseInt(matcher.group(1));
             System.out.println(controller.startWallNutBowlingGame(level));
 

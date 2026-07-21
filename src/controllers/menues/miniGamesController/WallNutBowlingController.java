@@ -3,12 +3,14 @@ package controllers.menues.miniGamesController;
 import controllers.GameEngine;
 import models.GeneralApp;
 import models.Player;
+import models.enums.MenuMode;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
 import models.gameModels.entities.bowlingWallNut.BowlingWallNut;
 import models.gameModels.entities.tiles.Tile;
 import models.gameStrategies.miniGames.WallNutBowling;
 
+import java.awt.*;
 import java.util.List;
 import models.enums.messages.WallNutBowlingMessages;
 import models.enums.messages.GameMenuMessages;
@@ -22,10 +24,10 @@ public class WallNutBowlingController {
         for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
             if (mower != null && mower.getLine() == row) {
                 if (mower.isDestroyed()) return "(X   ) ";
-                return mower.isActive() ? "(~M  ) " : "(M   ) "; // استفاده از پرانتز
+                return mower.isActive() ? "(~M  ) " : "(M   ) ";// it is in game
             }
         }
-        return "(X   ) "; // ماشین از لیست حذف شده = مصرف‌شده
+        return "(X   ) ";// it used
     }
 
     private void refreshCurrentGame() {
@@ -43,9 +45,7 @@ public class WallNutBowlingController {
         return currentGameData != null && currentGameData.getCurrGame() != null;
     }
 
-    // اورراید کردن منطق کاشت (Planting) برای اعمال محدودیت خط قرمز
     private boolean canPlantHere(int row, int col, StringBuilder stringBuilder) {
-        // طبق مستندات: بازیکن فقط پشت خط قرمز (ستون ۰ تا ۲) حق کاشت دارد
         int RED_LINE_COLUMN_LIMIT = 2;
 
         if (col > RED_LINE_COLUMN_LIMIT) {
@@ -59,12 +59,10 @@ public class WallNutBowlingController {
         if (!ensureActiveGame()) return WallNutBowlingMessages.NO_ACTIVE_GAME.getFormatted();
         StringBuilder stringBuilder = new StringBuilder();
 
-        // ۱. بررسی شرط خط قرمز
         if (!canPlantHere(row, col, stringBuilder)) {
             return stringBuilder.toString();
         }
 
-        // ۲. اطمینان از اینکه بازی در استراتژی بولینگ قرار دارد
         if (!(currentGameData.getCurrGame().getGameStrategy() instanceof WallNutBowling)) {
             return WallNutBowlingMessages.NOT_BOWLING_MODE.getFormatted();
         }
@@ -72,38 +70,30 @@ public class WallNutBowlingController {
         WallNutBowling strategy = (WallNutBowling) currentGameData.getCurrGame().getGameStrategy();
         List<BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
 
-        // ۳. بررسی معتبر بودن ایندکس انتخاب شده از نوار نقاله
         if (indexInTheList < 0 || indexInTheList >= conveyorBelt.size()) {
             return WallNutBowlingMessages.INVALID_CONVEYOR_INDEX.getFormatted();
         }
 
-        // ۴. پیدا کردن تایل مورد نظر بر اساس سطر و ستون
         Tile targetTile = currentGameData.findTile(row, col);
         if (targetTile == null) {
             return WallNutBowlingMessages.INVALID_LOCATION.getFormatted();
         }
 
-        // ۵. برداشتن گردو از نوار نقاله
         BowlingWallNut nutToPlant = conveyorBelt.get(indexInTheList);
 
-        // ۶. تنظیم موقعیت پیکسلی جهت حرکت روان گردو در موتور بازی
+        // set position
         if (nutToPlant.getPosition() == null) {
             nutToPlant.setPosition(new Vec2(col * 100 + 50, row * 100 + 50));
         } else {
             nutToPlant.getPosition().x = col * 100 + 50;
             nutToPlant.getPosition().y = row * 100 + 50;
         }
-
-        // ۷. اضافه کردن گردو به تایل برای رندر شدن در نقشه
         if (targetTile.getBowlingWallNuts() != null) {
             targetTile.getBowlingWallNuts().add(nutToPlant);
             nutToPlant.setCurrentTile(targetTile);
         }
 
-        // ۸. ثبت موجودیت در هسته منطقی و زنده بازی
         currentGameData.registerEntity(nutToPlant);
-
-        // ۹. حذف گردوی مصرف شده از روی نوار نقاله بازیکن
         conveyorBelt.remove(indexInTheList);
 
         return WallNutBowlingMessages.PLANTED.getFormatted(nutToPlant.getClass().getSimpleName(), row, col);
@@ -146,11 +136,8 @@ public class WallNutBowlingController {
 
                     cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
                 }
-
-                // عرض ثابت برای تراز ماندن ستون‌ها
                 cell = String.format("%-4s", cell);
 
-                // ستون آخر با پرانتز نشان داده می‌شود
                 if (col >= models.Game.PLAYABLE_COLS) {
                     mapBuilder.append("(").append(cell).append(") ");
                 } else {

@@ -19,8 +19,7 @@ public class AuthMenuView implements MenuView {
     public void handleCommand(String input) {
         input = input.trim();
 
-        // حالت قفل: منتظر انتخاب سوال امنیتی برای تکمیل ثبت‌نام
-        if (controller.isWaitingForSecurityQuestion()) {
+        if (controller.isWaitingForSecurityQuestion()) {// answer the security question is in progress
             if (AuthMenuCommands.PICK_QUESTION.matches(input)) {
                 int questionNum = Integer.parseInt(AuthMenuCommands.PICK_QUESTION.getGroup(input, "question"));
                 String answer = AuthMenuCommands.PICK_QUESTION.getGroup(input, "answer");

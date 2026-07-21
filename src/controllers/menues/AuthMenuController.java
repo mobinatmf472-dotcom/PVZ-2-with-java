@@ -11,18 +11,16 @@ import services.SecurityUtils;
 public class AuthMenuController extends Menu {
 
     private final AuthService authService;
-    private Player tempUser; // نگهداری موقت کاربر تا قبل از پاسخ به سوال امنیتی
+    private Player tempUser; // temporaryly take the
 
     public AuthMenuController() {
         this.authService = new AuthService();
     }
 
-    /** آیا سیستم منتظر دریافت پاسخ سوال امنیتی است؟ */
     public boolean isWaitingForSecurityQuestion() {
         return this.tempUser != null;
     }
 
-    /** مرحله اول ثبت‌نام: ولیدیشن دیتای اولیه و ساخت کاربر موقت */
     public String handleRegistration(String username, String password,
                                      String passwordConfirm, String nickname,
                                      String email, String gender) {
@@ -64,7 +62,6 @@ public class AuthMenuController extends Menu {
         return AuthMenuMessages.SHOW_SECURITY_QUESTIONS.getFormatted();
     }
 
-    /** مرحله دوم ثبت‌نام: ولیدیشن اطلاعات امنیتی و ذخیره نهایی */
     public String handleSecurityQuestion(int questionNum, String answer, String answerConfirm) {
         if (this.tempUser == null) {
             return AuthMenuMessages.REGISTER_FIRST.getFormatted();
@@ -81,7 +78,6 @@ public class AuthMenuController extends Menu {
         this.tempUser.setSecurityQuestionNumber(questionNum);
         this.tempUser.setSecurityAnswer(answer);
 
-        // ذخیره کاربر جدید: فقط Sunflower و Peashooter باز هستند و هیچ زامبی‌ای دیده نشده است
         authService.saveUserToRepository(this.tempUser);
 
         this.tempUser = null;

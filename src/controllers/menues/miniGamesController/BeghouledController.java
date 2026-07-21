@@ -43,8 +43,6 @@ public class BeghouledController {
         return x >= 0 && x < Game.PLAYABLE_COLS && y >= 0 && y < Game.ROWS;
     }
 
-    // ==================== show map (مخصوص همین گیم) ====================
-
     public String showMap() {
         if (!ensureActiveGame()) return BeghouledErrors.NO_ACTIVE_GAME.getFormatted();
         Beghouled strategy = getStrategy();
@@ -112,9 +110,6 @@ public class BeghouledController {
         }
     }
 
-    // ==================== جابه‌جایی گیاه ====================
-
-    /** x = ستون، y = سطر (مطابق قرارداد بقیه دستورهای پروژه) */
     public String swapPlants(int x1, int y1, int x2, int y2) {
         if (!ensureActiveGame()) return BeghouledErrors.NO_ACTIVE_GAME.getFormatted();
         Beghouled strategy = getStrategy();
@@ -129,16 +124,12 @@ public class BeghouledController {
         if (board.livingPlantAt(y1, x1) == null) return BeghouledErrors.NO_PLANT_ON_TILE.getFormatted(x1, y1);
         if (board.livingPlantAt(y2, x2) == null) return BeghouledErrors.NO_PLANT_ON_TILE.getFormatted(x2, y2);
 
-        // 🌟 طبق معماری پروژه، زمان فقط با دستور advance time می‌گذرد: سواپ همین الان انجام
-        // نمی‌شود، در صف می‌رود و بعد از SWAP_RESOLVE_TICKS تیک (مجموع advance time ها) مچ چک می‌شود.
         if (strategy.hasPendingSwap()) {
             return BeghouledErrors.SWAP_ALREADY_PENDING.getFormatted(strategy.getPendingSwapTicksLeft());
         }
         strategy.queueSwap(y1, x1, y2, x2);
         return BeghouledMessages.SWAP_QUEUED.getFormatted(x1, y1, x2, y2, Beghouled.SWAP_RESOLVE_TICKS);
     }
-
-    // ==================== ارتقا (دقیقا طبق بخش ارتقای داک Beghouled) ====================
 
     public String upgradePlant(String typeName) {
         if (!ensureActiveGame()) return BeghouledErrors.NO_ACTIVE_GAME.getFormatted();
@@ -158,7 +149,6 @@ public class BeghouledController {
             return BeghouledErrors.NO_PLANTS_TO_UPGRADE.getFormatted(from.getPlantName(), strategy.getBeghouledSuns());
         }
 
-        // شکست به خاطر کمبود خورشید: میزان خورشید فعلی حتما در پیام می‌آید
         if (!strategy.spendBeghouledSuns(rule.getSunCost())) {
             return BeghouledErrors.NOT_ENOUGH_SUN.getFormatted(
                     from.getPlantName(), rule.getTo().getPlantName(), rule.getSunCost(), strategy.getBeghouledSuns());
@@ -171,7 +161,6 @@ public class BeghouledController {
         result.append(BeghouledMessages.UPGRADE_DONE.getFormatted(
                 count, from.getPlantName(), rule.getTo().getPlantName(), rule.getSunCost(), strategy.getBeghouledSuns()));
 
-        // اگر تبدیل گروهی خودش مچ ساخت، مثل مچ عادی حل می‌شود
         result.append(board.resolveExistingMatches());
         return result.toString();
     }
@@ -187,9 +176,7 @@ public class BeghouledController {
         return null;
     }
 
-    // ==================== نمایش وضعیت ====================
-
-    /** خورشیدهای Beghouled جدا از خورشیدهای عادی بازی هستند */
+    // showing state funcs
     public String showSunAmount() {
         if (!ensureActiveGame()) return BeghouledErrors.NO_ACTIVE_GAME.getFormatted();
         Beghouled strategy = getStrategy();
@@ -216,7 +203,7 @@ public class BeghouledController {
         return progress;
     }
 
-    // ارتقای مخصوص همین مرحله
+    // show the upgrade of the minigame
     public String showUpgradeTable() {
         if (!ensureActiveGame()) return BeghouledErrors.NO_ACTIVE_GAME.getFormatted();
         Beghouled strategy = getStrategy();
@@ -232,8 +219,6 @@ public class BeghouledController {
         sb.append("Usage: upgrade plant -t <plant name>  (upgrades ALL plants of that type on the board)\n");
         return sb.toString();
     }
-
-    // ==================== دستورهای دیباگ ====================
 
     public String cheatAddSuns(int count) {
         if (!ensureActiveGame()) return BeghouledErrors.NO_ACTIVE_GAME.getFormatted();

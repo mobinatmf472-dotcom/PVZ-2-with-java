@@ -4,10 +4,6 @@ import models.GeneralApp;
 import models.enums.MenuMode;
 import models.enums.messages.MenuMessages;
 
-/**
- * کلاس پایه‌ی همه‌ی کنترلرهای منو.
- * منوی فعلی فقط در GeneralApp نگهداری می‌شود (نه در RamApp).
- */
 abstract class Menu {
 
     protected MenuMode resolveMenuMode(String rawName) {
@@ -39,7 +35,6 @@ abstract class Menu {
             return MenuMessages.MENU_NOT_FOUND.getFormatted(String.valueOf(menuName));
         }
         String name = menuName.trim().toLowerCase().replace("_", "-");
-        // لیدربورد دیگر منو نیست؛ فقط یک دستور در منوی اصلی است
         if (name.equals("leaderboard") || name.equals("leader-board")) {
             return MenuMessages.LEADERBOARD_NOT_A_MENU.getFormatted();
         }
@@ -53,12 +48,10 @@ abstract class Menu {
         return MenuMessages.CURRENT_MENU_IS.getFormatted(GeneralApp.getCurrentMenu().name());
     }
 
-    /** تغییر منوی فعلی و برگرداندن پیام «به کدام منو رفتیم» */
     protected String exitTo(MenuMode target) {
         GeneralApp.getInstance().setCurrentMenu(target);
         return MenuMessages.EXITED_TO.getFormatted(target.name());
     }
 
-    /** خروج از این منو؛ پیام مقصد را برمی‌گرداند */
     public abstract String exit();
 }

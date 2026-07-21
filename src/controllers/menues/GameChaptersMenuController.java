@@ -11,12 +11,10 @@ public class GameChaptersMenuController extends Menu {
         return new GameController().showChapters();
     }
 
-    /** ورود به چپتر/مرحله — منطق اصلی در GameController است */
     public String enterChapter(String command) {
         return new GameController().enterChapter(command);
     }
 
-    /** Score Game (MioPoint) - the real logic lives in GameController */
     public String enterScoreGame() {
         return new GameController().enterScoreGame();
     }
@@ -34,7 +32,6 @@ public class GameChaptersMenuController extends Menu {
         if (type.equalsIgnoreCase("coin")) {
             player.setCoin(player.getCoin() + amount);
         } else {
-            // gem و diamond هر دو به جم اضافه می‌شوند
             player.setGem(player.getGem() + amount);
         }
         return GameChapterMenuMessages.CHEAT_APPLIED.getFormatted(amount, type);

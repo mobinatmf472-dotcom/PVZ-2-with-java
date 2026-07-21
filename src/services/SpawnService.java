@@ -20,13 +20,10 @@ public class SpawnService {
     // این همان متد کلی است که در لوپ اصلی صدا می‌زنید
     public void update(double deltaTime) {
         updateSunSpawn(deltaTime);
-        updateZombieSpawn(deltaTime); // مدیریت زامبی‌ها در همین کلاس کلی
+        updateZombieSpawn(deltaTime);
     }
 
     private void updateSunSpawn(double deltaTime) {
-        //if (game.isDarkAges()) {
-           // return;
-       // }
 
         timeSinceLastSun += deltaTime;
         double elapsedTime = game.getElapsedTime();

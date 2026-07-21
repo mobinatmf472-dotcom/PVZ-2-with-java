@@ -18,8 +18,6 @@ public class TiledService {
         if (instance == null) {
             instance = new TiledService(CurrentGameData.getCurrentGameData());
         }
-        // rebind on every call: each new level creates a new CurrentGameData, and a
-        // stale grid would make sight checks (diagonal/star/3x3) scan the OLD game forever
         instance.gameData = CurrentGameData.getCurrentGameData();
         return instance;
     }
@@ -161,16 +159,16 @@ public class TiledService {
         if (grid == null) return result;
 
         int r, c;
-        // بالا-راست
+        // up right
         r = x - 1; c = y + 1;
         while (r >= 0 && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r--; c++; }
-        // پایین-راست
+        // down right
         r = x + 1; c = y + 1;
         while (r < grid.length && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r++; c++; }
-        // بالا-چپ
+        // up left
         r = x - 1; c = y - 1;
         while (r >= 0 && c >= 0) { if (grid[r][c] != null) result.add(grid[r][c]); r--; c--; }
-        // پایین-چپ
+        // down left
         r = x + 1; c = y - 1;
         while (r < grid.length && c >= 0) { if (grid[r][c] != null) result.add(grid[r][c]); r++; c--; }
 
@@ -187,16 +185,16 @@ public class TiledService {
 
         if (grid == null) return result;
 
-        // بالا
+        // up
         for (int i = x - 1; i >= 0; i--) if (grid[i][y] != null) result.add(grid[i][y]);
-        // پایین
+        // down
         for (int i = x + 1; i < grid.length; i++) if (grid[i][y] != null) result.add(grid[i][y]);
-        // عقب
+        // backward
         for (int j = y - 1; j >= 0; j--) if (grid[x][j] != null) result.add(grid[x][j]);
-        // بالا-راست
+        // up right
         int r = x - 1, c = y + 1;
         while (r >= 0 && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r--; c++; }
-        // پایین-راست
+        // down right
         r = x + 1; c = y + 1;
         while (r < grid.length && c < grid[0].length) { if (grid[r][c] != null) result.add(grid[r][c]); r++; c++; }
 
@@ -212,8 +210,6 @@ public class TiledService {
         for (int x = 0; x < grid.length; x++) {
             for (int y = 0; y < grid[x].length; y++) {
                 if (grid[x][y] != null) {
-                    // 🌟 معماری جدید تایل: چک نوع با enum به جای instanceof
-                    // 🌟 ستون آخر (ایندکس 9) فرضی است؛ تایل آبِ قابل استفاده فقط در ستون‌های واقعی
                     if (y < Game.PLAYABLE_COLS && grid[x][y].getType() == TileType.WATER && grid[x][y].isEmpty()) {
                         result.add(grid[x][y]);
                     }
@@ -231,13 +227,12 @@ public class TiledService {
         }
 
         int centerRow = centerTile.getRow();
-        int centerCol = centerTile.getColumn(); // اگر اسم متد ستون در کلاس شما فرق دارد (مثلا getCol) آن را تغییر دهید
+        int centerCol = centerTile.getColumn();
 
-        for (Tile tile : getAllTiles()) { // فرض بر این است که متد getAllTiles در این کلاس وجود دارد
+        for (Tile tile : getAllTiles()) {
             int rowDiff = Math.abs(tile.getRow() - centerRow);
             int colDiff = Math.abs(tile.getColumn() - centerCol);
 
-            // اگر فاصله ردیف و ستون هر دو کمتر یا مساوی شعاع باشند، تایل داخل محوطه است
             if (rowDiff <= radius && colDiff <= radius) {
                 result.add(tile);
             }

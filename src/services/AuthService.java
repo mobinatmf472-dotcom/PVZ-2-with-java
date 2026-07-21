@@ -28,7 +28,6 @@ public class AuthService {
         return ValidationPattern.USERNAME.matches(username);
     }
 
-    // چک کردن تکراری نبودن نام کاربری با بررسی وجود فایل JSON آن
     public boolean isUsernameTaken(String username) {
         return new dataBase.UserLoader().playerExists(username);
     }

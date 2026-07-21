@@ -11,7 +11,7 @@ public class SecurityUtils {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] encodedHash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
 
-            // تبدیل بایت‌ها به رشته Hex (شانزده‌شانزدهی)
+            // byte to the hex
             StringBuilder hexString = new StringBuilder();
             for (byte b : encodedHash) {
                 String hex = Integer.toHexString(0xff & b);

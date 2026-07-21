@@ -5,21 +5,15 @@ import models.enums.QuestCategory;
 import services.TravelLogMenuService;
 import models.enums.messages.TravelLogMenuMessages;
 
-/**
- * کنترلر منوی travel log: نمایش صفحات کوئست‌ها (بر اساس دسته‌بندی) و صفحه مینی‌گیم.
- * دستور طبق داک: travel log page <page_name>
- */
 public class TravelLogMenuController extends Menu {
 
     private final TravelLogMenuService service = new TravelLogMenuService();
     private String currentPage = QuestCategory.DAILY.getPageName();
 
-    /** لیست صفحات موجود */
     public String showPages() {
         return service.buildPagesList();
     }
 
-    /** تغییر صفحه: travel log page <page_name> */
     public String changePage(String pageName) {
         if (pageName == null || pageName.isBlank()) return TravelLogMenuMessages.PAGE_NAME_REQUIRED.getFormatted();
         String target = pageName.trim().toLowerCase();
@@ -41,7 +35,6 @@ public class TravelLogMenuController extends Menu {
         return service.buildQuestPage(category);
     }
 
-    /** نمایش دوباره‌ی صفحه‌ی فعلی */
     public String showCurrentPage() {
         return changePage(currentPage);
     }

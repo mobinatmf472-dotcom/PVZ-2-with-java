@@ -30,9 +30,7 @@ public class AppView {
         while (true) {
             models.enums.MenuMode currentMenu = GeneralApp.getCurrentMenu();
             MenuView view = currentMenu.getMenuInstance();
-
-            // اگه منو تغییر کرده بود، پیام خوش‌آمد/راهنما رو چاپ کن
-            if (currentMenu != previousMenu) {
+            if (currentMenu != previousMenu) { // show the menu.show when just entered
                 view.show();
                 previousMenu = currentMenu;
             }
