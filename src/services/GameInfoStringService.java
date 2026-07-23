@@ -107,7 +107,7 @@ public class GameInfoStringService {
         }
         return hasFallingSun ? "^" : null;
     }
-    
+
     public String buildPlantsStatusText(CurrentGameData currentGameData) {
         int currentSun = currentGameData.getSunAmount();
         int currentTick = currentGameData.getElapsedTick();
