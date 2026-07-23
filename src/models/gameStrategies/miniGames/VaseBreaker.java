@@ -2,7 +2,6 @@ package models.gameStrategies.miniGames;
 
 import models.Game;
 import models.GeneralApp;
-import models.Player;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.tiles.Tile;

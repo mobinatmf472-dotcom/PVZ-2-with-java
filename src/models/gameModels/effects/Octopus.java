@@ -1,10 +1,7 @@
 package models.gameModels.effects;
 
-import models.Game;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.plants.Plant;
 
 public class Octopus extends Effect{
     private final int gotOctopused;

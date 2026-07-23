@@ -3,7 +3,6 @@ package models.gameModels.entities.zombies.zombieAbilities;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.Entity;
 import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.MovingServices;
 
 public class PlayPiano implements ZombieAbility {
 

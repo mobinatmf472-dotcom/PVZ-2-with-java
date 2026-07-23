@@ -1,6 +1,5 @@
 package models.gameModels;
 
-import controllers.GameEngine;
 import models.Game;
 import models.gameModels.entities.*;
 import models.gameModels.entities.plants.Plant;
@@ -9,7 +8,6 @@ import models.gameModels.entities.tiles.*;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.TileType;
-import models.gameStrategies.NormalGame;
 
 import java.util.*;
 
@@ -64,6 +62,9 @@ public class CurrentGameData {
         for (int rowIndex = 0; rowIndex < gamePlay.length; rowIndex++) {
             registerEntity(new LawnMover(rowIndex, 50));
         }
+
+        // clear stale queued messages left over from a previous game
+        MESSAGE_QUEUE.setLength(0);
 
         currentGameData = this;
     }

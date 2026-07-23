@@ -1,7 +1,6 @@
 package services;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import models.Game;
 import models.enums.messages.GameMechanismMessages;
@@ -431,11 +430,13 @@ public class CollisionService {
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
         if (zombies == null) return "";
 
+        double mowerX = mower.getPosition() != null ? mower.getPosition().x : Double.NEGATIVE_INFINITY;
         for (Zombie zombie : new ArrayList<>(zombies)) {
             if (zombie == null || zombie.getZombieState() == ZombieState.DEAD) continue;
             if (!zombies.contains(zombie)) continue;
             if (zombie.getRow() != mower.getLine()) continue;
             if (isBossZombie(zombie)) continue; // boss skip the lawn mover
+            if (zombie.getPosition() != null && zombie.getPosition().x > mowerX) continue; // only zombies at/behind the mower
 
             sb.append("- ").append(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName()).append("\n");
             game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»

@@ -1,8 +1,5 @@
 package models;
 
-import models.gameModels.Wave;
-import models.gameModels.entities.Sun;
-import models.gameStrategies.GameStrategy;
 import models.quests.Quest;
 
 import java.util.ArrayList;
@@ -12,7 +9,6 @@ import ObjectDTO.GameSaveDTO;
 public class RamApp {
 
     private int hardness = 3;
-    private int coinAmount;
     private Game currentGame;
     private ArrayList<Quest> quests;
     private List<GameSaveDTO> activeGameSaves = new ArrayList<>();
@@ -53,5 +49,4 @@ public class RamApp {
         return activeGameSaves.removeIf(element -> element != null && element.chapterLevel == level && chapterName != null && chapterName.equalsIgnoreCase(element.chapterName));
     }
 
-    public void setCoinAmount(int coinAmount) { this.coinAmount = Math.max(0, coinAmount); }
 }

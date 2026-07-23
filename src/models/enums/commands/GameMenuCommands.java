@@ -18,11 +18,9 @@ public enum GameMenuCommands implements Commands {
 
     FEED_PLANT("\\s*feed\\s+plant\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
     CHEAT_ADD_PLANT_FOOD("\\s*cheat\\s+add-plant-food\\s*"),
-    CHEAT_SHOW_PLANT_FOOD("\\s*cheat\\s+show-plant-food\\s*"),
+    SHOW_PLANT_FOOD("\\s*show plant-food\\s*"),
 
-    SHOW_CHAPTERS("\\s*show\\s+chapters\\s*"),
     ENTER_CHAPTER("\\s*menu\\s+enter\\s+chapter\\s+-c\\s+(?<chaptername>.+?)\\s+-l\\s+(?<level>\\d+)\\s*"),
-    ENTER_LEVEL("\\s*enter\\s+level\\s+-l\\s+(?<level>\\d+)\\s*"),
     CHEAT_COMPLETE_LEVEL("\\s*cheat\\s+complete\\s+level\\s*"),
     SAVE_GAME("\\s*(?:save\\s+game|menu\\s+save)\\s*"),
     EXIT_GAME("\\s*(?:exit|menu\\s+exit)\\s*"),

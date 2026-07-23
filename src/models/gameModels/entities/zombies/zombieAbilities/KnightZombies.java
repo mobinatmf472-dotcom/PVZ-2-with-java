@@ -1,14 +1,10 @@
 package models.gameModels.entities.zombies.zombieAbilities;
 
-import models.Game;
-import models.GeneralApp;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
-import models.gameModels.effects.ZombieFrozen;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.enums.ArmorType;
 
-import java.util.Vector;
 
 import static models.gameModels.CurrentGameData.getCurrentGameData;
 

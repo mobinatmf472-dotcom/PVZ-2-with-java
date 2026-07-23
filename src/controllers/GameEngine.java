@@ -8,7 +8,6 @@ import models.gameChapters.AdventureManager;
 import models.gameChapters.Chapter;
 import models.gameChapters.miniGameChapters.MiniGameManager;
 import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
 import models.gameStrategies.GameStrategy;
 import models.gameModels.enums.SpecialLevelType;
 import models.gameStrategies.miniGames.IZombie;
@@ -16,7 +15,6 @@ import services.AdventureProgressService;
 import services.CollisionService;
 import services.PlayerSessionService;
 
-import java.util.List;
 
 public class GameEngine {
     private Game game;

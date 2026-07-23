@@ -46,6 +46,9 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean hasEatenPlant = false;
     private boolean isHypnotized;
 
+    // glowing zombie (doc: 5% chance on spawn; drops a plant food on death)
+    private final boolean glowing = Math.random() < 0.05;
+
     // زامبی را بر اساس نوعش می‌سازد و توانایی‌هایش را تنظیم می‌کند
     public Zombie(ZombieType type, float xPosition, float yPosition) {
         super((int) Math.round(type.getFirstHp() * GeneralApp.difficultyIncreaseFactor()));
@@ -176,6 +179,13 @@ public class Zombie extends CombatLivings implements Moveable {
         }
 
         models.gameModels.CurrentGameData.postMessage(type + " died!");
+
+        if (glowing && CurrentGameData.getCurrentGameData() != null) {
+            CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+            gameData.increasePlantFood();
+            CurrentGameData.postMessage(models.enums.messages.GameMechanismMessages.GLOWING_ZOMBIE_DROPPED_FOOD
+                    .getFormatted(gameData.getPlantFoodCount()));
+        }
 
         String questMessages = services.QuestService.onZombieKilled(this);
         String dropMessage = rollItemDrop();

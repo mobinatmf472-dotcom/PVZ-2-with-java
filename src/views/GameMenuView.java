@@ -4,7 +4,6 @@ import controllers.menues.GameController;
 import models.enums.commands.GameMenuCommands;
 import models.enums.messages.GameMenuMessages;
 import models.enums.messages.MenuMessages;
-import java.util.Scanner;
 
 public class GameMenuView implements MenuView {
 
@@ -26,7 +25,8 @@ public class GameMenuView implements MenuView {
             System.out.println(controller.cheatAddSun(input));
         }
         else if (GameMenuCommands.RELEASE_NUKE.matches(input)) {
-            controller.releaseNuke();
+            String nukeResult = controller.releaseNuke();
+            if (!nukeResult.isEmpty()) System.out.print(nukeResult);
             System.out.println("Nuke released! All zombies on the board have been destroyed.");
         }
         else if (GameMenuCommands.ZOMBIES_INFO.matches(input)) {
@@ -50,17 +50,8 @@ public class GameMenuView implements MenuView {
         else if (GameMenuCommands.CHEAT_ADD_PLANT_FOOD.matches(input)) {
             System.out.println(controller.cheatAddPlantFood());
         }
-        else if (GameMenuCommands.CHEAT_SHOW_PLANT_FOOD.matches(input)) {
+        else if (GameMenuCommands.SHOW_PLANT_FOOD.matches(input)) {
             System.out.println(controller.cheatShowPlantFood());
-        }
-        else if (GameMenuCommands.SHOW_CHAPTERS.matches(input)) {
-            System.out.println(controller.showChapters());
-        }
-        else if (GameMenuCommands.ENTER_CHAPTER.matches(input)) {
-            System.out.println(controller.enterChapter(input));
-        }
-        else if (GameMenuCommands.ENTER_LEVEL.matches(input)) {
-            System.out.println(controller.enterLevel(input));
         }
         else if (GameMenuCommands.CHEAT_COMPLETE_LEVEL.matches(input)) {
             System.out.println(controller.completeLevelCheat());
