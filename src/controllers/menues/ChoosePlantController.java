@@ -24,7 +24,6 @@ public class ChoosePlantController extends Menu {
     // 🌟 حالا از نوع اینام PlantType (قبلا String بود)
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
 
-    /** 🌟 آیا مرحله فعلی ویژه «گیاهان زندانی» است؟ (نوع اول: از هر خانواده فقط یک گیاه) */
     private boolean isLockedPlantsLevel() {
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null || player.getRamApp() == null) return false;
@@ -32,10 +31,7 @@ public class ChoosePlantController extends Menu {
         return game != null && game.getSpecialLevelType() == SpecialLevelType.LOCKED_PLANTS;
     }
 
-    /**
-     * اگر خانوادهٔ این گیاه به خاطر انتخاب قبلی قفل شده باشد،
-     * گیاهی که از همان خانواده انتخاب شده را برمی‌گرداند (وگرنه null).
-     */
+    // lock for that kinda family
     private PlantType getFamilyLocker(PlantType target) {
         if (!isLockedPlantsLevel()) return null;
         for (PlantType selected : selectedPlants) {
@@ -46,7 +42,6 @@ public class ChoosePlantController extends Menu {
         return null;
     }
 
-    /** Allowed plant list of the CURRENT level (defined per chapter+level in the Chapter subclasses) */
     private List<PlantType> getLevelAllowedPlants() {
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null || player.getRamApp() == null) return new ArrayList<>();
@@ -55,7 +50,6 @@ public class ChoosePlantController extends Menu {
         return game.getAllowedPlants();
     }
 
-    /** Available = allowed in this level AND unlocked by the player */
     private List<PlantType> getAvailablePlants() {
         Player player = GeneralApp.getCurrentPlayer();
         // Score game: ALL plants of the game are available (no unlock requirement)
@@ -82,7 +76,6 @@ public class ChoosePlantController extends Menu {
             return ChoosePlantMenuMessages.NO_UNLOCKED_PLANTS.getFormatted();
         }
 
-        // "All plants" = every plant the PLAYER has unlocked so far
         List<PlantType> allowed = getLevelAllowedPlants();
         StringBuilder sb = new StringBuilder("--- All Plants (Unlocked) ---\n");
         for (PlantType plantType : opened) {
@@ -95,7 +88,6 @@ public class ChoosePlantController extends Menu {
     }
 
     public String showAvailablePlants() {
-        // "Available plants" = allowed in this level AND unlocked by the player
         List<PlantType> available = getAvailablePlants();
 
         if (available.isEmpty()) {
@@ -125,7 +117,6 @@ public class ChoosePlantController extends Menu {
             return ChoosePlantMenuMessages.SLOTS_FULL.getFormatted(maxSlots);
         }
 
-        // The player may ONLY pick plants that are allowed in this level AND unlocked
         PlantType targetPlant = null;
         for (PlantType plantType : getAvailablePlants()) {
             if (plantType.getPlantName().equalsIgnoreCase(type.trim())) {
@@ -170,7 +161,6 @@ public class ChoosePlantController extends Menu {
     }
 
     public String boostPlant(String type) {
-        // Boost only makes sense for plants the player can actually take into this level
         PlantType targetPlant = null;
         for (PlantType plantType : getAvailablePlants()) {
             if (plantType.getPlantName().equalsIgnoreCase(type.trim())) {
@@ -209,40 +199,32 @@ public class ChoosePlantController extends Menu {
         }
 
         Player player = GeneralApp.getCurrentPlayer();
-
-        // فرض می‌کنیم در منوی قبلی (Map) مرحله انتخاب شده و در RamApp ذخیره شده است
         Game currGame = player.getRamApp().getCurrentGame();
 
         if (currGame == null) {
             return ChoosePlantMenuMessages.NO_LEVEL_SELECTED.getFormatted();
         }
 
-        // 🌟 Reuse the CurrentGameData built in Chapter.buildLevel — waves, tiles and zombies are wired to it.
-        // Creating a second instance here made zombies spawn on an invisible copy of the board!
         CurrentGameData gameData = currGame.getCurrentGameData();
         if (gameData == null) {
             gameData = new CurrentGameData(currGame);
             currGame.setCurrentGameData(gameData);
         }
 
-        // 🌟 تزریق گیاهان انتخاب‌شده و بوست‌شده به قلب بازی
         gameData.setChosenPlants(new ArrayList<>(selectedPlants));
         gameData.setBoostedPlantTypes(new ArrayList<>(boostedPlantTypes));
-        // Shop-bought plant foods enter the game's 3 storage slots and never
-        // carry over between games (even unused ones die with the game).
+
         if (gameData.absorbPurchasedPlantFood(player)) {
             new services.PlayerSessionService().persistCurrentPlayer();
         }
 
-        // ذخیره دیتای بازی در رمِ بازیکن برای دسترسی در موتور بازی (GameEngine)
         GeneralApp.getInstance().setCurrentGameData(gameData);
         gameData.setSunAmount(200);
 
-        // انتقال به منوی گیم‌پلی
         if (currGame.getGameStrategy() instanceof Zombotany) GeneralApp.getInstance().setCurrentMenu(MenuMode.ZOMBOTANY_MENU);
         else GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
 
-        // Selections and boosts belong to this single game only
+        // selections and boosts belong to this single game only
         int selectedCount = selectedPlants.size();
         selectedPlants = new ArrayList<>();
         boostedPlantTypes = new ArrayList<>();

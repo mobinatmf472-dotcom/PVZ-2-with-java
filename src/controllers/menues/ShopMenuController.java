@@ -15,7 +15,6 @@ import java.util.List;
 public class ShopMenuController extends Menu {
     private List<Product> primitiveProducts = new ArrayList<>();
 
-    // متغیرهای استاتیک برای پیشنهاد روزانه تا در کل برنامه ثابت بماند
     private static Product dailyOffer;
     private static LocalDate lastDailyDate;
     private static boolean isDailyBought = false;
@@ -35,7 +34,6 @@ public class ShopMenuController extends Menu {
         return exitTo(MenuMode.MAIN_MENU);
     }
 
-    // این متد هر بار که شاپ باز می‌شود تاریخ را چک می‌کند تا در صورت نیاز پیشنهاد روزانه را ریست کند
     private void checkAndUpdateDaily() {
         LocalDate today = LocalDate.now();
         Player player = GeneralApp.getCurrentPlayer();
@@ -44,14 +42,13 @@ public class ShopMenuController extends Menu {
             lastDailyDate = today;
             isDailyBought = false;
 
-            // انتخاب یک گیاه تصادفی از بین گیاهان آنلاک شده برای پیشنهاد روزانه
+            // random plant for daily offer
             if (player.getOpenedPlants() != null && !player.getOpenedPlants().isEmpty()) {
                 int rand = (int) (Math.random() * player.getOpenedPlants().size());
                 dailyPlantName = player.getOpenedPlants().get(rand).getPlantName();
-                // 2000 سکه پایه با 20% تخفیف = 1600 سکه
                 dailyOffer = new Product(6, "daily offer", "Daily Special: " + dailyPlantName, 10, 1600, 0);
             } else {
-                dailyOffer = null; // اگر گیاهی ندارد، آفر روزانه هم ندارد
+                dailyOffer = null;
             }
         }
     }
@@ -78,7 +75,7 @@ public class ShopMenuController extends Menu {
     }
 
     public String buyProduct(int id, int count, String targetPlantType) {
-        checkAndUpdateDaily(); // آپدیت پیشنهاد روزانه
+        checkAndUpdateDaily();
         Player player = GeneralApp.getCurrentPlayer();
         Product product = getProductById(id);
 
@@ -95,7 +92,7 @@ public class ShopMenuController extends Menu {
             return ShopMenuMessages.NOT_ENOUGH_FUNDS.getFormatted();
         }
 
-        // بررسی شرایط خاص هر محصول
+        // h cases in buying
         switch (product.getType()) {
             case "pot":
                 int inactivePotsCount = getInactivePotsCount();
@@ -104,7 +101,6 @@ public class ShopMenuController extends Menu {
                 }
                 break;
             case "plant food":
-                // Doc: plant food is not tied to a plant type; at most 3 can be stored
                 if (player.getFoodEffectsHave() + count > 3) {
                     return ShopMenuMessages.PLANT_FOOD_CAPACITY_REACHED.getFormatted();
                 }
@@ -124,11 +120,10 @@ public class ShopMenuController extends Menu {
                 break;
         }
 
-        // کسر هزینه
         player.setGem(player.getGem() - totalGemCost);
         player.setCoin(player.getCoin() - totalCoinCost);
 
-        // اعمال خرید
+        // do the shopping
         switch (product.getType()) {
             case "pot":
                 activatePots(count);
@@ -142,7 +137,7 @@ public class ShopMenuController extends Menu {
                 int totalRandomPackets = count * product.getCountOfProducts();
                 for (int index = 0; index < totalRandomPackets; index++) {
                     PlantType randomPlant = player.getOpenedPlants().get((int) (Math.random() * player.getOpenedPlants().size()));
-                    player.getSeedPackets().add(randomPlant); // افزودن به موجودی پلیر
+                    player.getSeedPackets().add(randomPlant);
                 }
                 return totalRandomPackets + " Random Seed packets purchased!";
 
@@ -160,8 +155,8 @@ public class ShopMenuController extends Menu {
                 return ShopMenuMessages.EXCHANGE_SUCCESS.getFormatted(totalGemCost, gainedCoins);
 
             case "daily offer":
-                isDailyBought = true; // علامت گذاری به عنوان خریداری شده
-                int dailyPackets = count * product.getCountOfProducts(); // count اینجا همیشه 1 است
+                isDailyBought = true;
+                int dailyPackets = count * product.getCountOfProducts();
                 PlantType dailyPlant = getUnlockedPlantByName(player, dailyPlantName);
                 for (int index = 0; index < dailyPackets; index++) {
                     player.getSeedPackets().add(dailyPlant);

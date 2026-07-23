@@ -16,15 +16,11 @@ import models.gameModels.enums.TileType;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Builds the long display strings for GameController (zombies info, map, plants status).
- * Extracted into a service so no class exceeds the 500-line limit required by the doc.
- */
 public class GameInfoStringService {
 
     private final GameMechanismServices mechanismServices = new GameMechanismServices();
 
-    /** Full info of all zombies on the lawn. */
+   // zombie info for all zombies alive in game data
     public String buildZombiesInfo(CurrentGameData currentGameData) {
         ArrayList<Zombie> zombies = currentGameData.getZombies();
         if (zombies == null || zombies.isEmpty()) return GameMenuMessages.NO_ZOMBIES_ON_GROUND.getFormatted();
@@ -54,7 +50,6 @@ public class GameInfoStringService {
         return sb.toString().trim();
     }
 
-    /** The full game map with the legend guide. */
     public String buildMapText(CurrentGameData currentGameData) {
         Tile[][] grid = currentGameData.getGamePlay();
         if (grid == null) return GameMenuMessages.MAP_EMPTY.getFormatted();
@@ -112,8 +107,7 @@ public class GameInfoStringService {
         }
         return hasFallingSun ? "^" : null;
     }
-
-    /** Status of the chosen plants plus current sun and tick. */
+    
     public String buildPlantsStatusText(CurrentGameData currentGameData) {
         int currentSun = currentGameData.getSunAmount();
         int currentTick = currentGameData.getElapsedTick();

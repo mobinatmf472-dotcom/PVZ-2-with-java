@@ -6,13 +6,8 @@ import models.quests.QuestManager;
 
 import java.util.List;
 
-/**
- * ساخت متن صفحات travel log:
- * هر دسته‌ی کوئست یک صفحه‌ی جدا دارد + صفحه‌ی مینی‌گیم (طبق داک).
- */
 public class TravelLogMenuService {
 
-    /** لیست صفحات موجود در travel log */
     public String buildPagesList() {
         StringBuilder sb = new StringBuilder("--- Travel Log ---\n");
         sb.append("Available pages:\n");
@@ -25,7 +20,6 @@ public class TravelLogMenuService {
         return sb.toString();
     }
 
-    /** کوئست‌های یک صفحه، مرتب بر اساس اولویت (بحرانی همیشه در صدر لیست - طبق داک) */
     public String buildQuestPage(QuestCategory category) {
         List<Quest> quests = QuestManager.getInstance().getByCategory(category);
         StringBuilder sb = new StringBuilder("--- Quests: " + category.getPageName() + " ---\n");
@@ -39,7 +33,7 @@ public class TravelLogMenuService {
         return sb.toString();
     }
 
-    /** player progression page: current chapter/level + completed and in-progress quests */
+    // show the progress in chapters and games
     public String buildProgressPage() {
         StringBuilder sb = new StringBuilder("--- Player Progress ---\n");
         models.Player player = models.GeneralApp.getCurrentPlayer();
@@ -79,6 +73,4 @@ public class TravelLogMenuService {
         if (inProgressCount == 0) sb.append("No quests in progress.\n");
         return sb.toString();
     }
-
-    /** صفحه‌ی مینی‌گیم‌ها در travel log — 🌟 پیاده‌سازی واقعی بر پایه پیشرفت ذخیره‌شده در Player */
 }

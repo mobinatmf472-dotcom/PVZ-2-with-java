@@ -12,9 +12,11 @@ import java.util.List;
 public class GreenHouseController extends Menu {
 
     public static List<Pot> pots = new ArrayList<>();
-    static {
+    public GreenHouseController() {
         for (int index = 0; index < 20; index++) {
             pots.add(new Pot());
+            if (GeneralApp.getInstance() != null && index < GeneralApp.getInstance().getCurrentPlayer().getPots())
+                pots.getLast().setActive(true);
         }
     }
 
