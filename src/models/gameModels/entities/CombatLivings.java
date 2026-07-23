@@ -1,7 +1,6 @@
 package models.gameModels.entities;
 
 import models.gameModels.effects.Effect;
-import models.gameModels.enums.EffectType;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -6,16 +6,16 @@
   "gender": "female",
   "securityQuestionNumber": 1,
   "securityAnswer": "blue",
-  "coins": 1000,
-  "diamonds": 107,
+  "coins": 990,
+  "diamonds": 97,
   "pots": 1,
   "foodEffectsHave": 0,
-  "gamesPlayed": 3,
-  "levelsPassed": 1,
+  "gamesPlayed": 9,
+  "levelsPassed": 5,
   "highestMewpoint": 0,
   "passedMinigames": 0,
-  "lastCompletedChapter": 0,
-  "lastCompletedLevel": 0,
+  "lastCompletedChapter": 1,
+  "lastCompletedLevel": 3,
   "dailyQuestsDone": 0,
   "otherQuestsDone": 0,
   "hardness": 3,
@@ -96,8 +96,23 @@
     "CONE_HEAD",
     "DODO"
   ],
-  "seedPackets": [],
-  "plantLevels": {},
+  "seedPackets": [
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER"
+  ],
+  "plantLevels": {
+    "SUNFLOWER": 2
+  },
   "activeGameSaves": [],
   "chapterProgress": {
     "Dark Ages": {
@@ -110,13 +125,13 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 2,
       "unlocked": true,
-      "killedZombies": 0
+      "killedZombies": 2
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
-      "completedLevels": 2,
+      "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 32
+      "killedZombies": 34
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",

@@ -27,7 +27,8 @@ public class ZombotanyView implements MenuView {
             System.out.println(controller.cheatAddSun(input));
         }
         else if (GameMenuCommands.RELEASE_NUKE.matches(input)) {
-            controller.releaseNuke();
+            String nukeResult = controller.releaseNuke();
+            if (!nukeResult.isEmpty()) System.out.print(nukeResult);
             System.out.println("Nuke released! All zombies on the board have been destroyed.");
         }
         else if (GameMenuCommands.ZOMBIES_INFO.matches(input)) {

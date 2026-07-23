@@ -1,7 +1,6 @@
 package services;
 
 import models.Player;
-import java.io.File;
 
 public class AuthService {
 

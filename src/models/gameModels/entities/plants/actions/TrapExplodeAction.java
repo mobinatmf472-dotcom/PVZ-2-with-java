@@ -1,7 +1,6 @@
 package models.gameModels.entities.plants.actions;
 import models.gameModels.entities.plants.UpgradeSpec;
 
-import models.gameModels.effects.Hypnotized;
 import models.gameModels.effects.ZombieFrozen;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;

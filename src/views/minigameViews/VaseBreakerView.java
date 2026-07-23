@@ -2,7 +2,6 @@ package views.minigameViews;
 
 import controllers.menues.GameController;
 import controllers.menues.miniGamesController.VaseBreakerController;
-import models.enums.commands.GameChapterMenuCommands;
 import models.enums.commands.GameMenuCommands;
 import models.enums.commands.VaseBreakerCommands;
 import views.MenuView;

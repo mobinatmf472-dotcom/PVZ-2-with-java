@@ -1,7 +1,6 @@
 package models.gameModels.entities.zombies.zombieAbilities;
 
 import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
 import models.gameModels.entities.projectile.ZombieProjectile;
