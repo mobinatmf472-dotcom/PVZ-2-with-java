@@ -6,5 +6,5 @@ public class News {
     public String getNews() {
         return news;
     }
-    
+
 }
