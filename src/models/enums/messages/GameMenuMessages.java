@@ -21,8 +21,8 @@ public enum GameMenuMessages {
     NO_LOGGED_IN_PLAYER("No logged in player."),
     NO_RUNNING_GAME_TO_SAVE("No running game to save."),
     GAME_SAVED_FOR("Game saved for %s level %s."),
-    SCORE_GAME_ENTERED("Entered Score Game (%s)! MioPoint is your score.\n"
-            + "Today's zombie waves are generated with the same algorithm for all players.\n"
+    SCORE_GAME_ENTERED("Entered Score Game! MioPoint is your score.\n"
+            + "The zombie waves are always the same for every player, so scores stay comparable.\n"
             + "Scoring patterns:\n"
             + "  1. Kill a zombie: +20\n"
             + "  2. Quick kill (within 10s of the zombie entering the field): +30\n"

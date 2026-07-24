@@ -3,12 +3,16 @@ package models.gameModels.entities;
 import ObjectDTO.LawnMoverDTO;
 import models.gameModels.Vec2;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class LawnMover extends Entity implements Moveable {
 
     private int line;
     private double speed;
     private boolean isActive = false;
     private boolean isDestroyed = false;
+    private final List<String> killedZombieNames = new ArrayList<>();
 
     public LawnMover(int line, double speed) {
         this.line = line;
@@ -38,6 +42,10 @@ public class LawnMover extends Entity implements Moveable {
         return isDestroyed;
     }
 
+    public void recordKilledZombie(String zombieName) {
+        if (zombieName != null) killedZombieNames.add(zombieName);
+    }
+
     public int getLine() {
         return line;
     }
@@ -53,9 +61,21 @@ public class LawnMover extends Entity implements Moveable {
         if (this.position.x > 1000) {
             isDestroyed = true;
             isActive = false;
+            postKilledZombiesMessage();
         }
 
         return "";
+    }
+
+    // when the mower finishes its run, report every zombie it killed in one message
+    private void postKilledZombiesMessage() {
+        StringBuilder message = new StringBuilder();
+        message.append(models.enums.messages.GameMechanismMessages.LAWN_MOWER_TRIGGERED.getFormatted(line));
+        for (String zombieName : killedZombieNames) {
+            message.append("- ").append(zombieName).append("\n");
+        }
+        killedZombieNames.clear();
+        models.gameModels.CurrentGameData.postMessage(message.toString());
     }
 
     public double getSpeed() {
