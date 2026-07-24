@@ -148,8 +148,6 @@ public class GameController {
     }
 
     public String enterScoreGame() {
-        java.time.LocalDate today = java.time.LocalDate.now();
-
         java.util.List<ZombieType> allZombies = new ArrayList<>();
         for (ZombieType zombieType : ZombieType.values()) {
             if (zombieType.getWaveCost() > 0) allZombies.add(zombieType);
@@ -164,20 +162,20 @@ public class GameController {
         GeneralApp.getInstance().setCurrentGameData(gameData);
         game.setCurrentGameData(gameData);
 
-        models.gameModels.Wave.setScoreRandom(new java.util.Random(today.toEpochDay()));
-        int[] waveCosts = {600, 900, 1300, 1800, 2400};
+        models.gameModels.Wave.setScoreRandom(new java.util.Random(20230502L));
+        int[] waveCosts = {2000, 2500, 3000, 3500};
         for (int index = 0; index < waveCosts.length; index++) {
             game.getWaves().add(new models.gameModels.Wave(waveCosts[index], index));
         }
         models.gameModels.Wave.setScoreRandom(null);
 
-        game.setSurroundingSetUp(true); // normal surroundings, nothing special to set up
+        game.setSurroundingSetUp(true);
 
         services.MioPointService.startNewRun();
         service.refreshCurrentGame(this);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
 
-        return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted(today)
+        return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted()
                 + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
     }
 
