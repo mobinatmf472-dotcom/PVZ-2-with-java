@@ -22,7 +22,7 @@ public class VaseBreaker implements GameStrategy {
         CurrentGameData gameData = game.getCurrentGameData();
 
         for (int row = 0; row < 5; row++) {
-            for (int col = 5; col < 10; col++) {
+            for (int col = 5; col < 9; col++) {
                 Vase.Type type;
                 int rand = (int) (Math.random() * 100);
 
