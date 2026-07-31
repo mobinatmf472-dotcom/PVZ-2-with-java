@@ -289,6 +289,10 @@ public class Plant extends CombatLivings implements GridObject {
         return sunCost;
     }
 
+    public void setSunCost(int sunCost) {
+        this.sunCost = sunCost;
+    }
+
     public Spect getSpect() {
         return spect;
     }

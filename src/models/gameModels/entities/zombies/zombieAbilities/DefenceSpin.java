@@ -58,6 +58,7 @@ public class DefenceSpin implements ZombieAbility {
         originalSpeed = new Vec2(self.getSpeed().x, self.getSpeed().y);
 
         self.setSpeed(new Vec2(self.getSpeed().x * 2, self.getSpeed().y));
+        models.gameModels.CurrentGameData.postMessage(String.format("juggler is spinning."));
     }
 
     private void deflectProjectiles() {

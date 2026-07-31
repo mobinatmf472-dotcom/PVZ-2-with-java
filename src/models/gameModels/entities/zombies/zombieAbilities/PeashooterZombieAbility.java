@@ -49,7 +49,7 @@ public class PeashooterZombieAbility implements ZombieAbility {
         Tile tile = zombie.getTile();
         if (tile == null) return;
 
-        System.out.println(zombie.getType() + " shot a pea forward!");
+        models.gameModels.CurrentGameData.postMessage(String.format(zombie.getType() + " shot a pea forward!"));
 
         ZombieProjectile pea = new ZombieProjectile(zombie, 40, false);
         CurrentGameData.getCurrentGameData().getProjectiles().add(pea);

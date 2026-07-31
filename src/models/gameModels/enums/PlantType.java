@@ -9,7 +9,7 @@ public enum PlantType {
     TWIN_SUNFLOWER("Twin Sunflower", PlantActionType.TWIN_SUNFLOWER, PlantTagsMap.TWIN_SUNFLOWER, PlantFoodEffectType.TWIN_SUNFLOWER, 300, 125, 24, 15),
     SUN_SHROOM("Sun-shroom", PlantActionType.SUN_SHROOM, PlantTagsMap.SUN_SHROOM, PlantFoodEffectType.SUN_SHROOM, 300, 25, 24, 5),
     PRIMAL_SUNFLOWER("Primal Sunflower", PlantActionType.PRIMAL_SUNFLOWER, PlantTagsMap.PRIMAL_SUNFLOWER, PlantFoodEffectType.PRIMAL_SUNFLOWER, 300, 75, 24, 5),
-    GOLD_BLOOM("Gold Bloom", PlantActionType.GOLD_BLOOM, PlantTagsMap.GOLD_BLOOM, PlantFoodEffectType.GOLD_BLOOM, 0, 0, 0, 75),
+    GOLD_BLOOM("Gold Bloom", PlantActionType.GOLD_BLOOM, PlantTagsMap.GOLD_BLOOM, PlantFoodEffectType.GOLD_BLOOM, 1, 0, 0, 75),
 
     PEASHOOTER("Peashooter", PlantActionType.PEASHOOTER, PlantTagsMap.PEASHOOTER, PlantFoodEffectType.PEASHOOTER, 300, 100, 1.5, 5),
     REPEATER("Repeater", PlantActionType.REPEATER, PlantTagsMap.REPEATER, PlantFoodEffectType.REPEATER, 300, 200, 1.5, 5),

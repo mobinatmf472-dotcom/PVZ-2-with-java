@@ -63,6 +63,7 @@ public class ThrowProjectile implements ZombieAbility {
         if (lobbed && target.getPosition() != null) {
             projectile.setTargetX(target.getPosition().x);
         }
+        models.gameModels.CurrentGameData.postMessage(String.format("zombie"+ self.getClass()+ "shot projectile"));
     }
 
     @Override

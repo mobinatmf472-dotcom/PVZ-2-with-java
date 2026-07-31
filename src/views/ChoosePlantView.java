@@ -24,6 +24,9 @@ public class ChoosePlantView implements MenuView {
         else if (ChoosePlantMenuCommands.SHOW_AVAILABLE_PLANTS.matches(input)) {
             System.out.println(controller.showAvailablePlants());
         }
+        else if (ChoosePlantMenuCommands.COPY_IMITATER.matches(input)) {
+            System.out.println(controller.copyImitater(ChoosePlantMenuCommands.COPY_IMITATER.getGroup(input, "type")));
+        }
         else if (ChoosePlantMenuCommands.ADD_PLANT.matches(input)) {
             System.out.println(controller.addPlant(ChoosePlantMenuCommands.ADD_PLANT.getGroup(input, "type")));
         }

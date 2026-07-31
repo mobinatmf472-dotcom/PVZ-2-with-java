@@ -83,7 +83,8 @@ public class AncientEgyptChapter extends Chapter {
             PlantType.REPEATER,
             PlantType.TWIN_SUNFLOWER,
             PlantType.GRAVE_BUSTER,
-            PlantType.BONK_CHOY
+            PlantType.BONK_CHOY,
+            PlantType.ENCHANT_MINT
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
             PlantType.SUNFLOWER,

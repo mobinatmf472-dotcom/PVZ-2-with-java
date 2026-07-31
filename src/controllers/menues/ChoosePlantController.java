@@ -24,6 +24,45 @@ public class ChoosePlantController extends Menu {
     // 🌟 حالا از نوع اینام PlantType (قبلا String بود)
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
 
+    private boolean imitaterPendingCopy = false;
+    private PlantType imitaterCopiedType = null;
+
+    public boolean isImitaterPendingCopy() {
+        return imitaterPendingCopy;
+    }
+
+    public PlantType getImitaterCopiedType() {
+        return imitaterCopiedType;
+    }
+
+    public String copyImitater(String type) {
+        if (!imitaterPendingCopy) {
+            return ChoosePlantMenuMessages.IMITATER_NOT_PENDING.getFormatted();
+        }
+
+        String trimmed = type.trim();
+
+        if (trimmed.equalsIgnoreCase(PlantType.IMITATER.getPlantName())) {
+            return ChoosePlantMenuMessages.IMITATER_COPY_SELF.getFormatted();
+        }
+
+        PlantType chosen = null;
+        for (PlantType pt : selectedPlants) {
+            if (pt != PlantType.IMITATER && pt.getPlantName().equalsIgnoreCase(trimmed)) {
+                chosen = pt;
+                break;
+            }
+        }
+
+        if (chosen == null) {
+            return ChoosePlantMenuMessages.IMITATER_COPY_NOT_SELECTED.getFormatted(type);
+        }
+
+        imitaterCopiedType = chosen;
+        imitaterPendingCopy = false;
+        return ChoosePlantMenuMessages.IMITATER_COPY_SUCCESS.getFormatted(chosen.getPlantName());
+    }
+
     private boolean isLockedPlantsLevel() {
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null || player.getRamApp() == null) return false;
@@ -146,6 +185,20 @@ public class ChoosePlantController extends Menu {
         }
 
         selectedPlants.add(targetPlant);
+
+        if (targetPlant == PlantType.IMITATER) {
+            List<PlantType> nonImitaterSelected = new ArrayList<>();
+            for (PlantType pt : selectedPlants) {
+                if (pt != PlantType.IMITATER) nonImitaterSelected.add(pt);
+            }
+            if (nonImitaterSelected.isEmpty()) {
+                selectedPlants.remove(targetPlant);
+                return ChoosePlantMenuMessages.IMITATER_NO_PLANTS_TO_COPY.getFormatted();
+            }
+            imitaterPendingCopy = true;
+            return ChoosePlantMenuMessages.IMITATER_NEEDS_COPY.getFormatted();
+        }
+
         return ChoosePlantMenuMessages.PLANT_ADDED.getFormatted(targetPlant.getPlantName());
     }
 
@@ -221,13 +274,22 @@ public class ChoosePlantController extends Menu {
         GeneralApp.getInstance().setCurrentGameData(gameData);
         gameData.setSunAmount(200);
 
+        if (imitaterPendingCopy) {
+            return ChoosePlantMenuMessages.IMITATER_NOT_PENDING.getFormatted();
+        }
+
+        if (selectedPlants.contains(PlantType.IMITATER) && imitaterCopiedType != null) {
+            gameData.setImitaterCopiedType(imitaterCopiedType);
+        }
+
         if (currGame.getGameStrategy() instanceof Zombotany) GeneralApp.getInstance().setCurrentMenu(MenuMode.ZOMBOTANY_MENU);
         else GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
 
-        // selections and boosts belong to this single game only
         int selectedCount = selectedPlants.size();
         selectedPlants = new ArrayList<>();
         boostedPlantTypes = new ArrayList<>();
+        imitaterPendingCopy = false;
+        imitaterCopiedType = null;
 
         return ChoosePlantMenuMessages.GAME_STARTED.getFormatted(selectedCount);
     }

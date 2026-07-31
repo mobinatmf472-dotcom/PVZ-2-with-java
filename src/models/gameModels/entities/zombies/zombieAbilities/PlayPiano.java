@@ -28,6 +28,7 @@ public class PlayPiano implements ZombieAbility {
                 ((Zombie) entity).shiftLane();
             }
         }
+        models.gameModels.CurrentGameData.postMessage(String.format("piano zombie changed zombies row"));
     }
 
     @Override

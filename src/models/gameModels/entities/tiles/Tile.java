@@ -229,9 +229,10 @@ public class Tile extends Entity {
     @Override
     // هر تیک موجودیت‌های داخل تایل را به‌روز می‌کند
     public String update() {
+        StringBuilder graveMsg = new StringBuilder();
         if (grave != null && grave.getHp() <= 0) {
             String released = destroyGraveAndReleaseBonus();
-            CurrentGameData.postMessage("The grave at (" + col + ", " + row + ") was destroyed!" + released);
+            graveMsg.append("The grave at (").append(col).append(", ").append(row).append(") was destroyed!").append(released);
         }
 
         CurrentGameData currentGameData = CurrentGameData.getCurrentGameData();
@@ -261,7 +262,7 @@ public class Tile extends Entity {
             }
         }
 
-        return "";
+        return graveMsg.toString();
     }
 
     @Override

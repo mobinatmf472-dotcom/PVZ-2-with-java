@@ -37,6 +37,9 @@ public class CatCurse implements ZombieAbility {
         lastTickOfDoingIt = CurrentGameData.getCurrentGameData().getElapsedTick();
         isCasting = false;
         animationStartTick = -1;
+        int col= target.getColumn();
+        int row= target.getRow();
+        models.gameModels.CurrentGameData.postMessage(String.format("wizard cat cursed plant on ("+col+","+row+")"));
     }
 
     private void chooseTarget() {

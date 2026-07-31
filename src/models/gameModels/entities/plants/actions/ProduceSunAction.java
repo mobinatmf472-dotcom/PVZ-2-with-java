@@ -44,11 +44,16 @@ public class ProduceSunAction implements PlantAction {
 
                 if (currentTick >= animationDurationTicks) {
                     executeAction(plant);
-                    currentTick = 0;
-                    plant.setState(PlantState.IDLE);
-                    return GameMechanismMessages.PLANT_PRODUCED_SUN.getFormatted
+                    String msg = GameMechanismMessages.PLANT_PRODUCED_SUN.getFormatted
                             (plant.getPlantType().getPlantName(),currentSunCount/25,
                                     plant.getColumn(),plant.getRow());
+                    if (coolDownInTicks == 0) {
+                        plant.dying();
+                    } else {
+                        currentTick = 0;
+                        plant.setState(PlantState.IDLE);
+                    }
+                    return msg;
                 }
                 break;
 

@@ -17,6 +17,12 @@ public enum ChoosePlantMenuMessages {
     SELECT_AT_LEAST_ONE("Error: You must select at least one plant to start the game."),
     NO_LEVEL_SELECTED("Error: No level selected. Please go back to map."),
     GAME_STARTED("Game started successfully with %s plants!"),
+    IMITATER_NEEDS_COPY("Imitater added. Which plant do you want to copy? Use: copy plant -t <plant_type>"),
+    IMITATER_NO_PLANTS_TO_COPY("Error: You have no other plants selected to copy with Imitater."),
+    IMITATER_COPY_SUCCESS("Imitater will copy '%s'."),
+    IMITATER_COPY_NOT_SELECTED("Error: Plant '%s' is not in your selected list."),
+    IMITATER_COPY_SELF("Error: Imitater cannot copy itself."),
+    IMITATER_NOT_PENDING("Error: No pending Imitater copy request. Add Imitater first."),
     HELP("--- Choose Plant Menu ---\n"
             + "show all plants\n"
             + "show available plants\n"

@@ -26,6 +26,7 @@ public class ThrowImp implements ZombieAbility {
         Zombie imp = new Zombie(ZombieType.IMP, targetCol * 100f, targetRow * 100f);
 
         gameData.spawnZombie(imp);
+        models.gameModels.CurrentGameData.postMessage(String.format("zombie threw imp"));
     }
 
     @Override

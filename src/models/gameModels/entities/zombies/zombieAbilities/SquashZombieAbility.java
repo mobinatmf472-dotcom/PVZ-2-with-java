@@ -27,7 +27,7 @@ public class SquashZombieAbility implements ZombieAbility {
     }
 
     private void squash(Plant plant) {
-        System.out.println("💥 Squash Zombie jumped and crushed " + plant.getClass().getSimpleName() + "!");
+        models.gameModels.CurrentGameData.postMessage(String.format("Squash Zombie jumped and crushed " + plant.getClass().getSimpleName() + "!"));
 
         plant.decreaseHP(9999);
         zombie.takeDamageDirectly(9999);

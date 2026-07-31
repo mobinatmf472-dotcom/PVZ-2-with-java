@@ -39,7 +39,7 @@ public enum PlantActionType {
     POTATO_MINE { @Override public PlantAction createAction() { return new TrapExplodeAction(1800, 150, 10, ExplosionPattern.SINGLE_TILE); } },
     PRIMAL_POTATO_MINE { @Override public PlantAction createAction() { return new TrapExplodeAction(2400, 50, 10, ExplosionPattern.AREA_3X3); } },
     CHERRY_BOMB { @Override public PlantAction createAction() { return new InstantExplodeAction(1800, 10, ExplosionPattern.AREA_3X3); } },
-    SQUASH { @Override public PlantAction createAction() { return new TrapExplodeAction(1800, 0, 10, ExplosionPattern.SINGLE_TILE); } },
+    SQUASH { @Override public PlantAction createAction() { return new TrapExplodeAction(1800, 0, 10, ExplosionPattern.AREA_3X3); } },
     GRAPESHOT { @Override public PlantAction createAction() { return new InstantExplodeAction(1800, 10, ExplosionPattern.AREA_3X3); } },
     JALAPENO { @Override public PlantAction createAction() { return new InstantExplodeAction(1800, 10, ExplosionPattern.ROW); } },
     DOOM_SHROOM { @Override public PlantAction createAction() { return new InstantExplodeAction(1800, 10, ExplosionPattern.WHOLE_BOARD); } },

@@ -36,6 +36,7 @@ public class KnightZombies implements ZombieAbility {
                 break;
             }
         }
+        models.gameModels.CurrentGameData.postMessage(String.format("king knighted zombies"));
     }
 
     @Override

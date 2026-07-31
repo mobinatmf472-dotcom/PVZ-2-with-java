@@ -34,6 +34,7 @@ public class CurrentGameData {
     private List<PlantType> chosenPlants;
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
     private final Map<String, Integer> lastPlantingTicks = new HashMap<>();
+    private PlantType imitaterCopiedType = null;
 
     private final List<PlantType> plantedPlantTypes = new ArrayList<>();
     private final Set<Integer> plantedRows = new HashSet<>();
@@ -349,6 +350,14 @@ public class CurrentGameData {
 
     public boolean isBoosted(PlantType plantType) {
         return boostedPlantTypes != null && boostedPlantTypes.contains(plantType);
+    }
+
+    public PlantType getImitaterCopiedType() {
+        return imitaterCopiedType;
+    }
+
+    public void setImitaterCopiedType(PlantType type) {
+        this.imitaterCopiedType = type;
     }
 
     public int getZombiesKilledWithLawnMover() {

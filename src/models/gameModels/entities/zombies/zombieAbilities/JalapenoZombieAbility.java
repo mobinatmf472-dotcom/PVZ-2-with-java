@@ -34,7 +34,7 @@ public class JalapenoZombieAbility implements ZombieAbility {
         int row = zombie.getRow();
         Tile[][] gamePlay = gameData.getGamePlay();
 
-        System.out.println("Jalapeno Zombie exploded on row " + row + "!");
+        models.gameModels.CurrentGameData.postMessage(String.format("Jalapeno Zombie exploded on row " + row + "!"));
 
         for (int col = 0; col < gamePlay[row].length; col++) {
             Tile tile = gamePlay[row][col];

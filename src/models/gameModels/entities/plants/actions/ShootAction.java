@@ -309,7 +309,13 @@ public class ShootAction implements PlantAction {
                 if (rangeInTiles > 0 && aheadTiles.size() > rangeInTiles) {
                     aheadTiles = aheadTiles.subList(0, rangeInTiles);
                 }
-                return hasEnemyInTiles(aheadTiles);
+                if (hasEnemyInTiles(aheadTiles)) return true;
+                if (plant.getPlantType().getFamily() == models.gameModels.enums.PlantCategory.SHOOTER) {
+                    for (Tile t : aheadTiles) {
+                        if (t.hasGrave()) return true;
+                    }
+                }
+                return false;
         }
     }
 

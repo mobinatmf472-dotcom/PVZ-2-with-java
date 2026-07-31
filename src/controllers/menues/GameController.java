@@ -242,14 +242,23 @@ public class GameController {
         if (!currentGameData.hasChosen(type))
             return GameMechanismErrors.NOT_CHOSEN.getString();
 
-        Plant newPlant = plantFactory.createNewPlant(type);
+        Plant newPlant;
+        PlantType effectiveType = type;
+        if (type == PlantType.IMITATER) {
+            PlantType copiedType = currentGameData.getImitaterCopiedType();
+            if (copiedType == null) return GameMechanismErrors.NOT_CHOSEN.getString();
+            newPlant = plantFactory.createImitaterPlant(copiedType);
+            effectiveType = copiedType;
+        } else {
+            newPlant = plantFactory.createNewPlant(type);
+        }
 
         if (!service.hasEnoughSun(currentGameData.getSunAmount(), newPlant.getSunCost()))
             return GameMechanismErrors.NOT_ENOUGH_SUN.getString();
 
         int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(type.getPlantName(), -100000);
         if (!service.isCooldownFinished(currentGameData.getElapsedTick(),
-                lastPlantedTick, service.effectiveRechargeTicks(type, currentGameData)))
+                lastPlantedTick, service.effectiveRechargeTicks(effectiveType, currentGameData)))
             return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
 
         boolean tileISOutOfWorld = service.tileIsOutOfWorld(tile);

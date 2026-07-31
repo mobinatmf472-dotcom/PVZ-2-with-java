@@ -4,6 +4,7 @@ public enum ChoosePlantMenuCommands implements Commands {
     SHOW_ALL_PLANTS("(?i)\\s*show\\s+all\\s+plants\\s*"),
     SHOW_AVAILABLE_PLANTS("(?i)\\s*show\\s+available\\s+plants\\s*"),
     ADD_PLANT("(?i)\\s*add\\s+plant\\s+-t\\s+(?<type>.+?)\\s*"),
+    COPY_IMITATER("(?i)\\s*copy\\s+plant\\s+-t\\s+(?<type>.+?)\\s*"),
     REMOVE_PLANT("(?i)\\s*remove\\s+plant\\s+-t\\s+(?<type>.+?)\\s*"),
     BOOST_PLANT("(?i)\\s*boost\\s+plant\\s+-t\\s+(?<type>.+?)\\s*"),
     START_GAME("(?i)\\s*start\\s+game\\s*"),
