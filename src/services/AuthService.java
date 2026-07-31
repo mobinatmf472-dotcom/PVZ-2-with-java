@@ -4,7 +4,6 @@ import models.Player;
 
 public class AuthService {
 
-    private static final int MIN_USERNAME_LENTH = 3;
     private enum ValidationPattern {
         USERNAME("^[A-Za-z0-9-]+$"),
         LOWERCASE(".*[a-z].*"),
@@ -25,8 +24,7 @@ public class AuthService {
     }
 
     public boolean isUsernameValid(String username) {
-        return (ValidationPattern.USERNAME.matches(username) &&
-            username.length()>= MIN_USERNAME_LENTH);
+        return ValidationPattern.USERNAME.matches(username);
     }
 
     public boolean isUsernameTaken(String username) {

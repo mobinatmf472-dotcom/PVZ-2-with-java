@@ -189,18 +189,28 @@ public class Plant extends CombatLivings implements GridObject {
 
         updateHit();
         updateEffects();
-        if (hp <=0){
+        PlantState stateBeforeAction = state;
+
+        if (hp <= 0) {
             dying();
-            stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
-                    getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
         }
 
         if (isActionBlocked()) {
+            if (stateBeforeAction != PlantState.DEAD && state == PlantState.DEAD && tile != null && plantType != null) {
+                stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
+                        getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
+            }
             return stringBuilder.toString();
         }
 
         updateStateAction(stringBuilder);
-        return  stringBuilder.toString();
+
+        if (stateBeforeAction != PlantState.DEAD && state == PlantState.DEAD && tile != null && plantType != null) {
+            stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
+                    getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
+        }
+
+        return stringBuilder.toString();
     }
 
     private boolean isActionBlocked() {
@@ -352,7 +362,7 @@ public class Plant extends CombatLivings implements GridObject {
         spec.hp_chg = Math.max(25, plantType.getFirstHp() / 2);
         spec.dmg_chg = 10;
         if (targetLevel == 2 && this.action instanceof models.gameModels.entities.plants.actions.ProduceSunAction) {
-            spec.interval_chg = -2; // per doc: Prod. Time -2s (240 -> 220 ticks)
+            spec.interval_chg = -2;
         }
         return spec;
     }

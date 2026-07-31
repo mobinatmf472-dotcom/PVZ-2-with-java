@@ -22,7 +22,7 @@ public class BowlingWallNut extends Entity {
 
         updateTileLocation();
 
-        if (this.getColumn() > 9) {
+        if (this.getColumn() > 10) {
             removeFromCurrentTile();
             CurrentGameData.getCurrentGameData().unregisterEntity(this);
             return "it is got out of the field.";
@@ -57,7 +57,7 @@ public class BowlingWallNut extends Entity {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null) return;
 
-        Tile newTile = gameData.findTile(getRow(), getColumn());
+        Tile newTile = gameData.findTile(getColumn(), getRow());
 
         if (currentTile != newTile) {
             removeFromCurrentTile();

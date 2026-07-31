@@ -17,7 +17,7 @@ public class ProfileMenuController extends Menu {
 
     public String changeUsername(String newUsername) {
         boolean success = profileService.updateUsername(newUsername);
-        return success ? "Username updated successfully." : "Error: Username already exists or it has incorrect format!";
+        return success ? "Username updated successfully." : "Error: Username already exists!";
     }
 
     public String changeNickname(String newNickname) {

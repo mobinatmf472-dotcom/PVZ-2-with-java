@@ -82,7 +82,7 @@ public class FishPlant implements ZombieAbility {
         }
         int col= target.getColumn();
         int rowTarget= target.getRow();
-        models.gameModels.CurrentGameData.postMessage(String.format("zombie fished plant on ("+col+","+row+")"));
+        models.gameModels.CurrentGameData.postMessage(String.format("zombie fished plant on ("+col+","+rowTarget+")"));
     }
 
     @Override

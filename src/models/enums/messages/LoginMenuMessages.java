@@ -5,7 +5,6 @@ public enum LoginMenuMessages {
     TOO_MANY_ATTEMPTS("Error: Too many wrong password attempts. Please try again in %s seconds."),
     WRONG_PASSWORD_WAIT("Error: Password incorrect! You must wait %s seconds for the next try."),
     SUCCESS("SUCCESS"),
-    EMAIL_MISS_MATCH("email is incorrect"),
     NO_SECURITY_QUESTION("Error: This Player has not set a security question."),
     SECURITY_QUESTION_PREFIX("SECURITY_QUESTION: %s"),
     WRONG_SECURITY_ANSWER("Error: Wrong answer to the security question."),
