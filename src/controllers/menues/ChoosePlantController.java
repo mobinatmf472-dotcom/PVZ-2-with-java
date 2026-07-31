@@ -19,9 +19,8 @@ public class ChoosePlantController extends Menu {
         return exitTo(MenuMode.GAME_CHAPTER_MENU);
     }
 
-    private int maxSlots = 8; // طبق داکیومنت، به صورت پیش‌فرض ۸ جای خالی وجود دارد
+    private int maxSlots = 8;
     private List<PlantType> selectedPlants = new ArrayList<>();
-    // 🌟 حالا از نوع اینام PlantType (قبلا String بود)
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
 
     private boolean isLockedPlantsLevel() {
