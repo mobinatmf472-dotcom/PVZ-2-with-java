@@ -12,12 +12,6 @@ import models.gameStrategies.miniGames.Beghouled;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * سرویس تخته Beghouled — تمام منطق پازلی داک اینجاست:
- * پر کردن اولیه، جابه‌جایی، تشخیص مچ ۳+، خورشیددهی (k-2 خورشید + بونوس زنجیره)،
- * سقوط و پر شدن تصادفی، ریست تخته وقتی هیچ حرکتی نیست، و تبدیل گروهی برای ارتقا.
- * از توابع موجود پروژه استفاده می‌کند: PlantFactory.createNewPlant، CurrentGameData.spawnPlant/unregisterEntity/findTile.
- */
 public class BeghouledBoardService {
 
     private final Beghouled strategy;

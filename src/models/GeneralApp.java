@@ -1,12 +1,9 @@
 package models;
 
 import models.enums.MenuMode;
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
 import models.gameModels.CurrentGameData;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
-import models.quests.Quest;
 
 import java.util.Arrays;
 import java.util.List;

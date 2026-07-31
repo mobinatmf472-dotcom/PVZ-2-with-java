@@ -58,7 +58,7 @@ public class ProduceSunAction implements PlantAction {
                 if (shouldIncrease && currentSunCount < MAX_SUN_COUNT) {
                     effectiveCoolDown = Math.max(1, coolDownInTicks - growTimeReductionTicks);
                 }
-                if (currentTick >= effectiveCoolDown) {
+                if (currentTick >= Math.max(1, effectiveCoolDown - animationDurationTicks)) {
                     currentTick = 0;
                     plant.setState(PlantState.ACTIONING);
                 }

@@ -7,6 +7,7 @@ import models.GeneralApp;
 import models.gameModels.CurrentGameData;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.enums.PlantCategory;
 import models.gameModels.enums.PlantType;
 import models.gameModels.enums.ZombieType;
 import models.gameModels.entities.tiles.Tile;
@@ -50,12 +51,14 @@ public class IZombie implements GameStrategy {
 
         gameData.setSunAmount(150);
 
+        List<PlantType> plantTypes = IZombie.giveIZombiePlants();
         for (int rowIndex = 0; rowIndex < 5; rowIndex++) {
             for (int colIndex = 0; colIndex < 5; colIndex++) {
                 Tile tile = gameData.findTile(rowIndex, colIndex);
                 if (tile != null && tile.getPlants().isEmpty()) {
-                    int index = (int) (Math.random() * 1000) % GeneralApp.getInstance().getAllPlants().size();
-                    PlantType chosenType = GeneralApp.getInstance().getAllPlants().get(index);
+
+                    int index = (int) (Math.random() * 1000) % plantTypes.size();
+                    PlantType chosenType = plantTypes.get(index);
                     PlantFactory plantFactory = new PlantFactory();
                     Plant plant = plantFactory.createNewPlant(chosenType);
 
@@ -65,7 +68,6 @@ public class IZombie implements GameStrategy {
                     }
 
                     gameData.spawnPlant(plant);
-
                 }
             }
         }
@@ -112,7 +114,7 @@ public class IZombie implements GameStrategy {
             int ticksAlive = generatorTicks.getOrDefault(gen, 0) + 1;
             generatorTicks.put(gen, ticksAlive);
 
-            int interval = Math.max(100, 300 - (ticksAlive / 15));
+            int interval = Math.max(70, 100 - (ticksAlive / 15));
             if (ticksAlive % interval == 0) {
                 gameData.increaseSun(25);
             }
@@ -141,11 +143,20 @@ public class IZombie implements GameStrategy {
     public static int getZombiePrice(ZombieType type) {
         return ZOMBIE_PRICES.getOrDefault(type, 50);
     }
-
     public boolean[] getBrainsEaten() {
         return brainsEaten;
     }
     public void setBrainsEaten(boolean[] brainsEaten) {
         this.brainsEaten = brainsEaten;
+    }
+
+    public static List<PlantType> giveIZombiePlants () {
+        List<PlantType> plantTypes = new ArrayList<>(GeneralApp.getInstance().getAllPlants());
+
+        plantTypes.removeIf(plant ->
+                plant.getFamily() == PlantCategory.SUN_PRODUCER || plant.getFirstHp() == 0
+        );
+
+        return plantTypes;
     }
 }

@@ -103,7 +103,7 @@ public class AdventureManager {
                 currentChapter = next;
                 String enterMessage = enterLevel(1);
                 return "Level 4 of this chapter does not exist yet!\n"
-                        + "Chapter completed! Moving on to \"" + next.getChapterName() + "\"...\n"
+                        + "Chapter completed! " + next.getChapterName() + " Unlocked!\n"
                         + enterMessage;
             }
             return "Level 4 of this chapter does not exist yet!\n"

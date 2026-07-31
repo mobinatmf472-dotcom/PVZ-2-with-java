@@ -2,12 +2,10 @@
 package models.gameModels.entities.zombies.zombieAbilities;
 import models.gameModels.CurrentGameData;
 import models.gameModels.Vec2;
-import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.projectile.Projectile;
 import models.gameModels.entities.zombies.Zombie;
 import models.GeneralApp;
 import models.gameModels.entities.Entity;
-import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.projectile.PlantProjectile;
 import models.gameModels.entities.projectile.Projectile;
 import models.gameModels.entities.zombies.Zombie;

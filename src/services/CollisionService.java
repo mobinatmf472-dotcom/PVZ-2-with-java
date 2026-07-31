@@ -1,7 +1,6 @@
 package services;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import models.Game;
 import models.enums.messages.GameMechanismMessages;
@@ -292,8 +291,7 @@ public class CollisionService {
 
             if (!mower.isActive()) {
                 mower.setActive(true);
-                sb.append(GameMechanismMessages.LAWN_MOWER_TRIGGERED.getFormatted(row));
-                sb.append(mowZombiesInRow(mower));
+                mowZombiesInRow(mower);
             }
         }
         return sb.toString();
@@ -335,8 +333,7 @@ public class CollisionService {
 
                 boolean isHit = zombie.getPosition() == null || zombie.getPosition().x <= mowerX;
                 if (isHit) {
-                    sb.append("Lawn mower in row ").append(mowerRow).append(" killed: ")
-                            .append(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName()).append("\n");
+                    mower.recordKilledZombie(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName());
                     game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
                     zombie.dying();
                 }
@@ -426,21 +423,21 @@ public class CollisionService {
         return sb.toString();
     }
 
-    private String mowZombiesInRow(LawnMover mower) {
-        StringBuilder sb = new StringBuilder();
+    private void mowZombiesInRow(LawnMover mower) {
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
-        if (zombies == null) return "";
+        if (zombies == null) return;
 
+        double mowerX = mower.getPosition() != null ? mower.getPosition().x : Double.NEGATIVE_INFINITY;
         for (Zombie zombie : new ArrayList<>(zombies)) {
             if (zombie == null || zombie.getZombieState() == ZombieState.DEAD) continue;
             if (!zombies.contains(zombie)) continue;
             if (zombie.getRow() != mower.getLine()) continue;
             if (isBossZombie(zombie)) continue; // boss skip the lawn mover
+            if (zombie.getPosition() != null && zombie.getPosition().x > mowerX) continue; // only zombies at/behind the mower
 
-            sb.append("- ").append(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName()).append("\n");
+            mower.recordKilledZombie(zombie.getType() != null ? zombie.getType().getZombieName() : zombie.getClass().getSimpleName());
             game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService.onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
             zombie.dying();
         }
-        return sb.toString();
     }
 }

@@ -147,21 +147,7 @@ public class GameController {
         return result;
     }
 
-    public String enterLevel(String input) {
-        int level = Integer.parseInt(GameMenuCommands.ENTER_LEVEL.getGroup(input, "level"));
-        String result = AdventureManager.getInstance().enterLevel(level);
-        service.refreshCurrentGame(this);
-        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
-        if (chapter != null && result.startsWith("Entered ")) {
-            String loadMessage = service.tryLoadSavedGame(chapter.getChapterName(), level, this);
-            if (!loadMessage.isEmpty()) result += "\n" + loadMessage;
-        }
-        return result;
-    }
-
     public String enterScoreGame() {
-        java.time.LocalDate today = java.time.LocalDate.now();
-
         java.util.List<ZombieType> allZombies = new ArrayList<>();
         for (ZombieType zombieType : ZombieType.values()) {
             if (zombieType.getWaveCost() > 0) allZombies.add(zombieType);
@@ -176,25 +162,36 @@ public class GameController {
         GeneralApp.getInstance().setCurrentGameData(gameData);
         game.setCurrentGameData(gameData);
 
-        models.gameModels.Wave.setScoreRandom(new java.util.Random(today.toEpochDay()));
-        int[] waveCosts = {600, 900, 1300, 1800, 2400};
+        models.gameModels.Wave.setScoreRandom(new java.util.Random(20230502L));
+        int[] waveCosts = {2000, 2500, 3000, 3500};
         for (int index = 0; index < waveCosts.length; index++) {
             game.getWaves().add(new models.gameModels.Wave(waveCosts[index], index));
         }
         models.gameModels.Wave.setScoreRandom(null);
 
-        game.setSurroundingSetUp(true); // normal surroundings, nothing special to set up
+        game.setSurroundingSetUp(true);
 
         services.MioPointService.startNewRun();
         service.refreshCurrentGame(this);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
 
-        return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted(today)
+        return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted()
                 + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
     }
 
     public String completeLevelCheat() {
         Player player = GeneralApp.getCurrentPlayer();
+        CurrentGameData activeData = CurrentGameData.getCurrentGameData();
+        if (activeData != null && activeData.getCurrGame() != null && activeData.getCurrGame().isScoreGame()) {
+            // Score game: no chapter progression; report the run score instead
+            String scoreReport = "you won\n" + services.MioPointService.finalizeRun();
+            if (player != null) player.increaseGamesPlayed();
+            new PlayerSessionService().persistCurrentPlayer();
+            GeneralApp.getInstance().setCurrentGameData(null);
+            service.refreshCurrentGame(this);
+            GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+            return scoreReport;
+        }
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         int level = chapter != null ? chapter.getCurrentLevel() : -1;
         if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), level);
@@ -221,12 +218,14 @@ public class GameController {
         return currentGameData.getSunAmount();
     }
 
-    public void releaseNuke() {
-        if (!ensureActiveGame()) return;
+    public String releaseNuke() {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         ArrayList<Zombie> zombies = currentGameData.getZombies();
         for (int index = zombies.size() - 1; index >= 0; index--) {
             zombies.get(index).dying();
         }
+        currentGameData.cleanupDeadEntities();
+        return CurrentGameData.drainMessages();
     }
 
     public String plantPlant(String input) {

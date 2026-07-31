@@ -6,7 +6,6 @@ import models.gameModels.effects.Effect;
 import models.gameModels.effects.PlantFrozen;
 import models.gameModels.entities.CombatLivings;
 import models.gameModels.entities.GridObject;
-import models.gameModels.entities.Living;
 import models.gameModels.entities.plants.actions.PlantAction;
 import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
 import models.gameModels.entities.tiles.Tile;
@@ -221,7 +220,8 @@ public class Plant extends CombatLivings implements GridObject {
             }
         }
         else if (this.state == PlantState.HIT) {
-            if (action instanceof models.gameModels.entities.plants.actions.TrapExplodeAction) {
+            if (action instanceof models.gameModels.entities.plants.actions.TrapExplodeAction
+                    || action instanceof models.gameModels.entities.plants.actions.ProduceSunAction) {
                 String actionOutput = action.update(this);
                 if (actionOutput != null) stringBuilder.append(actionOutput);
             }
@@ -347,6 +347,9 @@ public class Plant extends CombatLivings implements GridObject {
         spec.level = targetLevel;
         spec.hp_chg = Math.max(25, plantType.getFirstHp() / 2);
         spec.dmg_chg = 10;
+        if (targetLevel == 2 && this.action instanceof models.gameModels.entities.plants.actions.ProduceSunAction) {
+            spec.interval_chg = -2; // per doc: Prod. Time -2s (240 -> 220 ticks)
+        }
         return spec;
     }
 

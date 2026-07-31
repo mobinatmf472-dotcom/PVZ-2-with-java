@@ -1,7 +1,5 @@
 package models.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.effects.Butter;
 import models.gameModels.entities.plants.Plant;
 import models.gameModels.entities.tiles.Tile;
 import models.gameModels.entities.zombies.Zombie;
