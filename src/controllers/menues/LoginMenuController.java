@@ -58,10 +58,14 @@ public class LoginMenuController extends Menu {
     public static void handleAutoLogin(Player player) {
     }
 
-    public String handleForgotPasswordStep1(String playername) {
+    public String handleForgotPasswordStep1(String playername, String playerEmail) {
         Player player = loginService.loadPlayer(playername);
         if (player == null) return LoginMenuMessages.PLAYER_NOT_FOUND.getFormatted();
-
+        if(playerEmail != null){
+            if(!playerEmail.equals(player.getEmail())){
+                return LoginMenuMessages.EMAIL_MISS_MATCH.getFormatted();
+            }
+        }
         int questionNum = player.getSecurityQuestionNumber();
         SecurityQuestion question = SecurityQuestion.getByNumber(questionNum);
 
