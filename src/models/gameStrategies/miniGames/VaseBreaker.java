@@ -22,7 +22,7 @@ public class VaseBreaker implements GameStrategy {
         CurrentGameData gameData = game.getCurrentGameData();
 
         for (int row = 0; row < 5; row++) {
-            for (int col = 5; col < 10; col++) {
+            for (int col = 5; col < 9; col++) {
                 Vase.Type type;
                 int rand = (int) (Math.random() * 100);
 
@@ -53,10 +53,13 @@ public class VaseBreaker implements GameStrategy {
         CurrentGameData data = game.getCurrentGameData();
         boolean allVasesBroken = true;
 
-        for (Entity entity : data.getCurrentLivingThings()) {
-            if (entity instanceof Vase) {
-                allVasesBroken = false;
-                break;
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 5; j++) {
+                Vase entity = data.findTile(j, i).getVase();
+                if (entity != null) {
+                    allVasesBroken = false;
+                    break;
+                }
             }
         }
 
