@@ -34,6 +34,7 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
         if (currentTick >= delayInTicks) {
             executeEffect(plant);
             finished = true;
+            return plant.getPlantType().getPlantName() + " has shooted";
         }
         return "";
     }

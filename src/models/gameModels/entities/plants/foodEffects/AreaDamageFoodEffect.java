@@ -27,6 +27,7 @@ public class AreaDamageFoodEffect implements PlantFoodEffect {
         if (currentTick >= animationTicks) {
             executeEffect(plant);
             finished = true;
+            return plant.getPlantType().getPlantName() + " area attacked";
         }
         return  null;
     }
