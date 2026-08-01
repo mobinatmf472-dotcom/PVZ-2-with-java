@@ -54,7 +54,8 @@ public class LoginMenuView implements MenuView {
         }
         else if (LoginMenuCommands.FORGOT_PASSWORD.matches(input)) {
             String result = controller.handleForgotPasswordStep1(
-                    LoginMenuCommands.FORGOT_PASSWORD.getGroup(input, "username"));
+                    LoginMenuCommands.FORGOT_PASSWORD.getGroup(input, "username")
+            , LoginMenuCommands.FORGOT_PASSWORD.getGroup(input, "email"));
             System.out.println(result);
             if (result.startsWith("SECURITY_QUESTION:")) {
                 System.out.println(LoginMenuMessages.ANSWER_FORMAT.getFormatted());

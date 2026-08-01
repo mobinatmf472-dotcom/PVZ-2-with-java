@@ -28,7 +28,8 @@ public enum LoginMenuMessages {
     ENTER_MAIN_MENU("Entering Main Menu..."),
     NAVIGATE_TO_REGISTER("Navigating back to Register Menu..."),
     RESET_MODE_LOCK("Error: You are resetting your password. Please provide your answer using format:"),
-    ANSWER_FORMAT("Format to answer: answer -a <answer> -p <new_password> -c <password_confirm>");
+    ANSWER_FORMAT("Format to answer: answer -a <answer> -p <new_password> -c <password_confirm>"),
+    WRONG_EMAIL("your email is wrong!");
 
     private final String pattern;
 
