@@ -57,7 +57,7 @@ public class BowlingWallNut extends Entity {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null) return;
 
-        Tile newTile = gameData.findTile(getColumn(), getRow());
+        Tile newTile = gameData.findTile(getRow(), getColumn());
 
         if (currentTile != newTile) {
             removeFromCurrentTile();

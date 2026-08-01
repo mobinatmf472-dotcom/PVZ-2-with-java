@@ -28,7 +28,7 @@ public class VaseBreaker implements GameStrategy {
 
                 if (rand < 10) {
                     type = Vase.Type.GARGANTUAR_VASE;
-                } else if (rand < 30) {
+                } else if (rand < 40) {
                     type = Vase.Type.PLANT_VASE;
                 } else {
                     type = Vase.Type.NORMAL;
@@ -53,13 +53,15 @@ public class VaseBreaker implements GameStrategy {
         CurrentGameData data = game.getCurrentGameData();
         boolean allVasesBroken = true;
 
-        for (Entity entity : data.getCurrentLivingThings()) {
-            if (entity instanceof Vase) {
-                allVasesBroken = false;
-                break;
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 5; j++) {
+                Vase entity = data.findTile(j, i).getVase();
+                if (entity != null) {
+                    allVasesBroken = false;
+                    break;
+                }
             }
         }
-
         boolean noZombiesAlive = data.getZombies().isEmpty();
 
         boolean win =  allVasesBroken && noZombiesAlive;
