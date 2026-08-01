@@ -25,6 +25,8 @@ import models.Player;
 import models.enums.MenuMode;
 
 import java.util.ArrayList;
+import java.util.Random;
+
 import models.enums.messages.GameMenuMessages;
 
 public class GameController {
@@ -162,7 +164,9 @@ public class GameController {
         GeneralApp.getInstance().setCurrentGameData(gameData);
         game.setCurrentGameData(gameData);
 
-        models.gameModels.Wave.setScoreRandom(new java.util.Random(20230502L));
+        java.time.LocalDate today = java.time.LocalDate.now();
+        long dateSeed = today.getYear() * 10000L + today.getMonthValue() * 100L + today.getDayOfMonth();
+        models.gameModels.Wave.setScoreRandom(new Random(dateSeed));
         int[] waveCosts = {2000, 2500, 3000, 3500};
         for (int index = 0; index < waveCosts.length; index++) {
             game.getWaves().add(new models.gameModels.Wave(waveCosts[index], index));
