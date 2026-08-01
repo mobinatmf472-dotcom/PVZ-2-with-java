@@ -17,13 +17,15 @@ public class ArmorFoodEffect implements PlantFoodEffect {
     @Override
     public String update(Plant plant) {
         if (finished) return "";
+        String message = "";
         if (!effectApplied) {
             executeEffect(plant);
             effectApplied = true;
+            message = plant.getPlantType().getPlantName() + " armored up";
         }
         currentTick++;
         if (currentTick >= animationDurationTicks) finished = true;
-        return  null;
+        return message;
     }
 
     @Override

@@ -38,6 +38,7 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
             currentTick = 0;
             projectilesShot++;
             if (projectilesShot >= totalProjectilesToShoot) finished = true;
+            return plant.getPlantType().getPlantName() + " has shooted";
         }
         return "";
     }

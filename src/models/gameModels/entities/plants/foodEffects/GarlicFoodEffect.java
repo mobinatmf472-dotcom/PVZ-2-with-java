@@ -29,13 +29,15 @@ public class GarlicFoodEffect implements PlantFoodEffect {
     @Override
     public String update(Plant plant) {
         if (finished) return "";
+        String message = "";
         if (!effectApplied) {
             executeEffect(plant);
             effectApplied = true;
+            message = plant.getPlantType().getPlantName() + " repelled zombies";
         }
         currentTick++;
         if (currentTick >= animationDurationTicks) finished = true;
-        return "";
+        return message;
     }
 
     @Override
