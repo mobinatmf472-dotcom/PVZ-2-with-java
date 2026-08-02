@@ -29,6 +29,7 @@ public class VaseBreakerController {
 
     // the found seed packets in hand and access
     private final List<PlantType> hand = new ArrayList<>();
+    private final List<Integer> tickadded = new ArrayList<>();
 
     private String getLawnMowerMark(int row) {
         if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
@@ -113,6 +114,7 @@ public class VaseBreakerController {
                 }
                 PlantType wonPlant = allowed.get((int) (Math.random() * allowed.size()));
                 hand.add(wonPlant);
+                tickadded.add(currentGameData.getElapsedTick());
                 return VaseBreakerMessages.PLANT_VASE_BROKEN.getFormatted(wonPlant.getPlantName());
 
             case NORMAL:
@@ -134,6 +136,15 @@ public class VaseBreakerController {
 
     public String plantPlant(String plantName, int xPosition, int yPosition) {
         if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
+
+        while (hand.size() != 0) {
+            if (currentGameData.getElapsedTick() - tickadded.getFirst() >= 100) {
+                tickadded.remove(0);
+                hand.remove(0);
+            }
+            else
+                break;
+        }
 
         Tile tile = currentGameData.findTile(yPosition, xPosition);
         if (tile == null) {
@@ -167,13 +178,23 @@ public class VaseBreakerController {
 
         Plant newPlant = plantFactory.createNewPlant(toPlant);
         service.addPlant(newPlant, tile, currentGameData);
+        tickadded.remove(hand.indexOf(toPlant));
         hand.remove(toPlant);
 
         return VaseBreakerMessages.PLANTED.getFormatted(toPlant.getPlantName(), yPosition, xPosition);
     }
 
     public String showHand() {
+        while (hand.size() != 0) {
+            if (currentGameData.getElapsedTick() - tickadded.getFirst() >= 100) {
+                tickadded.remove(0);
+                hand.remove(0);
+            }
+            else
+                break;
+        }
         if (hand.isEmpty()) return VaseBreakerMessages.HAND_EMPTY.getFormatted();
+
         StringBuilder sb = new StringBuilder("=== Plants in Hand ===\n");
         for (int index = 0; index < hand.size(); index++) {
             sb.append("[").append(index + 1).append("] ").append(hand.get(index).getPlantName()).append("\n");

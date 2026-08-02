@@ -6,12 +6,12 @@
   "gender": "male",
   "securityQuestionNumber": 1,
   "securityAnswer": "www",
-  "coins": 5280,
-  "diamonds": 11567,
-  "pots": 0,
+  "coins": 5330,
+  "diamonds": 11568,
+  "pots": 1,
   "foodEffectsHave": 0,
-  "gamesPlayed": 17,
-  "levelsPassed": 8,
+  "gamesPlayed": 31,
+  "levelsPassed": 9,
   "highestMewpoint": 0,
   "passedMinigames": 4,
   "lastCompletedChapter": 1,
@@ -27,7 +27,8 @@
   "openedZombies": [
     "BUCKET_HEAD",
     "DEFAULT",
-    "GARGANTUAR"
+    "GARGANTUAR",
+    "ALLSTAR"
   ],
   "seedPackets": [
     "SUNFLOWER",
@@ -218,6 +219,7 @@
     }
   },
   "miniGameProgress": {
-    "Vase Breaker": 2
+    "Vase Breaker": 2,
+    "I, Zombie": 2
   }
 }
