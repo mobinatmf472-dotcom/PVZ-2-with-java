@@ -1,0 +1,223 @@
+package models.gameModels.entities.plants.actions;
+import models.gameModels.entities.plants.UpgradeSpec;
+
+import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.tiles.Tile;
+import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.enums.PlantState;
+import models.gameModels.enums.ZombieState;
+import services.TiledService;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MeleeAction implements PlantAction {
+
+    public enum MeleeTargetPattern {
+        FRONT_AND_BACK,
+        AREA_3X3,
+        FRONT_ONLY
+    }
+
+    private int damage;
+    private int coolDownInTicks;
+    private int animationDurationTicks;
+    private MeleeTargetPattern pattern;
+    private boolean scalesOverTime;
+
+    private int currentTick;
+    private int aliveTicks = 0;
+    private int maxGrowthStage = 3;
+
+    private boolean warming = false;
+    private int warmthTick = 0;
+
+    private int reachTiles = 1;
+
+    public MeleeAction(int damage, int coolDownInTicks, int animationDurationTicks, MeleeTargetPattern pattern,
+            boolean scalesOverTime) {
+        this.damage = damage;
+        this.coolDownInTicks = coolDownInTicks;
+        this.animationDurationTicks = animationDurationTicks;
+        this.pattern = pattern;
+        this.scalesOverTime = scalesOverTime;
+        this.currentTick = coolDownInTicks;
+    }
+
+    public MeleeAction(int damage, int coolDownInTicks, int animationDurationTicks, MeleeTargetPattern pattern) {
+        this(damage, coolDownInTicks, animationDurationTicks, pattern, false);
+    }
+
+    public MeleeAction withWarming() {
+        this.warming = true;
+        return this;
+    }
+
+    @Override
+    // هر تیک بررسی می‌کند زامبی در برد حمله‌ی نزدیک هست یا نه و حمله می‌کند
+    public String update(Plant plant) {
+        if (plant.getState() != null && plant.getState().toString().equals("DEAD")) {
+            return "";
+        }
+
+        aliveTicks++;
+
+        if (warming) {
+            warmthTick++;
+            if (warmthTick >= 20) {
+                warmthTick = 0;
+                applyWarmth(plant);
+            }
+        }
+
+        switch (plant.getState()) {
+            case ACTIONING:
+                currentTick++;
+                if (currentTick >= animationDurationTicks) {
+                    executeAction(plant);
+                    currentTick = 0;
+                    plant.setState(PlantState.IDLE);
+                }
+                break;
+
+            default:
+                if (hasTarget(plant)) {
+                    currentTick++;
+                    if (currentTick >= coolDownInTicks) {
+                        currentTick = 0;
+                        plant.setState(PlantState.ACTIONING);
+                    }
+                } else {
+                    if (currentTick < coolDownInTicks) {
+                        currentTick++;
+                    }
+                }
+                break;
+        }
+        return "";
+    }
+
+    @Override
+    // حمله‌ی نزدیک را روی هدف‌ها اجرا می‌کند
+    public void executeAction(Plant plant) {
+        List<Tile> targetTiles = getTargetTiles(plant.getTile());
+        int finalDamage = damage;
+
+        if (scalesOverTime) {
+            int stage = Math.min(aliveTicks / 150 + 1, maxGrowthStage);
+            finalDamage = 15 * stage;
+        }
+
+        for (Tile tile : targetTiles) {
+            for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+                if (zombie.isSubmerged()) continue;
+
+                if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
+                    models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() +
+                            " dealt " + finalDamage + " melee damage!");
+                    zombie.takeDamage(finalDamage);
+
+                    if (warming) {
+                        meltZombie(zombie);
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean hasTarget(Plant plant) {
+        List<Tile> targetTiles = getTargetTiles(plant.getTile());
+        for (Tile tile : targetTiles) {
+            for (Zombie zombie : tile.getZombies()) {
+                if (zombie.isSubmerged()) continue;
+                if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void applyWarmth(Plant plant) {
+        if (plant.getTile() == null) return;
+        List<Tile> warmTiles = new ArrayList<>(getTargetTiles(plant.getTile()));
+        warmTiles.add(plant.getTile());
+        for (Tile tile : warmTiles) {
+            for (Plant plant2 : new ArrayList<>(tile.getPlants())) {
+                plant2.getEffects().removeIf(effect -> effect instanceof models.gameModels.effects.PlantFrozen);
+            }
+        }
+    }
+
+    private void meltZombie(Zombie zombie) {
+        for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
+            if (effect instanceof models.gameModels.effects.Chilled) {
+                ((models.gameModels.effects.Chilled) effect).expireNow();
+            }
+            if (effect instanceof models.gameModels.effects.ZombieFrozen) {
+                ((models.gameModels.effects.ZombieFrozen) effect).expireNow();
+            }
+        }
+    }
+
+    // تایل‌های هدف حمله‌ی نزدیک را برمی‌گرداند
+    private List<Tile> getTargetTiles(Tile centerTile) {
+        List<Tile> tiles = new ArrayList<>();
+        if (centerTile == null) return tiles;
+
+        switch (pattern) {
+            case FRONT_AND_BACK:
+                if (reachTiles <= 1) {
+                    tiles = new ArrayList<>(TiledService.getInstance().getAdjacentFrontAndBackTiles(centerTile));
+                } else {
+                    List<Tile> aheadList = TiledService.getInstance().getTilesAheadInRow(centerTile);
+                    List<Tile> behindList = TiledService.getInstance().getTilesBehindInRow(centerTile);
+                    for (int index = 0; index < Math.min(reachTiles, aheadList.size()); index++) tiles
+                            .add(aheadList.get(index));
+                    for (int index2 = 0; index2 < Math.min(reachTiles, behindList.size()); index2++) tiles
+                            .add(behindList.get(index2));
+                }
+                tiles.add(centerTile);
+                break;
+            case AREA_3X3:
+                tiles = TiledService.getInstance().getTilesIn3x3Area(centerTile);
+                break;
+            case FRONT_ONLY:
+                List<Tile> ahead = TiledService.getInstance().getTilesAheadInRow(centerTile);
+                for (int index = 0; index < Math.min(reachTiles, ahead.size()); index++) {
+                    tiles.add(ahead.get(index));
+                }
+                break;
+        }
+        return tiles;
+    }
+
+    @Override
+    // ارتقای سطح را روی حمله‌ی نزدیک اعمال می‌کند
+    public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
+        this.damage += upgrade.dmgChg;
+
+        if (upgrade.intervalChg != 0) {
+            this.coolDownInTicks = Math.max(1, this.coolDownInTicks + (int) Math.round(upgrade.intervalChg * 10));
+        }
+
+        if (upgrade.specialModifier == null) return;
+        switch (upgrade.specialModifier) {
+            case "Atk Speed +10%":
+                this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.9));
+                break;
+            case "Digest -2s":
+                this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 20);
+                break;
+            case "Digest -3s":
+                this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 30);
+                break;
+            case "Range +1 Tile":
+                this.reachTiles++;
+                break;
+            case "Max Size +1":
+                this.maxGrowthStage++;
+                break;
+        }
+    }
+}
