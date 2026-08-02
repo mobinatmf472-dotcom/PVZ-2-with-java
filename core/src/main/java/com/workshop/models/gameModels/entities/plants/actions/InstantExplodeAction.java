@@ -1,0 +1,218 @@
+package models.gameModels.entities.plants.actions;
+import models.gameModels.entities.plants.UpgradeSpec;
+
+import models.gameModels.effects.PlantFrozen;
+import models.gameModels.effects.ZombieFrozen;
+import models.gameModels.entities.plants.Plant;
+import models.gameModels.entities.zombies.Zombie;
+import models.gameModels.entities.tiles.Tile;
+import models.gameModels.enums.ExplosionPattern;
+import models.gameModels.enums.PlantState;
+import services.TiledService;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class InstantExplodeAction implements PlantAction {
+
+    public enum ExplosionSpecial {
+        NONE,
+        FREEZE_ZOMBIES,
+        THAW_PLANTS,
+        DESTROY_GRAVE
+    }
+
+    private int damage;
+    private int animationDurationTicks;
+    private int currentTick = 0;
+    private ExplosionPattern pattern;
+    private ExplosionSpecial specialEffect;
+
+    private int freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_TICKS;
+    private int bounceCount = 0;
+    private boolean explodeOnFinish = false;
+    private static final int FINISH_EXPLOSION_DAMAGE = 300;
+
+    public InstantExplodeAction(int damage, int animationDurationTicks, ExplosionPattern pattern,
+            ExplosionSpecial specialEffect) {
+        this.damage = damage;
+        this.animationDurationTicks = animationDurationTicks;
+        this.pattern = pattern;
+        this.specialEffect = specialEffect;
+    }
+
+    public InstantExplodeAction(int damage, int animationDurationTicks, ExplosionPattern pattern) {
+        this(damage, animationDurationTicks, pattern, ExplosionSpecial.NONE);
+    }
+
+    @Override
+    // هر تیک زمان انفجار گیاه را بررسی می‌کند
+    public String update(Plant plant) {
+        if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
+            return"";
+        }
+
+        switch (plant.getState()) {
+            case IDLE:
+                plant.setState(PlantState.ACTIONING);
+                break;
+
+            case ACTIONING:
+                currentTick++;
+                if (currentTick >= animationDurationTicks) {
+                    executeAction(plant);
+                    plant.dying();
+                }
+                break;
+
+            default:
+                break;
+        }
+        return "";
+    }
+
+    @Override
+    // انفجار فوری گیاه را اجرا می‌کند
+    public void executeAction(Plant plant) {
+        List<Tile> affectedTiles = getTargetTiles(plant.getTile());
+
+        for (Tile tile : affectedTiles) {
+            damageZombiesOnTile(tile);
+
+            if (specialEffect == ExplosionSpecial.THAW_PLANTS) {
+                thawTile(tile, plant);
+            }
+
+            if (specialEffect == ExplosionSpecial.DESTROY_GRAVE && tile.hasGrave()) {
+                String released = tile.destroyGraveAndReleaseBonus();
+                models.gameModels.CurrentGameData.postMessage("Grave Buster destroyed the grave at (" +
+                        tile.getCol() + ", " + tile.getRow() + ")!" + released);
+            }
+        }
+
+        if (bounceCount > 0) {
+            applyBounces(affectedTiles);
+        }
+
+        if (explodeOnFinish) {
+            explodeOnFinishBlast(plant);
+        }
+    }
+
+    private void damageZombiesOnTile(Tile tile) {
+        for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+            if (zombie.isHypnotized()) {
+                continue;
+            }
+
+            if (damage > 0) {
+                zombie.takeDamage(damage);
+            }
+
+            if (specialEffect == ExplosionSpecial.FREEZE_ZOMBIES) {
+                zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
+            }
+        }
+    }
+
+    // یخ تایل را باز می‌کند
+    private void thawTile(Tile tile, Plant plant) {
+        for (Plant targetPlant : tile.getPlants()) {
+            if (targetPlant == plant) continue;
+            boolean hadIce = targetPlant.getEffects().removeIf(effect -> effect instanceof PlantFrozen);
+            if (hadIce) {
+                models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of "
+                        + targetPlant.getPlantType().getPlantName()
+                        + " at (" + tile.getCol() + ", " + tile.getRow() + ")!");
+            }
+        }
+        for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+            for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
+                if (effect instanceof ZombieFrozen frozenZombieEffect) {
+                    frozenZombieEffect.expireNow();
+                    models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of the "
+                            + zombie.getType().getZombieName()
+                            + " zombie at (" + tile.getCol() + ", " + tile.getRow() + ")!");
+                }
+            }
+        }
+    }
+
+    private void explodeOnFinishBlast(Plant plant) {
+        for (Tile tile : TiledService.getInstance().getTilesIn3x3Area(plant.getTile())) {
+            for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
+                if (!zombie.isHypnotized()) {
+                    zombie.takeDamage(FINISH_EXPLOSION_DAMAGE);
+                }
+            }
+        }
+    }
+
+    private void applyBounces(List<Tile> alreadyHitTiles) {
+        List<Zombie> candidates = new ArrayList<>();
+        for (Tile tile : TiledService.getInstance().getAllTiles()) {
+            if (alreadyHitTiles.contains(tile)) continue;
+            for (Zombie zombie : tile.getZombies()) {
+                if (!zombie.isHypnotized()) {
+                    candidates.add(zombie);
+                }
+            }
+        }
+        for (int index = 0; index < bounceCount && index < candidates.size(); index++) {
+            candidates.get(index).takeDamage(damage);
+        }
+    }
+
+    // تایل‌های محدوده‌ی انفجار را برمی‌گرداند
+    private List<Tile> getTargetTiles(Tile centerTile) {
+        TiledService service = TiledService.getInstance();
+        List<Tile> targets = new ArrayList<>();
+
+        if (centerTile == null) return targets;
+
+        switch (pattern) {
+            case SINGLE_TILE:
+                targets.add(centerTile);
+                break;
+
+            case AREA_3X3:
+                targets = service.getTilesIn3x3Area(centerTile);
+                break;
+
+            case ROW:
+                targets = service.getRowTiles(centerTile);
+                break;
+
+            case WHOLE_BOARD:
+                targets = service.getAllTiles();
+                break;
+        }
+
+        return targets;
+    }
+
+    @Override
+    // ارتقای سطح را روی انفجار اعمال می‌کند
+    public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
+        this.damage += upgrade.dmgChg;
+
+        if (upgrade.specialModifier == null) return;
+        switch (upgrade.specialModifier) {
+            case "Freeze Time +2s":
+                this.freezeDurationTicks += 20;
+                break;
+            case "Bounces +1":
+                this.bounceCount++;
+                break;
+            case "Melt Area 3x3":
+                this.pattern = ExplosionPattern.AREA_3X3;
+                break;
+            case "Explode on Finish":
+                this.explodeOnFinish = true;
+                break;
+            case "Eat Time -1s":
+                this.animationDurationTicks = Math.max(1, this.animationDurationTicks - 10);
+                break;
+        }
+    }
+}
