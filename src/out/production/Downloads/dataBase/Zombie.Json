@@ -1,0 +1,242 @@
+[
+  {
+    "type": "basic_zombie",
+    "hp": 200,
+    "speed": {
+      "x": -0.185,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": false,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [],
+    "armors": [],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "conehead_zombie",
+    "hp": 200,
+    "speed": {
+      "x": -0.185,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": false,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [],
+    "armors": [
+      {
+        "type": "CONE",
+        "hp": 370
+      }
+    ],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "buckethead_zombie",
+    "hp": 200,
+    "speed": {
+      "x": -0.185,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": false,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [],
+    "armors": [
+      {
+        "type": "BUCKET",
+        "hp": 1100
+      }
+    ],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "hunter_zombie",
+    "hp": 300,
+    "speed": {
+      "x": -0.2,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": false,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Kill",
+    "tags": [],
+    "abilities": [],
+    "armors": [],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "dragon_imp",
+    "hp": 250,
+    "speed": {
+      "x": -0.3,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": false,
+    "movementStrategy": "FlyingMovement",
+    "attackStrategy": "Bite",
+    "tags": [
+      "FIRE_IMMUNE",
+      "CAN_FLY"
+    ],
+    "abilities": [],
+    "armors": [],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "wizard_zombie",
+    "hp": 350,
+    "speed": {
+      "x": -0.180,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": true,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [
+      {
+        "type": "CatCurse",
+        "cooldown": 10
+      }
+    ],
+    "armors": [],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "piano_zombie",
+    "hp": 500,
+    "speed": {
+      "x": -0.15,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": true,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [
+      {
+        "type": "PlayPiano"
+      }
+    ],
+    "armors": [],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "octo_zombie",
+    "hp": 400,
+    "speed": {
+      "x": -0.185,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": true,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [
+      {
+        "type": "ThrowProjectile",
+        "projectileType": "OCTOPUS"
+      }
+    ],
+    "armors": [],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "imp_cannon",
+    "hp": 600,
+    "speed": {
+      "x": -0.170,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": true,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [
+      {
+        "type": "ThrowProjectile",
+        "projectileType": "IMP"
+      }
+    ],
+    "armors": [],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  },
+
+  {
+    "type": "king_zombie",
+    "hp": 1000,
+    "speed": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "land": "NORMAL",
+    "canSpawnPlantFood": true,
+    "movementStrategy": "NormalMovement",
+    "attackStrategy": "Bite",
+    "tags": [],
+    "abilities": [
+      {
+        "type": "KnightZombies"
+      }
+    ],
+    "armors": [
+      {
+        "type": "HELMET",
+        "hp": 500
+      }
+    ],
+    "cost": 150,
+    "eatDPS": 100,
+    "hitPoints": 190,
+    "wavePointCost": 100
+  }
+]

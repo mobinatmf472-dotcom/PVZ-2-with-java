@@ -1,3 +1,5 @@
+package com.workshop;
+
 import views.AppView;
 
 public class Main {

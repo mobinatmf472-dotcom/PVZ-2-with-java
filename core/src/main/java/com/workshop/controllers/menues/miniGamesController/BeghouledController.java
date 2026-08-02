@@ -1,4 +1,4 @@
-package controllers.menues.miniGamesController;
+package com.workshop.controllers.menues.miniGamesController;
 
 import models.Game;
 import models.GeneralApp;

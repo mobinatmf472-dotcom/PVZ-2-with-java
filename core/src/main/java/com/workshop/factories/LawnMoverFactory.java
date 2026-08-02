@@ -1,4 +1,4 @@
-package factories;
+package com.workshop.factories;
 
 import models.gameModels.entities.LawnMover;
 

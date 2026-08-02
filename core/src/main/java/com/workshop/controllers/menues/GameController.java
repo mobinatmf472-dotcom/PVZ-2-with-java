@@ -1,4 +1,4 @@
-package controllers.menues;
+package com.workshop.controllers.menues;
 
 import controllers.GameEngine;
 import factories.PlantFactory;
