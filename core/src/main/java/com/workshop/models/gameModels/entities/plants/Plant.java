@@ -31,15 +31,15 @@ public class Plant extends CombatLivings implements GridObject {
 
     private int level = 1;
     private double rechargeModifier = 0;
-    private int lifespanTicks = -1;
-    private int ageTicks = 0;
+    private float lifespanSeconds = -1; // was lifespanTicks (10 ticks = 1 second)
+    private float ageSeconds = 0; // was ageTicks
     private int plantFoodChanceBonus = 0;
     private int savedRow = -1;
     private int savedCol = -1;
 
     private PlantState previousState;
-    private int hitDurationTicks = 10;
-    private int currentHitTick = 0;
+    private float hitDurationSeconds = 1.0f; // was hitDurationTicks = 10
+    private float currentHitSeconds = 0f; // was currentHitTick
     private int armorPoints = 0;
 
     public Plant(int firstHp,PlantAction action, PlantType plantType, List<PlantTag> tags) {
@@ -51,7 +51,7 @@ public class Plant extends CombatLivings implements GridObject {
         this.sunCost = plantType.getSunCost();
 
         if (plantType.isMint()) {
-            this.lifespanTicks = 50;
+            this.lifespanSeconds = 5f; // was 50 ticks
         }
     }
 
@@ -162,25 +162,25 @@ public class Plant extends CombatLivings implements GridObject {
         }
     }
 
-    private void updateHit() {
+    private void updateHit(float delta) {
         if (state == PlantState.HIT) {
-            currentHitTick++;
+            currentHitSeconds += delta;
 
-            if (currentHitTick >= hitDurationTicks) {
+            if (currentHitSeconds >= hitDurationSeconds) {
                 if (previousState != null) {
                     state = previousState;
                 } else {
                     state = PlantState.IDLE;
                 }
-                currentHitTick = 0;
+                currentHitSeconds = 0f;
             }
         }
     }
 
-    // هر تیک وضعیت کلی گیاه مثل افکت‌ها و اکشنش را به‌روز می‌کند
-    public String update() {
-        ageTicks++;
-        if (lifespanTicks > 0 && ageTicks >= lifespanTicks && state != PlantState.DEAD) {
+    // هر فریم وضعیت کلی گیاه مثل افکت‌ها و اکشنش را بر اساس delta به‌روز می‌کند
+    public String update(float delta) {
+        ageSeconds += delta;
+        if (lifespanSeconds > 0 && ageSeconds >= lifespanSeconds && state != PlantState.DEAD) {
             dying();
             return "";
         }
@@ -188,8 +188,8 @@ public class Plant extends CombatLivings implements GridObject {
         StringBuilder stringBuilder= new StringBuilder();
         if (state != null && state == PlantState.DEAD) return null;
 
-        updateHit();
-        updateEffects();
+        updateHit(delta);
+        updateEffects(delta);
         PlantState stateBeforeAction = state;
 
         if (hp <= 0) {
@@ -204,7 +204,7 @@ public class Plant extends CombatLivings implements GridObject {
             return stringBuilder.toString();
         }
 
-        updateStateAction(stringBuilder);
+        updateStateAction(stringBuilder, delta);
 
         if (stateBeforeAction != PlantState.DEAD && state == PlantState.DEAD && tile != null && plantType != null) {
             stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
@@ -219,9 +219,9 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     // وضعیت و اکشن جاری گیاه را به‌روز می‌کند
-    private void updateStateAction(StringBuilder stringBuilder) {
+    private void updateStateAction(StringBuilder stringBuilder, float delta) {
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect != null) {
-            String effectOutput=plantFoodEffect.update(this);
+            String effectOutput=plantFoodEffect.update(this, delta);
             if (effectOutput != null)
                 stringBuilder.append(effectOutput);
 
@@ -233,12 +233,12 @@ public class Plant extends CombatLivings implements GridObject {
         else if (this.state == PlantState.HIT) {
             if (action instanceof com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction
                     || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
-                String actionOutput = action.update(this);
+                String actionOutput = action.update(this, delta);
                 if (actionOutput != null) stringBuilder.append(actionOutput);
             }
         }
         else if (action != null) {
-            String actionOutput=action.update(this);
+            String actionOutput=action.update(this, delta);
             if (actionOutput != null)
                 stringBuilder.append(actionOutput);
         }
@@ -383,17 +383,17 @@ public class Plant extends CombatLivings implements GridObject {
         }
     }
 
-    public int getLifespanTicks() {
-        return lifespanTicks;
+    public float getLifespanSeconds() {
+        return lifespanSeconds;
     }
 
-    public void setLifespanTicks(int lifespanTicks) {
-        this.lifespanTicks = lifespanTicks;
+    public void setLifespanSeconds(float lifespanSeconds) {
+        this.lifespanSeconds = lifespanSeconds;
     }
 
-    public void addLifespanTicks(int bonusTicks) {
-        if (this.lifespanTicks > 0) {
-            this.lifespanTicks += bonusTicks;
+    public void addLifespanSeconds(float bonusSeconds) {
+        if (this.lifespanSeconds > 0) {
+            this.lifespanSeconds += bonusSeconds;
         }
     }
 
@@ -413,8 +413,8 @@ public class Plant extends CombatLivings implements GridObject {
         dto.state = this.state;
         dto.sunCost = this.sunCost;
 
-        dto.ageTicks = this.ageTicks;
-        dto.lifespanTicks = this.lifespanTicks;
+        dto.ageSeconds = this.ageSeconds;
+        dto.lifespanSeconds = this.lifespanSeconds;
         dto.rechargeModifier = this.rechargeModifier;
         dto.plantFoodChanceBonus = this.plantFoodChanceBonus;
 
@@ -434,8 +434,8 @@ public class Plant extends CombatLivings implements GridObject {
         this.savedCol = dto.col;
         this.state = dto.state;
         this.sunCost = dto.sunCost;
-        this.ageTicks = dto.ageTicks;
-        this.lifespanTicks = dto.lifespanTicks;
+        this.ageSeconds = dto.ageSeconds;
+        this.lifespanSeconds = dto.lifespanSeconds;
         this.rechargeModifier = dto.rechargeModifier;
         this.plantFoodChanceBonus = dto.plantFoodChanceBonus;
 

@@ -11,7 +11,7 @@ public class CatCurse extends Effect{
     }
 
     @Override
-    public void update(CombatLivings effected) {
+    public void update(CombatLivings effected, float delta) {
         if (!wizard.isAlive())
             effected.removeEffect(this);
     }

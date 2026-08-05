@@ -16,7 +16,7 @@ public class BarrelRoll implements ZombieAbility {
     }
 
     @Override
-    public void update() {
+    public void update(float delta) {
         if (impsReleased || self == null) return;
         if (!self.getArmors().contains(ArmorType.BARREL)) {
             impsReleased = true;

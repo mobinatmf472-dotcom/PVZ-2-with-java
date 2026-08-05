@@ -18,42 +18,42 @@ import java.util.Random;
 
 public class ShootAction implements PlantAction {
 
-    private int coolDownInTicks;
-    private int animationDurationTicks;
+    private float coolDownSeconds;
+    private float animationDurationSeconds;
     private PlantProjectileType plantProjectileType;
     private int damage;
 
     private int burstCount;
-    private int burstDelayTicks;
-    private int burstTickTimer = 0;
+    private float burstDelaySeconds;
+    private float burstSecondsTimer = 0;
     private int shotsFired = 0;
 
     private PlantProjectileType altProjectileType = null;
     private int altDamage = 0;
     private int altProbability = 0;
 
-    private int currentTick = 0;
+    private float currentSeconds = 0;
 
     private int pierceCount = 0;
     private int splashDamage = 0;
     private int rangeInTiles = -1;
-    private int chillDurationTicks = 50;
+    private float chillDurationSeconds = 5.0f;
     private boolean prioritizeStrongestTarget = false;
     private int warmthRadius = 1;
-    private int warmthTick = 0;
-    private int lifespanBonusTicks = 0;
+    private float warmthSeconds = 0;
+    private float lifespanBonusSeconds = 0;
     private boolean plantLinkedStateInitialized = false;
 
-    public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType,
+    public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType plantProjectileType,
             int damage,
-                       int burstCount, int burstDelayTicks,
+                       int burstCount, float burstDelaySeconds,
                        PlantProjectileType altProjectileType, int altDamage, int altProbability) {
-        this.coolDownInTicks = coolDownInTicks;
-        this.animationDurationTicks = animationDurationTicks;
+        this.coolDownSeconds = coolDownSeconds;
+        this.animationDurationSeconds = animationDurationSeconds;
         this.plantProjectileType = plantProjectileType;
         this.damage = damage;
         this.burstCount = burstCount;
-        this.burstDelayTicks = burstDelayTicks;
+        this.burstDelaySeconds = burstDelaySeconds;
         this.altProjectileType = altProjectileType;
         this.altDamage = altDamage;
         this.altProbability = altProbability;
@@ -76,21 +76,21 @@ public class ShootAction implements PlantAction {
         }
     }
 
-    public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType,
-            int damage, int burstCount, int burstDelayTicks) {
-        this(coolDownInTicks, animationDurationTicks, plantProjectileType, damage, burstCount, burstDelayTicks, null, 0,
+    public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType plantProjectileType,
+            int damage, int burstCount, float burstDelaySeconds) {
+        this(coolDownSeconds, animationDurationSeconds, plantProjectileType, damage, burstCount, burstDelaySeconds, null, 0,
                 0);
     }
 
-    public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType primaryType,
+    public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType primaryType,
             int primaryDamage, PlantProjectileType altType, int altDamage, int altProbability) {
-        this(coolDownInTicks, animationDurationTicks, primaryType, primaryDamage, 1, 0, altType, altDamage,
+        this(coolDownSeconds, animationDurationSeconds, primaryType, primaryDamage, 1, 0, altType, altDamage,
                 altProbability);
     }
 
-    public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType,
+    public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType plantProjectileType,
             int damage) {
-        this(coolDownInTicks, animationDurationTicks, plantProjectileType, damage, 1, 0, null, 0, 0);
+        this(coolDownSeconds, animationDurationSeconds, plantProjectileType, damage, 1, 0, null, 0, 0);
     }
 
     @Override
@@ -103,7 +103,7 @@ public class ShootAction implements PlantAction {
                 }
                 break;
             case "FAST_SHOOTING":
-                this.coolDownInTicks = Math.max(1, this.coolDownInTicks / 2);
+                this.coolDownSeconds = Math.max(0.1f, this.coolDownSeconds / 2);
                 break;
             case "PIERCE_UP":
                 this.pierceCount += 2;
@@ -115,28 +115,28 @@ public class ShootAction implements PlantAction {
     }
 
     @Override
-    // هر تیک آماده‌بودن شلیک گیاه را بررسی می‌کند و در صورت وجود هدف شلیک می‌کند
-    public String update(Plant plant) {
+    // هر فریم آماده‌بودن شلیک گیاه را بررسی می‌کند و در صورت وجود هدف شلیک می‌کند
+    public String update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) return "";
 
         initPlantLinkedState(plant);
 
         if (plantProjectileType == PlantProjectileType.PEPPER) {
-            warmthTick++;
-            if (warmthTick >= 20) {
-                warmthTick = 0;
+            warmthSeconds += delta;
+            if (warmthSeconds >= 2.0f) {
+                warmthSeconds = 0;
                 applyWarmth(plant);
             }
         }
 
         switch (plant.getState()) {
             case ACTIONING:
-                burstTickTimer++;
+                burstSecondsTimer += delta;
 
-                if (burstTickTimer >= burstDelayTicks) {
+                if (burstSecondsTimer >= burstDelaySeconds) {
                     executeAction(plant);
                     shotsFired++;
-                    burstTickTimer = 0;
+                    burstSecondsTimer = 0;
 
                     if (shotsFired >= burstCount) {
                         shotsFired = 0;
@@ -147,15 +147,15 @@ public class ShootAction implements PlantAction {
 
             default:
                 if (canSeeTarget(plant)) {
-                    currentTick++;
-                    if (currentTick >= coolDownInTicks) {
-                        currentTick = 0;
-                        burstTickTimer = burstDelayTicks;
+                    currentSeconds += delta;
+                    if (currentSeconds >= coolDownSeconds) {
+                        currentSeconds = 0;
+                        burstSecondsTimer = burstDelaySeconds;
                         plant.setState(PlantState.ACTIONING);
                         return plant.getPlantType().getPlantName() + " has shooted";
                     }
                 } else {
-                    currentTick = 0;
+                    currentSeconds = 0;
                 }
                 break;
         }
@@ -277,7 +277,7 @@ public class ShootAction implements PlantAction {
         if (splashDamage > 0) newProjectile.setSplashDamage(splashDamage);
         if (rangeInTiles > 0) newProjectile.setMaxTravelTiles(rangeInTiles);
         if (typeToShoot == PlantProjectileType.SNOW_PEA || typeToShoot == PlantProjectileType.WINTER_MELON) {
-            newProjectile.setEffectDurationTicks(chillDurationTicks);
+            newProjectile.setEffectDurationSeconds(chillDurationSeconds);
         }
     }
 
@@ -379,7 +379,7 @@ public class ShootAction implements PlantAction {
         if (plantLinkedStateInitialized) return;
         plantLinkedStateInitialized = true;
         if (plantProjectileType == PlantProjectileType.SPORE) {
-            plant.setLifespanTicks(600 + lifespanBonusTicks);
+            plant.setLifespanSeconds(60.0f + lifespanBonusSeconds);
         }
     }
 
@@ -403,7 +403,7 @@ public class ShootAction implements PlantAction {
         this.damage += upgrade.dmgChg;
 
         if (upgrade.intervalChg != 0) {
-            this.coolDownInTicks = Math.max(1, this.coolDownInTicks + (int) Math.round(upgrade.intervalChg * 10));
+            this.coolDownSeconds = Math.max(0.1f, this.coolDownSeconds + upgrade.intervalChg);
         }
 
         if (upgrade.specialModifier == null) return;

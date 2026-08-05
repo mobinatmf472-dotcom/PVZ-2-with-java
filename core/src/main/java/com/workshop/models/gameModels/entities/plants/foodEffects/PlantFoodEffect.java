@@ -4,9 +4,10 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 
 public interface PlantFoodEffect {
     void executeEffect(Plant plant);
-    String  update(Plant plant);
+    // delta: seconds elapsed since the previous frame (replaces the old per-tick call).
+    String  update(Plant plant, float delta);
     boolean isFinished();
     void reset();
 
-    default void extendDuration(int ticks) {}
+    default void extendDuration(float seconds) {}
 }

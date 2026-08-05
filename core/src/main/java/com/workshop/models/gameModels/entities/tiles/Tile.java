@@ -227,8 +227,8 @@ public class Tile extends Entity {
     }
 
     @Override
-    // هر تیک موجودیت‌های داخل تایل را به‌روز می‌کند
-    public String update() {
+    // هر فریم موجودیت‌های داخل تایل را به‌روز می‌کند
+    public String update(float delta) {
         StringBuilder graveMsg = new StringBuilder();
         if (grave != null && grave.getHp() <= 0) {
             String released = destroyGraveAndReleaseBonus();

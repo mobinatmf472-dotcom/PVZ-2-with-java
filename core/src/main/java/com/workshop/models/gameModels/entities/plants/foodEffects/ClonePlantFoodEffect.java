@@ -12,19 +12,19 @@ import java.util.List;
 public class ClonePlantFoodEffect implements PlantFoodEffect {
 
     private int clonesToSpawn;
-    private int animationDurationTicks;
+    private float animationDurationSeconds;
 
-    private int currentTick = 0;
+    private float currentSeconds = 0;
     private boolean effectApplied = false;
     private boolean finished = false;
 
-    public ClonePlantFoodEffect(int clonesToSpawn, int animationDurationTicks) {
+    public ClonePlantFoodEffect(int clonesToSpawn, float animationDurationSeconds) {
         this.clonesToSpawn = clonesToSpawn;
-        this.animationDurationTicks = animationDurationTicks;
+        this.animationDurationSeconds = animationDurationSeconds;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
 
         String message = "";
@@ -34,8 +34,8 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
             message = plant.getPlantType().getPlantName() + " cloned";
         }
 
-        currentTick++;
-        if (currentTick >= animationDurationTicks) {
+        currentSeconds += delta;
+        if (currentSeconds >= animationDurationSeconds) {
             finished = true;
         }
         return message;
@@ -80,7 +80,7 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
     }
         @Override
         public void reset() {
-            this.currentTick = 0;
+            this.currentSeconds = 0;
             this.effectApplied = false;
             this.finished = false;
 

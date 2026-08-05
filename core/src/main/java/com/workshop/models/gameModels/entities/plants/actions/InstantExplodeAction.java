@@ -25,7 +25,7 @@ public class InstantExplodeAction implements PlantAction {
 
     private int damage;
     private int animationDurationTicks;
-    private int currentTick = 0;
+    private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
     private ExplosionPattern pattern;
     private ExplosionSpecial specialEffect;
 
@@ -47,8 +47,8 @@ public class InstantExplodeAction implements PlantAction {
     }
 
     @Override
-    // هر تیک زمان انفجار گیاه را بررسی می‌کند
-    public String update(Plant plant) {
+    // هر فریم (بر اساس delta) زمان انفجار گیاه را بررسی می‌کند
+    public String update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
             return"";
         }
@@ -59,8 +59,8 @@ public class InstantExplodeAction implements PlantAction {
                 break;
 
             case ACTIONING:
-                currentTick++;
-                if (currentTick >= animationDurationTicks) {
+                currentSeconds += delta;
+                if (currentSeconds >= animationDurationTicks / 10.0f) {
                     executeAction(plant);
                     plant.dying();
                 }

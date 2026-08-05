@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JalapenoZombieAbility implements ZombieAbility {
-    private int timerTicks = 0;
-    private final int explodeTime = 100;
+    private float timerSeconds = 0;
+    private final float explodeTimeSeconds = 10.0f;
     private Zombie zombie;
 
     public JalapenoZombieAbility(Zombie zombie) {
@@ -17,11 +17,11 @@ public class JalapenoZombieAbility implements ZombieAbility {
     }
 
     @Override
-    public void update() {
+    public void update(float delta) {
         if (zombie == null || zombie.getHp() <= 0) return;
 
-        timerTicks++;
-        if (timerTicks >= explodeTime) {
+        timerSeconds += delta;
+        if (timerSeconds >= explodeTimeSeconds) {
             explode();
         }
     }

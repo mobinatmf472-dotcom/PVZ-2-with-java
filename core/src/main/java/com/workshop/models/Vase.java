@@ -87,7 +87,7 @@ public class Vase extends Entity {
     }
 
     @Override
-    public String update() {
+    public String update(float delta) {
         return "";
     }
 
@@ -97,8 +97,8 @@ public class Vase extends Entity {
 
     public static class SeedPacketDrop extends Entity {
         private PlantType plantType;
-        private int aliveTicks = 0;
-        private final int maxLifetime = 150;
+        private float aliveSeconds = 0f;
+        private final float maxLifetimeSeconds = 15f; // was 150 ticks (10 ticks = 1 second)
 
         public SeedPacketDrop(PlantType plantType, int row, int col) {
             this.plantType = plantType;
@@ -111,9 +111,9 @@ public class Vase extends Entity {
         }
 
         @Override
-        public String update() {
-            aliveTicks++;
-            if (aliveTicks >= maxLifetime) {
+        public String update(float delta) {
+            aliveSeconds += delta;
+            if (aliveSeconds >= maxLifetimeSeconds) {
                 CurrentGameData.getCurrentGameData().unregisterEntity(this);
                 return "A Seed Packet disappeared from tile (" + getRow() + "," + getColumn() + ")!\n";
             }

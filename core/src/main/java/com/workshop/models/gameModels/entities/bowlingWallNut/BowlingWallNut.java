@@ -15,10 +15,11 @@ public class BowlingWallNut extends Entity {
     protected Tile currentTile;
 
     @Override
-    // هر تیک حرکت و برخورد گردوی بولینگ را به‌روز می‌کند
-    public String update() {
-        this.getPosition().x += velocityX;
-        this.getPosition().y += velocityY;
+    // هر فریم حرکت و برخورد گردوی بولینگ را بر اساس delta به‌روز می‌کند
+    public String update(float delta) {
+        float ticksElapsed = delta * com.workshop.models.Game.TICKS_PER_SECOND;
+        this.getPosition().x += velocityX * ticksElapsed;
+        this.getPosition().y += velocityY * ticksElapsed;
 
         updateTileLocation();
 

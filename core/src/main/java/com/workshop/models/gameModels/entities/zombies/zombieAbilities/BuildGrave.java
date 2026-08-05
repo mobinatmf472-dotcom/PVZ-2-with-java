@@ -11,15 +11,15 @@ import java.util.concurrent.ThreadLocalRandom;
 public class BuildGrave implements ZombieAbility {
 
     private static final int GRAVES_TO_BUILD = 2;
-    private static final int CAST_DURATION_TICKS = 20;
-    private static final int COOLDOWN_TICKS = 150;
+    private static final float CAST_DURATION_SECONDS = 2.0f;
+    private static final float COOLDOWN_SECONDS = 15.0f;
     private static final int MAX_TRIES = 40;
     private static final int MAX_GRAVES_ON_BOARD = 8;
 
     private final Zombie self;
     private boolean isCasting = false;
-    private int castCounter = 0;
-    private int lastCastTick = 0;
+    private float castCounter = 0;
+    private float lastCastSeconds = 0;
     private boolean timerInitialized = false;
 
     public BuildGrave(Zombie self) {
@@ -60,29 +60,29 @@ public class BuildGrave implements ZombieAbility {
     }
 
     @Override
-    // هر تیک زمان ساخت قبر جدید را بررسی می‌کند
-    public void update() {
+    // هر فریم زمان ساخت قبر جدید را بررسی می‌کند
+    public void update(float delta) {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null) return;
 
-        int currentTick = gameData.getElapsedTick();
+        float currentSeconds = gameData.getElapsedTime();
 
         if (!timerInitialized) {
             timerInitialized = true;
-            lastCastTick = currentTick;
+            lastCastSeconds = currentSeconds;
         }
 
         if (!isCasting) {
-            if (currentTick - lastCastTick >= COOLDOWN_TICKS) {
+            if (currentSeconds - lastCastSeconds >= COOLDOWN_SECONDS) {
                 isCasting = true;
                 castCounter = 0;
-                lastCastTick = currentTick;
+                lastCastSeconds = currentSeconds;
             }
             return;
         }
 
-        castCounter++;
-        if (castCounter >= CAST_DURATION_TICKS) {
+        castCounter += delta;
+        if (castCounter >= CAST_DURATION_SECONDS) {
             buildGraves();
             isCasting = false;
             castCounter = 0;

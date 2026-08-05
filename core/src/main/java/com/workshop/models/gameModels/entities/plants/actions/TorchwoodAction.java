@@ -22,8 +22,8 @@ public class TorchwoodAction implements PlantAction {
     private static final int DEATH_EXPLOSION_DAMAGE = 300;
 
     @Override
-    // هر تیک گلوله‌های عبوری از مشعل‌چوب را آتشین می‌کند
-    public String update(Plant plant) {
+    // هر فریم گلوله‌های عبوری از مشعل‌چوب را آتشین می‌کند
+    public String update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) return "";
         if (plant.getTile() == null) return "";
         if (CurrentGameData.getCurrentGameData() == null) return "";

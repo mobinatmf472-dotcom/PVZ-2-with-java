@@ -14,7 +14,7 @@ public class PlantProjectile extends Projectile {
 
     private int pierceRemaining = 0;
     private int splashDamage = 0;
-    private int effectDurationTicks = 0;
+    private float effectDurationSeconds = 0;
     private final Set<Object> hitTargets = new HashSet<>();
 
     public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vec2 customSpeed) {
@@ -35,8 +35,8 @@ public class PlantProjectile extends Projectile {
     }
 
     @Override
-    public String update() {
-        return updatePhysics();
+    public String update(float delta) {
+        return updatePhysics(delta);
     }
 
     public PlantProjectileType getType() {
@@ -67,12 +67,12 @@ public class PlantProjectile extends Projectile {
         return splashDamage;
     }
 
-    public void setEffectDurationTicks(int effectDurationTicks) {
-        this.effectDurationTicks = effectDurationTicks;
+    public void setEffectDurationSeconds(float effectDurationSeconds) {
+        this.effectDurationSeconds = effectDurationSeconds;
     }
 
-    public int getEffectDurationTicks() {
-        return effectDurationTicks;
+    public float getEffectDurationSeconds() {
+        return effectDurationSeconds;
     }
 
     public boolean hasAlreadyHit(Object target) {
@@ -103,7 +103,7 @@ public class PlantProjectile extends Projectile {
         dto.plantProjectileType = this.type;
         dto.pierceRemaining = this.pierceRemaining;
         dto.splashDamage = this.splashDamage;
-        dto.effectDurationTicks = this.effectDurationTicks;
+        dto.effectDurationSeconds = this.effectDurationSeconds;
 
         return dto;
     }
@@ -124,6 +124,6 @@ public class PlantProjectile extends Projectile {
         this.type = dto.plantProjectileType;
         this.pierceRemaining = dto.pierceRemaining;
         this.splashDamage = dto.splashDamage;
-        this.effectDurationTicks = dto.effectDurationTicks;
+        this.effectDurationSeconds = dto.effectDurationSeconds;
     }
 }

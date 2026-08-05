@@ -25,9 +25,9 @@ public class WallNutAction implements PlantAction {
     private int effectValue;
 
     private int reactionDurationTicks;
-    private int currentTick = 0;
+    private float currentSeconds = 0f; // was currentTick (int)
 
-    private int attractTick = 0;
+    private float attractSeconds = 0f; // was attractTick (int)
 
     private Object lastAttacker;
 
@@ -38,16 +38,16 @@ public class WallNutAction implements PlantAction {
     }
 
     @Override
-    // هر تیک وضعیت دفاعی گردو را بر اساس سلامتی‌اش به‌روز می‌کند
-    public String update(Plant plant) {
+    // هر فریم (بر اساس delta) وضعیت دفاعی گردو را بر اساس سلامتی‌اش به‌روز می‌کند
+    public String update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
             return "";
         }
 
         if (type == ReactionType.ATTRACT_ZOMBIES) {
-            attractTick++;
-            if (attractTick >= reactionDurationTicks) {
-                attractTick = 0;
+            attractSeconds += delta;
+            if (attractSeconds >= reactionDurationTicks / 10.0f) {
+                attractSeconds = 0f;
                 attractZombies(plant);
             }
             return "";
@@ -58,17 +58,17 @@ public class WallNutAction implements PlantAction {
              if (eater != null) {
                 this.lastAttacker = eater;
                 plant.setState(PlantState.ACTIONING);
-                this.currentTick = 0;
+                this.currentSeconds = 0f;
             }
         }
 
         switch (plant.getState()) {
             case ACTIONING:
-                currentTick++;
-                if (currentTick >= reactionDurationTicks) {
+                currentSeconds += delta;
+                if (currentSeconds >= reactionDurationTicks / 10.0f) {
                     executeAction(plant);
 
-                    currentTick = 0;
+                    currentSeconds = 0f;
                     plant.setState(PlantState.IDLE);
                     lastAttacker = null;
                 }

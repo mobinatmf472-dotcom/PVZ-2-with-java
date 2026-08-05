@@ -13,11 +13,13 @@ public class StealSunFromPlayer extends StealSun {
         super(stealer);
     }
 
-    private static final int STEAL_DURATION_TICKS = 50;
+    private static final float STEAL_DURATION_SECONDS = 5.0f;
 
-    private static final int STEAL_INTERVAL_TICKS = 10;
+    private static final float STEAL_INTERVAL_SECONDS = 1.0f;
 
-    private int tickCounter = 0;
+    private float secondsCounter = 0;
+
+    private float sinceLastStealSeconds = 0;
 
     private boolean isStealing = false;
 
@@ -98,29 +100,32 @@ public class StealSunFromPlayer extends StealSun {
     }
 
     @Override
-    // هر تیک روند دزدیدن خورشید از بازیکن را جلو می‌برد
-    public void update() {
+    // هر فریم روند دزدیدن خورشید از بازیکن را جلو می‌برد
+    public void update(float delta) {
         if (!isStealing) {
             Plant target = findTarget();
             if (target != null) {
                 isStealing = true;
-                tickCounter = 0;
+                secondsCounter = 0;
+                sinceLastStealSeconds = 0;
                 com.workshop.models.gameModels.CurrentGameData
                         .postMessage("Turquoise zombie spotted a plant and starts stealing your sun (25/s for 5s)!");
             }
             return;
         }
 
-        tickCounter++;
+        secondsCounter += delta;
+        sinceLastStealSeconds += delta;
 
-        if (tickCounter % STEAL_INTERVAL_TICKS == 0) {
+        if (sinceLastStealSeconds >= STEAL_INTERVAL_SECONDS) {
+            sinceLastStealSeconds -= STEAL_INTERVAL_SECONDS;
             stealSun();
         }
 
-        if (tickCounter >= STEAL_DURATION_TICKS) {
+        if (secondsCounter >= STEAL_DURATION_SECONDS) {
             shootLaser();
             isStealing = false;
-            tickCounter = 0;
+            secondsCounter = 0;
         }
     }
 }

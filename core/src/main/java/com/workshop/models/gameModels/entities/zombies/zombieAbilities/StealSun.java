@@ -24,5 +24,5 @@ public abstract class StealSun implements ZombieAbility {
     }
 
     @Override
-    public abstract void update();
+    public abstract void update(float delta);
 }

@@ -38,11 +38,11 @@ public class Beghouled extends NormalGame {
 
     private boolean victoryHandled = false;
 
-    public static final int SWAP_RESOLVE_TICKS = 100;
+    public static final float SWAP_RESOLVE_SECONDS = 10.0f;
 
     private int[] pendingSwap = null;
 
-    private int pendingSwapTicksLeft = 0;
+    private float pendingSwapSecondsLeft = 0;
 
     public Beghouled(Game game) {
         super(game);
@@ -105,9 +105,9 @@ public class Beghouled extends NormalGame {
     }
 
     @Override
-    public void onTick() {
+    public void onTick(float delta) {
         makeWavesEndless();
-        tickPendingSwap();
+        tickPendingSwap(delta);
     }
 
     private void makeWavesEndless() {
@@ -198,8 +198,8 @@ public class Beghouled extends NormalGame {
         return pendingSwap != null;
     }
 
-    public int getPendingSwapTicksLeft() {
-        return pendingSwapTicksLeft;
+    public float getPendingSwapSecondsLeft() {
+        return pendingSwapSecondsLeft;
     }
 
     public int[] getPendingSwapCoords() {
@@ -208,18 +208,18 @@ public class Beghouled extends NormalGame {
 
     public void queueSwap(int row1, int col1, int row2, int col2) {
         pendingSwap = new int[]{row1, col1, row2, col2};
-        pendingSwapTicksLeft = SWAP_RESOLVE_TICKS;
+        pendingSwapSecondsLeft = SWAP_RESOLVE_SECONDS;
     }
 
-    // جابه‌جایی در انتظار گیاه‌ها را هر تیک جلو می‌برد
-    private void tickPendingSwap() {
+    // جابه‌جایی در انتظار گیاه‌ها را هر فریم جلو می‌برد
+    private void tickPendingSwap(float delta) {
         if (pendingSwap == null) return;
-        pendingSwapTicksLeft--;
-        if (pendingSwapTicksLeft > 0) return;
+        pendingSwapSecondsLeft -= delta;
+        if (pendingSwapSecondsLeft > 0) return;
 
         int r1 = pendingSwap[0], c1 = pendingSwap[1], r2 = pendingSwap[2], c2 = pendingSwap[3];
         pendingSwap = null;
-        pendingSwapTicksLeft = 0;
+        pendingSwapSecondsLeft = 0;
 
         if (boardService.hasCrater(r1, c1) || boardService.hasCrater(r2, c2)
                 || boardService.livingPlantAt(r1, c1) == null || boardService.livingPlantAt(r2, c2) == null) {

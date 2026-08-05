@@ -6,11 +6,11 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class CatCurse implements ZombieAbility {
 
-    private static final int COOLDOWN_TICKS = 50;
-    private static final int ANIMATION_DURATION_TICKS = 15;
+    private static final float COOLDOWN_SECONDS = 5.0f;
+    private static final float ANIMATION_DURATION_SECONDS = 1.5f;
 
-    private int lastTickOfDoingIt = -COOLDOWN_TICKS;
-    private int animationStartTick = -1;
+    private float lastTimeOfDoingIt = -COOLDOWN_SECONDS;
+    private float animationStartSeconds = -1;
 
     private boolean isCasting = false;
 
@@ -27,16 +27,16 @@ public class CatCurse implements ZombieAbility {
         if (target == null) return;
 
         isCasting = true;
-        animationStartTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        animationStartSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
     }
 
     private void applyCurse() {
         if (target == null) return;
 
         target.getEffects().add(new com.workshop.models.gameModels.effects.CatCurse(self));
-        lastTickOfDoingIt = CurrentGameData.getCurrentGameData().getElapsedTick();
+        lastTimeOfDoingIt = CurrentGameData.getCurrentGameData().getElapsedTime();
         isCasting = false;
-        animationStartTick = -1;
+        animationStartSeconds = -1;
         int col= target.getColumn();
         int row= target.getRow();
         com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("wizard cat cursed plant on ("+col+","+row+")"));
@@ -57,8 +57,8 @@ public class CatCurse implements ZombieAbility {
     }
 
     private boolean canStartCasting() {
-        int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
-        return currentTick - lastTickOfDoingIt >= COOLDOWN_TICKS;
+        float currentSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
+        return currentSeconds - lastTimeOfDoingIt >= COOLDOWN_SECONDS;
     }
 
     private boolean isTouchingTarget() {
@@ -68,18 +68,18 @@ public class CatCurse implements ZombieAbility {
     }
 
     @Override
-    // هر تیک روند طلسم گربه را مدیریت می‌کند
-    public void update() {
+    // هر فریم روند طلسم گربه را مدیریت می‌کند
+    public void update(float delta) {
         if (self == null) return;
         if (CurrentGameData.getCurrentGameData() == null) return;
 
-        int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        float currentSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
 
         if (target != null && !target.isCatCursed() && isTouchingTarget()) {
             target.getEffects().add(new com.workshop.models.gameModels.effects.CatCurse(self));
-            lastTickOfDoingIt = currentTick;
+            lastTimeOfDoingIt = currentSeconds;
             isCasting = false;
-            animationStartTick = -1;
+            animationStartSeconds = -1;
             return;
         }
 
@@ -92,11 +92,11 @@ public class CatCurse implements ZombieAbility {
 
         if (target == null) {
             isCasting = false;
-            animationStartTick = -1;
+            animationStartSeconds = -1;
             return;
         }
 
-        if (currentTick - animationStartTick >= ANIMATION_DURATION_TICKS) {
+        if (currentSeconds - animationStartSeconds >= ANIMATION_DURATION_SECONDS) {
             applyCurse();
         }
     }

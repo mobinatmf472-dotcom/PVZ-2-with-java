@@ -24,8 +24,8 @@ public class NormalGame implements GameStrategy {
     protected Wave currentWave;
     protected int rowsCount = Game.ROWS;
 
-    private int lastZombieSpawnTick = 5;
-    private int lastSunSpawnTick = 0;
+    private float lastZombieSpawnSeconds = 0.5f;
+    private float lastSunSpawnSeconds = 0;
 
     private boolean firstWaveStarted = false;
 
@@ -66,11 +66,11 @@ public class NormalGame implements GameStrategy {
 
     private void maybeStartFirstWave(StringBuilder resultSpawn) {
         if (firstWaveStarted) return;
-        if (CurrentGameData.getCurrentGameData().getElapsedTick() < 300) return;
+        if (CurrentGameData.getCurrentGameData().getElapsedTime() < 30.0f) return;
 
         firstWaveStarted = true;
         CurrentGameData.getCurrentGameData().markFirstWaveStarted();
-        lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick() - 100000;
+        lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
 
         if (waves != null && waves.size() == 1) {
             resultSpawn.append(GameMechanismMessages.FINAL_WAVE_CAME.getFormatted());
@@ -94,7 +94,7 @@ public class NormalGame implements GameStrategy {
 
         if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
             currentWave = waves.get(currentWave.getIndex() + 1);
-            lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick() - 100000;
+            lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
 
             if (currentWave.getIndex() + 1 == waves.size()) {
                 resultSpawn.append(GameMechanismMessages.FINAL_WAVE_CAME.getFormatted());
@@ -111,9 +111,9 @@ public class NormalGame implements GameStrategy {
     private void maybeSpawnNextZombie(StringBuilder resultSpawn) {
         if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = rollZombieSpawnCooldown();
 
-        if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick < zombieSpawnCooldown) return;
+        if (GeneralApp.getCurrentGameData().getElapsedTime() - lastZombieSpawnSeconds < zombieSpawnCooldown / 10.0f) return;
 
-        lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
         zombieSpawnCooldown = rollZombieSpawnCooldown();
 
         if (currentWave.getZombies().size() == 0) {
@@ -182,7 +182,7 @@ public class NormalGame implements GameStrategy {
         if (gameData == null) return null;
 
         if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
-                && gameData.getElapsedTick() >= game.getTimedWarDurationTicks()
+                && gameData.getElapsedTime() >= game.getTimedWarDurationSeconds()
                 && gameData.getKilledZombies() < game.getTimedWarTargetKills()) {
             return "Timed War failed! you killed " + gameData.getKilledZombies()
                     + "/" + game.getTimedWarTargetKills() + " zombies in time";
@@ -203,14 +203,15 @@ public class NormalGame implements GameStrategy {
             return "";
         }
 
-        int elapsedTick = GeneralApp.getCurrentGameData().getElapsedTick();
+        float elapsedSeconds = GeneralApp.getCurrentGameData().getElapsedTime();
+        int elapsedTick = (int) (elapsedSeconds * 10.0f);
         int baseSunCooldown = (int) Math.max(60 + elapsedTick / 20.0, 120);
         double sunDropSlowdown = GeneralApp.difficultyIncreaseFactor();
         double gameSpeedUp = GeneralApp.difficultyIncreaseFactor();
         this.spawnSunCooldown = (int) Math.max(1, Math.round(baseSunCooldown * sunDropSlowdown / gameSpeedUp));
 
-        if (elapsedTick - lastSunSpawnTick >= spawnSunCooldown) {
-            lastSunSpawnTick = elapsedTick;
+        if (elapsedSeconds - lastSunSpawnSeconds >= spawnSunCooldown / 10.0f) {
+            lastSunSpawnSeconds = elapsedSeconds;
             int yPosition = (int) (Math.random() * 100) % Game.PLAYABLE_COLS;
             int xPosition = (int) (Math.random() * 100) % rowsCount;
             Tile[][] tiles = GeneralApp.getCurrentGameData().getGamePlay();
@@ -236,7 +237,7 @@ public class NormalGame implements GameStrategy {
     }
 
     @Override
-    public void onTick() {
+    public void onTick(float delta) {
     }
 
     @Override

@@ -51,13 +51,13 @@ public class FrozenCavesChapter extends Chapter {
         return FROZEN_ZOMBIE_POSITIONS_LEVEL_3;
     }
 
-    public static final int STARTING_ZOMBIE_ICE_DURATION_TICKS = 200;
+    public static final float STARTING_ZOMBIE_ICE_DURATION_SECONDS = 20.0f;
 
     public static final int ICY_WIND_CHANCE_PERCENT = 40;
 
     public static final int ICY_WIND_MAX_ROWS = 2;
 
-    public static final int FIRE_MELT_DAMAGE_PER_TICK = 6;
+    public static final float FIRE_MELT_DAMAGE_PER_TICK = 6f;
 
     private static final int[] WAVE_COSTS_LEVEL_1 = {1100, 1600};
     private static final int[] WAVE_COSTS_LEVEL_2 = {1200, 1700, 2200};
@@ -65,7 +65,7 @@ public class FrozenCavesChapter extends Chapter {
 
     public static final int TIMED_WAR_TARGET_KILLS = 10;
 
-    public static final int TIMED_WAR_DURATION_TICKS = 1200;
+    public static final float TIMED_WAR_DURATION_SECONDS = 120.0f;
 
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
             ZombieType.DEFAULT,
@@ -196,7 +196,7 @@ public class FrozenCavesChapter extends Chapter {
         if (level == 3) {
             game.setSpecialLevelType(SpecialLevelType.TIMED_WAR);
             game.setTimedWarTargetKills(TIMED_WAR_TARGET_KILLS);
-            game.setTimedWarDurationTicks(TIMED_WAR_DURATION_TICKS);
+            game.setTimedWarDurationSeconds(TIMED_WAR_DURATION_SECONDS);
         }
     }
 

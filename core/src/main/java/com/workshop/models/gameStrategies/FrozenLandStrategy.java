@@ -39,7 +39,7 @@ public class FrozenLandStrategy extends NormalGame {
             if (tile == null) continue;
 
             Zombie zombie = ZombieFactory.createNewZombie(ZombieType.DEFAULT, tile);
-            zombie.addEffect(new ZombieFrozen(FrozenCavesChapter.STARTING_ZOMBIE_ICE_DURATION_TICKS));
+            zombie.addEffect(new ZombieFrozen(FrozenCavesChapter.STARTING_ZOMBIE_ICE_DURATION_SECONDS));
             gameData.spawnZombie(zombie);
         }
     }
@@ -77,9 +77,9 @@ public class FrozenLandStrategy extends NormalGame {
     }
 
     @Override
-    // هر تیک منطق ویژه‌ی سرزمین یخی مثل یخ‌زدگی را اجرا می‌کند
-    public void onTick() {
-        super.onTick();
+    // هر فریم منطق ویژه‌ی سرزمین یخی مثل یخ‌زدگی را اجرا می‌کند
+    public void onTick(float delta) {
+        super.onTick(delta);
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
 
@@ -124,7 +124,7 @@ public class FrozenLandStrategy extends NormalGame {
                 for (Plant plant : new ArrayList<>(tile.getPlants())) {
                     if (!plant.isFullyFrozen()) continue;
                     if (hasFireNeighbor(gameData, row, col)) {
-                        plant.getFrozenEffect().damageIce(plant, FrozenCavesChapter.FIRE_MELT_DAMAGE_PER_TICK);
+                        plant.getFrozenEffect().damageIce(plant, FrozenCavesChapter.FIRE_MELT_DAMAGE_PER_TICK * delta * 10.0f);
                     }
                 }
             }

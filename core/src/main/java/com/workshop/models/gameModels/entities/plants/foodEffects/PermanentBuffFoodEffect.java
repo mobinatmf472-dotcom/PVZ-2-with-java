@@ -4,18 +4,18 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 
 public class PermanentBuffFoodEffect implements PlantFoodEffect {
     private String buffType;
-    private int animationDurationTicks;
-    private int currentTick = 0;
+    private float animationDurationSeconds;
+    private float currentSeconds = 0;
     private boolean effectApplied = false;
     private boolean finished = false;
 
-    public PermanentBuffFoodEffect(String buffType, int animationDurationTicks) {
+    public PermanentBuffFoodEffect(String buffType, float animationDurationSeconds) {
         this.buffType = buffType;
-        this.animationDurationTicks = animationDurationTicks;
+        this.animationDurationSeconds = animationDurationSeconds;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
         String message = "";
         if (!effectApplied) {
@@ -23,8 +23,8 @@ public class PermanentBuffFoodEffect implements PlantFoodEffect {
             effectApplied = true;
             message = plant.getPlantType().getPlantName() + " buffed";
         }
-        currentTick++;
-        if (currentTick >= animationDurationTicks) finished = true;
+        currentSeconds += delta;
+        if (currentSeconds >= animationDurationSeconds) finished = true;
         return message;
     }
 
@@ -46,7 +46,7 @@ public class PermanentBuffFoodEffect implements PlantFoodEffect {
 
     @Override
     public void reset() {
-        this.currentTick = 0;
+        this.currentSeconds = 0;
         this.effectApplied = false;
         this.finished = false;
     }

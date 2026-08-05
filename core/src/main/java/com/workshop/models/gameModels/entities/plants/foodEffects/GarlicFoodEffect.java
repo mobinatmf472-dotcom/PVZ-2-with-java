@@ -9,25 +9,25 @@ import java.util.List;
 
 public class GarlicFoodEffect implements PlantFoodEffect {
     private int extraArmor;
-    private int stunDurationTicks;
-    private int animationDurationTicks;
-    private int currentTick = 0;
+    private float stunDurationSeconds;
+    private float animationDurationSeconds;
+    private float currentSeconds = 0;
     private boolean effectApplied = false;
     private boolean finished = false;
 
     @Override
-    public void extendDuration(int ticks) {
-        this.stunDurationTicks += ticks;
+    public void extendDuration(float seconds) {
+        this.stunDurationSeconds += seconds;
     }
 
-    public GarlicFoodEffect(int extraArmor, int stunDurationTicks, int animationDurationTicks) {
+    public GarlicFoodEffect(int extraArmor, float stunDurationSeconds, float animationDurationSeconds) {
         this.extraArmor = extraArmor;
-        this.stunDurationTicks = stunDurationTicks;
-        this.animationDurationTicks = animationDurationTicks;
+        this.stunDurationSeconds = stunDurationSeconds;
+        this.animationDurationSeconds = animationDurationSeconds;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
         String message = "";
         if (!effectApplied) {
@@ -35,8 +35,8 @@ public class GarlicFoodEffect implements PlantFoodEffect {
             effectApplied = true;
             message = plant.getPlantType().getPlantName() + " repelled zombies";
         }
-        currentTick++;
-        if (currentTick >= animationDurationTicks) finished = true;
+        currentSeconds += delta;
+        if (currentSeconds >= animationDurationSeconds) finished = true;
         return message;
     }
 
@@ -56,7 +56,7 @@ public class GarlicFoodEffect implements PlantFoodEffect {
 
     @Override
     public void reset() {
-        this.currentTick = 0;
+        this.currentSeconds = 0;
         this.effectApplied = false;
         this.finished = false;
     }

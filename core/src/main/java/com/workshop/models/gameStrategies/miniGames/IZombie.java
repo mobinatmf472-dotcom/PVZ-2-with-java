@@ -23,7 +23,7 @@ public class IZombie implements GameStrategy {
     private boolean[] brainsEaten = new boolean[5];
 
     private final List<Zombie> sunGenerators = new ArrayList<>();
-    private final Map<Zombie, Integer> generatorTicks = new HashMap<>();
+    private final Map<Zombie, Float> generatorSeconds = new HashMap<>();
 
     private static final Map<ZombieType, Integer> ZOMBIE_PRICES = new HashMap<>();
     static {
@@ -76,7 +76,7 @@ public class IZombie implements GameStrategy {
             Zombie sunGenZombie = ZombieFactory.createNewZombie(ZombieType.BUCKET_HEAD, gameData.findTile(rowIndex, 9));
             gameData.spawnZombie(sunGenZombie);
             sunGenerators.add(sunGenZombie);
-            generatorTicks.put(sunGenZombie, 0);
+            generatorSeconds.put(sunGenZombie, 0f);
         }
     }
 
@@ -99,8 +99,8 @@ public class IZombie implements GameStrategy {
     }
 
     @Override
-    // هر تیک منطق مینی‌گیم I, Zombie مثل خورده‌شدن مغزها و برد و باخت را بررسی می‌کند
-    public void onTick() {
+    // هر فریم منطق مینی‌گیم I, Zombie مثل خورده‌شدن مغزها و برد و باخت را بررسی می‌کند
+    public void onTick(float delta) {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
 
@@ -111,11 +111,12 @@ public class IZombie implements GameStrategy {
                 continue;
             }
 
-            int ticksAlive = generatorTicks.getOrDefault(gen, 0) + 1;
-            generatorTicks.put(gen, ticksAlive);
+            float secondsAlive = generatorSeconds.getOrDefault(gen, 0f) + delta;
+            generatorSeconds.put(gen, secondsAlive);
 
-            int interval = Math.max(70, 100 - (ticksAlive / 15));
-            if (ticksAlive % interval == 0) {
+            float intervalSeconds = Math.max(7.0f, 10.0f - (secondsAlive / 150.0f));
+            float previousSeconds = secondsAlive - delta;
+            if (Math.floor(secondsAlive / intervalSeconds) > Math.floor(previousSeconds / intervalSeconds)) {
                 gameData.increaseSun(25);
             }
         }

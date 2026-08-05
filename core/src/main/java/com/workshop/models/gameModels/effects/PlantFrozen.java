@@ -47,6 +47,6 @@ public class PlantFrozen extends Effect {
     }
 
     @Override
-    public void update(CombatLivings effected) {
+    public void update(CombatLivings effected, float delta) {
     }
 }

@@ -79,7 +79,7 @@ public class VaseBreaker implements GameStrategy {
     }
 
     @Override
-    public void onTick() {
+    public void onTick(float delta) {
     }
 
     @Override

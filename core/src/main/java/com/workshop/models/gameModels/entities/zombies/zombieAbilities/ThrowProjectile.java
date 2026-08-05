@@ -11,12 +11,12 @@ import java.util.ArrayList;
 
 public class ThrowProjectile implements ZombieAbility {
 
-    private static final int COOLDOWN_TICKS = 50;
+    private static final float COOLDOWN_SECONDS = 5.0f;
     private static final int DAMAGE = 20;
     private static final int RANGE_TILES = 6;
 
     private final Zombie self;
-    private int lastThrowTick = -COOLDOWN_TICKS;
+    private float lastThrowSeconds = -COOLDOWN_SECONDS;
 
     public ThrowProjectile(Zombie self) {
         this.self = self;
@@ -67,12 +67,12 @@ public class ThrowProjectile implements ZombieAbility {
     }
 
     @Override
-    public void update() {
+    public void update(float delta) {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null || self == null) return;
 
-        int currentTick = gameData.getElapsedTick();
-        if (currentTick - lastThrowTick < COOLDOWN_TICKS) return;
+        float currentSeconds = gameData.getElapsedTime();
+        if (currentSeconds - lastThrowSeconds < COOLDOWN_SECONDS) return;
 
         ArrayList<Plant> targets = findTargets();
         if (targets.isEmpty()) return;
@@ -80,6 +80,6 @@ public class ThrowProjectile implements ZombieAbility {
         for (Plant target : targets) {
             throwAt(target);
         }
-        lastThrowTick = currentTick;
+        lastThrowSeconds = currentSeconds;
     }
 }

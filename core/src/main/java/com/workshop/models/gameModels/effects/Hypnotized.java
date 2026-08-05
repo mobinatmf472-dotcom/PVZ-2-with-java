@@ -11,7 +11,7 @@ public class Hypnotized extends Effect {
     }
 
     @Override
-    public void update(CombatLivings effected) {
+    public void update(CombatLivings effected, float delta) {
         if (effected instanceof Zombie) {
             Zombie zombie = (Zombie) effected;
 

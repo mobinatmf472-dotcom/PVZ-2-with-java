@@ -36,7 +36,7 @@ public class CurrentGameData {
     private Game currGame;
     private List<PlantType> chosenPlants;
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
-    private final Map<String, Integer> lastPlantingTicks = new HashMap<>();
+    private final Map<String, Float> lastPlantingTimes = new HashMap<>(); // was lastPlantingTicks (seconds now)
     private PlantType imitaterCopiedType = null;
 
     private final List<PlantType> plantedPlantTypes = new ArrayList<>();
@@ -182,11 +182,12 @@ public class CurrentGameData {
         }
     }
 
-    public String tick() {
-        elapsedTick++;
+    // یک فریم بازی را به اندازهی delta ثانیه جلو می‌برد (جایگزین قدیمی tick())
+    public String advance(float delta) {
+        elapsedTime += delta;
         StringBuilder output = new StringBuilder();
         for (Entity entity : new ArrayList<>(currentLivingThings)) {
-            String result = entity.update();
+            String result = entity.update(delta);
             if (result != null && !result.isEmpty()) output.append(result);
         }
         cleanupDeadEntities();
@@ -201,16 +202,16 @@ public class CurrentGameData {
         return currentGameData;
     }
 
-    public int getElapsedTick() {
-        return elapsedTick;
+    public float getElapsedTime() {
+        return elapsedTime;
     }
 
-    public int getFirstWaveStartTick() {
-        return firstWaveStartTick;
+    public float getFirstWaveStartTime() {
+        return firstWaveStartTime;
     }
 
     public void markFirstWaveStarted() {
-        if (firstWaveStartTick < 0) firstWaveStartTick = elapsedTick;
+        if (firstWaveStartTime < 0) firstWaveStartTime = elapsedTime;
     }
 
     public ArrayList<Entity> getCurrentLivingThings() {
@@ -297,8 +298,8 @@ public class CurrentGameData {
         return chosenPlants != null && chosenPlants.contains(plantType);
     }
 
-    public Map<String, Integer> getLastPlantingTicks() {
-        return lastPlantingTicks;
+    public Map<String, Float> getLastPlantingTimes() {
+        return lastPlantingTimes;
     }
 
     private boolean cooldownsRemoved = false;
@@ -315,8 +316,8 @@ public class CurrentGameData {
         return lawnMovers;
     }
 
-    public void setElapsedTick(int elapsedTick) {
-        this.elapsedTick = elapsedTick;
+    public void setElapsedTime(float elapsedTime) {
+        this.elapsedTime = elapsedTime;
     }
     public void setSunAmount(int sunAmount) { this.sunAmount = Math.max(0, sunAmount); }
     public void setPlantFoodCount(int plantFoodCount) { this.plantFoodCount = Math.max(0, plantFoodCount); }

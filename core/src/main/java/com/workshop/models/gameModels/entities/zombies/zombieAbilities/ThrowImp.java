@@ -30,7 +30,7 @@ public class ThrowImp implements ZombieAbility {
     }
 
     @Override
-    public void update() {
+    public void update(float delta) {
         if (hasThrownImp) {
             return;
         }

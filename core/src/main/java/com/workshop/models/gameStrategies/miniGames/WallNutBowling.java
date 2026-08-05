@@ -28,8 +28,8 @@ public class WallNutBowling implements GameStrategy {
 
     private int zombieSpawnCooldown = 100;
     private int plantSpawnCooldown = 50;
-    private int lastZombieSpawnTick = 50;
-    private int lastPlantSpawnTick = 0;
+    private float lastZombieSpawnSeconds = 5.0f;
+    private float lastPlantSpawnSeconds = 0;
 
     public WallNutBowling(Game game) {
         this.game = game;
@@ -65,11 +65,11 @@ public class WallNutBowling implements GameStrategy {
 
     private void maybeStartFirstWave(StringBuilder resultSpawn) {
         if (firstWaveStarted) return;
-        if (CurrentGameData.getCurrentGameData().getElapsedTick() < 300) return;
+        if (CurrentGameData.getCurrentGameData().getElapsedTime() < 30.0f) return;
 
         firstWaveStarted = true;
         CurrentGameData.getCurrentGameData().markFirstWaveStarted();
-        lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
 
         resultSpawn.append("Wave 1 is coming\n");
     }
@@ -92,9 +92,9 @@ public class WallNutBowling implements GameStrategy {
     private void maybeSpawnNextZombie(StringBuilder resultSpawn) {
         if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = (int) (60 + Math.random() * 50);
 
-        if (GeneralApp.getCurrentGameData().getElapsedTick() - lastZombieSpawnTick < zombieSpawnCooldown) return;
+        if (GeneralApp.getCurrentGameData().getElapsedTime() - lastZombieSpawnSeconds < zombieSpawnCooldown / 10.0f) return;
 
-        lastZombieSpawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
         zombieSpawnCooldown = (int) (60 + Math.random() * 50);
 
         if (currentWave.getZombies().size() == 0) {
@@ -135,13 +135,13 @@ public class WallNutBowling implements GameStrategy {
     }
 
     @Override
-    public void onTick() {
-        int currentTick = GeneralApp.getInstance().getCurrentGameData().getElapsedTick();
+    public void onTick(float delta) {
+        float currentSeconds = GeneralApp.getInstance().getCurrentGameData().getElapsedTime();
 
-        if (currentTick - lastPlantSpawnTick >= plantSpawnCooldown) {
+        if (currentSeconds - lastPlantSpawnSeconds >= plantSpawnCooldown / 10.0f) {
             if (conveyorBelt.size() < maxConveyorCapacity) {
                 conveyorBelt.add(generateRandomBowlingNut());
-                lastPlantSpawnTick = currentTick;
+                lastPlantSpawnSeconds = currentSeconds;
             }
         }
     }

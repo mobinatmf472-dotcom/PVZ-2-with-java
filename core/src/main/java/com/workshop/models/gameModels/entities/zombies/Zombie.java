@@ -40,8 +40,8 @@ public class Zombie extends CombatLivings implements Moveable {
     private CombatLivings target = null;
 
     private ZombieState previousState;
-    private int hitDurationTicks = 10;
-    private int currentHitTick = 0;
+    private float hitDurationSeconds = 1.0f; // was hitDurationTicks = 10
+    private float currentHitSeconds = 0f; // was currentHitTick
 
     private ArrayList<ArmorType> armors;
     private ArrayList<Integer> armorsHp;
@@ -226,32 +226,32 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    private void updateHit() {
+    private void updateHit(float delta) {
         if (zombieState == ZombieState.HIT) {
-            currentHitTick++;
+            currentHitSeconds += delta;
 
-            if (currentHitTick >= hitDurationTicks) {
+            if (currentHitSeconds >= hitDurationSeconds) {
                 if (previousState != null) {
                     zombieState = previousState;
                 } else {
                     zombieState = ZombieState.MOVING;
                 }
-                currentHitTick = 0;
+                currentHitSeconds = 0f;
             }
         }
     }
 
-    private int spawnTick = -1;
-    public int getSpawnTick() { return spawnTick; }
+    private float spawnTime = -1;
+    public float getSpawnTime() { return spawnTime; }
 
-    // هر تیک حرکت، حمله و توانایی‌های زامبی را به‌روز می‌کند
-    public String update() {
+    // هر فریم حرکت، حمله و توانایی‌های زامبی را بر اساس delta به‌روز می‌کند
+    public String update(float delta) {
         StringBuilder output= new StringBuilder();
         if (zombieState != null && zombieState == ZombieState.DEAD) {
             return "";
         }
-        if (spawnTick < 0 && CurrentGameData.getCurrentGameData() != null) {
-            spawnTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+        if (spawnTime < 0 && CurrentGameData.getCurrentGameData() != null) {
+            spawnTime = CurrentGameData.getCurrentGameData().getElapsedTime();
         }
         if (this.hp <= 0) {
             return buildDeathOutput(output);
@@ -259,23 +259,23 @@ public class Zombie extends CombatLivings implements Moveable {
 
         if (movementStrategy != null) {
             movementStrategy.updateStrategies(this, CurrentGameData.getCurrentGameData());
-            movementStrategy.applyMovement(this);
+            movementStrategy.applyMovement(this, delta);
         }
-        updateHit();
+        updateHit(delta);
 
         boolean frozenSolid = isFrozenSolid();
 
         if (!frozenSolid) {
             for (int index = abilities.size() - 1; index >= 0; index--) {
-                abilities.get(index).update();
+                abilities.get(index).update(delta);
             }
         }
 
-        updateEffects();
+        updateEffects(delta);
 
         releaseFinishedTarget();
         attackTarget(frozenSolid);
-        moveWhenNoTarget();
+        moveWhenNoTarget(delta);
         return output.toString();
     }
 
@@ -311,14 +311,17 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    private void moveWhenNoTarget() {
+    private void moveWhenNoTarget(float delta) {
         if (target == null) {
             if (type == ZombieType.FISHERMAN && position != null && speed != null
                     && position.x <= (Game.PLAYABLE_COLS - 1) * 100f) {
                 speed.x = 0;
             }
             zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
-            changePosition(speed);
+            // `speed` keeps its old per-tick meaning; scale by delta * TICKS_PER_SECOND
+            // so continuous movement matches the previous per-tick pace.
+            float ticksElapsed = delta * Game.TICKS_PER_SECOND;
+            changePosition(new Vec2(speed.x * ticksElapsed, speed.y * ticksElapsed));
         }
     }
 

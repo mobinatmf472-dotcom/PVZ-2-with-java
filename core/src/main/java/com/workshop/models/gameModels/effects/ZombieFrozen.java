@@ -5,35 +5,35 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class ZombieFrozen extends Effect {
 
-    public static final int DEFAULT_DURATION_TICKS = 40;
+    public static final float DEFAULT_DURATION_SECONDS = 4f; // was DEFAULT_DURATION_TICKS = 40
 
-    private final int durationTicks;
-    private int elapsedTicks = 0;
+    private final float durationSeconds; // was durationTicks
+    private float elapsedSeconds = 0f; // was elapsedTicks
 
     private float originalSpeedX;
     private boolean isApplied = false;
 
     public ZombieFrozen() {
-        this(DEFAULT_DURATION_TICKS);
+        this(DEFAULT_DURATION_SECONDS);
     }
 
-    public ZombieFrozen(int durationTicks) {
-        this.durationTicks = durationTicks;
+    public ZombieFrozen(float durationSeconds) {
+        this.durationSeconds = durationSeconds;
     }
 
     public void expireNow() {
-        this.elapsedTicks = durationTicks;
+        this.elapsedSeconds = durationSeconds;
     }
 
     @Override
-    public String getInfoLabel(int currentTick) {
-        double remainingSeconds = Math.max(0, durationTicks - elapsedTicks) / 10.0;
+    public String getInfoLabel(float currentTimeSeconds) {
+        double remainingSeconds = Math.max(0, durationSeconds - elapsedSeconds);
         return "frozen: " + remainingSeconds + "s";
     }
 
     @Override
-    // هر تیک مدت یخ‌زدگی زامبی را کم می‌کند
-    public void update(CombatLivings effected) {
+    // هر فریم مدت یخ‌زدگی زامبی را بر اساس delta کم می‌کند
+    public void update(CombatLivings effected, float delta) {
         if (!(effected instanceof Zombie)) return;
         Zombie zombie = (Zombie) effected;
 
@@ -45,8 +45,8 @@ public class ZombieFrozen extends Effect {
             isApplied = true;
         }
 
-        elapsedTicks++;
-        if (elapsedTicks >= durationTicks) {
+        elapsedSeconds += delta;
+        if (elapsedSeconds >= durationSeconds) {
             if (zombie.getSpeed() != null) {
                 zombie.getSpeed().x = originalSpeedX;
             }

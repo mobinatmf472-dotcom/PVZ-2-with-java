@@ -27,7 +27,13 @@ public abstract class Entity {
         return (int)(position.x/100);
     }
 
-    public abstract String update();
+    /**
+     * Advances this entity's state by {@code delta} seconds. This replaces the old
+     * once-per-tick update model: instead of assuming a fixed step, every caller
+     * (ultimately libGDX's ApplicationListener#render(float)) passes the real
+     * elapsed time since the previous frame.
+     */
+    public abstract String update(float delta);
 
     public void removeFromGame() {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();

@@ -8,18 +8,18 @@ import com.workshop.services.TiledService;
 
 public class BoardWideDebuffFoodEffect implements PlantFoodEffect {
     private String debuffType;
-    private int animationDurationTicks;
-    private int currentTick = 0;
+    private float animationDurationSeconds;
+    private float currentSeconds = 0;
     private boolean effectApplied = false;
     private boolean finished = false;
 
-    public BoardWideDebuffFoodEffect(String debuffType, int animationDurationTicks) {
+    public BoardWideDebuffFoodEffect(String debuffType, float animationDurationSeconds) {
         this.debuffType = debuffType;
-        this.animationDurationTicks = animationDurationTicks;
+        this.animationDurationSeconds = animationDurationSeconds;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
         String message = "";
         if (!effectApplied) {
@@ -27,8 +27,8 @@ public class BoardWideDebuffFoodEffect implements PlantFoodEffect {
             effectApplied = true;
             message = plant.getPlantType().getPlantName() + " debuffed all zombies";
         }
-        currentTick++;
-        if (currentTick >= animationDurationTicks) finished = true;
+        currentSeconds += delta;
+        if (currentSeconds >= animationDurationSeconds) finished = true;
         return message;
     }
 
@@ -47,7 +47,7 @@ public class BoardWideDebuffFoodEffect implements PlantFoodEffect {
 
     @Override
     public void reset() {
-        this.currentTick = 0;
+        this.currentSeconds = 0;
         this.effectApplied = false;
         this.finished = false;
     }

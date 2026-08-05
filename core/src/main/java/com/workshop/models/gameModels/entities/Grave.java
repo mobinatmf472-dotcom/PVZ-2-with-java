@@ -36,7 +36,7 @@ public class Grave extends Living implements GridObject {
     }
 
     @Override
-    public String update() {
+    public String update(float delta) {
         return "";
     }
 }

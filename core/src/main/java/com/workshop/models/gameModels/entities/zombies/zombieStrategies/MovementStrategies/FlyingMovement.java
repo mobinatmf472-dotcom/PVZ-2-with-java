@@ -10,9 +10,9 @@ public class FlyingMovement extends MovementStrategy {
 
     private boolean onGround = true;
     private boolean dynamiteActive = false;
-    private int activationTick = -1;
+    private float activationSeconds = -1;
 
-    private static final int PROSPECTOR_ACTIVATION_DELAY = 10;
+    private static final float PROSPECTOR_ACTIVATION_DELAY_SECONDS = 1.0f;
 
     private boolean dodoWasFlying = false;
 
@@ -26,7 +26,7 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     @Override
-    public void applyMovement(Zombie zombie) {
+    public void applyMovement(Zombie zombie, float delta) {
         switch (zombie.getType()) {
             case ZombieType.DODO -> applyDodoRiderMovement(zombie);
             case ZombieType.PROSPECTOR -> applyProspectorMovement(zombie);
@@ -78,9 +78,9 @@ public class FlyingMovement extends MovementStrategy {
             return;
         }
 
-        int currentTick = gameData.getElapsedTick();
+        float currentSeconds = gameData.getElapsedTime();
 
-        if (activationTick != -1 && currentTick - activationTick >= PROSPECTOR_ACTIVATION_DELAY) {
+        if (activationSeconds != -1 && currentSeconds - activationSeconds >= PROSPECTOR_ACTIVATION_DELAY_SECONDS) {
             onGround = false;
         }
     }

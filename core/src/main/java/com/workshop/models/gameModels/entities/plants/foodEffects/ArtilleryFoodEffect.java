@@ -16,22 +16,22 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
     private int targetsCount;
     private PlantProjectileType projectileType;
     private int damage;
-    private int delayInTicks;
-    private int currentTick = 0;
+    private float delaySeconds;
+    private float currentSeconds = 0;
     private boolean finished = false;
 
-    public ArtilleryFoodEffect(int targetsCount, PlantProjectileType projectileType, int damage, int delayInTicks) {
+    public ArtilleryFoodEffect(int targetsCount, PlantProjectileType projectileType, int damage, float delaySeconds) {
         this.targetsCount = targetsCount;
         this.projectileType = projectileType;
         this.damage = damage;
-        this.delayInTicks = delayInTicks;
+        this.delaySeconds = delaySeconds;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
-        currentTick++;
-        if (currentTick >= delayInTicks) {
+        currentSeconds += delta;
+        if (currentSeconds >= delaySeconds) {
             executeEffect(plant);
             finished = true;
             return plant.getPlantType().getPlantName() + " has shooted";
@@ -79,7 +79,7 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
 
     @Override
     public void reset() {
-        this.currentTick = 0;
+        this.currentSeconds = 0;
         this.finished = false;
     }
 

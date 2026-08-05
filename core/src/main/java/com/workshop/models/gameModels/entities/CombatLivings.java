@@ -13,7 +13,7 @@ public class CombatLivings extends Living{
     }
 
     @Override
-    public String update() {
+    public String update(float delta) {
         return "";
     }
 
@@ -29,10 +29,10 @@ public class CombatLivings extends Living{
         effects.add(effect);
     }
 
-    protected void updateEffects(){
+    protected void updateEffects(float delta){
         if (effects != null) {
             for (int index = effects.size() - 1; index >= 0; index--) {
-                effects.get(index).update(this);
+                effects.get(index).update(this, delta);
             }
         }
     }

@@ -6,8 +6,8 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 
 public class PeashooterZombieAbility implements ZombieAbility {
-    private int coolDownInTicks = 15;
-    private int currentTick = 0;
+    private float coolDownSeconds = 1.5f;
+    private float currentSeconds = 0;
     private Zombie zombie;
 
     public PeashooterZombieAbility(Zombie zombie) {
@@ -15,17 +15,17 @@ public class PeashooterZombieAbility implements ZombieAbility {
     }
 
     @Override
-    public void update() {
+    public void update(float delta) {
         if (zombie == null || zombie.getHp() <= 0) return;
 
         if (hasPlantsAhead()) {
-            currentTick++;
-            if (currentTick >= coolDownInTicks) {
-                currentTick = 0;
+            currentSeconds += delta;
+            if (currentSeconds >= coolDownSeconds) {
+                currentSeconds = 0;
                 shoot();
             }
         } else {
-            currentTick = 0;
+            currentSeconds = 0;
         }
     }
 

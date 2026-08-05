@@ -11,11 +11,11 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class FishPlant implements ZombieAbility {
     private Zombie self;
-    private int tickCounter = 0;
+    private float secondsCounter = 0;
 
-    private static final int FISH_DURATION_TICKS = 15;
+    private static final float FISH_DURATION_SECONDS = 1.5f;
     private boolean isFishing = false;
-    private int durationCounter = 0;
+    private float durationCounter = 0;
     private Plant targetPlant = null;
 
     public FishPlant(Zombie self) {
@@ -86,25 +86,25 @@ public class FishPlant implements ZombieAbility {
     }
 
     @Override
-    // هر تیک روند ماهیگیری گیاه‌ها را جلو می‌برد
-    public void update() {
+    // هر فریم روند ماهیگیری گیاه‌ها را جلو می‌برد
+    public void update(float delta) {
         if (!isFishing) {
-            tickCounter++;
-            if (tickCounter >= 50) {
+            secondsCounter += delta;
+            if (secondsCounter >= 5.0f) {
                 targetPlant = chooseTarget();
                 if (targetPlant != null) {
                     isFishing = true;
                     durationCounter = 0;
                 }
-                tickCounter = 0;
+                secondsCounter = 0;
             }
             return;
         }
 
         if (isFishing) {
-            durationCounter++;
+            durationCounter += delta;
 
-            if (durationCounter >= FISH_DURATION_TICKS) {
+            if (durationCounter >= FISH_DURATION_SECONDS) {
                 applyFishingEffect(targetPlant);
                 isFishing = false;
                 targetPlant = null;

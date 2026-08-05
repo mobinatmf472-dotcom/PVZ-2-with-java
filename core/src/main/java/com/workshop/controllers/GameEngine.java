@@ -15,9 +15,16 @@ import com.workshop.services.*;
 
 
 public class GameEngine {
+    // Fixed simulation step (seconds) used by the legacy "advance time" terminal
+    // command so that discrete-step behavior (wave triggers, cooldown ticks,
+    // etc.) stays identical to the old tick-based simulation. 10 steps = 1 second.
+    private static final float FIXED_STEP = 1f / Game.TICKS_PER_SECOND;
+
     private Game game;
     private CollisionService collisionService;
-    private int tick;
+    // Remaining simulation time (seconds) requested by the legacy "advance time"
+    // command. Replaces the old integer `tick` countdown.
+    private float remainingSeconds;
 
     public GameEngine(Game game) {
         this.game = game;
@@ -33,9 +40,15 @@ public class GameEngine {
         }
     }
 
+    // Legacy/debug entry point used by the terminal "advance time" command.
+    // It steps the simulation forward in fixed FIXED_STEP (0.1s == 1 tick)
+    // increments until `remainingSeconds` is exhausted, which reproduces the
+    // exact discrete-step behavior the terminal test-suite relies on.
+    // (This also fixes the original bug where the countdown was decremented
+    // twice per loop iteration.)
     public String run() {
         StringBuilder result = new StringBuilder();
-        while (tick > 0) {
+        while (remainingSeconds > 0f) {
             setUpSurround();
             GameStrategy gameStrategy = game.getGameStrategy();
             // do we win
@@ -67,17 +80,60 @@ public class GameEngine {
                 String zombieResult = checkIZombieResult((IZombie) gameStrategy, result);
                 if (zombieResult != null) return zombieResult;
             }
-            // update the game according to its strategies
-            String tickResult = runOneTick(gameStrategy);
-            if (tickResult != null) { result.append(tickResult); return result.toString(); }
-            tick--;
-            tick--;
+            // update the game according to its strategies, one fixed step at a time
+            String stepResult = stepFrame(gameStrategy, FIXED_STEP);
+            if (stepResult != null) { result.append(stepResult); return result.toString(); }
+            remainingSeconds -= FIXED_STEP;
         }
         return result.toString();
     }
 
-    public int getTick() { return tick; }
-    public void setTick(int tick) { this.tick = tick; }
+    /**
+     * libGDX-facing per-frame entry point: call this once per render() with the
+     * real elapsed time (e.g. Gdx.graphics.getDeltaTime()) to advance the game
+     * continuously in sync with the actual frame rate, instead of discrete ticks.
+     */
+    public String update(float delta) {
+        setUpSurround();
+        GameStrategy gameStrategy = game.getGameStrategy();
+
+        if (gameStrategy != null && gameStrategy.checkWining()) {
+            String result = "you won\n" + QuestService.onLevelWon(game) + MioPointService.finalizeRun();
+            finishLevelWithoutSavingGame();
+            return result;
+        }
+        if (gameStrategy != null && !(gameStrategy instanceof IZombie)) {
+            String loseReason = gameStrategy.checkLosing();
+            if (loseReason != null) {
+                String result = loseReason + "\nyou lose\n";
+                com.workshop.services.QuestService.onLevelLost();
+                result += MioPointService.finalizeRun();
+                finishLevelWithoutSavingGame();
+                return result;
+            }
+        }
+
+        StringBuilder result = new StringBuilder();
+        if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
+            result.append(getTimedWarStatus());
+        }
+        if (gameStrategy instanceof IZombie) {
+            String zombieResult = checkIZombieResult((IZombie) gameStrategy, result);
+            if (zombieResult != null) return zombieResult;
+        }
+
+        String stepResult = stepFrame(gameStrategy, delta);
+        if (stepResult != null) {
+            result.append(stepResult);
+        }
+        return result.toString();
+    }
+
+    /** Advances the requested number of seconds using the debug/terminal fixed-step loop. */
+    public void advanceBySeconds(float seconds) {
+        this.remainingSeconds = seconds;
+    }
+
     public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
 
     private void finishLevelWithoutSavingGame() {
@@ -143,45 +199,54 @@ public class GameEngine {
         }
         return null;
     }
-    private void advanceTick() {
+    private void advanceElapsedTime(float delta) {
         CurrentGameData.getCurrentGameData().cleanupDeadEntities();
-        CurrentGameData.getCurrentGameData().setElapsedTick(
-                CurrentGameData.getCurrentGameData().getElapsedTick() + 1);
-    }
-    private String getTimedWarStatus() {
-        CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
-        if (timedData == null || timedData.getElapsedTick() % 10 != 0) return "";
-        int remainingTicks = Math.max(0, game.getTimedWarDurationTicks() - timedData.getElapsedTick());
-        return "[Timed War] killed: " + timedData.getKilledZombies()
-                + "/" + game.getTimedWarTargetKills()
-                + " | time left: " + (remainingTicks / 10) + "s\n";
     }
 
-    private String runOneTick(GameStrategy gameStrategy) {
-        StringBuilder tickSb = new StringBuilder();
+    private int lastReportedWholeSecond = -1;
+
+    private String getTimedWarStatus() {
+        CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
+        if (timedData == null) return "";
+        int wholeSecond = (int) timedData.getElapsedTime();
+        if (wholeSecond == lastReportedWholeSecond) return "";
+        lastReportedWholeSecond = wholeSecond;
+        float remainingSeconds = Math.max(0f, game.getTimedWarDurationSeconds() - timedData.getElapsedTime());
+        return "[Timed War] killed: " + timedData.getKilledZombies()
+                + "/" + game.getTimedWarTargetKills()
+                + " | time left: " + (int) remainingSeconds + "s\n";
+    }
+
+    /**
+     * Advances the whole simulation by `delta` seconds: strategy hooks, entity
+     * updates, collisions, and lawn mowers. This is the shared body used by
+     * both the legacy fixed-step `run()` loop and the new per-frame `update(delta)`.
+     */
+    private String stepFrame(GameStrategy gameStrategy, float delta) {
+        StringBuilder frameSb = new StringBuilder();
         if (gameStrategy != null) {
             String sunResult = gameStrategy.sunMaking();
-            if (sunResult != null) tickSb.append(sunResult);
-            gameStrategy.onTick();
+            if (sunResult != null) frameSb.append(sunResult);
+            gameStrategy.onTick(delta);
             gameStrategy.handleSurroundingEffect();
             String spawnResult = gameStrategy.spawnZombies();
-            if (spawnResult != null) tickSb.append(spawnResult);
+            if (spawnResult != null) frameSb.append(spawnResult);
         }
-        tickSb.append(CurrentGameData.drainMessages());
-        tickSb.append(game.update());
-        tickSb.append(CurrentGameData.drainMessages());
+        frameSb.append(CurrentGameData.drainMessages());
+        frameSb.append(game.update(delta));
+        frameSb.append(CurrentGameData.drainMessages());
         if (collisionService == null) collisionService = new CollisionService(game);
         collisionService.updateCollisions();
-        tickSb.append(collisionService.updateLawnMowers());
-        tickSb.append(CurrentGameData.drainMessages());
+        frameSb.append(collisionService.updateLawnMowers());
+        frameSb.append(CurrentGameData.drainMessages());
         if (game.isGameOver()) {
-            tickSb.append("you lose\n");
+            frameSb.append("you lose\n");
             com.workshop.services.QuestService.onLevelLost();
-            tickSb.append(MioPointService.finalizeRun());
+            frameSb.append(MioPointService.finalizeRun());
             finishLevelWithoutSavingGame();
-            return tickSb.toString();
+            return frameSb.toString();
         }
-        advanceTick();
+        advanceElapsedTime(delta);
         return null;
     }
 }

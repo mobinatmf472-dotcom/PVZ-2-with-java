@@ -7,7 +7,7 @@ public interface GameStrategy {
     public String spawnZombies();
     public boolean checkWining();
     public String sunMaking();
-    public void onTick();
+    public void onTick(float delta);
     public void handleSurroundingEffect();
 
     default String checkLosing() {

@@ -49,11 +49,15 @@ public abstract class Projectile extends Entity implements Moveable {
         }
     }
 
-    // هر تیک حرکت فیزیکی گلوله و برخوردش را محاسبه می‌کند
-    protected String updatePhysics() {
+    // هر فریم حرکت فیزیکی گلوله و برخوردش را بر اساس delta محاسبه می‌کند.
+    // `speed`/`GRAVITY`/`speedZ` نگه‌دارنده‌ی معنای "به‌ازای هر تیک" قدیمی هستند؛
+    // با ضرب در delta * TICKS_PER_SECOND به حرکتی پیوسته و هماهنگ با فریم‌ریت تبدیل می‌شوند.
+    protected String updatePhysics(float delta) {
         if (isDestroyed) return "";
 
-        changePosition(speed);
+        float ticksElapsed = delta * com.workshop.models.Game.TICKS_PER_SECOND;
+
+        changePosition(new Vec2(speed.x * ticksElapsed, speed.y * ticksElapsed));
 
         if (speed.y != 0) {
             if (position.y < 0 || position.y >= (float) com.workshop.models.Game.ROWS * TILE_SIZE) {
@@ -69,8 +73,8 @@ public abstract class Projectile extends Entity implements Moveable {
         }
 
         if (lobbed) {
-            speedZ += GRAVITY;
-            z += speedZ;
+            speedZ += GRAVITY * ticksElapsed;
+            z += speedZ * ticksElapsed;
             if (z >= Z_GROUND) {
                 z = Z_GROUND;
                 speedZ = 0f;

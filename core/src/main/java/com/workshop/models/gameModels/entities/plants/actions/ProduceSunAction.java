@@ -17,7 +17,7 @@ public class ProduceSunAction implements PlantAction {
     private int coolDownInTicks;
     private int animationDurationTicks;
 
-    private int currentTick = 0;
+    private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
 
     private boolean doubleSunChance = false;
     private int growTimeReductionTicks = 0;
@@ -30,8 +30,8 @@ public class ProduceSunAction implements PlantAction {
     }
 
     @Override
-    // هر تیک زمان تولید خورشید گیاه را بررسی و در صورت رسیدن، خورشید می‌سازد
-    public String update(Plant plant) {
+    // هر فریم (بر اساس delta) زمان تولید خورشید گیاه را بررسی و در صورت رسیدن، خورشید می‌سازد
+    public String update(Plant plant, float delta) {
 
         if (plant.getState() != null && plant.getState().toString().equals("DEAD")) {
             return "";
@@ -40,9 +40,9 @@ public class ProduceSunAction implements PlantAction {
         switch (plant.getState()) {
 
             case ACTIONING:
-                currentTick++;
+                currentSeconds += delta;
 
-                if (currentTick >= animationDurationTicks) {
+                if (currentSeconds >= animationDurationTicks / 10.0f) {
                     executeAction(plant);
                     String msg = GameMechanismMessages.PLANT_PRODUCED_SUN.getFormatted
                             (plant.getPlantType().getPlantName(),currentSunCount/25,
@@ -50,7 +50,7 @@ public class ProduceSunAction implements PlantAction {
                     if (coolDownInTicks == 0) {
                         plant.dying();
                     } else {
-                        currentTick = 0;
+                        currentSeconds = 0f;
                         plant.setState(PlantState.IDLE);
                     }
                     return msg;
@@ -58,13 +58,13 @@ public class ProduceSunAction implements PlantAction {
                 break;
 
             default:
-                currentTick++;
+                currentSeconds += delta;
                 int effectiveCoolDown = coolDownInTicks;
                 if (shouldIncrease && currentSunCount < maxSunCount) {
                     effectiveCoolDown = Math.max(1, coolDownInTicks - growTimeReductionTicks);
                 }
-                if (currentTick >= Math.max(1, effectiveCoolDown - animationDurationTicks)) {
-                    currentTick = 0;
+                if (currentSeconds >= Math.max(1, effectiveCoolDown - animationDurationTicks) / 10.0f) {
+                    currentSeconds = 0f;
                     plant.setState(PlantState.ACTIONING);
                 }
                 break;

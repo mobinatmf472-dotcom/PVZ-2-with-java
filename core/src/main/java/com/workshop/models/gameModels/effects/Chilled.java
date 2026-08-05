@@ -6,22 +6,22 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Chilled extends Effect {
 
-    public static final int DEFAULT_DURATION_TICKS = 50;
+    public static final float DEFAULT_DURATION_SECONDS = 5f; // was DEFAULT_DURATION_TICKS = 50
 
-    private final int gotChilled;
-    private final int durationTicks;
+    private final float gotChilledSeconds; // was gotChilled
+    private final float durationSeconds; // was durationTicks
 
     private float originalSpeedX;
     private boolean isApplied = false;
     private boolean forceExpire = false;
 
-    public Chilled(int gotChilled) {
-        this(gotChilled, DEFAULT_DURATION_TICKS);
+    public Chilled(float gotChilledSeconds) {
+        this(gotChilledSeconds, DEFAULT_DURATION_SECONDS);
     }
 
-    public Chilled(int gotChilled, int durationTicks) {
-        this.gotChilled = gotChilled;
-        this.durationTicks = durationTicks;
+    public Chilled(float gotChilledSeconds, float durationSeconds) {
+        this.gotChilledSeconds = gotChilledSeconds;
+        this.durationSeconds = durationSeconds;
     }
 
     public void expireNow() {
@@ -29,13 +29,13 @@ public class Chilled extends Effect {
     }
 
     @Override
-    public String getInfoLabel(int currentTick) {
-        double remainingSeconds = Math.max(0, durationTicks - (currentTick - gotChilled)) / 10.0;
+    public String getInfoLabel(float currentTimeSeconds) {
+        double remainingSeconds = Math.max(0, durationSeconds - (currentTimeSeconds - gotChilledSeconds));
         return "chilled: " + remainingSeconds + "s";
     }
 
     @Override
-    public void update(CombatLivings effected) {
+    public void update(CombatLivings effected, float delta) {
         if (effected instanceof Zombie) {
             Zombie zombie = (Zombie) effected;
 
@@ -47,7 +47,7 @@ public class Chilled extends Effect {
                 isApplied = true;
             }
 
-            if (forceExpire || CurrentGameData.getCurrentGameData().getElapsedTick() - gotChilled >= durationTicks) {
+            if (forceExpire || CurrentGameData.getCurrentGameData().getElapsedTime() - gotChilledSeconds >= durationSeconds) {
                 if (zombie.getSpeed() != null) {
                     zombie.getSpeed().x = originalSpeedX;
                 }

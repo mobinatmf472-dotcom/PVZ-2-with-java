@@ -17,19 +17,19 @@ public class NormalMovement extends MovementStrategy {
     }
 
     @Override
-    public void applyMovement(Zombie zombie) {
-        changeSpeedTemporary.applyMovement(zombie);
-        flyingMovement.applyMovement(zombie);
+    public void applyMovement(Zombie zombie, float delta) {
+        changeSpeedTemporary.applyMovement(zombie, delta);
+        flyingMovement.applyMovement(zombie, delta);
     }
 
-    public void update(int delta, Zombie zombie, CurrentGameData gameData) {
+    public void update(float delta, Zombie zombie, CurrentGameData gameData) {
         updateStrategies(zombie, gameData);
 
-        applyMovement(zombie);
+        applyMovement(zombie, delta);
 
         if (zombie.getSpeed() != null && zombie.getPosition() != null) {
-            zombie.getPosition().x = (float) (zombie.getPosition().x + 0.1 * zombie.getSpeed().x);
-            zombie.getPosition().y = (float) (zombie.getPosition().y + 0.1 * zombie.getSpeed().y);
+            zombie.getPosition().x = (float) (zombie.getPosition().x + delta * zombie.getSpeed().x);
+            zombie.getPosition().y = (float) (zombie.getPosition().y + delta * zombie.getSpeed().y);
         }
     }
 }

@@ -7,17 +7,17 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 public class PlayPiano implements ZombieAbility {
 
     private final Zombie self;
-    private final int coolDown;
-    private int lastPerformedTick = 0;
+    private final float coolDownSeconds;
+    private float lastPerformedSeconds = 0;
 
-    private static final int PLAY_DURATION_TICKS = 20;
+    private static final float PLAY_DURATION_SECONDS = 2.0f;
 
     private boolean isPlaying = false;
-    private int durationCounter = 0;
+    private float durationCounter = 0;
 
-    public PlayPiano(Zombie self, int coolDown) {
+    public PlayPiano(Zombie self, int coolDownTicks) {
         this.self = self;
-        this.coolDown = coolDown;
+        this.coolDownSeconds = coolDownTicks / 10.0f;
     }
 
     private void changeRowsOfZombies() {
@@ -32,24 +32,24 @@ public class PlayPiano implements ZombieAbility {
     }
 
     @Override
-    public void update() {
-        int tick = CurrentGameData.getCurrentGameData().getElapsedTick();
+    public void update(float delta) {
+        float currentSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
 
         if (!isPlaying) {
-            if (tick - lastPerformedTick >= coolDown) {
+            if (currentSeconds - lastPerformedSeconds >= coolDownSeconds) {
                 isPlaying = true;
                 durationCounter = 0;
             }
             return;
         }
 
-        durationCounter++;
+        durationCounter += delta;
 
-        if (durationCounter >= PLAY_DURATION_TICKS) {
+        if (durationCounter >= PLAY_DURATION_SECONDS) {
             changeRowsOfZombies();
             isPlaying = false;
             durationCounter = 0;
-            lastPerformedTick = tick;
+            lastPerformedSeconds = currentSeconds;
         }
     }
 }

@@ -28,12 +28,12 @@ public class MeleeAction implements PlantAction {
     private MeleeTargetPattern pattern;
     private boolean scalesOverTime;
 
-    private int currentTick;
-    private int aliveTicks = 0;
+    private float currentSeconds; // was currentTick (int)
+    private float aliveSeconds = 0f; // was aliveTicks (int)
     private int maxGrowthStage = 3;
 
     private boolean warming = false;
-    private int warmthTick = 0;
+    private float warmthSeconds = 0f; // was warmthTick (int)
 
     private int reachTiles = 1;
 
@@ -44,7 +44,7 @@ public class MeleeAction implements PlantAction {
         this.animationDurationTicks = animationDurationTicks;
         this.pattern = pattern;
         this.scalesOverTime = scalesOverTime;
-        this.currentTick = coolDownInTicks;
+        this.currentSeconds = coolDownInTicks / 10.0f;
     }
 
     public MeleeAction(int damage, int coolDownInTicks, int animationDurationTicks, MeleeTargetPattern pattern) {
@@ -57,42 +57,42 @@ public class MeleeAction implements PlantAction {
     }
 
     @Override
-    // هر تیک بررسی می‌کند زامبی در برد حمله‌ی نزدیک هست یا نه و حمله می‌کند
-    public String update(Plant plant) {
+    // هر فریم (بر اساس delta) بررسی می‌کند زامبی در برد حمله‌ی نزدیک هست یا نه و حمله می‌کند
+    public String update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState().toString().equals("DEAD")) {
             return "";
         }
 
-        aliveTicks++;
+        aliveSeconds += delta;
 
         if (warming) {
-            warmthTick++;
-            if (warmthTick >= 20) {
-                warmthTick = 0;
+            warmthSeconds += delta;
+            if (warmthSeconds >= 2.0f) {
+                warmthSeconds = 0f;
                 applyWarmth(plant);
             }
         }
 
         switch (plant.getState()) {
             case ACTIONING:
-                currentTick++;
-                if (currentTick >= animationDurationTicks) {
+                currentSeconds += delta;
+                if (currentSeconds >= animationDurationTicks / 10.0f) {
                     executeAction(plant);
-                    currentTick = 0;
+                    currentSeconds = 0f;
                     plant.setState(PlantState.IDLE);
                 }
                 break;
 
             default:
                 if (hasTarget(plant)) {
-                    currentTick++;
-                    if (currentTick >= coolDownInTicks) {
-                        currentTick = 0;
+                    currentSeconds += delta;
+                    if (currentSeconds >= coolDownInTicks / 10.0f) {
+                        currentSeconds = 0f;
                         plant.setState(PlantState.ACTIONING);
                     }
                 } else {
-                    if (currentTick < coolDownInTicks) {
-                        currentTick++;
+                    if (currentSeconds < coolDownInTicks / 10.0f) {
+                        currentSeconds += delta;
                     }
                 }
                 break;
@@ -107,7 +107,7 @@ public class MeleeAction implements PlantAction {
         int finalDamage = damage;
 
         if (scalesOverTime) {
-            int stage = Math.min(aliveTicks / 150 + 1, maxGrowthStage);
+            int stage = Math.min((int) (aliveSeconds / 15.0f) + 1, maxGrowthStage);
             finalDamage = 15 * stage;
         }
 

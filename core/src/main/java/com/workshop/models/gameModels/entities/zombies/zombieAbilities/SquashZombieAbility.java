@@ -12,7 +12,7 @@ public class SquashZombieAbility implements ZombieAbility {
     }
 
     @Override
-    public void update() {
+    public void update(float delta) {
         if (zombie == null || zombie.getHp() <= 0) return;
 
         if (zombie.getTarget() instanceof Plant) {

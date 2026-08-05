@@ -8,27 +8,27 @@ import com.workshop.models.gameModels.enums.SunType;
 public class BurstSunFoodEffect implements PlantFoodEffect {
     private int totalSunsToProduce;
     private int sunsProduced = 0;
-    private int ticksBetweenSuns;
-    private int currentTick = 0;
+    private float secondsBetweenSuns;
+    private float currentSeconds = 0;
     private boolean finished = false;
 
     @Override
-    public void extendDuration(int ticks) {
-        this.totalSunsToProduce += Math.max(1, ticks / Math.max(1, ticksBetweenSuns));
+    public void extendDuration(float seconds) {
+        this.totalSunsToProduce += Math.max(1, (int) (seconds / Math.max(0.1f, secondsBetweenSuns)));
     }
 
-    public BurstSunFoodEffect(int totalSunsToProduce, int ticksBetweenSuns) {
+    public BurstSunFoodEffect(int totalSunsToProduce, float secondsBetweenSuns) {
         this.totalSunsToProduce = totalSunsToProduce;
-        this.ticksBetweenSuns = ticksBetweenSuns;
+        this.secondsBetweenSuns = secondsBetweenSuns;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
-        currentTick++;
-        if (currentTick >= ticksBetweenSuns) {
+        currentSeconds += delta;
+        if (currentSeconds >= secondsBetweenSuns) {
             executeEffect(plant);
-            currentTick = 0;
+            currentSeconds = 0;
             sunsProduced++;
             if (sunsProduced >= totalSunsToProduce) finished = true;
             return GameMechanismMessages.PLANT_PRODUCED_SUN.getFormatted
@@ -39,7 +39,7 @@ public class BurstSunFoodEffect implements PlantFoodEffect {
 
     @Override
     public void reset() {
-        this.currentTick = 0;
+        this.currentSeconds = 0;
         this.sunsProduced = 0;
         this.finished = false;
     }

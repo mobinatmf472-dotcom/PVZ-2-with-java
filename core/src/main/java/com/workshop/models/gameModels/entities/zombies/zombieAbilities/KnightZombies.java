@@ -9,18 +9,18 @@ import com.workshop.models.gameModels.enums.ArmorType;
 import static com.workshop.models.gameModels.CurrentGameData.getCurrentGameData;
 
 public class KnightZombies implements ZombieAbility {
-    private int coolDown;
+    private float coolDownSeconds;
     private Zombie self;
-    private int lastTickOfDoingIt;
+    private float lastTimeOfDoingIt;
 
-    private static final int KNIGHTING_DURATION_TICKS = 10;
+    private static final float KNIGHTING_DURATION_SECONDS = 1.0f;
     private boolean isKnighting = false;
-    private int durationCounter = 0;
+    private float durationCounter = 0;
 
     public KnightZombies(Zombie self) {
         this.self = self;
-        this.coolDown = 100;
-        this.lastTickOfDoingIt = -100;
+        this.coolDownSeconds = 10.0f;
+        this.lastTimeOfDoingIt = -10.0f;
     }
 
     private void knighting(int range, Vec2 position) {
@@ -40,23 +40,23 @@ public class KnightZombies implements ZombieAbility {
     }
 
     @Override
-    // هر تیک وضعیت زره زامبی شوالیه را به‌روز می‌کند
-    public void update() {
-        int currentTick = getCurrentGameData().getElapsedTick();
+    // هر فریم وضعیت زره زامبی شوالیه را به‌روز می‌کند
+    public void update(float delta) {
+        float currentSeconds = getCurrentGameData().getElapsedTime();
 
         if (!isKnighting) {
-            if (currentTick - lastTickOfDoingIt >= coolDown) {
+            if (currentSeconds - lastTimeOfDoingIt >= coolDownSeconds) {
                 isKnighting = true;
                 durationCounter = 0;
-                lastTickOfDoingIt = currentTick;
+                lastTimeOfDoingIt = currentSeconds;
             }
 
             return;
         }
 
-        durationCounter++;
+        durationCounter += delta;
 
-        if (durationCounter >= KNIGHTING_DURATION_TICKS) {
+        if (durationCounter >= KNIGHTING_DURATION_SECONDS) {
             knighting(2, self.getPosition());
 
             isKnighting = false;

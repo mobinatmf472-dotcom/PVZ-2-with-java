@@ -52,12 +52,15 @@ public class LawnMover extends Entity implements Moveable {
     }
 
     @Override
-    public String update() {
+    public String update(float delta) {
         if (isDestroyed || !isActive || this.position == null) {
             return "";
         }
 
-        changePosition(new Vec2((float) speed, 0));
+        // `speed` is expressed in the original per-tick units; scaling by
+        // delta * TICKS_PER_SECOND turns it into a smooth, frame-rate independent
+        // per-second motion without needing to touch every tuned speed value.
+        changePosition(new Vec2((float) (speed * com.workshop.models.Game.TICKS_PER_SECOND * delta), 0));
 
         if (this.position.x > 1000) {
             isDestroyed = true;

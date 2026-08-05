@@ -10,21 +10,21 @@ import java.util.List;
 public class AreaDamageFoodEffect implements PlantFoodEffect {
     private int damage;
     private int radius;
-    private int animationTicks;
-    private int currentTick = 0;
+    private float animationSeconds;
+    private float currentSeconds = 0;
     private boolean finished = false;
 
-    public AreaDamageFoodEffect(int damage, int radius, int animationTicks) {
+    public AreaDamageFoodEffect(int damage, int radius, float animationSeconds) {
         this.damage = damage;
         this.radius = radius;
-        this.animationTicks = animationTicks;
+        this.animationSeconds = animationSeconds;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
-        currentTick++;
-        if (currentTick >= animationTicks) {
+        currentSeconds += delta;
+        if (currentSeconds >= animationSeconds) {
             executeEffect(plant);
             finished = true;
             return plant.getPlantType().getPlantName() + " area attacked";
@@ -47,7 +47,7 @@ public class AreaDamageFoodEffect implements PlantFoodEffect {
 
     @Override
     public void reset() {
-        this.currentTick = 0;
+        this.currentSeconds = 0;
         this.finished = false;
     }
 

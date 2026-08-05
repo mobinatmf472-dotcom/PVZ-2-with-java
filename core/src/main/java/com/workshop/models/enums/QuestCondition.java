@@ -95,10 +95,10 @@ public enum QuestCondition {
             CurrentGameData data = gameData();
             if (data == null) return "";
 
-            int waveStart = data.getFirstWaveStartTick();
+            float waveStart = data.getFirstWaveStartTime();
             if (waveStart < 0) return "";
-            int sinceWave = data.getElapsedTick() - waveStart;
-            return (sinceWave >= 0 && sinceWave <= FAST_KILL_WINDOW_TICKS) ? quest.addProgress(1) : "";
+            float sinceWave = data.getElapsedTime() - waveStart;
+            return (sinceWave >= 0 && sinceWave <= FAST_KILL_WINDOW_SECONDS) ? quest.addProgress(1) : "";
         }
     },
 
@@ -253,7 +253,7 @@ public enum QuestCondition {
         }
     };
 
-    private static final int FAST_KILL_WINDOW_TICKS = 300;
+    private static final float FAST_KILL_WINDOW_SECONDS = 30.0f;
 
     private static final int MAX_HARDNESS = 5;
 

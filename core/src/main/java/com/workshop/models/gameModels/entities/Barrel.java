@@ -20,7 +20,7 @@ public class Barrel extends Living implements GridObject {
     }
 
     @Override
-    public String update() {
+    public String update(float delta) {
         return "";
     }
 }

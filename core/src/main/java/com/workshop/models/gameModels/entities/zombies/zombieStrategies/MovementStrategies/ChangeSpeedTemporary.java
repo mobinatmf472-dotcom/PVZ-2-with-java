@@ -6,36 +6,41 @@ import com.workshop.models.gameModels.enums.ZombieType;
 
 public class ChangeSpeedTemporary extends MovementStrategy {
 
-    private int coolDown = 0;
+    private float coolDownSeconds = 0;
 
     private double speedMultiplier = 1.0;
-    private int effectDurationTicks = 0;
-    private int currentTick = 0;
+    private float effectDurationSeconds = 0;
+    private float currentSeconds = 0;
 
     private double appliedFactor = 1.0;
     private float unscaledSpeedX = 0f;
 
     @Override
     public void update(Zombie zombie, CurrentGameData gameData) {
-        if (effectDurationTicks > 0) {
-            currentTick++;
-            if (currentTick >= effectDurationTicks) {
+        // NOTE: this legacy per-tick update is superseded by the delta-based applyMovement path.
+    }
+
+    public void updateDelta(Zombie zombie, float delta) {
+        if (effectDurationSeconds > 0) {
+            currentSeconds += delta;
+            if (currentSeconds >= effectDurationSeconds) {
                 resetModifier();
             }
         }
 
         if (zombie.getType() == ZombieType.NEWS_PAPER) {
             if (zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
-                coolDown = 10;
-            } else if (coolDown > 0) {
-                coolDown--;
+                coolDownSeconds = 1.0f;
+            } else if (coolDownSeconds > 0) {
+                coolDownSeconds = Math.max(0f, coolDownSeconds - delta);
             }
         }
     }
 
     @Override
     // حرکت زامبی با تغییر سرعت موقت را اعمال می‌کند
-    public void applyMovement(Zombie zombie) {
+    public void applyMovement(Zombie zombie, float delta) {
+        updateDelta(zombie, delta);
         if (zombie.getSpeed() == null) return;
 
         double typeFactor = 1.0;
@@ -44,7 +49,7 @@ public class ChangeSpeedTemporary extends MovementStrategy {
                 if (!zombie.isHasEatenPlant()) typeFactor = 4.0;
             }
             case ZombieType.NEWS_PAPER -> {
-                if ((zombie.getArmors() == null || zombie.getArmors().isEmpty()) && coolDown <= 0) typeFactor = 3.0;
+                if ((zombie.getArmors() == null || zombie.getArmors().isEmpty()) && coolDownSeconds <= 0) typeFactor = 3.0;
             }
             default -> { }
         }
@@ -62,7 +67,7 @@ public class ChangeSpeedTemporary extends MovementStrategy {
 
     private void resetModifier() {
         this.speedMultiplier = 1.0;
-        this.effectDurationTicks = 0;
-        this.currentTick = 0;
+        this.effectDurationSeconds = 0;
+        this.currentSeconds = 0;
     }
 }

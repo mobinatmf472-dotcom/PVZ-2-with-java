@@ -30,7 +30,7 @@ public class VaseBreakerController {
 
     // the found seed packets in hand and access
     private final List<PlantType> hand = new ArrayList<>();
-    private final List<Integer> tickadded = new ArrayList<>();
+    private final List<Float> tickadded = new ArrayList<>();
 
     private String getLawnMowerMark(int row) {
         if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
@@ -87,7 +87,7 @@ public class VaseBreakerController {
                 }
                 PlantType wonPlant = allowed.get((int) (Math.random() * allowed.size()));
                 hand.add(wonPlant);
-                tickadded.add(currentGameData.getElapsedTick());
+                tickadded.add(currentGameData.getElapsedTime());
                 return VaseBreakerMessages.PLANT_VASE_BROKEN.getFormatted(wonPlant.getPlantName());
             case NORMAL:
             default:
@@ -110,7 +110,7 @@ public class VaseBreakerController {
         if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
 
         while (hand.size() != 0) {
-            if (currentGameData.getElapsedTick() - tickadded.getFirst() >= 100) {
+            if (currentGameData.getElapsedTime() - tickadded.getFirst() >= 10.0f) {
                 tickadded.remove(0);
                 hand.remove(0);
             }
@@ -158,7 +158,7 @@ public class VaseBreakerController {
 
     public String showHand() {
         while (hand.size() != 0) {
-            if (currentGameData.getElapsedTick() - tickadded.getFirst() >= 100) {
+            if (currentGameData.getElapsedTime() - tickadded.getFirst() >= 10.0f) {
                 tickadded.remove(0);
                 hand.remove(0);
             }

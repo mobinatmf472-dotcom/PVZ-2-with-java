@@ -16,14 +16,14 @@ import java.util.ArrayList;
 public class DefenceSpin implements ZombieAbility {
 
     private static final float DETECTION_RANGE = 400f;
-    private static final int SPIN_DURATION_TICKS = 15;
-    private static final int COOLDOWN_TICKS = 0;
+    private static final float SPIN_DURATION_SECONDS = 1.5f;
+    private static final float COOLDOWN_SECONDS = 0f;
 
     private final Zombie self;
 
     private boolean isSpinning = false;
-    private int spinStartTick = -1;
-    private int lastSpinTick = -9999;
+    private float spinStartSeconds = -1;
+    private float lastSpinSeconds = -9999;
 
     private Vec2 originalSpeed;
     private final ArrayList<Projectile> comingProjectiles;
@@ -51,9 +51,9 @@ public class DefenceSpin implements ZombieAbility {
         }
     }
 
-    private void startSpin(int currentTick) {
+    private void startSpin(float currentSeconds) {
         isSpinning = true;
-        spinStartTick = currentTick;
+        spinStartSeconds = currentSeconds;
 
         originalSpeed = new Vec2(self.getSpeed().x, self.getSpeed().y);
 
@@ -72,9 +72,9 @@ public class DefenceSpin implements ZombieAbility {
         }
     }
 
-    private void stopSpin(int currentTick) {
+    private void stopSpin(float currentSeconds) {
         isSpinning = false;
-        lastSpinTick = currentTick;
+        lastSpinSeconds = currentSeconds;
 
         if (originalSpeed != null) {
             self.setSpeed(originalSpeed);
@@ -82,18 +82,18 @@ public class DefenceSpin implements ZombieAbility {
     }
 
     @Override
-    // هر تیک چرخش دفاعی زامبی برای دفع گلوله‌ها را مدیریت می‌کند
-    public void update() {
-        int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+    // هر فریم چرخش دفاعی زامبی برای دفع گلوله‌ها را مدیریت می‌کند
+    public void update(float delta) {
+        float currentSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
 
         scanIncomingProjectiles();
 
         if (!isSpinning) {
-            boolean cooldownFinished = currentTick - lastSpinTick >= COOLDOWN_TICKS;
+            boolean cooldownFinished = currentSeconds - lastSpinSeconds >= COOLDOWN_SECONDS;
             boolean hasThreat = !comingProjectiles.isEmpty();
 
             if (cooldownFinished && hasThreat) {
-                startSpin(currentTick);
+                startSpin(currentSeconds);
             }
             return;
         }
@@ -101,11 +101,11 @@ public class DefenceSpin implements ZombieAbility {
         deflectProjectiles();
 
         if (!comingProjectiles.isEmpty()) {
-            spinStartTick = currentTick;
+            spinStartSeconds = currentSeconds;
         }
 
-        if (currentTick - spinStartTick >= SPIN_DURATION_TICKS) {
-            stopSpin(currentTick);
+        if (currentSeconds - spinStartSeconds >= SPIN_DURATION_SECONDS) {
+            stopSpin(currentSeconds);
         }
     }
     public boolean isSpinning() {

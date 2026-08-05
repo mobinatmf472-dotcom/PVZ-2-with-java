@@ -27,7 +27,7 @@ public class TrapExplodeAction implements PlantAction {
     private ExplosionPattern pattern;
     private TrapSpecial specialEffect;
 
-    private int currentTick = 0;
+    private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
     private boolean isArmed = false;
     private Tile lockedTargetTile = null;
 
@@ -60,8 +60,8 @@ public class TrapExplodeAction implements PlantAction {
     }
 
     @Override
-    // هر تیک آماده‌سازی و فعال‌شدن تله را بررسی می‌کند
-    public String update(Plant plant) {
+    // هر فریم (بر اساس delta) آماده‌سازی و فعال‌شدن تله را بررسی می‌کند
+    public String update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
             return "";
         }
@@ -72,11 +72,11 @@ public class TrapExplodeAction implements PlantAction {
         }
         switch (effectiveState) {
             case IDLE:
-                updateIdlePhase(plant);
+                updateIdlePhase(plant, delta);
                 break;
 
             case ACTIONING:
-                updateActioningPhase(plant);
+                updateActioningPhase(plant, delta);
                 break;
 
             default:
@@ -85,14 +85,14 @@ public class TrapExplodeAction implements PlantAction {
         return "";
     }
 
-    private void updateIdlePhase(Plant plant) {
+    private void updateIdlePhase(Plant plant, float delta) {
         if (!isArmed) {
-            currentTick++;
-            if (currentTick >= armingDurationTicks) {
+            currentSeconds += delta;
+            if (currentSeconds >= armingDurationTicks / 10.0f) {
                 isArmed = true;
                 com.workshop.models.gameModels.CurrentGameData
                         .postMessage(plant.getPlantType().getPlantName() + " is now armed and ready!");
-                currentTick = 0;
+                currentSeconds = 0f;
             }
         }
         else {
@@ -100,19 +100,19 @@ public class TrapExplodeAction implements PlantAction {
             if (trigger != null) {
                 this.lockedTargetTile = trigger;
                 plant.setState(PlantState.ACTIONING);
-                currentTick = 0;
+                currentSeconds = 0f;
             }
         }
     }
 
-    private void updateActioningPhase(Plant plant) {
-        currentTick++;
-        if (currentTick < animationDurationTicks) return;
+    private void updateActioningPhase(Plant plant, float delta) {
+        currentSeconds += delta;
+        if (currentSeconds < animationDurationTicks / 10.0f) return;
 
         executeAction(plant);
         remainingUses--;
         if (remainingUses > 0) {
-            currentTick = 0;
+            currentSeconds = 0f;
             lockedTargetTile = null;
             isArmed = true;
             plant.setState(PlantState.IDLE);
@@ -238,7 +238,7 @@ public class TrapExplodeAction implements PlantAction {
     public void applyBuff(String buffType) {
         if (buffType.equals("INSTANT_ARM")) {
             this.isArmed = true;
-            this.currentTick = this.armingDurationTicks;
+            this.currentSeconds = this.armingDurationTicks / 10.0f;
         }
     }
 

@@ -25,7 +25,7 @@ public class ProjectileDTO {
     public PlantProjectileType plantProjectileType;
     public int pierceRemaining;
     public int splashDamage;
-    public int effectDurationTicks;
+    public float effectDurationSeconds;
 
     // ==========================================
     // مقادیر مخصوص ZombieProjectile

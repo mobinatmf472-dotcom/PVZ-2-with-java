@@ -4,18 +4,18 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 
 public class ArmorFoodEffect implements PlantFoodEffect {
     private int extraArmorHP;
-    private int animationDurationTicks;
-    private int currentTick = 0;
+    private float animationDurationSeconds;
+    private float currentSeconds = 0;
     private boolean effectApplied = false;
     private boolean finished = false;
 
-    public ArmorFoodEffect(int extraArmorHP, int animationDurationTicks) {
+    public ArmorFoodEffect(int extraArmorHP, float animationDurationSeconds) {
         this.extraArmorHP = extraArmorHP;
-        this.animationDurationTicks = animationDurationTicks;
+        this.animationDurationSeconds = animationDurationSeconds;
     }
 
     @Override
-    public String update(Plant plant) {
+    public String update(Plant plant, float delta) {
         if (finished) return "";
         String message = "";
         if (!effectApplied) {
@@ -23,8 +23,8 @@ public class ArmorFoodEffect implements PlantFoodEffect {
             effectApplied = true;
             message = plant.getPlantType().getPlantName() + " armored up";
         }
-        currentTick++;
-        if (currentTick >= animationDurationTicks) finished = true;
+        currentSeconds += delta;
+        if (currentSeconds >= animationDurationSeconds) finished = true;
         return message;
     }
 
@@ -35,7 +35,7 @@ public class ArmorFoodEffect implements PlantFoodEffect {
 
     @Override
     public void reset() {
-        this.currentTick = 0;
+        this.currentSeconds = 0;
         this.effectApplied = false;
         this.finished = false;
     }

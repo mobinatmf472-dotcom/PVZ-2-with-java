@@ -80,8 +80,8 @@ public class GameController {
     public String cheatRemoveCooldown() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         currentGameData.setCooldownsRemoved(true);
-        if (currentGameData.getLastPlantingTicks() != null) {
-            currentGameData.getLastPlantingTicks().clear();
+        if (currentGameData.getLastPlantingTimes() != null) {
+            currentGameData.getLastPlantingTimes().clear();
         }
         return GameMenuMessages.COOLDOWNS_REMOVED.getFormatted();
     }

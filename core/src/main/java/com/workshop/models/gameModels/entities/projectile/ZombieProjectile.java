@@ -38,8 +38,8 @@ public class ZombieProjectile extends Projectile {
     }
 
     @Override
-    public String update() {
-        String output = updatePhysics();
+    public String update(float delta) {
+        String output = updatePhysics(delta);
 
         if (!isDestroyed() && isLobbed() && targetX >= 0
                 && getPosition() != null && getPosition().x <= targetX) {

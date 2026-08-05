@@ -9,10 +9,11 @@ import java.util.ArrayList;
 
 public class StealSunFromBoard extends StealSun {
 
+    private float lastDelta = 0f;
     private Sun targetSun = null;
-    private int stealingProgressTicks = 0;
+    private float stealingProgressSeconds = 0;
 
-    private static final int TICKS_REQUIRED_TO_STEAL = 30;
+    private static final float SECONDS_REQUIRED_TO_STEAL = 3.0f;
 
     public StealSunFromBoard(Zombie stealer) {
         super(stealer);
@@ -56,19 +57,19 @@ public class StealSunFromBoard extends StealSun {
             Sun availableSun = findAvailableSun();
             if (availableSun != null) {
                 targetSun = availableSun;
-                stealingProgressTicks = 0;
+                stealingProgressSeconds = 0;
             }
             return;
         }
 
         if (!gameData.getSunsOnFloor().contains(targetSun) || !targetSun.isOnGround()) {
             targetSun = null;
-            stealingProgressTicks = 0;
+            stealingProgressSeconds = 0;
             return;
         }
 
-        stealingProgressTicks++;
-        if (stealingProgressTicks >= TICKS_REQUIRED_TO_STEAL) {
+        stealingProgressSeconds += lastDelta;
+        if (stealingProgressSeconds >= SECONDS_REQUIRED_TO_STEAL) {
             int sunValue = targetSun.getValue();
             int col = targetSun.getTile() != null ? targetSun.getTile().getColumn() : -1;
             int row = targetSun.getTile() != null ? targetSun.getTile().getRow() : -1;
@@ -80,7 +81,7 @@ public class StealSunFromBoard extends StealSun {
                     .postMessage("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
 
             targetSun = null;
-            stealingProgressTicks = 0;
+            stealingProgressSeconds = 0;
         }
     }
 
@@ -96,7 +97,8 @@ public class StealSunFromBoard extends StealSun {
     }
 
     @Override
-    public void update() {
+    public void update(float delta) {
+        lastDelta = delta;
         stealSun();
     }
 }

@@ -22,28 +22,32 @@ public class Game {
     public static final int PLAYABLE_COLS = 9;
     public static final int TOTAL_COLS = 10;
 
+    // Conversion factor between the old tick-based simulation and the new
+    // delta-time (seconds) based one: 10 ticks == 1 second.
+    public static final float TICKS_PER_SECOND = 10f;
+
     private Tile[][] gameplay;
     private int chapterLevel, chapter;
     private List<ZombieType> allowedZombies;
     private List<PlantType> allowedPlants = new ArrayList<>();
     private List<Sun> gameSuns = new ArrayList<>();
-    private int elapsedTick;
+    private float elapsedTime; // was elapsedTick (int)
     private List<Wave> waves;
 
     private GameStrategyType strategyType;
 
     private SpecialLevelType specialLevelType = SpecialLevelType.NONE;
     private int timedWarTargetKills;
-    private int timedWarDurationTicks;
+    private float timedWarDurationSeconds; // was timedWarDurationTicks (10 ticks = 1 second)
     private int maxPlantLosses;
 
     public SpecialLevelType getSpecialLevelType() { return specialLevelType; }
     public void setSpecialLevelType(SpecialLevelType specialLevelType) { this.specialLevelType = specialLevelType; }
     public int getTimedWarTargetKills() { return timedWarTargetKills; }
     public void setTimedWarTargetKills(int timedWarTargetKills) { this.timedWarTargetKills = timedWarTargetKills; }
-    public int getTimedWarDurationTicks() { return timedWarDurationTicks; }
-    public void setTimedWarDurationTicks(int timedWarDurationTicks) { this
-            .timedWarDurationTicks = timedWarDurationTicks; }
+    public float getTimedWarDurationSeconds() { return timedWarDurationSeconds; }
+    public void setTimedWarDurationSeconds(float timedWarDurationSeconds) { this
+            .timedWarDurationSeconds = timedWarDurationSeconds; }
     public int getMaxPlantLosses() { return maxPlantLosses; }
     public void setMaxPlantLosses(int maxPlantLosses) { this.maxPlantLosses = maxPlantLosses; }
 
@@ -70,7 +74,7 @@ public class Game {
             }
         }
 
-        this.elapsedTick = 0;
+        this.elapsedTime = 0;
         this.chapter = chapter;
         this.chapterLevel = chapterLevel;
         this.allowedZombies = allowedZombies;
@@ -92,8 +96,12 @@ public class Game {
         this.currentGameData = currentGameData;
     }
 
-    public int getElapsedTime() {
-        return elapsedTick;
+    public float getElapsedTime() {
+        return elapsedTime;
+    }
+
+    public void setElapsedTime(float elapsedTime) {
+        this.elapsedTime = elapsedTime;
     }
 
     public GameStrategy getGameStrategy() {
@@ -108,7 +116,8 @@ public class Game {
         return gameSuns;
     }
 
-    public String update() {
+    public String update(float delta) {
+        elapsedTime += delta;
         StringBuilder stringBuilder = new StringBuilder();
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
 
@@ -117,7 +126,7 @@ public class Game {
 
             for (Entity entity : livingThingsCopy) {
                 if (entity != null) {
-                    String updateResult = entity.update();
+                    String updateResult = entity.update(delta);
                     if (updateResult != null && !updateResult.isEmpty()) {
                         stringBuilder.append(updateResult).append("\n");
                     }
@@ -154,14 +163,6 @@ public class Game {
 
     public void setAllowedPlants(List<PlantType> allowedPlants) {
         this.allowedPlants = (allowedPlants != null) ? allowedPlants : new ArrayList<>();
-    }
-
-    public int getElapsedTick() {
-        return elapsedTick;
-    }
-
-    public void setElapsedTick(int elapsedTick) {
-        this.elapsedTick = elapsedTick;
     }
 
     public int getChapterLevel() {

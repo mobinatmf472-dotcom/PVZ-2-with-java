@@ -4,15 +4,16 @@ import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.entities.CombatLivings;
 
 public class Octopus extends Effect{
-    private final int gotOctopused;
+    private final float gotOctopusedSeconds; // was gotOctopused (tick)
+    private static final float DURATION_SECONDS = 5f; // was 50 ticks
 
-    public Octopus(int gotOctopused) {
-        this.gotOctopused = gotOctopused;
+    public Octopus(float gotOctopusedSeconds) {
+        this.gotOctopusedSeconds = gotOctopusedSeconds;
     }
 
     @Override
-    public void update(CombatLivings effected) {
-         if (CurrentGameData.getCurrentGameData().getElapsedTick() - gotOctopused >= 50)
+    public void update(CombatLivings effected, float delta) {
+         if (CurrentGameData.getCurrentGameData().getElapsedTime() - gotOctopusedSeconds >= DURATION_SECONDS)
              effected.removeEffect(this);
     }
 }

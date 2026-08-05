@@ -6,37 +6,37 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Poisoned extends Effect {
 
-    private final int gotPoisonedTick;
-    private final int durationTicks=60;
+    private final float gotPoisonedSeconds; // was gotPoisonedTick
+    private final float durationSeconds = 6f; // was durationTicks=60
     private final int damageAmount;
-    private final int damageIntervalTicks=10;
+    private final float damageIntervalSeconds = 1f; // was damageIntervalTicks=10
 
-    private int lastDamageTick;
+    private float lastDamageSeconds; // was lastDamageTick
 
-    public Poisoned(int gotPoisonedTick, int damageAmount) {
-        this.gotPoisonedTick = gotPoisonedTick;
+    public Poisoned(float gotPoisonedSeconds, int damageAmount) {
+        this.gotPoisonedSeconds = gotPoisonedSeconds;
         this.damageAmount = damageAmount;
-        this.lastDamageTick = gotPoisonedTick;
+        this.lastDamageSeconds = gotPoisonedSeconds;
     }
 
     @Override
-    public String getInfoLabel(int currentTick) {
-        double remainingSeconds = Math.max(0, durationTicks - (currentTick - gotPoisonedTick)) / 10.0;
+    public String getInfoLabel(float currentTimeSeconds) {
+        double remainingSeconds = Math.max(0, durationSeconds - (currentTimeSeconds - gotPoisonedSeconds));
         return "poisoned: " + remainingSeconds + "s";
     }
 
     @Override
-    public void update(CombatLivings effected) {
+    public void update(CombatLivings effected, float delta) {
         if (effected instanceof Zombie) {
             Zombie zombie = (Zombie) effected;
-            int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
+            float currentTimeSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
 
-            if (currentTick - lastDamageTick >= damageIntervalTicks) {
+            if (currentTimeSeconds - lastDamageSeconds >= damageIntervalSeconds) {
                 zombie.takeDamage(damageAmount);
-                lastDamageTick = currentTick;
+                lastDamageSeconds = currentTimeSeconds;
             }
 
-            if (currentTick - gotPoisonedTick >= durationTicks) {
+            if (currentTimeSeconds - gotPoisonedSeconds >= durationSeconds) {
                 effected.removeEffect(this);
             }
         }
