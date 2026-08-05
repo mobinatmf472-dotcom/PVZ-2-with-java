@@ -1,12 +1,21 @@
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
+
+repositories {
+  mavenCentral()
+  maven { url 'https://jitpack.io' }
+}
+
 dependencies {
   api "com.badlogicgames.ashley:ashley:$ashleyVersion"
   api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
   api "com.badlogicgames.gdx:gdx:$gdxVersion"
   api "com.github.raeleus.TenPatch:tenpatch:$tenPatchVersion"
   api "io.github.libktx:ktx-ashley:$ktxVersion"
+  implementation 'com.google.code.gson:gson:2.10.1'
+
+  api 'com.github.pizpizi:libPVZ:v0.1.1'
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"

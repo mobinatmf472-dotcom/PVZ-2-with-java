@@ -5,7 +5,7 @@ import com.workshop.models.enums.commands.TravelLogMenuCommands;
 import com.workshop.models.enums.messages.MenuMessages;
 import com.workshop.models.enums.messages.TravelLogMenuMessages;
 
-public class TravelLogMenuView implements MenuView {
+public class TravelLogMenuView implements views.MenuView {
 
     private final TravelLogMenuController controller = new TravelLogMenuController();
 
