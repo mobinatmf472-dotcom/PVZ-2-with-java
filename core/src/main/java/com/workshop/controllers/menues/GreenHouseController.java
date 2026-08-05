@@ -134,10 +134,12 @@ public class GreenHouseController extends Menu {
         GeneralApp.getCurrentPlayer().setGem(GeneralApp.getCurrentPlayer().getGem() - hoursLeft);
         pot.setLastTakeIn(currentTimeSeconds - totalPeriodSeconds);
         return GreenHouseMenuMessages.GROW_SUCCESS.getFormatted(hoursLeft);
+
     }
 
     @Override
     public String exit() {
         return exitTo(MenuMode.MAIN_MENU);
     }
+
 }
