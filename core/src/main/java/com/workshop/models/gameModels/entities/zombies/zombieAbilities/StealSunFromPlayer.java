@@ -1,9 +1,9 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 import java.util.ArrayList;
 
@@ -51,7 +51,7 @@ public class StealSunFromPlayer extends StealSun {
         if (amountToSteal > 0) {
             gameData.decreaseSun(amountToSteal);
             increaseSunCount(amountToSteal);
-            models.gameModels.CurrentGameData.postMessage("Turquoise zombie stole " +
+            com.workshop.models.gameModels.CurrentGameData.postMessage("Turquoise zombie stole " +
                     amountToSteal + " sun from you! (total stolen: " + sunCount + ")");
         }
     }
@@ -75,7 +75,7 @@ public class StealSunFromPlayer extends StealSun {
         }
 
         if (!plantsToDestroy.isEmpty()) {
-            models.gameModels.CurrentGameData.postMessage("Turquoise zombie fired its laser! " + plantsToDestroy.size()
+            com.workshop.models.gameModels.CurrentGameData.postMessage("Turquoise zombie fired its laser! " + plantsToDestroy.size()
                     + " plant(s) in the 4 tiles ahead in row " + zombieRow + " destroyed!");
         }
         for (Plant plant : plantsToDestroy) {
@@ -90,7 +90,7 @@ public class StealSunFromPlayer extends StealSun {
             int sunsToReturn = this.sunCount / 2;
             gameData.increaseSun(sunsToReturn);
             if (sunsToReturn > 0) {
-                models.gameModels.CurrentGameData
+                com.workshop.models.gameModels.CurrentGameData
                         .postMessage("Turquoise zombie died and dropped half of the stolen sun: +" + sunsToReturn);
             }
             this.sunCount = 0;
@@ -105,7 +105,7 @@ public class StealSunFromPlayer extends StealSun {
             if (target != null) {
                 isStealing = true;
                 tickCounter = 0;
-                models.gameModels.CurrentGameData
+                com.workshop.models.gameModels.CurrentGameData
                         .postMessage("Turquoise zombie spotted a plant and starts stealing your sun (25/s for 5s)!");
             }
             return;

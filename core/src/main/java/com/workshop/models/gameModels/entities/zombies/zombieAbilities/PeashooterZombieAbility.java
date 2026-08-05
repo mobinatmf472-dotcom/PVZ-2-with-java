@@ -1,9 +1,9 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.entities.projectile.ZombieProjectile;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 
 public class PeashooterZombieAbility implements ZombieAbility {
     private int coolDownInTicks = 15;
@@ -49,7 +49,7 @@ public class PeashooterZombieAbility implements ZombieAbility {
         Tile tile = zombie.getTile();
         if (tile == null) return;
 
-        models.gameModels.CurrentGameData.postMessage(String.format(zombie.getType() + " shot a pea forward!"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format(zombie.getType() + " shot a pea forward!"));
 
         ZombieProjectile pea = new ZombieProjectile(zombie, 40, false);
         CurrentGameData.getCurrentGameData().getProjectiles().add(pea);

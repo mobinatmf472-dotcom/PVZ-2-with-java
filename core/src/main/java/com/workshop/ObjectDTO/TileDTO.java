@@ -1,7 +1,7 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
-import models.gameModels.enums.Direction;
-import models.gameModels.enums.TileType;
+import com.workshop.models.gameModels.enums.Direction;
+import com.workshop.models.gameModels.enums.TileType;
 
 
 public class TileDTO {

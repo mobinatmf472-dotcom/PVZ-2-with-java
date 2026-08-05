@@ -1,9 +1,9 @@
-package services;
+package com.workshop.services;
 
-import models.GeneralApp;
-import models.Player;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class MioPointService {
 

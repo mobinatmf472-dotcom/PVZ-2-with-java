@@ -1,8 +1,8 @@
-package services;
+package com.workshop.services;
 
-import models.Player;
+import com.workshop.dataBase.UserLoader;
+import com.workshop.models.Player;
 import java.io.*;
-import dataBase.UserLoader;
 import java.util.HashMap;
 import java.util.Map;
 

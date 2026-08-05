@@ -1,7 +1,7 @@
-package models.quests.qusetReward;
+package com.workshop.models.quests.qusetReward;
 
-import models.Player;
-import models.gameModels.enums.PlantType;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.enums.PlantType;
 
 import java.util.ArrayList;
 import java.util.List;

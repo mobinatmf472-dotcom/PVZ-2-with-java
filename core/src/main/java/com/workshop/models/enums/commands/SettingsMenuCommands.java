@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum SettingsMenuCommands implements Commands {
     CHANGE_DIFFICULTY("(?i)\\s*change\\s+difficulty\\s+(?<level>\\S+)\\s*"),

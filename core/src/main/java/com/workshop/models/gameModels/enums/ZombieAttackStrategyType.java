@@ -1,6 +1,6 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
-import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.*;
+import com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies.*;
 
 public enum ZombieAttackStrategyType {
     BITE {

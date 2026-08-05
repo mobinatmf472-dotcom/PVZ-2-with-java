@@ -1,10 +1,10 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
@@ -82,7 +82,7 @@ public class FishPlant implements ZombieAbility {
         }
         int col= target.getColumn();
         int rowTarget= target.getRow();
-        models.gameModels.CurrentGameData.postMessage(String.format("zombie fished plant on ("+col+","+rowTarget+")"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("zombie fished plant on ("+col+","+rowTarget+")"));
     }
 
     @Override

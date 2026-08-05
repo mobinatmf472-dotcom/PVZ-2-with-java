@@ -1,7 +1,7 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
-import models.gameModels.enums.PlantState;
-import models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.PlantType;
 
 
 public class PlantDTO {

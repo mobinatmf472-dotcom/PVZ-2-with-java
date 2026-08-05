@@ -1,12 +1,15 @@
-package models.gameModels.entities.plants.actions;
-import models.gameModels.entities.plants.UpgradeSpec;
+package com.workshop.models.gameModels.entities.plants.actions;
+import com.workshop.models.gameModels.effects.Chilled;
+import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantState;
-import models.gameModels.enums.ZombieState;
-import services.TiledService;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.ZombieState;
+import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -113,7 +116,7 @@ public class MeleeAction implements PlantAction {
                 if (zombie.isSubmerged()) continue;
 
                 if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
-                    models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() +
+                    com.workshop.models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() +
                             " dealt " + finalDamage + " melee damage!");
                     zombie.takeDamage(finalDamage);
 
@@ -144,18 +147,18 @@ public class MeleeAction implements PlantAction {
         warmTiles.add(plant.getTile());
         for (Tile tile : warmTiles) {
             for (Plant plant2 : new ArrayList<>(tile.getPlants())) {
-                plant2.getEffects().removeIf(effect -> effect instanceof models.gameModels.effects.PlantFrozen);
+                plant2.getEffects().removeIf(effect -> effect instanceof com.workshop.models.gameModels.effects.PlantFrozen);
             }
         }
     }
 
     private void meltZombie(Zombie zombie) {
-        for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
-            if (effect instanceof models.gameModels.effects.Chilled) {
-                ((models.gameModels.effects.Chilled) effect).expireNow();
+        for (Effect effect : new ArrayList<>(zombie.getEffects())) {
+            if (effect instanceof com.workshop.models.gameModels.effects.Chilled) {
+                ((Chilled) effect).expireNow();
             }
-            if (effect instanceof models.gameModels.effects.ZombieFrozen) {
-                ((models.gameModels.effects.ZombieFrozen) effect).expireNow();
+            if (effect instanceof com.workshop.models.gameModels.effects.ZombieFrozen) {
+                ((ZombieFrozen) effect).expireNow();
             }
         }
     }

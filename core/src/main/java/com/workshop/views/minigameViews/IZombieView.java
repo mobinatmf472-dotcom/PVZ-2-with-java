@@ -1,10 +1,10 @@
-package views.minigameViews;
+package com.workshop.views.minigameViews;
 
-import controllers.menues.GameController;
-import controllers.menues.miniGamesController.IZombieController;
-import models.enums.commands.GameMenuCommands;
-import models.enums.commands.IZombieMiniGame;
-import views.MenuView;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.controllers.menues.miniGamesController.IZombieController;
+import com.workshop.models.enums.commands.GameMenuCommands;
+import com.workshop.models.enums.commands.IZombieMiniGame;
+import com.workshop.views.MenuView;
 
 import java.util.Scanner;
 import java.util.regex.Matcher;

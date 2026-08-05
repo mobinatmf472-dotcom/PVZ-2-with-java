@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum GameMenuMessages {
     NO_ACTIVE_GAME("No active game. Enter a chapter/level first."),

@@ -1,10 +1,10 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ArmorType;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 public class BarrelRoll implements ZombieAbility {
 
@@ -31,7 +31,7 @@ public class BarrelRoll implements ZombieAbility {
             Zombie imp = new Zombie(ZombieType.IMP, col * 100f, row * 100f);
             gameData.spawnZombie(imp);
         }
-        models.gameModels.CurrentGameData
+        com.workshop.models.gameModels.CurrentGameData
                 .postMessage(String.format("The barrel broke! Two imps appeared at (%d, %d)", col, row));
     }
 }

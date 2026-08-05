@@ -1,6 +1,6 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
-import models.gameModels.enums.SunType;
+import com.workshop.models.gameModels.enums.SunType;
 
 
 public class SunDTO {

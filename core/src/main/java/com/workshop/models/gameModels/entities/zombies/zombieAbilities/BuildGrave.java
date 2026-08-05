@@ -1,10 +1,10 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.Game;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Grave;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.Game;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Grave;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -54,7 +54,7 @@ public class BuildGrave implements ZombieAbility {
 
             currentTile.setGrave(new Grave());
             built++;
-            models.gameModels.CurrentGameData
+            com.workshop.models.gameModels.CurrentGameData
                     .postMessage("Tomb Raiser threw a bone: a grave rose at (" + col + ", " + row + ")!");
         }
     }

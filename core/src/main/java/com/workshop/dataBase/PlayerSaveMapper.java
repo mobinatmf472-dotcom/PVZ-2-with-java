@@ -1,9 +1,9 @@
-package dataBase;
+package com.workshop.dataBase;
 
-import ObjectDTO.PlayerDTO;
-import models.Player;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
+import com.workshop.ObjectDTO.PlayerDTO;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 public class PlayerSaveMapper {
     public static PlayerDTO toDTO(Player player) {

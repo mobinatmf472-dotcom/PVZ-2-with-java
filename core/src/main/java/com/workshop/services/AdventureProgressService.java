@@ -1,10 +1,10 @@
-package services;
+package com.workshop.services;
 
-import ObjectDTO.ChapterProgressDTO;
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
-import models.GeneralApp;
-import models.Player;
+import com.workshop.ObjectDTO.ChapterProgressDTO;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
 
 public class AdventureProgressService {
 

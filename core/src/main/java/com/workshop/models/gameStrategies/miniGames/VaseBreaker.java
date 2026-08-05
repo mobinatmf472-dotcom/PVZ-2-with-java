@@ -1,13 +1,13 @@
-package models.gameStrategies.miniGames;
+package com.workshop.models.gameStrategies.miniGames;
 
-import models.Game;
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.tiles.Tile;
-import models.gameStrategies.GameStrategy;
-import models.Vase;
-import services.PlayerSessionService;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameStrategies.GameStrategy;
+import com.workshop.models.Vase;
+import com.workshop.services.PlayerSessionService;
 
 public class VaseBreaker implements GameStrategy {
     private Game game;

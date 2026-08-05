@@ -1,4 +1,6 @@
-package models.gameStrategies;
+package com.workshop.models.gameStrategies;
+
+import com.workshop.models.gameModels.entities.plants.Plant;
 
 public interface GameStrategy {
     public void setUpSurrounding();
@@ -12,6 +14,6 @@ public interface GameStrategy {
         return null;
     }
 
-    default void onPlantDying(models.gameModels.entities.plants.Plant plant) {
+    default void onPlantDying(Plant plant) {
     }
 }

@@ -1,7 +1,7 @@
-package models.gameModels.effects;
+package com.workshop.models.gameModels.effects;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.CombatLivings;
 
 public class Octopus extends Effect{
     private final int gotOctopused;

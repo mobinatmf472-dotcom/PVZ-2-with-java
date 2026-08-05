@@ -1,4 +1,4 @@
-package models.enums;
+package com.workshop.models.enums;
 
 public enum SecurityQuestion {
     FATHER_NAME(1, "What is your father's name?"),

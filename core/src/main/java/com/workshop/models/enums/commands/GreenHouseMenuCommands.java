@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum GreenHouseMenuCommands implements Commands {
     SHOW_GREENHOUSE("(?i)\\s*show\\s+greenhouse\\s*"),

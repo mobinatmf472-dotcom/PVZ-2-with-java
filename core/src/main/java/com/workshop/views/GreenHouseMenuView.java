@@ -1,10 +1,10 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.GreenHouseController;
-import models.enums.commands.GreenHouseMenuCommands;
-import models.enums.commands.MainMenuCommands;
-import models.enums.messages.GreenHouseMenuMessages;
-import models.enums.messages.MenuMessages;
+import com.workshop.controllers.menues.GreenHouseController;
+import com.workshop.models.enums.commands.GreenHouseMenuCommands;
+import com.workshop.models.enums.commands.MainMenuCommands;
+import com.workshop.models.enums.messages.GreenHouseMenuMessages;
+import com.workshop.models.enums.messages.MenuMessages;
 
 public class GreenHouseMenuView implements MenuView {
 

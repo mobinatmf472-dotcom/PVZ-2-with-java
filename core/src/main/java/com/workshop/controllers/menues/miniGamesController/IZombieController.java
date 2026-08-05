@@ -1,16 +1,16 @@
 package com.workshop.controllers.menues.miniGamesController;
 
-import controllers.GameEngine;
-import factories.ZombieFactory;
-import models.GeneralApp;
-import models.Player;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ZombieType;
-import models.gameStrategies.miniGames.IZombie;
-import models.enums.messages.IZombieMessages;
-import models.enums.messages.GameMenuMessages;
+import com.workshop.controllers.GameEngine;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameStrategies.miniGames.IZombie;
+import com.workshop.models.enums.messages.IZombieMessages;
+import com.workshop.models.enums.messages.GameMenuMessages;
 
 public class IZombieController {
     private CurrentGameData currentGameData;
@@ -90,7 +90,7 @@ public class IZombieController {
                 }
                 cell = String.format("%-4s", cell); // final size for cells to be consistant in their position
 
-                if (col >= models.Game.PLAYABLE_COLS) {
+                if (col >= com.workshop.models.Game.PLAYABLE_COLS) {
                     mapBuilder.append("(").append(cell).append(") ");
                 } else {
                     mapBuilder.append("[").append(cell).append("] ");

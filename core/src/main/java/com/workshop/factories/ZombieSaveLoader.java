@@ -1,8 +1,8 @@
-package factories;
+package com.workshop.factories;
 
-import ObjectDTO.ZombieDTO;
-import factories.ZombieFactory;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.ObjectDTO.ZombieDTO;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 import java.util.ArrayList;
 import java.util.List;

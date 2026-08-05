@@ -1,8 +1,8 @@
-package models.gameStrategies;
+package com.workshop.models.gameStrategies;
 
-import models.gameChapters.AncientEgyptChapter;
-import models.Game;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameChapters.AncientEgyptChapter;
+import com.workshop.models.Game;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 import java.util.concurrent.ThreadLocalRandom;
 

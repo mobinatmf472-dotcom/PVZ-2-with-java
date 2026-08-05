@@ -1,6 +1,6 @@
-package models.quests.qusetReward;
+package com.workshop.models.quests.qusetReward;
 
-import models.Player;
+import com.workshop.models.Player;
 
 public interface Reward {
     String applyReward(Player player);

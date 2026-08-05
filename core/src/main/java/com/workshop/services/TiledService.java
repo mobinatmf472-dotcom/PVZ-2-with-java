@@ -1,7 +1,7 @@
-package services;
+package com.workshop.services;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.tiles.Tile;
 
 import java.util.ArrayList;
 import java.util.List;

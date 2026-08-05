@@ -1,11 +1,11 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.LoginMenuController;
-import models.GeneralApp;
-import models.Player;
-import models.enums.MenuMode;
-import services.LoginService;
-import services.PlayerSessionService;
+import com.workshop.controllers.menues.LoginMenuController;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.services.LoginService;
+import com.workshop.services.PlayerSessionService;
 
 import java.util.Scanner;
 
@@ -26,10 +26,10 @@ public class AppView {
             }
         }
         Scanner scanner = new Scanner(System.in);
-        models.enums.MenuMode previousMenu = null;
+        com.workshop.models.enums.MenuMode previousMenu = null;
 
         while (true) {
-            models.enums.MenuMode currentMenu = GeneralApp.getCurrentMenu();
+            com.workshop.models.enums.MenuMode currentMenu = GeneralApp.getCurrentMenu();
             MenuView view = currentMenu.getMenuInstance();
             if (currentMenu != previousMenu) { // show the menu.show when just entered
                 view.show();

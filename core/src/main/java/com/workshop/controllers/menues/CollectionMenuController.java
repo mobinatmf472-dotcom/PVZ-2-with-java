@@ -1,15 +1,15 @@
 package com.workshop.controllers.menues;
 
-import models.GeneralApp;
-import models.Player;
-import models.enums.MenuMode;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import services.CollectionMenuService;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.services.CollectionMenuService;
 
 import java.util.ArrayList;
 import java.util.List;
-import models.enums.messages.CollectionMenuMessages;
+import com.workshop.models.enums.messages.CollectionMenuMessages;
 
 public class CollectionMenuController extends Menu {
     private Player getPlayer() {
@@ -47,7 +47,7 @@ public class CollectionMenuController extends Menu {
     public String upgradePlant(String plantName) {
         String result = CollectionMenuService.processUpgrade(getPlayer(), plantName);
         if (!result.startsWith("Error:")) {
-            new services.PlayerSessionService().persistCurrentPlayer();
+            new com.workshop.services.PlayerSessionService().persistCurrentPlayer();
         }
         return result;
     }
@@ -68,7 +68,7 @@ public class CollectionMenuController extends Menu {
     public String purchasePlant(String plantName) {
         boolean success = CollectionMenuService.processPurchase(getPlayer(), plantName, 2000);
         if (success) {
-            new services.PlayerSessionService().persistCurrentPlayer();
+            new com.workshop.services.PlayerSessionService().persistCurrentPlayer();
         }
         return success ? "Plant purchased successfully!" : "Error: Not enough coins (Requires 2000) or already owned!";
     }

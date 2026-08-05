@@ -1,7 +1,7 @@
-package models.gameModels.effects;
+package com.workshop.models.gameModels.effects;
 
-import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.plants.Plant;
 
 public class PlantFrozen extends Effect {
 
@@ -41,7 +41,7 @@ public class PlantFrozen extends Effect {
         level = 0;
         iceHp = 0;
         effected.getEffects().remove(this);
-        models.gameModels.CurrentGameData.postMessage("The ice on "
+        com.workshop.models.gameModels.CurrentGameData.postMessage("The ice on "
                 + effected.getPlantType().getPlantName() + " at ("
                 + effected.getColumn() + ", " + effected.getRow() + ") melted; the plant is active again!");
     }

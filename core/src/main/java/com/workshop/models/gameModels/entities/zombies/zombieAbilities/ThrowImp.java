@@ -1,9 +1,9 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 public class ThrowImp implements ZombieAbility {
 
@@ -26,7 +26,7 @@ public class ThrowImp implements ZombieAbility {
         Zombie imp = new Zombie(ZombieType.IMP, targetCol * 100f, targetRow * 100f);
 
         gameData.spawnZombie(imp);
-        models.gameModels.CurrentGameData.postMessage(String.format("zombie threw imp"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("zombie threw imp"));
     }
 
     @Override

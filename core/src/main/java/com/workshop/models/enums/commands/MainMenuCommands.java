@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum MainMenuCommands implements Commands {
     MENU_ENTER("\\s*menu\\s+enter\\s+(?<menuName>.+?)\\s*"),

@@ -1,9 +1,9 @@
 package com.workshop.controllers.menues;
 
-import models.GeneralApp;
-import models.Player;
-import models.enums.MenuMode;
-import models.enums.messages.GameChapterMenuMessages;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.messages.GameChapterMenuMessages;
 
 public class GameChaptersMenuController extends Menu {
 

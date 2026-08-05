@@ -1,11 +1,11 @@
-package services;
+package com.workshop.services;
 
-import dataBase.UserLoader;
-import models.GeneralApp;
-import models.Player;
+import com.workshop.dataBase.UserLoader;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
 
 import java.io.File;
-import models.enums.messages.ProfileMenuMessages;
+import com.workshop.models.enums.messages.ProfileMenuMessages;
 
 public class ProfileService {
 

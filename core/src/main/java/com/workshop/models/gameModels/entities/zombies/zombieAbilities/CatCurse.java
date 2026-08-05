@@ -1,8 +1,8 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class CatCurse implements ZombieAbility {
 
@@ -33,13 +33,13 @@ public class CatCurse implements ZombieAbility {
     private void applyCurse() {
         if (target == null) return;
 
-        target.getEffects().add(new models.gameModels.effects.CatCurse(self));
+        target.getEffects().add(new com.workshop.models.gameModels.effects.CatCurse(self));
         lastTickOfDoingIt = CurrentGameData.getCurrentGameData().getElapsedTick();
         isCasting = false;
         animationStartTick = -1;
         int col= target.getColumn();
         int row= target.getRow();
-        models.gameModels.CurrentGameData.postMessage(String.format("wizard cat cursed plant on ("+col+","+row+")"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("wizard cat cursed plant on ("+col+","+row+")"));
     }
 
     private void chooseTarget() {
@@ -76,7 +76,7 @@ public class CatCurse implements ZombieAbility {
         int currentTick = CurrentGameData.getCurrentGameData().getElapsedTick();
 
         if (target != null && !target.isCatCursed() && isTouchingTarget()) {
-            target.getEffects().add(new models.gameModels.effects.CatCurse(self));
+            target.getEffects().add(new com.workshop.models.gameModels.effects.CatCurse(self));
             lastTickOfDoingIt = currentTick;
             isCasting = false;
             animationStartTick = -1;

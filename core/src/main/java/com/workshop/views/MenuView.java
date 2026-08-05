@@ -1,4 +1,4 @@
-package views;
+package com.workshop.views;
 
 public interface MenuView {
     void show();

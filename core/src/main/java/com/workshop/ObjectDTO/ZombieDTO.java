@@ -1,8 +1,8 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
-import models.gameModels.enums.ArmorType;
-import models.gameModels.enums.ZombieState;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.ZombieState;
+import com.workshop.models.gameModels.enums.ZombieType;
 import java.util.ArrayList;
 
 public class ZombieDTO {

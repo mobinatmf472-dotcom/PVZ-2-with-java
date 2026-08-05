@@ -1,12 +1,12 @@
 package com.workshop.controllers.menues;
 
-import models.GeneralApp;
-import models.Player;
-import models.enums.MenuMode;
-import models.enums.SecurityQuestion;
-import models.enums.messages.AuthMenuMessages;
-import services.AuthService;
-import services.SecurityUtils;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.SecurityQuestion;
+import com.workshop.models.enums.messages.AuthMenuMessages;
+import com.workshop.services.AuthService;
+import com.workshop.services.SecurityUtils;
 
 public class AuthMenuController extends Menu {
 

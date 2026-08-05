@@ -1,18 +1,18 @@
-package models.gameStrategies.miniGames;
+package com.workshop.models.gameStrategies.miniGames;
 
-import models.Game;
-import models.GeneralApp;
-import models.Player;
-import models.enums.messages.BeghouledMessages;
-import models.gameModels.BeghouledUpgrade;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Wave;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantType;
-import models.gameStrategies.NormalGame;
-import services.BeghouledBoardService;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.messages.BeghouledMessages;
+import com.workshop.models.gameModels.BeghouledUpgrade;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Wave;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameStrategies.NormalGame;
+import com.workshop.services.BeghouledBoardService;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -144,7 +144,6 @@ public class Beghouled extends NormalGame {
         return true;
     }
 
-    @Override
     public void onPlantDying(Plant plant) {
         if (plant == null || plant.getTile() == null) return;
         Tile tile = plant.getTile();

@@ -1,14 +1,14 @@
-package models.gameStrategies;
+package com.workshop.models.gameStrategies;
 
-import factories.ZombieFactory;
-import models.gameChapters.DarkAgesChapter;
-import models.Game;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Grave;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.TileType;
-import models.gameModels.enums.ZombieType;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.gameChapters.DarkAgesChapter;
+import com.workshop.models.Game;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Grave;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.TileType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
 import java.util.List;

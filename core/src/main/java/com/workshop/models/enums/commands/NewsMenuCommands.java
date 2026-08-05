@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum NewsMenuCommands implements Commands {
     SHOW_ALL("(?i)\\s*show\\s+all\\s*"),

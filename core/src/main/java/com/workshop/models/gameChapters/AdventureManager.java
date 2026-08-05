@@ -1,6 +1,6 @@
-package models.gameChapters;
+package com.workshop.models.gameChapters;
 
-import models.*;
+import com.workshop.models.*;
 
 import java.util.ArrayList;
 import java.util.List;

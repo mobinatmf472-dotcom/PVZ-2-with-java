@@ -1,8 +1,9 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
-import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
+import com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
+
 import java.util.List;
 
 public enum ZombieType {
@@ -89,7 +90,7 @@ public enum ZombieType {
     private final List<ArmorType> defaultArmors;
 
     ZombieType(String zombieName, ZombieAbilityType abilityType, ZombieTagsMap tagsMap,
-            ZombieAttackStrategyType attackStrategyType, 
+            ZombieAttackStrategyType attackStrategyType,
                int firstHp, int eatDps, double speedTilesPerSecond, int waveCost, List<ArmorType> defaultArmors) {
         this.zombieName = zombieName;
         this.abilityType = abilityType;

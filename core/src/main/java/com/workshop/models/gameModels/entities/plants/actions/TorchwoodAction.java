@@ -1,15 +1,15 @@
-package models.gameModels.entities.plants.actions;
+package com.workshop.models.gameModels.entities.plants.actions;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.plants.UpgradeSpec;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.entities.projectile.Projectile;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantProjectileType;
-import models.gameModels.enums.PlantState;
-import services.TiledService;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public class TorchwoodAction implements PlantAction {
             if (plantProj.getColumn() == torchCol) {
                 plantProj.setType(PlantProjectileType.FIRE_PEA);
                 plantProj.setDamage(plantProj.getDamage() * damageMultiplier);
-                models.gameModels.CurrentGameData
+                com.workshop.models.gameModels.CurrentGameData
                         .postMessage("Torchwood ignited a pea! (x" + damageMultiplier + " damage)");
             }
         }

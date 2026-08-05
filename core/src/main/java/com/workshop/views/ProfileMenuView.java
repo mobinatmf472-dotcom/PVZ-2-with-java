@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.ProfileMenuController;
-import models.enums.commands.ProfileMenuCommands;
-import models.enums.messages.MenuMessages;
-import models.enums.messages.ProfileMenuMessages;
+import com.workshop.controllers.menues.ProfileMenuController;
+import com.workshop.models.enums.commands.ProfileMenuCommands;
+import com.workshop.models.enums.messages.MenuMessages;
+import com.workshop.models.enums.messages.ProfileMenuMessages;
 
 public class ProfileMenuView implements MenuView {
 

@@ -1,7 +1,7 @@
-package models.gameModels.entities.bowlingWallNut;
+package com.workshop.models.gameModels.entities.bowlingWallNut;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 import java.util.ArrayList;
 
 public class ExplotionalWallNut extends BowlingWallNut {

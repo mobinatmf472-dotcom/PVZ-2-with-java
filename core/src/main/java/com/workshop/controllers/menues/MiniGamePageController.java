@@ -1,7 +1,7 @@
 package com.workshop.controllers.menues;
 
-import models.gameChapters.miniGameChapters.MiniGameManager;
-import models.enums.MenuMode;
+import com.workshop.models.gameChapters.miniGameChapters.MiniGameManager;
+import com.workshop.models.enums.MenuMode;
 
 public class MiniGamePageController extends Menu {
     @Override

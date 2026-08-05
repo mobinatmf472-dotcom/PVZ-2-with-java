@@ -1,18 +1,19 @@
 package com.workshop.controllers.menues.miniGamesController;
 
-import controllers.GameEngine;
-import models.GeneralApp;
-import models.Player;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
-import models.gameModels.entities.bowlingWallNut.BowlingWallNut;
-import models.gameModels.entities.tiles.Tile;
-import models.gameStrategies.miniGames.WallNutBowling;
+import com.workshop.controllers.GameEngine;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.LawnMover;
+import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameStrategies.miniGames.WallNutBowling;
 
 import java.awt.*;
 import java.util.List;
-import models.enums.messages.WallNutBowlingMessages;
-import models.enums.messages.GameMenuMessages;
+import com.workshop.models.enums.messages.WallNutBowlingMessages;
+import com.workshop.models.enums.messages.GameMenuMessages;
 
 public class WallNutBowlingController {
     private CurrentGameData currentGameData;
@@ -20,7 +21,7 @@ public class WallNutBowlingController {
 
     private String getLawnMowerMark(int row) {
         if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
-        for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
+        for (LawnMover mower : currentGameData.getLawnMovers()) {
             if (mower != null && mower.getLine() == row) {
                 if (mower.isDestroyed()) return "(X   ) ";
                 return mower.isActive() ? "(~M  ) " : "(M   ) ";// it is in game
@@ -121,7 +122,7 @@ public class WallNutBowlingController {
                 String cell = buildBowlingCell(tile);
                 cell = String.format("%-4s", cell);
 
-                if (col >= models.Game.PLAYABLE_COLS) {
+                if (col >= com.workshop.models.Game.PLAYABLE_COLS) {
                     mapBuilder.append("(").append(cell).append(") ");
                 } else {
                     mapBuilder.append("[").append(cell).append("] ");

@@ -1,9 +1,9 @@
-package services;
+package com.workshop.services;
 
-import models.Player;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import models.enums.messages.CollectionMenuMessages;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.enums.messages.CollectionMenuMessages;
 
 public class CollectionMenuService {
     public static final int MAX_PLANT_LEVEL = 4;

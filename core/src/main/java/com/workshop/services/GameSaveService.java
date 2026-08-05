@@ -1,15 +1,15 @@
-package services;
+package com.workshop.services;
 
-import ObjectDTO.*;
-import factories.*;
-import models.*;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.*;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.projectile.*;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.GameStrategyType;
+import com.workshop.ObjectDTO.*;
+import com.workshop.factories.*;
+import com.workshop.models.*;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.*;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.*;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.GameStrategyType;
 
 import java.time.LocalDateTime;
 import java.util.*;

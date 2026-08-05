@@ -1,13 +1,14 @@
-package models.gameModels.entities.plants.foodEffects;
+package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.Vec2;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantProjectileType;
-import models.gameModels.enums.ZombieState;
-import services.TiledService;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.ZombieState;
+import com.workshop.services.TiledService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -45,7 +46,7 @@ public class MagnetFoodEffect implements PlantFoodEffect {
         int metalObjectsCollected = 0;
 
         for (Zombie zombie : allZombies) {
-            java.util.List<models.gameModels.enums.ArmorType> armors = zombie.getArmors();
+            java.util.List<ArmorType> armors = zombie.getArmors();
             if (armors == null) continue;
             for (int index = armors.size() - 1; index >= 0; index--) {
                 if (armors.get(index).isMetallic()) {

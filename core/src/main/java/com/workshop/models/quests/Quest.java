@@ -1,12 +1,12 @@
-package models.quests;
+package com.workshop.models.quests;
 
-import models.GeneralApp;
-import models.Player;
-import models.enums.QuestCategory;
-import models.enums.QuestCondition;
-import models.enums.QuestEvent;
-import models.enums.QuestPriority;
-import models.quests.qusetReward.Reward;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.QuestCategory;
+import com.workshop.models.enums.QuestCondition;
+import com.workshop.models.enums.QuestEvent;
+import com.workshop.models.enums.QuestPriority;
+import com.workshop.models.quests.qusetReward.Reward;
 
 public class Quest {
     private final String questName;

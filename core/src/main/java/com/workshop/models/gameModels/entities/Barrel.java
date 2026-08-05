@@ -1,6 +1,6 @@
-package models.gameModels.entities;
+package com.workshop.models.gameModels.entities;
 
-import models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.tiles.Tile;
 
 public class Barrel extends Living implements GridObject {
 

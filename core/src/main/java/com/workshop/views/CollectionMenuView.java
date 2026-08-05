@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.CollectionMenuController;
-import models.enums.commands.CollectionMenuCommands;
-import models.enums.messages.CollectionMenuMessages;
-import models.enums.messages.MenuMessages;
+import com.workshop.controllers.menues.CollectionMenuController;
+import com.workshop.models.enums.commands.CollectionMenuCommands;
+import com.workshop.models.enums.messages.CollectionMenuMessages;
+import com.workshop.models.enums.messages.MenuMessages;
 
 public class CollectionMenuView implements MenuView {
 

@@ -1,8 +1,8 @@
-package services;
+package com.workshop.services;
 
-import models.enums.QuestCategory;
-import models.quests.Quest;
-import models.quests.QuestManager;
+import com.workshop.models.enums.QuestCategory;
+import com.workshop.models.quests.Quest;
+import com.workshop.models.quests.QuestManager;
 
 import java.util.List;
 
@@ -36,10 +36,10 @@ public class TravelLogMenuService {
     // show the progress in chapters and games
     public String buildProgressPage() {
         StringBuilder sb = new StringBuilder("--- Player Progress ---\n");
-        models.Player player = models.GeneralApp.getCurrentPlayer();
-        models.gameChapters.Chapter current = (player != null && player.getCurrChapter() != null)
+        com.workshop.models.Player player = com.workshop.models.GeneralApp.getCurrentPlayer();
+        com.workshop.models.gameChapters.Chapter current = (player != null && player.getCurrChapter() != null)
                 ? player.getCurrChapter()
-                : models.gameChapters.AdventureManager.getInstance().getCurrentChapter();
+                : com.workshop.models.gameChapters.AdventureManager.getInstance().getCurrentChapter();
         if (current != null) {
             sb.append("Chapter: ").append(current.getChapterName())
                     .append(" (chapter ").append(current.getChapterNumber()).append(")\n");

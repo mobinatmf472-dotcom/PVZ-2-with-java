@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum VaseBreakerMessages {
     NO_ACTIVE_GAME("Error: No active game."),

@@ -1,14 +1,17 @@
-package models.gameModels;
+package com.workshop.models.gameModels;
 
-import models.Game;
-import models.gameModels.entities.*;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.projectile.Projectile;
-import models.gameModels.entities.tiles.*;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.TileType;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.entities.*;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.tiles.*;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.TileType;
 
+import java.util.*;
 import java.util.*;
 
 public class CurrentGameData {
@@ -130,8 +133,8 @@ public class CurrentGameData {
 
     public void spawnZombie(Zombie zombie) {
         if (zombie == null) return;
-        if (models.GeneralApp.getCurrentPlayer() != null) {
-            models.GeneralApp.getCurrentPlayer().unlockZombie(zombie.getType());
+        if (GeneralApp.getCurrentPlayer() != null) {
+            com.workshop.models.GeneralApp.getCurrentPlayer().unlockZombie(zombie.getType());
         }
         registerEntity(zombie);
         if (zombie.getPosition() != null) {
@@ -318,7 +321,7 @@ public class CurrentGameData {
     public void setSunAmount(int sunAmount) { this.sunAmount = Math.max(0, sunAmount); }
     public void setPlantFoodCount(int plantFoodCount) { this.plantFoodCount = Math.max(0, plantFoodCount); }
 
-    public boolean absorbPurchasedPlantFood(models.Player player) {
+    public boolean absorbPurchasedPlantFood(Player player) {
         if (player == null || player.getFoodEffectsHave() <= 0) return false;
         this.plantFoodCount = Math.min(3, this.plantFoodCount + player.getFoodEffectsHave());
         player.setFoodEffectsHave(0);

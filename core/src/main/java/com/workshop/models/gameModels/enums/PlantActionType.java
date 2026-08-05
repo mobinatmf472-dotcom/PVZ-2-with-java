@@ -1,6 +1,6 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
-import models.gameModels.entities.plants.actions.*;
+import com.workshop.models.gameModels.entities.plants.actions.*;
 
 public enum PlantActionType {
 

@@ -1,6 +1,6 @@
-package models.gameModels.entities.plants.foodEffects;
+package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.plants.Plant;
 
 public interface PlantFoodEffect {
     void executeEffect(Plant plant);

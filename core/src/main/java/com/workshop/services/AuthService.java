@@ -1,6 +1,6 @@
-package services;
+package com.workshop.services;
 
-import models.Player;
+import com.workshop.models.Player;
 
 public class AuthService {
 
@@ -28,7 +28,7 @@ public class AuthService {
     }
 
     public boolean isUsernameTaken(String username) {
-        return new dataBase.UserLoader().playerExists(username);
+        return new com.workshop.dataBase.UserLoader().playerExists(username);
     }
 
     public boolean isPasswordLengthValid(String password) {

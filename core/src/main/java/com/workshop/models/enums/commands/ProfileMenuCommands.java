@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum ProfileMenuCommands implements Commands {
     SHOW_INFO("(?i)\\s*menu\\s+profile\\s+show-info\\s*"),

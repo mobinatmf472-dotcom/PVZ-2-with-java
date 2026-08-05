@@ -1,9 +1,9 @@
-package models.gameModels.entities.projectile;
+package com.workshop.models.gameModels.entities.projectile;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.Moveable;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.Moveable;
 
 public abstract class Projectile extends Entity implements Moveable {
 
@@ -56,7 +56,7 @@ public abstract class Projectile extends Entity implements Moveable {
         changePosition(speed);
 
         if (speed.y != 0) {
-            if (position.y < 0 || position.y >= (float) models.Game.ROWS * TILE_SIZE) {
+            if (position.y < 0 || position.y >= (float) com.workshop.models.Game.ROWS * TILE_SIZE) {
                 destroy();
                 return "";
             }

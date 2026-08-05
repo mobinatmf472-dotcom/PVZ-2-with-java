@@ -1,7 +1,7 @@
-package factories;
+package com.workshop.factories;
 
-import ObjectDTO.LawnMoverDTO;
-import models.gameModels.entities.LawnMover;
+import com.workshop.ObjectDTO.LawnMoverDTO;
+import com.workshop.models.gameModels.entities.LawnMover;
 
 import java.util.ArrayList;
 import java.util.List;

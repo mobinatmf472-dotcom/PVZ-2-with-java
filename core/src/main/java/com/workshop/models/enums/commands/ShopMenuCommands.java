@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum ShopMenuCommands implements Commands {
     SHOP_LIST("(?i)\\s*shop\\s+list\\s*"),

@@ -1,6 +1,6 @@
-package models.gameModels.effects;
+package com.workshop.models.gameModels.effects;
 
-import models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.CombatLivings;
 
 public abstract  class Effect {
     public abstract void update(CombatLivings effected);

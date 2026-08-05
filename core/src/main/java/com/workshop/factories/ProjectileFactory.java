@@ -1,11 +1,11 @@
-package factories;
+package com.workshop.factories;
 
-import models.gameModels.Vec2;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.entities.projectile.Projectile;
-import models.gameModels.entities.projectile.ZombieProjectile;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
 
 public class ProjectileFactory {
     public static Projectile createRawProjectileForLoad(boolean isPlantProjectile, PlantProjectileType type) {

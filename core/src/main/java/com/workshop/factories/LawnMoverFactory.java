@@ -1,6 +1,6 @@
 package com.workshop.factories;
 
-import models.gameModels.entities.LawnMover;
+import com.workshop.models.gameModels.entities.LawnMover;
 
 public class LawnMoverFactory {
 

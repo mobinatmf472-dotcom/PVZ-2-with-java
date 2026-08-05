@@ -1,11 +1,11 @@
-package models.gameModels.entities.plants;
+package com.workshop.models.gameModels.entities.plants;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import com.google.gson.annotations.SerializedName;
-import models.gameModels.entities.plants.actions.ActionInfoSpec;
-import models.gameModels.enums.PlantTag;
+import com.workshop.models.gameModels.entities.plants.actions.ActionInfoSpec;
+import com.workshop.models.gameModels.enums.PlantTag;
 
 public class Spect {
     private int id;

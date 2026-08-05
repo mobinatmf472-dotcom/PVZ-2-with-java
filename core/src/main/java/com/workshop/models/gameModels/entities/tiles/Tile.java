@@ -1,19 +1,19 @@
-package models.gameModels.entities.tiles;
+package com.workshop.models.gameModels.entities.tiles;
 
-import ObjectDTO.TileDTO;
-import models.Vase;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.Barrel;
-import models.gameModels.entities.Grave;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.bowlingWallNut.BowlingWallNut;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.Direction;
-import models.gameModels.enums.PlantTag;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.TileType;
+import com.workshop.ObjectDTO.TileDTO;
+import com.workshop.models.Vase;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.Barrel;
+import com.workshop.models.gameModels.entities.Grave;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.Direction;
+import com.workshop.models.gameModels.enums.PlantTag;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.TileType;
 
 import java.util.ArrayList;
 
@@ -216,7 +216,7 @@ public class Tile extends Entity {
         String released = "";
         if (grave.getBonus() == Grave.GraveBonus.SUN_50) {
             CurrentGameData.getCurrentGameData().increaseSun(50);
-            services.QuestService.onSunCollected(50);
+            com.workshop.services.QuestService.onSunCollected(50);
             released = " It also released 50 sun!";
         } else if (grave.getBonus() == Grave.GraveBonus.PLANT_FOOD) {
             CurrentGameData.getCurrentGameData().increasePlantFood();

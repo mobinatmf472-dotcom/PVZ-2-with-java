@@ -1,15 +1,15 @@
 
-package models.gameModels.entities.zombies.zombieAbilities;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
-import models.gameModels.entities.projectile.Projectile;
-import models.gameModels.entities.zombies.Zombie;
-import models.GeneralApp;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.entities.projectile.Projectile;
-import models.gameModels.entities.zombies.Zombie;
-import services.CollisionService;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.services.CollisionService;
 
 import java.util.ArrayList;
 
@@ -58,7 +58,7 @@ public class DefenceSpin implements ZombieAbility {
         originalSpeed = new Vec2(self.getSpeed().x, self.getSpeed().y);
 
         self.setSpeed(new Vec2(self.getSpeed().x * 2, self.getSpeed().y));
-        models.gameModels.CurrentGameData.postMessage(String.format("juggler is spinning."));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("juggler is spinning."));
     }
 
     private void deflectProjectiles() {

@@ -1,11 +1,11 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.projectile.ZombieProjectile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
 
@@ -63,7 +63,7 @@ public class ThrowProjectile implements ZombieAbility {
         if (lobbed && target.getPosition() != null) {
             projectile.setTargetX(target.getPosition().x);
         }
-        models.gameModels.CurrentGameData.postMessage(String.format("zombie"+ self.getClass()+ "shot projectile"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("zombie"+ self.getClass()+ "shot projectile"));
     }
 
     @Override

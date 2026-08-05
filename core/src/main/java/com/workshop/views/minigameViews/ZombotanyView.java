@@ -1,9 +1,9 @@
-package views.minigameViews;
+package com.workshop.views.minigameViews;
 
-import controllers.menues.GameController;
-import models.enums.commands.GameMenuCommands;
-import models.enums.messages.MenuMessages;
-import views.MenuView;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.models.enums.commands.GameMenuCommands;
+import com.workshop.models.enums.messages.MenuMessages;
+import com.workshop.views.MenuView;
 
 public class ZombotanyView implements MenuView {
     private GameController controller = new GameController();

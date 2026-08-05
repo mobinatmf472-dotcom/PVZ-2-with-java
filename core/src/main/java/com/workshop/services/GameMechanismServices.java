@@ -1,18 +1,20 @@
-package services;
+package com.workshop.services;
 
-import controllers.GameEngine;
-import controllers.menues.GameController;
-import models.Game;
-import models.GeneralApp;
-import models.Player;
-import models.enums.messages.GameMenuMessages;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantTag;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.TileType;
+import com.workshop.controllers.GameEngine;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.messages.GameMenuMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.entities.LawnMover;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantTag;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.TileType;
 
 public class GameMechanismServices {
 
@@ -30,18 +32,18 @@ public class GameMechanismServices {
         if (tile == null || tile.getCol() >= Game.PLAYABLE_COLS) return false;
         if (!tile.getZombies().isEmpty()) {
             // Hot Potato may be planted on a tile with frozen zombie(s): it melts their ice
-            if (plant.getPlantType() == models.gameModels.enums.PlantType.HOT_POTATO) {
-                for (models.gameModels.entities.zombies.Zombie zombie : tile.getZombies()) {
-                    for (models.gameModels.effects.Effect effect : zombie.getEffects()) {
-                        if (effect instanceof models.gameModels.effects.ZombieFrozen) return true;
+            if (plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.HOT_POTATO) {
+                for (Zombie zombie : tile.getZombies()) {
+                    for (Effect effect : zombie.getEffects()) {
+                        if (effect instanceof com.workshop.models.gameModels.effects.ZombieFrozen) return true;
                     }
                 }
             }
             return false;
         }
         // Grave tiles: only Grave Buster may be planted there (it eats that grave)
-        if (tile.hasGrave()) return plant.getPlantType() == models.gameModels.enums.PlantType.GRAVE_BUSTER;
-        if (plant.getPlantType() == models.gameModels.enums.PlantType.GRAVE_BUSTER) return false;
+        if (tile.hasGrave()) return plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.GRAVE_BUSTER;
+        if (plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.GRAVE_BUSTER) return false;
         if (tile.hasBarrel()) return false; // barrel tile is not plantable (like grave)
         if (tile.getType() == TileType.WATER) {
             boolean hasLilyPadUnder = false;
@@ -53,7 +55,7 @@ public class GameMechanismServices {
         //water plant can not be planted on dry field
         else if (plant.hasTag(PlantTag.WATER)) return false;
         if (tile.getPlants().isEmpty()) return true;
-        if (plant.getPlantType() == models.gameModels.enums.PlantType.HOT_POTATO) {
+        if (plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.HOT_POTATO) {
             for (Plant tilePlant : tile.getPlants()) {
                 if (tilePlant.getFrozenEffect() != null) return true; // any ice level counts
             }
@@ -120,7 +122,7 @@ public class GameMechanismServices {
 
     public String getLawnMowerMark(int row, CurrentGameData currentGameData) {
         if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
-        for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
+        for (LawnMover mower : currentGameData.getLawnMovers()) {
             if (mower != null && mower.getLine() == row) {
                 if (mower.isDestroyed()) return "(X   ) ";
                 return mower.isActive() ? "(~M  ) " : "(M   ) ";

@@ -1,17 +1,18 @@
-package models.gameModels.entities.plants;
+package com.workshop.models.gameModels.entities.plants;
 
-import ObjectDTO.PlantDTO;
-import models.enums.messages.GameMechanismMessages;
-import models.gameModels.effects.Effect;
-import models.gameModels.effects.PlantFrozen;
-import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.GridObject;
-import models.gameModels.entities.plants.actions.PlantAction;
-import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.PlantState;
-import models.gameModels.enums.PlantTag;
-import models.gameModels.enums.PlantType;
+import com.workshop.ObjectDTO.PlantDTO;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.effects.PlantFrozen;
+import com.workshop.models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.GridObject;
+import com.workshop.models.gameModels.entities.plants.actions.PlantAction;
+import com.workshop.models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.PlantTag;
+import com.workshop.models.gameModels.enums.PlantType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -97,18 +98,18 @@ public class Plant extends CombatLivings implements GridObject {
         die();
         this.state = PlantState.DEAD;
 
-        if (models.gameModels.CurrentGameData.getCurrentGameData() != null) {
-            models.gameModels.CurrentGameData.getCurrentGameData().increasePlantsLost();
+        if (CurrentGameData.getCurrentGameData() != null) {
+            com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().increasePlantsLost();
         }
 
         if (action != null) {
             action.onPlantDeath(this);
         }
 
-        if (models.gameModels.CurrentGameData.getCurrentGameData() != null
-                && models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame() != null
-                && models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy() != null) {
-            models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy().onPlantDying(this);
+        if (CurrentGameData.getCurrentGameData() != null
+                && com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame() != null
+                && com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy() != null) {
+            com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy().onPlantDying(this);
         }
     }
 
@@ -126,7 +127,7 @@ public class Plant extends CombatLivings implements GridObject {
 
     private void postFoodEffectActivatedMessage() {
         String where = (tile != null) ? " at (" + tile.getCol() + ", " + tile.getRow() + ")" : "";
-        models.gameModels.CurrentGameData.postMessage(
+        com.workshop.models.gameModels.CurrentGameData.postMessage(
                 "The food effect of " + plantType.getPlantName() + where + " was activated!");
     }
 
@@ -137,7 +138,7 @@ public class Plant extends CombatLivings implements GridObject {
         applyMintEffectToFamily(bonusTicks);
 
         if (level >= 4) {
-            models.gameModels.CurrentGameData data = models.gameModels.CurrentGameData.getCurrentGameData();
+            com.workshop.models.gameModels.CurrentGameData data = com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
             if (data != null) {
                 for (PlantType plantType2 : PlantType.values()) {
                     if (!plantType2.isMint() && plantType2.getFamily() == plantType.getFamily()) {
@@ -149,7 +150,7 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     private void applyMintEffectToFamily(int bonusDurationTicks) {
-        models.gameModels.CurrentGameData data = models.gameModels.CurrentGameData.getCurrentGameData();
+        com.workshop.models.gameModels.CurrentGameData data = com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
         if (data == null) return;
         for (Plant plant : new ArrayList<>(data.getPlants())) {
             if (plant == this || plant.getPlantType() == null) continue;
@@ -230,8 +231,8 @@ public class Plant extends CombatLivings implements GridObject {
             }
         }
         else if (this.state == PlantState.HIT) {
-            if (action instanceof models.gameModels.entities.plants.actions.TrapExplodeAction
-                    || action instanceof models.gameModels.entities.plants.actions.ProduceSunAction) {
+            if (action instanceof com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction
+                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
                 String actionOutput = action.update(this);
                 if (actionOutput != null) stringBuilder.append(actionOutput);
             }
@@ -256,14 +257,14 @@ public class Plant extends CombatLivings implements GridObject {
 
     public boolean isCatCursed() {
         for (Effect effect : getEffects()) {
-            if (effect instanceof models.gameModels.effects.CatCurse) return true;
+            if (effect instanceof com.workshop.models.gameModels.effects.CatCurse) return true;
         }
         return false;
     }
 
     public boolean isOctopused() {
         for (Effect effect : getEffects()) {
-            if (effect instanceof models.gameModels.effects.Octopus) return true;
+            if (effect instanceof com.workshop.models.gameModels.effects.Octopus) return true;
         }
         return false;
     }
@@ -314,7 +315,7 @@ public class Plant extends CombatLivings implements GridObject {
     public void setTile(Tile tile) {
         this.tile = tile;
         if (tile != null) {
-            this.position = new models.gameModels.Vec2(tile.getCol() * 100, tile.getRow() * 100);
+            this.position = new com.workshop.models.gameModels.Vec2(tile.getCol() * 100, tile.getRow() * 100);
         }
     }
 
@@ -361,7 +362,7 @@ public class Plant extends CombatLivings implements GridObject {
         spec.level = targetLevel;
         spec.hpChg = Math.max(25, plantType.getFirstHp() / 2);
         spec.dmgChg = 10;
-        if (targetLevel == 2 && this.action instanceof models.gameModels.entities.plants.actions.ProduceSunAction) {
+        if (targetLevel == 2 && this.action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
             spec.intervalChg = -2;
         }
         return spec;

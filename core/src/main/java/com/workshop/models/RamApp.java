@@ -1,10 +1,10 @@
-package models;
+package com.workshop.models;
 
-import models.quests.Quest;
+import com.workshop.models.quests.Quest;
+import com.workshop.ObjectDTO.GameSaveDTO;
 
 import java.util.ArrayList;
 import java.util.List;
-import ObjectDTO.GameSaveDTO;
 
 public class RamApp {
 

@@ -1,17 +1,17 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
-import models.Game;
-import models.gameStrategies.AncientEgyptStrategy;
-import models.gameStrategies.DarkAgeStrategy;
-import models.gameStrategies.FrozenLandStrategy;
-import models.gameStrategies.GameStrategy;
-import models.gameStrategies.NormalGame;
-import models.gameStrategies.WaterWaveStrategy;
-import models.gameStrategies.miniGames.IZombie;
-import models.gameStrategies.miniGames.VaseBreaker;
-import models.gameStrategies.miniGames.WallNutBowling;
-import models.gameStrategies.miniGames.Zombotany;
-import models.gameStrategies.miniGames.Beghouled;
+import com.workshop.models.Game;
+import com.workshop.models.gameStrategies.AncientEgyptStrategy;
+import com.workshop.models.gameStrategies.DarkAgeStrategy;
+import com.workshop.models.gameStrategies.FrozenLandStrategy;
+import com.workshop.models.gameStrategies.GameStrategy;
+import com.workshop.models.gameStrategies.NormalGame;
+import com.workshop.models.gameStrategies.WaterWaveStrategy;
+import com.workshop.models.gameStrategies.miniGames.IZombie;
+import com.workshop.models.gameStrategies.miniGames.VaseBreaker;
+import com.workshop.models.gameStrategies.miniGames.WallNutBowling;
+import com.workshop.models.gameStrategies.miniGames.Zombotany;
+import com.workshop.models.gameStrategies.miniGames.Beghouled;
 
 public enum GameStrategyType {
 

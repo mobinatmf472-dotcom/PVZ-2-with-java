@@ -1,7 +1,7 @@
-package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
+package com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public abstract class MovementStrategy {
     public void applyMovement(Zombie zombie){}

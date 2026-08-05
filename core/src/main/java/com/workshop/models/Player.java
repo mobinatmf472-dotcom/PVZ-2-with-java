@@ -1,9 +1,9 @@
-package models;
+package com.workshop.models;
 
-import models.gameChapters.Chapter;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import models.quests.Quest;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.quests.Quest;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,7 +50,7 @@ public class Player {
     private int levelsPassed = 0;
     private int highestMewpoint = 0;
     private ArrayList<PlantType> seedPackets = new ArrayList<>();
-    private HashMap<String, ObjectDTO.ChapterProgressDTO> chapterProgress = new HashMap<>();
+    private HashMap<String, com.workshop.ObjectDTO.ChapterProgressDTO> chapterProgress = new HashMap<>();
     private int passedMinigames = 0;
 
     private int lastCompletedChapter = 0;
@@ -67,7 +67,7 @@ public class Player {
     }
     public ArrayList<PlantType> getSeedPackets() { return seedPackets; }
 
-    public HashMap<String, ObjectDTO.ChapterProgressDTO> getChapterProgress() { return chapterProgress; }
+    public HashMap<String, com.workshop.ObjectDTO.ChapterProgressDTO> getChapterProgress() { return chapterProgress; }
 
     public int getCoin() { return coin; }
     public void setCoin(int coin) { this.coin = coin; }

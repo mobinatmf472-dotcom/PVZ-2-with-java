@@ -1,8 +1,8 @@
-package models.gameModels.effects;
+package com.workshop.models.gameModels.effects;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Chilled extends Effect {
 

@@ -1,22 +1,21 @@
-package models.quests;
+package com.workshop.models.quests;
 
-import models.enums.QuestCategory;
-import models.enums.QuestCondition;
-import models.enums.QuestPriority;
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
-import models.gameModels.enums.PlantCategory;
-import models.gameModels.enums.PlantType;
-import models.quests.qusetReward.Currency;
-import models.quests.qusetReward.Inventory;
-import models.quests.qusetReward.Unlockable;
+import com.workshop.models.enums.QuestCategory;
+import com.workshop.models.enums.QuestCondition;
+import com.workshop.models.enums.QuestPriority;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.gameModels.enums.PlantCategory;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.quests.qusetReward.Currency;
+import com.workshop.models.quests.qusetReward.Inventory;
+import com.workshop.models.quests.qusetReward.Unlockable;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
-
 public class QuestManager {
 
     private static QuestManager instance;

@@ -1,9 +1,9 @@
-package models.gameModels.entities.plants.foodEffects;
+package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import services.GameMechanismServices;
-import services.TiledService;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.services.GameMechanismServices;
+import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,10 +67,10 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
         for (Tile tile : emptyTiles) {
             if (spawned >= clonesToSpawn) break;
 
-            Plant clone = new factories.PlantFactory().createNewPlant(plant.getPlantType());
+            Plant clone = new com.workshop.factories.PlantFactory().createNewPlant(plant.getPlantType());
             if (!mechanismServices.checkCanPlant(clone, tile)) continue;
 
-            mechanismServices.addPlant(clone, tile, models.gameModels.CurrentGameData.getCurrentGameData());
+            mechanismServices.addPlant(clone, tile, com.workshop.models.gameModels.CurrentGameData.getCurrentGameData());
 
             if (clone.getNormalAction() != null) {
                 clone.getNormalAction().applyBuff("INSTANT_ARM");

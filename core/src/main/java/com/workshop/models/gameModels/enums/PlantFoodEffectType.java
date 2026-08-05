@@ -1,6 +1,6 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
-import models.gameModels.entities.plants.foodEffects.*;
+import com.workshop.models.gameModels.entities.plants.foodEffects.*;
 
 public enum PlantFoodEffectType {
 

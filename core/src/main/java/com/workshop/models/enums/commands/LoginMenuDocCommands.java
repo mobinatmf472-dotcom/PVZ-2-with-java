@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum LoginMenuDocCommands implements Commands {
     ENTER_REGISTER_MENU("\\s*menu\\s+enter\\s+register\\s*"),

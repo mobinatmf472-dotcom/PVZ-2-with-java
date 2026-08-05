@@ -1,10 +1,10 @@
-package views.minigameViews;
+package com.workshop.views.minigameViews;
 
-import controllers.menues.GameController;
-import controllers.menues.miniGamesController.WallNutBowlingController;
-import models.enums.commands.GameMenuCommands;
-import models.enums.commands.WallNutMiniGameCommands;
-import views.MenuView;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.controllers.menues.miniGamesController.WallNutBowlingController;
+import com.workshop.models.enums.commands.GameMenuCommands;
+import com.workshop.models.enums.commands.WallNutMiniGameCommands;
+import com.workshop.views.MenuView;
 
 public class WallNutBowlingView implements MenuView {
     private GameController controller = new GameController();

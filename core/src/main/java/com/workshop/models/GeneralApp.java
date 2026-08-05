@@ -1,9 +1,9 @@
-package models;
+package com.workshop.models;
 
-import models.enums.MenuMode;
-import models.gameModels.CurrentGameData;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.Arrays;
 import java.util.List;

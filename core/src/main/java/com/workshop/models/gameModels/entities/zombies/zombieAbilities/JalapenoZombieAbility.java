@@ -1,9 +1,9 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,7 +34,7 @@ public class JalapenoZombieAbility implements ZombieAbility {
         int row = zombie.getRow();
         Tile[][] gamePlay = gameData.getGamePlay();
 
-        models.gameModels.CurrentGameData.postMessage(String.format("Jalapeno Zombie exploded on row " + row + "!"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("Jalapeno Zombie exploded on row " + row + "!"));
 
         for (int col = 0; col < gamePlay[row].length; col++) {
             Tile tile = gamePlay[row][col];

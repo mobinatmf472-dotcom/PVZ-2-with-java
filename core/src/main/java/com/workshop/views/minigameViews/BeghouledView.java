@@ -1,10 +1,10 @@
-package views.minigameViews;
+package com.workshop.views.minigameViews;
 
-import controllers.menues.GameController;
-import controllers.menues.miniGamesController.BeghouledController;
-import models.enums.commands.BeghouledCommands;
-import models.enums.messages.BeghouledErrors;
-import views.MenuView;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.controllers.menues.miniGamesController.BeghouledController;
+import com.workshop.models.enums.commands.BeghouledCommands;
+import com.workshop.models.enums.messages.BeghouledErrors;
+import com.workshop.views.MenuView;
 
 
 public class BeghouledView implements MenuView {

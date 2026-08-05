@@ -1,6 +1,6 @@
-package models.gameModels;
+package com.workshop.models.gameModels;
 
-import models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.PlantType;
 
 public class BeghouledUpgrade {
 

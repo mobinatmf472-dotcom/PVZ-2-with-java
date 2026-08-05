@@ -1,7 +1,7 @@
-package models.gameStrategies.miniGames;
+package com.workshop.models.gameStrategies.miniGames;
 
-import models.Game;
-import models.gameStrategies.NormalGame;
+import com.workshop.models.Game;
+import com.workshop.models.gameStrategies.NormalGame;
 
 public class Zombotany extends NormalGame {
 

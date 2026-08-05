@@ -1,8 +1,8 @@
-package services;
+package com.workshop.services;
 
-import models.GeneralApp;
-import models.Player;
-import models.RamApp;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.RamApp;
 
 public class SettingsService {
     public static final int DEFAULT_DIFFICULTY = 3;

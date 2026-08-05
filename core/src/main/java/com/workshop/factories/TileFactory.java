@@ -1,7 +1,7 @@
-package factories;
+package com.workshop.factories;
 
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.TileType;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.TileType;
 
 public class TileFactory {
 

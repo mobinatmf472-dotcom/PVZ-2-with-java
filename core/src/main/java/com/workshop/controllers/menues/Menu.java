@@ -1,8 +1,8 @@
 package com.workshop.controllers.menues;
 
-import models.GeneralApp;
-import models.enums.MenuMode;
-import models.enums.messages.MenuMessages;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.messages.MenuMessages;
 
 abstract class Menu {
 

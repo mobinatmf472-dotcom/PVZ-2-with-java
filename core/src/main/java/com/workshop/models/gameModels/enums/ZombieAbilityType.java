@@ -1,7 +1,7 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.entities.zombies.zombieAbilities.*;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.zombies.zombieAbilities.*;
 
 public enum ZombieAbilityType {
     NONE { @Override public ZombieAbility createAbility(Zombie zombie) { return null; } },

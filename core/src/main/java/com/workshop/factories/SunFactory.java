@@ -1,6 +1,6 @@
-package factories;
+package com.workshop.factories;
 
-import models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.Sun;
 
 public class SunFactory {
 

@@ -1,7 +1,8 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
-import models.gameModels.entities.plants.actions.PlantAction;
-import models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
+import com.workshop.models.gameModels.entities.plants.actions.PlantAction;
+import com.workshop.models.gameModels.entities.plants.foodEffects.PlantFoodEffect;
+
 import java.util.List;
 
 public enum PlantType {

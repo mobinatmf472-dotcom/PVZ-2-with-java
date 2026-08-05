@@ -1,9 +1,9 @@
-package models.gameModels.entities.plants.foodEffects;
+package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.Vec2;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
 
 public class GatlingShootFoodEffect implements PlantFoodEffect {
     private int totalProjectilesToShoot;

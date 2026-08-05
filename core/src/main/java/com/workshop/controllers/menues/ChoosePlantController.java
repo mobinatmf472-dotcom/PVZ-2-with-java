@@ -1,17 +1,17 @@
 package com.workshop.controllers.menues;
 
-import models.Game;
-import models.GeneralApp;
-import models.Player;
-import models.enums.MenuMode;
-import models.gameModels.CurrentGameData;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.SpecialLevelType;
-import models.gameStrategies.miniGames.Zombotany;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.gameStrategies.miniGames.Zombotany;
 
 import java.util.ArrayList;
 import java.util.List;
-import models.enums.messages.ChoosePlantMenuMessages;
+import com.workshop.models.enums.messages.ChoosePlantMenuMessages;
 
 public class ChoosePlantController extends Menu {
     @Override
@@ -250,7 +250,7 @@ public class ChoosePlantController extends Menu {
         gameData.setBoostedPlantTypes(new ArrayList<>(boostedPlantTypes));
 
         if (gameData.absorbPurchasedPlantFood(player)) {
-            new services.PlayerSessionService().persistCurrentPlayer();
+            new com.workshop.services.PlayerSessionService().persistCurrentPlayer();
         }
 
         GeneralApp.getInstance().setCurrentGameData(gameData);

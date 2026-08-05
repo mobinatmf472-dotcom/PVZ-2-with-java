@@ -1,19 +1,17 @@
-package controllers;
+package com.workshop.controllers;
 
-import models.Game;
-import models.GeneralApp;
-import models.Player;
-import models.enums.MenuMode;
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
-import models.gameChapters.miniGameChapters.MiniGameManager;
-import models.gameModels.CurrentGameData;
-import models.gameStrategies.GameStrategy;
-import models.gameModels.enums.SpecialLevelType;
-import models.gameStrategies.miniGames.IZombie;
-import services.AdventureProgressService;
-import services.CollisionService;
-import services.PlayerSessionService;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.gameChapters.miniGameChapters.MiniGameManager;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameStrategies.GameStrategy;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.gameStrategies.miniGames.IZombie;
+import com.workshop.services.*;
 
 
 public class GameEngine {
@@ -43,8 +41,8 @@ public class GameEngine {
             // do we win
             if (gameStrategy != null && gameStrategy.checkWining()) {
                 result.append("you won\n");
-                result.append(services.QuestService.onLevelWon(game));
-                result.append(services.MioPointService.finalizeRun());
+                result.append(QuestService.onLevelWon(game));
+                result.append(MioPointService.finalizeRun());
                 finishLevelWithoutSavingGame();
                 return result.toString();
             }
@@ -54,8 +52,8 @@ public class GameEngine {
                 if (loseReason != null) {
                     result.append(loseReason).append("\n");
                     result.append("you lose\n");
-                    services.QuestService.onLevelLost();
-                    result.append(services.MioPointService.finalizeRun());
+                    com.workshop.services.QuestService.onLevelLost();
+                    result.append(MioPointService.finalizeRun());
                     finishLevelWithoutSavingGame();
                     return result.toString();
                 }
@@ -98,20 +96,20 @@ public class GameEngine {
 
                     // if over 100 -> minigame
                     if (game.getChapter() > 100) {
-                        models.gameChapters.miniGameChapters.MiniGameManager.getInstance()
+                        com.workshop.models.gameChapters.miniGameChapters.MiniGameManager.getInstance()
                                 .completeCurrentMiniGameLevel();
                     } else {
                         // update the progress in main game
                         player.recordLevelCompletion(chapter.getChapterNumber(), game.getChapterLevel());
-                        models.gameChapters.AdventureManager.getInstance().completeCurrentLevel();
-                        new services.AdventureProgressService().saveAdventureProgressToPlayer();
+                        com.workshop.models.gameChapters.AdventureManager.getInstance().completeCurrentLevel();
+                        new com.workshop.services.AdventureProgressService().saveAdventureProgressToPlayer();
                     }
                 }
 
-                new services.PlayerSessionService().clearSavedGame(player, chapter.getChapterName(),
+                new com.workshop.services.PlayerSessionService().clearSavedGame(player, chapter.getChapterName(),
                         game.getChapterLevel());
                 player.increaseGamesPlayed();
-                new services.PlayerSessionService().persistCurrentPlayer();
+                new com.workshop.services.PlayerSessionService().persistCurrentPlayer();
             }
             new PlayerSessionService().persistCurrentPlayer();
         } catch (Exception exception) {
@@ -124,7 +122,7 @@ public class GameEngine {
             if (game != null && game.getChapter() > 100) {
                 GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU);
             } else {
-                GeneralApp.getInstance().setCurrentMenu(models.enums.MenuMode.GAME_CHAPTER_MENU);
+                GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
             }
         }
     }
@@ -132,14 +130,14 @@ public class GameEngine {
     private String checkIZombieResult(IZombie iZombie, StringBuilder result) {
         if (((GameStrategy) iZombie).checkWining()) {
             result.append("you won\n");
-            result.append(services.QuestService.onLevelWon(game));
+            result.append(QuestService.onLevelWon(game));
             finishLevelWithoutSavingGame();
             return result.toString();
         }
         if (GeneralApp.getCurrentGameData().getSunAmount() == 0 &&
                 GeneralApp.getCurrentGameData().getZombies().isEmpty()) {
             result.append("you lose\n");
-            services.QuestService.onLevelLost();
+            com.workshop.services.QuestService.onLevelLost();
             finishLevelWithoutSavingGame();
             return result.toString();
         }
@@ -178,8 +176,8 @@ public class GameEngine {
         tickSb.append(CurrentGameData.drainMessages());
         if (game.isGameOver()) {
             tickSb.append("you lose\n");
-            services.QuestService.onLevelLost();
-            tickSb.append(services.MioPointService.finalizeRun());
+            com.workshop.services.QuestService.onLevelLost();
+            tickSb.append(MioPointService.finalizeRun());
             finishLevelWithoutSavingGame();
             return tickSb.toString();
         }

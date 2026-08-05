@@ -1,8 +1,8 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class PlayPiano implements ZombieAbility {
 
@@ -28,7 +28,7 @@ public class PlayPiano implements ZombieAbility {
                 ((Zombie) entity).shiftLane();
             }
         }
-        models.gameModels.CurrentGameData.postMessage(String.format("piano zombie changed zombies row"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("piano zombie changed zombies row"));
     }
 
     @Override

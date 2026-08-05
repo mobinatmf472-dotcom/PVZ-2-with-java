@@ -1,13 +1,13 @@
-package models;
+package com.workshop.models;
 
-import factories.ZombieFactory;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Vase extends Entity {
     public enum Type { NORMAL, PLANT_VASE, GARGANTUAR_VASE }

@@ -1,5 +1,5 @@
 
-package models.gameModels.entities.plants.actions;
+package com.workshop.models.gameModels.entities.plants.actions;
 
 
 public class ActionInfoSpec {

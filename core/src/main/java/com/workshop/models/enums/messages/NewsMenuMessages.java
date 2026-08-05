@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum NewsMenuMessages {
     NO_NEWS("No news available."),

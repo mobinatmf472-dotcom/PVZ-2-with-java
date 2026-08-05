@@ -1,4 +1,4 @@
-package models.enums;
+package com.workshop.models.enums;
 
 public enum QuestCategory {
     MAIN("main"),

@@ -1,10 +1,10 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.AuthMenuController;
-import models.enums.SecurityQuestion;
-import models.enums.commands.AuthMenuCommands;
-import models.enums.messages.AuthMenuMessages;
-import models.enums.messages.MenuMessages;
+import com.workshop.controllers.menues.AuthMenuController;
+import com.workshop.models.enums.SecurityQuestion;
+import com.workshop.models.enums.commands.AuthMenuCommands;
+import com.workshop.models.enums.messages.AuthMenuMessages;
+import com.workshop.models.enums.messages.MenuMessages;
 
 public class AuthMenuView implements MenuView {
 

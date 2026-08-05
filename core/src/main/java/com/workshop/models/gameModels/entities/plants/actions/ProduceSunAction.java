@@ -1,11 +1,11 @@
-package models.gameModels.entities.plants.actions;
-import models.gameModels.entities.plants.UpgradeSpec;
+package com.workshop.models.gameModels.entities.plants.actions;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
-import models.enums.messages.GameMechanismMessages;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.enums.PlantState;
-import models.gameModels.enums.SunType;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.SunType;
 
 public class ProduceSunAction implements PlantAction {
 

@@ -1,6 +1,6 @@
-package models.gameModels.entities.plants.foodEffects;
+package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.plants.Plant;
 
 public class PermanentBuffFoodEffect implements PlantFoodEffect {
     private String buffType;
@@ -31,12 +31,12 @@ public class PermanentBuffFoodEffect implements PlantFoodEffect {
     @Override
     public void executeEffect(Plant plant) {
         if ("GARGANTUAR".equals(buffType)) {
-            models.gameModels.entities.zombies.Zombie gargantuar =
-                    new models.gameModels.entities.zombies.Zombie(
-                            models.gameModels.enums.ZombieType.GARGANTUAR,
+            com.workshop.models.gameModels.entities.zombies.Zombie gargantuar =
+                    new com.workshop.models.gameModels.entities.zombies.Zombie(
+                            com.workshop.models.gameModels.enums.ZombieType.GARGANTUAR,
                             plant.getColumn() * 100f, plant.getRow() * 100f);
             gargantuar.setHypnotized(true);
-            models.gameModels.CurrentGameData.getCurrentGameData().spawnZombie(gargantuar);
+            com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().spawnZombie(gargantuar);
             return;
         }
         if (plant.getNormalAction() != null) {

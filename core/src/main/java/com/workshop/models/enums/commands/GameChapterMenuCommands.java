@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum GameChapterMenuCommands implements Commands {
     SHOW_CHAPTERS("\\s*show\\s+chapters\\s*"),

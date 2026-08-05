@@ -1,8 +1,8 @@
-package models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
+package com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
 
-import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Kill implements AttackStrategy {
     private int animationTicks;
@@ -29,7 +29,7 @@ public class Kill implements AttackStrategy {
             }
             else if (target instanceof Plant) {
                 Plant plant = (Plant) target;
-                models.gameModels.CurrentGameData.postMessage("A zombie killed "
+                com.workshop.models.gameModels.CurrentGameData.postMessage("A zombie killed "
                         + plant.getPlantType().getPlantName()
                         + " at (" + plant.getColumn() + ", " + plant.getRow() + ")!");
                 plant.die();

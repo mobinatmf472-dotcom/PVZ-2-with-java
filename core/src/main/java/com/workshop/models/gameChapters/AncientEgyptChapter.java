@@ -1,9 +1,9 @@
-package models.gameChapters;
+package com.workshop.models.gameChapters;
 
-import models.Game;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Grave;
-import models.gameModels.enums.*;
+import com.workshop.models.Game;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Grave;
+import com.workshop.models.gameModels.enums.*;
 
 import java.util.List;
 

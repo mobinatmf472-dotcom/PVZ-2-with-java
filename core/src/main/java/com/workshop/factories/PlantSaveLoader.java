@@ -1,7 +1,7 @@
-package factories;
+package com.workshop.factories;
 
-import ObjectDTO.PlantDTO;
-import models.gameModels.entities.plants.Plant;
+import com.workshop.ObjectDTO.PlantDTO;
+import com.workshop.models.gameModels.entities.plants.Plant;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,20 +1,22 @@
-package models.enums;
+package com.workshop.models.enums;
 
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
-import models.Game;
-import models.GeneralApp;
-import models.Player;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.LawnMover;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantCategory;
-import models.gameModels.enums.PlantTag;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.SpecialLevelType;
-import models.quests.Quest;
-import models.quests.QuestVariable;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.LawnMover;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantCategory;
+import com.workshop.models.gameModels.enums.PlantTag;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.quests.Quest;
+import com.workshop.models.quests.QuestVariable;
+
+import java.util.List;
 
 import java.util.List;
 

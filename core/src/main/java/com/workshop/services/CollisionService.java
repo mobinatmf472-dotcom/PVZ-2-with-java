@@ -1,19 +1,20 @@
-package services;
+package com.workshop.services;
 
 import java.util.ArrayList;
 import java.util.List;
-import models.Game;
-import models.enums.messages.GameMechanismMessages;
-import models.gameModels.effects.*;
-import models.gameModels.entities.LawnMover;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.entities.projectile.Projectile;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.enums.GameStrategyType;
-import models.gameModels.enums.PlantProjectileType;
-import models.gameModels.enums.ZombieState;
+import com.workshop.models.Game;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.effects.*;
+import com.workshop.models.gameModels.entities.LawnMover;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.enums.GameStrategyType;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.ZombieState;
+import com.workshop.models.gameModels.enums.ZombieTagType;
 
 public class CollisionService {
     private final Game game;
@@ -83,13 +84,13 @@ public class CollisionService {
                     Tile[][] dataTiles = game.getCurrentGameData().getGamePlay();
                     if (isValidTileCoordinate(col, row, dataTiles) && dataTiles[row][col] != null
                             && dataTiles[row][col].hasBarrel()) {
-                        models.gameModels.entities.Barrel barrel = dataTiles[row][col].getBarrel();
+                        com.workshop.models.gameModels.entities.Barrel barrel = dataTiles[row][col].getBarrel();
                         barrel.decreaseHP(plantProj.getDamage());
                         plantProj.destroy();
                         if (barrel.getHp() <= 0) {
                             dataTiles[row][col].setBarrel(null);
                             // when the barrel breaks, two imps come out of it in this row
-                            models.gameModels.entities.zombies.zombieAbilities.BarrelRoll.releaseImps(row, col);
+                            com.workshop.models.gameModels.entities.zombies.zombieAbilities.BarrelRoll.releaseImps(row, col);
                         }
                     }
                 }
@@ -144,11 +145,11 @@ public class CollisionService {
                 Plant targetPlant = tile.getTargetPlantForZombie();
                 if (targetPlant != null && targetPlant.getHp() > 0) {
                     if (targetPlant.isCatCursed()) continue;
-                    if (zombie.getType() == models.gameModels.enums.ZombieType.WIZARD) {
-                        targetPlant.getEffects().add(new models.gameModels.effects.CatCurse(zombie));
+                    if (zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.WIZARD) {
+                        targetPlant.getEffects().add(new com.workshop.models.gameModels.effects.CatCurse(zombie));
                         continue;
                     }
-                    if (zombie.hasTag(models.gameModels.enums.ZombieTagType.ICE_OR_ARCADE_PUSHER)
+                    if (zombie.hasTag(ZombieTagType.ICE_OR_ARCADE_PUSHER)
                             && zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
                         targetPlant.die();
                         continue;
@@ -174,7 +175,7 @@ public class CollisionService {
                 if (normalZombie.getRow() == hypnotizedZombie.getRow() &&
                     normalZombie.getColumn() == hypnotizedZombie.getColumn()) {
 
-                    if (normalZombie.hasTag(models.gameModels.enums.ZombieTagType.ICE_OR_ARCADE_PUSHER)
+                    if (normalZombie.hasTag(ZombieTagType.ICE_OR_ARCADE_PUSHER)
                             && normalZombie.getArmors() != null && !normalZombie.getArmors().isEmpty()) {
                         hypnotizedZombie.takeDamage(hypnotizedZombie.getHp());
                         continue;
@@ -278,7 +279,7 @@ public class CollisionService {
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (projectile == null || projectile.isDestroyed()) continue;
 
-            boolean movesTowardPlants = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile
+            boolean movesTowardPlants = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile
                     || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0);
             if (!movesTowardPlants) continue;
 
@@ -345,8 +346,8 @@ public class CollisionService {
         for (Zombie zombie : zombies) {
             if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
             if (zombie.isSubmerged() && !plantProj.isLobbed()) continue;
-            if (zombie.getType() == models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) continue;
-            if (zombie.hasTag(models.gameModels.enums.ZombieTagType.FIRE_IMMUNE)
+            if (zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) continue;
+            if (zombie.hasTag(ZombieTagType.FIRE_IMMUNE)
                     && (plantProj.getType() == PlantProjectileType.FIRE_PEA
                         || plantProj.getType() == PlantProjectileType.PEPPER)) continue;
             if (plantProj.getRow() != zombie.getRow() || plantProj.hasAlreadyHit(zombie)) continue;
@@ -402,21 +403,21 @@ public class CollisionService {
     }
 
     private boolean applyProjectileToPlant(Projectile projectile, Plant targetPlant) {
-        boolean octopusShot = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile ozp
+        boolean octopusShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile ozp
                 && ozp.getThrower() != null
-                && ozp.getThrower().getType() == models.gameModels.enums.ZombieType.OCTOPUS;
+                && ozp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.OCTOPUS;
         if (octopusShot) {
-            targetPlant.addEffect(new models.gameModels.effects.Octopus(
-                    models.gameModels.CurrentGameData.getCurrentGameData().getElapsedTick()));
+            targetPlant.addEffect(new com.workshop.models.gameModels.effects.Octopus(
+                    com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getElapsedTick()));
             projectile.destroy(); return true;
         }
-        boolean hunterIceShot = projectile instanceof models.gameModels.entities.projectile.ZombieProjectile zp
+        boolean hunterIceShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp
                 && zp.getThrower() != null
-                && zp.getThrower().getType() == models.gameModels.enums.ZombieType.HUNTER;
+                && zp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.HUNTER;
         if (hunterIceShot) {
             targetPlant.increaseFreezeLevel();
             if (targetPlant.isFullyFrozen())
-                models.gameModels.CurrentGameData.postMessage(targetPlant.getPlantType().getPlantName()
+                com.workshop.models.gameModels.CurrentGameData.postMessage(targetPlant.getPlantType().getPlantName()
                         + " at (" + targetPlant.getTile().getCol() + ", "
                         + targetPlant.getTile().getRow() + ") is fully frozen by a Hunter ice shot!");
             projectile.destroy(); return true;

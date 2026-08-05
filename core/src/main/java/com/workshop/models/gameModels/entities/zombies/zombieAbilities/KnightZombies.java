@@ -1,12 +1,12 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ArmorType;
 
 
-import static models.gameModels.CurrentGameData.getCurrentGameData;
+import static com.workshop.models.gameModels.CurrentGameData.getCurrentGameData;
 
 public class KnightZombies implements ZombieAbility {
     private int coolDown;
@@ -27,7 +27,7 @@ public class KnightZombies implements ZombieAbility {
         if (position == null) return;
         for (Zombie zombie : CurrentGameData.getCurrentGameData().getZombies()) {
             if (zombie != self &&
-                zombie.getType() == models.gameModels.enums.ZombieType.DEFAULT &&
+                zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.DEFAULT &&
                 zombie.getArmors().isEmpty() &&
                 zombie.getPosition() != null &&
                 (position.distanceTo(zombie.getPosition()) < range * 100)) {
@@ -36,7 +36,7 @@ public class KnightZombies implements ZombieAbility {
                 break;
             }
         }
-        models.gameModels.CurrentGameData.postMessage(String.format("king knighted zombies"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("king knighted zombies"));
     }
 
     @Override

@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.ChoosePlantController;
-import models.enums.commands.ChoosePlantMenuCommands;
-import models.enums.messages.ChoosePlantMenuMessages;
-import models.enums.messages.MenuMessages;
+import com.workshop.controllers.menues.ChoosePlantController;
+import com.workshop.models.enums.commands.ChoosePlantMenuCommands;
+import com.workshop.models.enums.messages.ChoosePlantMenuMessages;
+import com.workshop.models.enums.messages.MenuMessages;
 
 public class ChoosePlantView implements MenuView {
 

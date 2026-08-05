@@ -1,8 +1,8 @@
-package controllers.menues;
+package com.workshop.controllers.menues;
 
-import models.enums.MenuMode;
-import models.enums.messages.SettingsMenuMessages;
-import services.SettingsService;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.messages.SettingsMenuMessages;
+import com.workshop.services.SettingsService;
 
 public class SettingsMenuController extends Menu {
 

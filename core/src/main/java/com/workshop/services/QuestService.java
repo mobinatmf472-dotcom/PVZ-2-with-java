@@ -1,12 +1,12 @@
-package services;
+package com.workshop.services;
 
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
-import models.Game;
-import models.enums.QuestEvent;
-import models.gameModels.entities.zombies.Zombie;
-import models.quests.Quest;
-import models.quests.QuestManager;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.Game;
+import com.workshop.models.enums.QuestEvent;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.quests.Quest;
+import com.workshop.models.quests.QuestManager;
 
 public final class QuestService {
 

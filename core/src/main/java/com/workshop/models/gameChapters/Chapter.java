@@ -1,12 +1,12 @@
-package models.gameChapters;
+package com.workshop.models.gameChapters;
 
-import models.Game;
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Wave;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import models.gameModels.enums.GameStrategyType;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Wave;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.enums.GameStrategyType;
 
 import java.util.ArrayList;
 import java.util.List;

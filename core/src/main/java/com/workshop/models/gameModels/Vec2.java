@@ -1,4 +1,4 @@
-package models.gameModels;
+package com.workshop.models.gameModels;
 
 public class Vec2 {
    public float x;

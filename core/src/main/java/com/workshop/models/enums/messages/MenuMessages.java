@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum MenuMessages {
     INVALID_COMMAND("Invalid command!"),

@@ -1,16 +1,16 @@
-package models.gameStrategies.miniGames;
+package com.workshop.models.gameStrategies.miniGames;
 
-import models.Game;
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Wave;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.bowlingWallNut.BigWallNut;
-import models.gameModels.entities.bowlingWallNut.BowlingWallNut;
-import models.gameModels.entities.bowlingWallNut.ExplotionalWallNut;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameStrategies.GameStrategy;
-import services.PlayerSessionService;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Wave;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.bowlingWallNut.BigWallNut;
+import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
+import com.workshop.models.gameModels.entities.bowlingWallNut.ExplotionalWallNut;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameStrategies.GameStrategy;
+import com.workshop.services.PlayerSessionService;
 
 import java.util.ArrayList;
 import java.util.List;

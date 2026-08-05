@@ -1,6 +1,7 @@
-package models.gameModels.entities;
+package com.workshop.models.gameModels.entities;
 
-import models.gameModels.Vec2;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
 
 public abstract class Entity {
     protected Vec2 position;
@@ -29,7 +30,7 @@ public abstract class Entity {
     public abstract String update();
 
     public void removeFromGame() {
-        models.gameModels.CurrentGameData gameData = models.gameModels.CurrentGameData.getCurrentGameData();
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData != null) {
             gameData.unregisterEntity(this);
         }

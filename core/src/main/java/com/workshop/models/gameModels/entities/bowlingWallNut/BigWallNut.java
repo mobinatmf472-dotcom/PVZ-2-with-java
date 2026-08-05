@@ -1,6 +1,6 @@
-package models.gameModels.entities.bowlingWallNut;
+package com.workshop.models.gameModels.entities.bowlingWallNut;
 
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class BigWallNut extends BowlingWallNut {
 

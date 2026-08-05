@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum SettingsMenuMessages {
     DIFFICULTY_CHANGED("Difficulty successfully changed to level %d."),

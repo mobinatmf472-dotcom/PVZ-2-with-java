@@ -1,8 +1,8 @@
-package models.gameModels.entities.projectile;
+package com.workshop.models.gameModels.entities.projectile;
 
-import ObjectDTO.ProjectileDTO;
-import models.gameModels.Vec2;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.ObjectDTO.ProjectileDTO;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class ZombieProjectile extends Projectile {
 

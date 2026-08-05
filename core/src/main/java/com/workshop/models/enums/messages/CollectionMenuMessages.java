@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum CollectionMenuMessages {
     NO_PLAYER_LOGGED_IN("Error: No player is logged in!"),

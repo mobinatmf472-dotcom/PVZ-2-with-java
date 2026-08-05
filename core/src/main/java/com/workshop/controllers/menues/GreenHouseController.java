@@ -1,10 +1,10 @@
 package com.workshop.controllers.menues;
 
-import models.GeneralApp;
-import models.Pot;
-import models.enums.MenuMode;
-import models.enums.messages.GreenHouseMenuMessages;
-import models.gameModels.enums.PlantType;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Pot;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.messages.GreenHouseMenuMessages;
+import com.workshop.models.gameModels.enums.PlantType;
 
 import java.util.ArrayList;
 import java.util.List;

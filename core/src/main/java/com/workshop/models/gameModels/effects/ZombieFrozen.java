@@ -1,7 +1,7 @@
-package models.gameModels.effects;
+package com.workshop.models.gameModels.effects;
 
-import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class ZombieFrozen extends Effect {
 
@@ -50,7 +50,7 @@ public class ZombieFrozen extends Effect {
             if (zombie.getSpeed() != null) {
                 zombie.getSpeed().x = originalSpeedX;
             }
-            models.gameModels.CurrentGameData.postMessage("The ice around the "
+            com.workshop.models.gameModels.CurrentGameData.postMessage("The ice around the "
                     + zombie.getType().getZombieName() + " zombie at ("
                     + zombie.getColumn() + ", " + zombie.getRow() + ") melted; it can move again!");
             effected.removeEffect(this);

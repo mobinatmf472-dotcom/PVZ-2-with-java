@@ -1,6 +1,6 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
-import models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
 
 public class ProjectileDTO {
     // هویت و نوع کلاس

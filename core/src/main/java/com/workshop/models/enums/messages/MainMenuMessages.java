@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum MainMenuMessages {
     NO_PLAYERS_FOUND("No players found."),

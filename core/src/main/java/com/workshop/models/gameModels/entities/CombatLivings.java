@@ -1,6 +1,6 @@
-package models.gameModels.entities;
+package com.workshop.models.gameModels.entities;
 
-import models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.effects.Effect;
 
 import java.util.ArrayList;
 import java.util.List;

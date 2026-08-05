@@ -1,6 +1,6 @@
-package services;
+package com.workshop.services;
 
-import models.News;
+import com.workshop.models.News;
 
 import java.util.ArrayList;
 import java.util.List;

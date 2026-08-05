@@ -1,7 +1,7 @@
-package models.quests;
+package com.workshop.models.quests;
 
-import models.gameModels.enums.PlantCategory;
-import models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.PlantCategory;
+import com.workshop.models.gameModels.enums.PlantType;
 
 public class QuestVariable {
     private PlantType plantType;

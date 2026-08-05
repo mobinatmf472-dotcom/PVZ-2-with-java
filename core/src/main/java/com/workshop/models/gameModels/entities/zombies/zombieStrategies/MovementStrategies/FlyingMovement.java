@@ -1,10 +1,10 @@
-package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
+package com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 public class FlyingMovement extends MovementStrategy {
 
@@ -86,7 +86,7 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     private void applyDodoRiderMovement(Zombie zombie) {
-        float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * models.GeneralApp
+        float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * com.workshop.models.GeneralApp
             .difficultyIncreaseFactor());
         if (onGround) {
             zombie.getSpeed().x = -base;
@@ -96,7 +96,7 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     private void applyProspectorMovement(Zombie zombie) {
-        float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * models.GeneralApp
+        float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * com.workshop.models.GeneralApp
             .difficultyIncreaseFactor());
         if (!dynamiteActive) {
             zombie.getSpeed().x = -base;
@@ -116,7 +116,7 @@ public class FlyingMovement extends MovementStrategy {
         }
     }
 
-    private boolean isTriggerPlant(models.gameModels.entities.plants.Plant plant) {
+    private boolean isTriggerPlant(Plant plant) {
         return switch (plant.getPlantType()) {
             case WALL_NUT, EXPLODE_O_NUT, ENDURIAN, SUN_BEAN,
                  POTATO_MINE, PRIMAL_POTATO_MINE, CHERRY_BOMB,

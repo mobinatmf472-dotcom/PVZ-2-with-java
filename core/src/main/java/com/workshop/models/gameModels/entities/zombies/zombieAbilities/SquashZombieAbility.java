@@ -1,8 +1,8 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class SquashZombieAbility implements ZombieAbility {
     private Zombie zombie;
@@ -27,7 +27,7 @@ public class SquashZombieAbility implements ZombieAbility {
     }
 
     private void squash(Plant plant) {
-        models.gameModels.CurrentGameData.postMessage(String.format("Squash Zombie jumped and crushed" +
+        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("Squash Zombie jumped and crushed" +
                 " " + plant.getClass().getSimpleName() + "!"));
 
         plant.decreaseHP(9999);

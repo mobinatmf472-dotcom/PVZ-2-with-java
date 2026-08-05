@@ -1,13 +1,13 @@
-package models.gameModels.entities.plants.actions;
-import models.gameModels.entities.plants.UpgradeSpec;
+package com.workshop.models.gameModels.entities.plants.actions;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantState;
-import models.gameModels.enums.SunType;
-import services.TiledService;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.SunType;
+import com.workshop.services.TiledService;
 
 import java.util.List;
 
@@ -88,7 +88,7 @@ public class WallNutAction implements PlantAction {
         switch (type) {
             case REFLECT_DAMAGE:
                 if (isEnemyZombie) {
-                    models.gameModels.CurrentGameData
+                    com.workshop.models.gameModels.CurrentGameData
                             .postMessage("Endurian reflected " + effectValue + " damage back!");
                     ((Zombie) lastAttacker).takeDamage(effectValue);
                 }
@@ -96,13 +96,13 @@ public class WallNutAction implements PlantAction {
 
             case SHIFT_LANE:
                 if (isEnemyZombie) {
-                    models.gameModels.CurrentGameData.postMessage("Garlic forced zombie to change lane!");
+                    com.workshop.models.gameModels.CurrentGameData.postMessage("Garlic forced zombie to change lane!");
                     ((Zombie) lastAttacker).shiftLane();
                 }
                 break;
 
             case DROP_SUN:
-                models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " suns!");
+                com.workshop.models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " suns!");
                 for (int index = 0; index < 5; index++) {
                     new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
                 }
@@ -117,7 +117,7 @@ public class WallNutAction implements PlantAction {
         if (plant.getTile() == null) return null;
         for (Zombie zombie : plant.getTile().getZombies()) {
             if (zombie.isHypnotized()) continue;
-            if (zombie.getZombieState() == models.gameModels.enums.ZombieState.DEAD) continue;
+            if (zombie.getZombieState() == com.workshop.models.gameModels.enums.ZombieState.DEAD) continue;
             if (zombie.getTarget() == plant) return zombie;
         }
         return null;
@@ -130,9 +130,9 @@ public class WallNutAction implements PlantAction {
             if (tile.getRow() == myRow) continue;
             for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
                 if (zombie.isHypnotized()) continue;
-                if (zombie.getZombieState() == models.gameModels.enums.ZombieState.DEAD) continue;
+                if (zombie.getZombieState() == com.workshop.models.gameModels.enums.ZombieState.DEAD) continue;
                 zombie.moveToRow(myRow);
-                models.gameModels.CurrentGameData.postMessage("Sweet Potato pulled a zombie into its lane!");
+                com.workshop.models.gameModels.CurrentGameData.postMessage("Sweet Potato pulled a zombie into its lane!");
             }
         }
     }
@@ -146,7 +146,7 @@ public class WallNutAction implements PlantAction {
         plant.setState(PlantState.DEAD);
 
         if (type == ReactionType.EXPLODE_ON_DEATH) {
-            models.gameModels.CurrentGameData
+            com.workshop.models.gameModels.CurrentGameData
                     .postMessage("Explode-o-nut died! Exploding for " + effectValue + " damage!");
 
             List<Tile> affectedTiles = TiledService.getInstance().getTilesIn3x3Area(plant.getTile());

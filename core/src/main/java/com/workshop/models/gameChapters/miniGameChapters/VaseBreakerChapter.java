@@ -1,10 +1,10 @@
-package models.gameChapters.miniGameChapters;
+package com.workshop.models.gameChapters.miniGameChapters;
 
-import models.Game;
-import models.GeneralApp;
-import models.gameModels.enums.GameStrategyType;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.enums.GameStrategyType;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.List;
 

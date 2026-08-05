@@ -1,14 +1,14 @@
-package models.gameChapters;
+package com.workshop.models.gameChapters;
 
-import models.Game;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.Direction;
-import models.gameModels.enums.GameStrategyType;
-import models.gameModels.enums.SpecialLevelType;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.TileType;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.Game;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.Direction;
+import com.workshop.models.gameModels.enums.GameStrategyType;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.TileType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.List;
 

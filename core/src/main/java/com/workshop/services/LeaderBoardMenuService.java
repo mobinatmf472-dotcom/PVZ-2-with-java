@@ -1,13 +1,13 @@
-package services;
+package com.workshop.services;
 
-import models.Player;
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
+import com.workshop.models.Player;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import models.enums.messages.MainMenuMessages;
+import com.workshop.models.enums.messages.MainMenuMessages;
 
 public class LeaderBoardMenuService {
     private final PlayerSessionService sessionService = new PlayerSessionService();
@@ -81,7 +81,7 @@ public class LeaderBoardMenuService {
         if (player.getChapterProgress() == null || player.getChapterProgress().isEmpty()) return null;
         int[] best = null;
         for (Chapter chapter : AdventureManager.getInstance().getChapters()) {
-            ObjectDTO.ChapterProgressDTO dto = player.getChapterProgress().get(chapter.getChapterName());
+            com.workshop.ObjectDTO.ChapterProgressDTO dto = player.getChapterProgress().get(chapter.getChapterName());
             if (dto == null || dto.completedLevels <= 0) continue;
             if (best == null || chapter.getChapterNumber() > best[0]) {
                 best = new int[]{chapter.getChapterNumber(), dto.completedLevels};

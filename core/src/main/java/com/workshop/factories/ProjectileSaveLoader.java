@@ -1,10 +1,10 @@
-package factories;
+package com.workshop.factories;
 
-import ObjectDTO.ProjectileDTO;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.entities.projectile.Projectile;
-import models.gameModels.entities.projectile.ZombieProjectile;
+import com.workshop.ObjectDTO.ProjectileDTO;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 
 import java.util.List;
 

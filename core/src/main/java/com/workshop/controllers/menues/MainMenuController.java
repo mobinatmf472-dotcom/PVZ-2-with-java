@@ -1,10 +1,10 @@
 package com.workshop.controllers.menues;
 
-import models.GeneralApp;
-import models.enums.MenuMode;
-import models.enums.messages.MainMenuMessages;
-import services.LeaderBoardMenuService;
-import services.PlayerSessionService;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.messages.MainMenuMessages;
+import com.workshop.services.LeaderBoardMenuService;
+import com.workshop.services.PlayerSessionService;
 
 public class MainMenuController extends Menu {
 

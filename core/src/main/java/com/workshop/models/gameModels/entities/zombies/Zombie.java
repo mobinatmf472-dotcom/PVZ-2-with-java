@@ -1,18 +1,22 @@
-package models.gameModels.entities.zombies;
+package com.workshop.models.gameModels.entities.zombies;
 
-import ObjectDTO.ZombieDTO;
-import models.GeneralApp;
-import models.enums.messages.GameMechanismMessages;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
-import models.gameModels.effects.Hypnotized;
-import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.Moveable;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
-import models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.NormalMovement;
-import models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
-import models.gameModels.enums.*;
+import com.workshop.ObjectDTO.ZombieDTO;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.effects.Hypnotized;
+import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.Moveable;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
+import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.NormalMovement;
+import com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
+import com.workshop.models.gameModels.enums.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -161,7 +165,7 @@ public class Zombie extends CombatLivings implements Moveable {
         }
 
         for (ZombieAbility ability : abilities) {
-            if (ability instanceof models.gameModels.entities.zombies.zombieAbilities.StealSun stealSunAbility) {
+            if (ability instanceof com.workshop.models.gameModels.entities.zombies.zombieAbilities.StealSun stealSunAbility) {
                 stealSunAbility.returnSuns();
             }
         }
@@ -174,21 +178,21 @@ public class Zombie extends CombatLivings implements Moveable {
             if (barrelRow >= 0
                     && barrelRow < gamePlay.length && barrelCol >= 0 && barrelCol < gamePlay[barrelRow].length
                     && gamePlay[barrelRow][barrelCol] != null && !gamePlay[barrelRow][barrelCol].hasBarrel()) {
-                gamePlay[barrelRow][barrelCol].setBarrel(new models.gameModels.entities.Barrel());
+                gamePlay[barrelRow][barrelCol].setBarrel(new com.workshop.models.gameModels.entities.Barrel());
                 CurrentGameData.postMessage(String.format("The barrel remains at (%d, %d)", barrelCol, barrelRow));
             }
         }
 
-        models.gameModels.CurrentGameData.postMessage(type + " died!");
+        com.workshop.models.gameModels.CurrentGameData.postMessage(type + " died!");
 
         if (glowing && CurrentGameData.getCurrentGameData() != null) {
             CurrentGameData gameData = CurrentGameData.getCurrentGameData();
             gameData.increasePlantFood();
-            CurrentGameData.postMessage(models.enums.messages.GameMechanismMessages.GLOWING_ZOMBIE_DROPPED_FOOD
+            CurrentGameData.postMessage(GameMechanismMessages.GLOWING_ZOMBIE_DROPPED_FOOD
                     .getFormatted(gameData.getPlantFoodCount()));
         }
 
-        String questMessages = services.QuestService.onZombieKilled(this);
+        String questMessages = com.workshop.services.QuestService.onZombieKilled(this);
         String dropMessage = rollItemDrop();
         String result = questMessages + dropMessage;
         if (!result.isEmpty()) {
@@ -202,7 +206,7 @@ public class Zombie extends CombatLivings implements Moveable {
         java.util.Random random = new java.util.Random();
         if (random.nextInt(100) >= 10) return "";
 
-        models.Player player = models.GeneralApp.getCurrentPlayer();
+        com.workshop.models.Player player = com.workshop.models.GeneralApp.getCurrentPlayer();
         if (player == null) return "";
 
         switch (random.nextInt(3)) {
@@ -277,7 +281,7 @@ public class Zombie extends CombatLivings implements Moveable {
 
     private String buildDeathOutput(StringBuilder output) {
         String dropMessage = dying();
-        services.MioPointService.onZombieKilled(this);
+        com.workshop.services.MioPointService.onZombieKilled(this);
         output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getColumn(), getRow()));
         if (dropMessage != null && !dropMessage.isEmpty()) {
             output.append(dropMessage);
@@ -287,9 +291,9 @@ public class Zombie extends CombatLivings implements Moveable {
 
     private void releaseFinishedTarget() {
         if (target != null && (target.getHp() <= 0
-                || (target instanceof models.gameModels.entities.plants.Plant
-                    && ((models.gameModels.entities.plants.Plant) target).isCatCursed()))) {
-            if (target instanceof models.gameModels.entities.plants.Plant && target.getHp() <= 0) {
+                || (target instanceof com.workshop.models.gameModels.entities.plants.Plant
+                    && ((Plant) target).isCatCursed()))) {
+            if (target instanceof com.workshop.models.gameModels.entities.plants.Plant && target.getHp() <= 0) {
                 hasEatenPlant = true;
             }
             target = null;
@@ -310,7 +314,7 @@ public class Zombie extends CombatLivings implements Moveable {
     private void moveWhenNoTarget() {
         if (target == null) {
             if (type == ZombieType.FISHERMAN && position != null && speed != null
-                    && position.x <= (models.Game.PLAYABLE_COLS - 1) * 100f) {
+                    && position.x <= (Game.PLAYABLE_COLS - 1) * 100f) {
                 speed.x = 0;
             }
             zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
@@ -337,8 +341,8 @@ public class Zombie extends CombatLivings implements Moveable {
     }
 
     public boolean isFrozenSolid() {
-        for (models.gameModels.effects.Effect effect : getEffects()) {
-            if (effect instanceof models.gameModels.effects.ZombieFrozen) return true;
+        for (Effect effect : getEffects()) {
+            if (effect instanceof ZombieFrozen) return true;
         }
         return false;
     }

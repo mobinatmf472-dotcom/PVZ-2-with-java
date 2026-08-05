@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.ShopMenuController;
-import models.enums.commands.ShopMenuCommands;
-import models.enums.messages.MenuMessages;
-import models.enums.messages.ShopMenuMessages;
+import com.workshop.controllers.menues.ShopMenuController;
+import com.workshop.models.enums.commands.ShopMenuCommands;
+import com.workshop.models.enums.messages.MenuMessages;
+import com.workshop.models.enums.messages.ShopMenuMessages;
 
 public class ShopMenuView implements MenuView {
 

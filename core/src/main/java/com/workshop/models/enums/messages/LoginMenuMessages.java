@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum LoginMenuMessages {
     PLAYER_NOT_FOUND("Error: Playername does not exist!"),

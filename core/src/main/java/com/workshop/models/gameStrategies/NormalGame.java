@@ -1,15 +1,15 @@
-package models.gameStrategies;
+package com.workshop.models.gameStrategies;
 
-import models.Game;
-import models.GeneralApp;
-import models.enums.messages.GameMechanismMessages;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Wave;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Wave;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
 
 import java.util.ArrayList;
 import java.util.List;

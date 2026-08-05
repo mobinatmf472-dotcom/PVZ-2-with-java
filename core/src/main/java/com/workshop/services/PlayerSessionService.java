@@ -1,18 +1,18 @@
-package services;
+package com.workshop.services;
 
-import ObjectDTO.GameSaveDTO;
-import dataBase.UserLoader;
-import models.*;
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantType;
+import com.workshop.ObjectDTO.GameSaveDTO;
+import com.workshop.dataBase.UserLoader;
+import com.workshop.models.*;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantType;
 
 import java.util.List;
-import models.enums.messages.GameMenuMessages;
+import com.workshop.models.enums.messages.GameMenuMessages;
 
 public class PlayerSessionService {
     private final UserLoader userLoader = new UserLoader();

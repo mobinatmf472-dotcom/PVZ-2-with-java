@@ -1,25 +1,26 @@
 package com.workshop.controllers.menues.miniGamesController;
 
-import controllers.GameEngine;
-import factories.PlantFactory;
-import factories.ZombieFactory;
-import models.GeneralApp;
-import models.Player;
-import models.Vase;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import services.GameMechanismServices;
+import com.workshop.controllers.GameEngine;
+import com.workshop.factories.PlantFactory;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.Vase;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.LawnMover;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.services.GameMechanismServices;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import models.enums.messages.VaseBreakerMessages;
-import models.enums.messages.GameMenuMessages;
+import com.workshop.models.enums.messages.VaseBreakerMessages;
+import com.workshop.models.enums.messages.GameMenuMessages;
 
 public class VaseBreakerController {
     private CurrentGameData currentGameData;
@@ -33,7 +34,7 @@ public class VaseBreakerController {
 
     private String getLawnMowerMark(int row) {
         if (currentGameData == null || currentGameData.getLawnMovers() == null) return "(?   ) ";
-        for (models.gameModels.entities.LawnMover mower : currentGameData.getLawnMovers()) {
+        for (LawnMover mower : currentGameData.getLawnMovers()) {
             if (mower != null && mower.getLine() == row) {
                 if (mower.isDestroyed()) return "(X   ) ";
                 return mower.isActive() ? "(~M  ) " : "(M   ) ";
@@ -210,7 +211,7 @@ public class VaseBreakerController {
                     cell = (cellBuilder.length() == 0) ? "_" : cellBuilder.toString();
                 }
                 cell = String.format("%-4s", cell);
-                if (col >= models.Game.PLAYABLE_COLS) {
+                if (col >= com.workshop.models.Game.PLAYABLE_COLS) {
                     mapBuilder.append("(").append(cell).append(") ");
                 } else {
                     mapBuilder.append("[").append(cell).append("] ");

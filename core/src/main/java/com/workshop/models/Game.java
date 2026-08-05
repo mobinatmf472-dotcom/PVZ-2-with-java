@@ -1,17 +1,17 @@
-package models;
+package com.workshop.models;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.Wave;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.GameStrategyType;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.SpecialLevelType;
-import models.gameModels.enums.TileType;
-import models.gameModels.enums.ZombieType;
-import models.gameStrategies.GameStrategy;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Wave;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.GameStrategyType;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.gameModels.enums.TileType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameStrategies.GameStrategy;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,33 +1,33 @@
 package com.workshop.controllers.menues;
 
-import controllers.GameEngine;
-import factories.PlantFactory;
-import factories.ZombieFactory;
-import models.gameChapters.AdventureManager;
-import models.gameChapters.Chapter;
-import models.GeneralApp;
-import models.enums.commands.GameMenuCommands;
-import models.enums.messages.GameChapterMenuMessages;
-import models.enums.messages.GameMechanismErrors;
-import models.enums.messages.GameMechanismMessages;
-import models.enums.messages.MenuMessages;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import services.GameMechanismServices;
-import services.GameInfoStringService;
-import services.PlayerSessionService;
-import models.Player;
-import models.enums.MenuMode;
+import com.workshop.controllers.GameEngine;
+import com.workshop.factories.PlantFactory;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.enums.commands.GameMenuCommands;
+import com.workshop.models.enums.messages.GameChapterMenuMessages;
+import com.workshop.models.enums.messages.GameMechanismErrors;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.enums.messages.MenuMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.services.GameMechanismServices;
+import com.workshop.services.GameInfoStringService;
+import com.workshop.services.PlayerSessionService;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
 
 import java.util.ArrayList;
 import java.util.Random;
 
-import models.enums.messages.GameMenuMessages;
+import com.workshop.models.enums.messages.GameMenuMessages;
 
 public class GameController {
 
@@ -156,8 +156,8 @@ public class GameController {
             if (zombieType.getWaveCost() > 0) allZombies.add(zombieType);
         }
 
-        models.Game game = new models.Game(allZombies, new ArrayList<>(), 0, 0,
-                models.gameModels.enums.GameStrategyType.NORMAL);
+        com.workshop.models.Game game = new com.workshop.models.Game(allZombies, new ArrayList<>(), 0, 0,
+                com.workshop.models.gameModels.enums.GameStrategyType.NORMAL);
         game.setScoreGame(true);
         game.setAllowedPlants(new ArrayList<>(java.util.Arrays.asList(PlantType.values())));
         CurrentGameData gameData = new CurrentGameData(game);
@@ -167,16 +167,16 @@ public class GameController {
 
         java.time.LocalDate today = java.time.LocalDate.now();
         long dateSeed = today.getYear() * 10000L + today.getMonthValue() * 100L + today.getDayOfMonth();
-        models.gameModels.Wave.setScoreRandom(new Random(dateSeed));
+        com.workshop.models.gameModels.Wave.setScoreRandom(new Random(dateSeed));
         int[] waveCosts = {2000, 2500, 3000, 3500};
         for (int index = 0; index < waveCosts.length; index++) {
-            game.getWaves().add(new models.gameModels.Wave(waveCosts[index], index));
+            game.getWaves().add(new com.workshop.models.gameModels.Wave(waveCosts[index], index));
         }
-        models.gameModels.Wave.setScoreRandom(null);
+        com.workshop.models.gameModels.Wave.setScoreRandom(null);
 
         game.setSurroundingSetUp(true);
 
-        services.MioPointService.startNewRun();
+        com.workshop.services.MioPointService.startNewRun();
         service.refreshCurrentGame(this);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
 
@@ -189,7 +189,7 @@ public class GameController {
         CurrentGameData activeData = CurrentGameData.getCurrentGameData();
         if (activeData != null && activeData.getCurrGame() != null && activeData.getCurrGame().isScoreGame()) {
             // Score game: no chapter progression; report the run score instead
-            String scoreReport = "you won\n" + services.MioPointService.finalizeRun();
+            String scoreReport = "you won\n" + com.workshop.services.MioPointService.finalizeRun();
             if (player != null) player.increaseGamesPlayed();
             new PlayerSessionService().persistCurrentPlayer();
             GeneralApp.getInstance().setCurrentGameData(null);
@@ -206,7 +206,7 @@ public class GameController {
         if (player != null && chapter != null) player.recordLevelCompletion(chapter.getChapterNumber(), level);
 
         String result = AdventureManager.getInstance().completeCurrentLevel();
-        new services.AdventureProgressService().saveAdventureProgressToPlayer();
+        new com.workshop.services.AdventureProgressService().saveAdventureProgressToPlayer();
         new PlayerSessionService().persistCurrentPlayer();
         service.refreshCurrentGame(this);
         GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);

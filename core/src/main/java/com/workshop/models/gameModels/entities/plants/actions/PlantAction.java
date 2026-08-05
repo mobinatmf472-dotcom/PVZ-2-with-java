@@ -1,7 +1,7 @@
-package models.gameModels.entities.plants.actions;
+package com.workshop.models.gameModels.entities.plants.actions;
 
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.plants.UpgradeSpec;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
 public interface PlantAction {
 

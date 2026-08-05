@@ -1,7 +1,7 @@
 package com.workshop.controllers.menues;
 
-import models.enums.MenuMode;
-import services.ProfileService;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.services.ProfileService;
 
 public class ProfileMenuController extends Menu {
 

@@ -1,8 +1,8 @@
-package models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
+package com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
 
-import models.gameModels.entities.CombatLivings;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Bite implements AttackStrategy {
     private int coolDown;
@@ -33,7 +33,7 @@ public class Bite implements AttackStrategy {
             else if (target instanceof Plant) {
                 Plant plant = (Plant) target;
                 plant.takeDamage(damagePerBite);
-                models.gameModels.CurrentGameData.postMessage("A zombie bit "
+                com.workshop.models.gameModels.CurrentGameData.postMessage("A zombie bit "
                         + plant.getPlantType().getPlantName()
                         + " at (" + plant.getColumn() + ", " + plant.getRow() + ")! (-" + damagePerBite + " HP)");
             }

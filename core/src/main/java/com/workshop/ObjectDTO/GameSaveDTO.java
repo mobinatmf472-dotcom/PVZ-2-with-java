@@ -1,6 +1,6 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
-import models.gameModels.enums.*;
+import com.workshop.models.gameModels.enums.*;
 import java.util.*;
 
 public class GameSaveDTO {

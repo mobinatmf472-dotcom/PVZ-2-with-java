@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum ShopMenuMessages {
     WRONG_ITEM_ID("Error: Wrong item ID."),

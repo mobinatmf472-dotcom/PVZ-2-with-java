@@ -1,4 +1,4 @@
-package models.gameModels.enums;
+package com.workshop.models.gameModels.enums;
 
 import java.util.List;
 

@@ -1,9 +1,9 @@
-package models.gameModels.entities.projectile;
+package com.workshop.models.gameModels.entities.projectile;
 
-import ObjectDTO.ProjectileDTO;
-import models.gameModels.Vec2;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.PlantProjectileType;
+import com.workshop.ObjectDTO.ProjectileDTO;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
 
 import java.util.HashSet;
 import java.util.Set;

@@ -1,14 +1,15 @@
-package models.gameModels.entities.plants.actions;
-import models.gameModels.entities.plants.UpgradeSpec;
+package com.workshop.models.gameModels.entities.plants.actions;
+import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
-import models.gameModels.effects.PlantFrozen;
-import models.gameModels.effects.ZombieFrozen;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.ExplosionPattern;
-import models.gameModels.enums.PlantState;
-import services.TiledService;
+import com.workshop.models.gameModels.effects.PlantFrozen;
+import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.ExplosionPattern;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,7 +86,7 @@ public class InstantExplodeAction implements PlantAction {
 
             if (specialEffect == ExplosionSpecial.DESTROY_GRAVE && tile.hasGrave()) {
                 String released = tile.destroyGraveAndReleaseBonus();
-                models.gameModels.CurrentGameData.postMessage("Grave Buster destroyed the grave at (" +
+                com.workshop.models.gameModels.CurrentGameData.postMessage("Grave Buster destroyed the grave at (" +
                         tile.getCol() + ", " + tile.getRow() + ")!" + released);
             }
         }
@@ -121,16 +122,16 @@ public class InstantExplodeAction implements PlantAction {
             if (targetPlant == plant) continue;
             boolean hadIce = targetPlant.getEffects().removeIf(effect -> effect instanceof PlantFrozen);
             if (hadIce) {
-                models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of "
+                com.workshop.models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of "
                         + targetPlant.getPlantType().getPlantName()
                         + " at (" + tile.getCol() + ", " + tile.getRow() + ")!");
             }
         }
         for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
-            for (models.gameModels.effects.Effect effect : new ArrayList<>(zombie.getEffects())) {
+            for (Effect effect : new ArrayList<>(zombie.getEffects())) {
                 if (effect instanceof ZombieFrozen frozenZombieEffect) {
                     frozenZombieEffect.expireNow();
-                    models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of the "
+                    com.workshop.models.gameModels.CurrentGameData.postMessage("Hot Potato melted the ice of the "
                             + zombie.getType().getZombieName()
                             + " zombie at (" + tile.getCol() + ", " + tile.getRow() + ")!");
                 }

@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.TravelLogMenuController;
-import models.enums.commands.TravelLogMenuCommands;
-import models.enums.messages.MenuMessages;
-import models.enums.messages.TravelLogMenuMessages;
+import com.workshop.controllers.menues.TravelLogMenuController;
+import com.workshop.models.enums.commands.TravelLogMenuCommands;
+import com.workshop.models.enums.messages.MenuMessages;
+import com.workshop.models.enums.messages.TravelLogMenuMessages;
 
 public class TravelLogMenuView implements MenuView {
 

@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum TravelLogMenuCommands implements Commands {
     PAGE("(?i)\\s*travel\\s+log\\s+page\\s+(?<page>.+?)\\s*"),

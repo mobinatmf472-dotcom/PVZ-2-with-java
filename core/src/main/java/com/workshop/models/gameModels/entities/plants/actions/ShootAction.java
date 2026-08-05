@@ -1,16 +1,16 @@
-package models.gameModels.entities.plants.actions;
-import models.gameModels.entities.plants.UpgradeSpec;
+package com.workshop.models.gameModels.entities.plants.actions;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
-import models.gameModels.Vec2;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.projectile.PlantProjectile;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ArmorType;
-import models.gameModels.enums.PlantProjectileType;
-import models.gameModels.enums.PlantState;
-import models.gameModels.enums.ZombieState;
-import services.TiledService;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.ZombieState;
+import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +45,7 @@ public class ShootAction implements PlantAction {
     private boolean plantLinkedStateInitialized = false;
 
     public ShootAction(int coolDownInTicks, int animationDurationTicks, PlantProjectileType plantProjectileType,
-            int damage, 
+            int damage,
                        int burstCount, int burstDelayTicks,
                        PlantProjectileType altProjectileType, int altDamage, int altProbability) {
         this.coolDownInTicks = coolDownInTicks;
@@ -246,7 +246,7 @@ public class ShootAction implements PlantAction {
             }
             if (hypnoTarget != null) {
                 hypnoTarget.setHypnotized(true);
-                models.gameModels.CurrentGameData
+                com.workshop.models.gameModels.CurrentGameData
                         .postMessage("Caulipower hypnotized a " + hypnoTarget.getType().getZombieName() + "!");
             }
             return;
@@ -254,7 +254,7 @@ public class ShootAction implements PlantAction {
         Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
         if (armoredTarget != null) {
             removeOneMetalArmor(armoredTarget);
-            models.gameModels.CurrentGameData.postMessage("Magnet-shroom disarmed a zombie (metal armor removed)!");
+            com.workshop.models.gameModels.CurrentGameData.postMessage("Magnet-shroom disarmed a zombie (metal armor removed)!");
         }
     }
 
@@ -318,7 +318,7 @@ public class ShootAction implements PlantAction {
                     aheadTiles = aheadTiles.subList(0, rangeInTiles);
                 }
                 if (hasEnemyInTiles(aheadTiles)) return true;
-                if (plant.getPlantType().getFamily() == models.gameModels.enums.PlantCategory.SHOOTER) {
+                if (plant.getPlantType().getFamily() == com.workshop.models.gameModels.enums.PlantCategory.SHOOTER) {
                     for (Tile t : aheadTiles) {
                         if (t.hasGrave()) return true;
                     }
@@ -387,9 +387,9 @@ public class ShootAction implements PlantAction {
         if (plant.getTile() == null) return;
         for (Tile tile : TiledService.getInstance().getTilesInRadius(plant.getTile(), warmthRadius)) {
             for (Plant plant2 : tile.getPlants()) {
-                models.gameModels.effects.PlantFrozen frozenEffect = plant2.getFrozenEffect();
+                com.workshop.models.gameModels.effects.PlantFrozen frozenEffect = plant2.getFrozenEffect();
                 if (frozenEffect != null) {
-                    models.gameModels.CurrentGameData.postMessage("Pepper-pult's warmth is melting the ice on "
+                    com.workshop.models.gameModels.CurrentGameData.postMessage("Pepper-pult's warmth is melting the ice on "
                             + plant2.getPlantType()
                                     .getPlantName() + " at (" + plant2.getColumn() + ", " + plant2.getRow() + ")!");
                     frozenEffect.melt(plant2);

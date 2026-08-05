@@ -1,9 +1,9 @@
-package models.gameModels.entities.zombies.zombieAbilities;
+package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 import java.util.ArrayList;
 
@@ -76,7 +76,7 @@ public class StealSunFromBoard extends StealSun {
             gameData.unregisterEntity(targetSun);
             increaseSunCount(sunValue);
 
-            models.gameModels.CurrentGameData
+            com.workshop.models.gameModels.CurrentGameData
                     .postMessage("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
 
             targetSun = null;
@@ -89,7 +89,7 @@ public class StealSunFromBoard extends StealSun {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
         if (gameData != null && sunCount > 0) {
             gameData.increaseSun(sunCount);
-            models.gameModels.CurrentGameData
+            com.workshop.models.gameModels.CurrentGameData
                     .postMessage("Ra zombie died: " + sunCount + " stolen sun returned to the player");
             sunCount = 0;
         }

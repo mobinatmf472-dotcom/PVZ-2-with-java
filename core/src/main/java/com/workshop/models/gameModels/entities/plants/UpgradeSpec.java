@@ -1,5 +1,5 @@
 
-package models.gameModels.entities.plants;
+package com.workshop.models.gameModels.entities.plants;
 
 public class UpgradeSpec {
     public int level;

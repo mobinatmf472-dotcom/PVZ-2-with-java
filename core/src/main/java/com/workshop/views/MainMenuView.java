@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.MainMenuController;
-import models.enums.commands.MainMenuCommands;
-import models.enums.messages.MainMenuMessages;
-import models.enums.messages.MenuMessages;
+import com.workshop.controllers.menues.MainMenuController;
+import com.workshop.models.enums.commands.MainMenuCommands;
+import com.workshop.models.enums.messages.MainMenuMessages;
+import com.workshop.models.enums.messages.MenuMessages;
 
 public class MainMenuView implements MenuView {
 

@@ -1,9 +1,9 @@
-package models.gameModels.entities.bowlingWallNut;
+package com.workshop.models.gameModels.entities.bowlingWallNut;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Entity;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Entity;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 import java.util.ArrayList;
 

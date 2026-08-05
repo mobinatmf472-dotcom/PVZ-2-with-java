@@ -1,9 +1,9 @@
-package controllers.menues;
+package com.workshop.controllers.menues;
 
-import models.enums.MenuMode;
-import models.enums.QuestCategory;
-import services.TravelLogMenuService;
-import models.enums.messages.TravelLogMenuMessages;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.QuestCategory;
+import com.workshop.services.TravelLogMenuService;
+import com.workshop.models.enums.messages.TravelLogMenuMessages;
 
 public class TravelLogMenuController extends Menu {
 

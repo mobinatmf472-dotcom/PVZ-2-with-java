@@ -1,8 +1,8 @@
-package models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
+package com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies;
 
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 public class ChangeSpeedTemporary extends MovementStrategy {
 

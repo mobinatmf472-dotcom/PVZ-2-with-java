@@ -1,9 +1,9 @@
-package factories;
+package com.workshop.factories;
 
-import ObjectDTO.SunDTO;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.tiles.Tile;
+import com.workshop.ObjectDTO.SunDTO;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.tiles.Tile;
 
 import java.util.List;
 

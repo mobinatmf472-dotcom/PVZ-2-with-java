@@ -1,11 +1,7 @@
-package models.enums;
+package com.workshop.models.enums;
 
-import views.*;
-import views.minigameViews.IZombieView;
-import views.minigameViews.VaseBreakerView;
-import views.minigameViews.WallNutBowlingView;
-import views.minigameViews.ZombotanyView;
-import views.minigameViews.BeghouledView;
+import com.workshop.views.*;
+import com.workshop.views.minigameViews.*;
 
 public enum MenuMode {
     AUTH_MENU(new AuthMenuView()),

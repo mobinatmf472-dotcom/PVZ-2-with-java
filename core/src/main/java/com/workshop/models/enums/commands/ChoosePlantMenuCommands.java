@@ -1,4 +1,4 @@
-package models.enums.commands;
+package com.workshop.models.enums.commands;
 
 public enum ChoosePlantMenuCommands implements Commands {
     SHOW_ALL_PLANTS("(?i)\\s*show\\s+all\\s+plants\\s*"),

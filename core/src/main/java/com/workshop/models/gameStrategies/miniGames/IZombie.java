@@ -1,17 +1,17 @@
-package models.gameStrategies.miniGames;
+package com.workshop.models.gameStrategies.miniGames;
 
-import factories.PlantFactory;
-import factories.ZombieFactory;
-import models.Game;
-import models.GeneralApp;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.PlantCategory;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
-import models.gameModels.entities.tiles.Tile;
-import models.gameStrategies.GameStrategy;
+import com.workshop.factories.PlantFactory;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantCategory;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameStrategies.GameStrategy;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -64,7 +64,7 @@ public class IZombie implements GameStrategy {
 
                     plant.setTile(tile);
                     if (plant.getPosition() == null) {
-                             plant.setPosition(new models.gameModels.Vec2(colIndex * 100 + 50, rowIndex * 100 + 50));
+                             plant.setPosition(new com.workshop.models.gameModels.Vec2(colIndex * 100 + 50, rowIndex * 100 + 50));
                     }
 
                     gameData.spawnPlant(plant);

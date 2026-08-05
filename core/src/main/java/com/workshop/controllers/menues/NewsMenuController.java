@@ -1,7 +1,7 @@
 package com.workshop.controllers.menues;
 
-import models.enums.MenuMode;
-import services.NewsService;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.services.NewsService;
 
 import java.util.List;
 

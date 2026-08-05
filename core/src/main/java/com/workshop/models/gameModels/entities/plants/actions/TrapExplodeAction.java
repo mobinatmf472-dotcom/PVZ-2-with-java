@@ -1,14 +1,14 @@
-package models.gameModels.entities.plants.actions;
-import models.gameModels.entities.plants.UpgradeSpec;
+package com.workshop.models.gameModels.entities.plants.actions;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
-import models.gameModels.effects.ZombieFrozen;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ExplosionPattern;
-import models.gameModels.enums.PlantState;
-import models.gameModels.enums.ZombieState;
-import services.TiledService;
+import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ExplosionPattern;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.ZombieState;
+import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +90,7 @@ public class TrapExplodeAction implements PlantAction {
             currentTick++;
             if (currentTick >= armingDurationTicks) {
                 isArmed = true;
-                models.gameModels.CurrentGameData
+                com.workshop.models.gameModels.CurrentGameData
                         .postMessage(plant.getPlantType().getPlantName() + " is now armed and ready!");
                 currentTick = 0;
             }
@@ -142,20 +142,20 @@ public class TrapExplodeAction implements PlantAction {
                 affectedCount++;
 
                 if (damage > 0) {
-                    models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() +
+                    com.workshop.models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() +
                             " triggered and dealt " + damage + " damage!");
                     zombie.takeDamage(damage);
                 }
 
                 if (specialEffect == TrapSpecial.FREEZE_ZOMBIE) {
                     zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
-                    models.gameModels.CurrentGameData
+                    com.workshop.models.gameModels.CurrentGameData
                             .postMessage(plant.getPlantType().getPlantName() + " froze the zombie!");
                 }
 
                 if (specialEffect == TrapSpecial.HYPNOTIZE) {
                     zombie.setHypnotized(true);
-                    models.gameModels.CurrentGameData
+                    com.workshop.models.gameModels.CurrentGameData
                             .postMessage(plant.getPlantType().getPlantName() + " hypnotized the zombie!");
                 }
             }

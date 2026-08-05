@@ -1,17 +1,17 @@
-package services;
+package com.workshop.services;
 
-import models.Game;
-import models.enums.messages.GameMechanismMessages;
-import models.enums.messages.GameMenuMessages;
-import models.gameModels.CurrentGameData;
-import models.gameModels.effects.Effect;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ArmorType;
-import models.gameModels.enums.Direction;
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.TileType;
+import com.workshop.models.Game;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.enums.messages.GameMenuMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.Direction;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.TileType;
 
 import java.util.ArrayList;
 import java.util.List;

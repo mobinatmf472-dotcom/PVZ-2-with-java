@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.GameController;
-import models.enums.commands.GameMenuCommands;
-import models.enums.messages.GameMenuMessages;
-import models.enums.messages.MenuMessages;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.models.enums.commands.GameMenuCommands;
+import com.workshop.models.enums.messages.GameMenuMessages;
+import com.workshop.models.enums.messages.MenuMessages;
 
 public class GameMenuView implements MenuView {
 

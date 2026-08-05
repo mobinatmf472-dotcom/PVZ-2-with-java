@@ -1,10 +1,10 @@
-package views.minigameViews;
+package com.workshop.views.minigameViews;
 
-import controllers.menues.GameController;
-import controllers.menues.miniGamesController.VaseBreakerController;
-import models.enums.commands.GameMenuCommands;
-import models.enums.commands.VaseBreakerCommands;
-import views.MenuView;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.controllers.menues.miniGamesController.VaseBreakerController;
+import com.workshop.models.enums.commands.GameMenuCommands;
+import com.workshop.models.enums.commands.VaseBreakerCommands;
+import com.workshop.views.MenuView;
 
 import java.util.Scanner;
 

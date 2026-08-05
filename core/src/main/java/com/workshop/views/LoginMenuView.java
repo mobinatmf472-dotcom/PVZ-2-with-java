@@ -1,10 +1,10 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.LoginMenuController;
-import models.enums.commands.LoginMenuCommands;
-import models.enums.commands.LoginMenuDocCommands;
-import models.enums.messages.LoginMenuMessages;
-import models.enums.messages.MenuMessages;
+import com.workshop.controllers.menues.LoginMenuController;
+import com.workshop.models.enums.commands.LoginMenuCommands;
+import com.workshop.models.enums.commands.LoginMenuDocCommands;
+import com.workshop.models.enums.messages.LoginMenuMessages;
+import com.workshop.models.enums.messages.MenuMessages;
 
 public class LoginMenuView implements MenuView {
 

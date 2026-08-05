@@ -1,10 +1,10 @@
-package models.gameModels;
+package com.workshop.models.gameModels;
 
-import factories.ZombieFactory;
-import models.GeneralApp;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.enums.ZombieType;
+import com.workshop.factories.ZombieFactory;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
 import java.util.List;

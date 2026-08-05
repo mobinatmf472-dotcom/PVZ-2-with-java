@@ -1,6 +1,6 @@
-package models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
+package com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies;
 
-import models.gameModels.entities.CombatLivings;
+import com.workshop.models.gameModels.entities.CombatLivings;
 
 public interface AttackStrategy {
     void attack(CombatLivings target);

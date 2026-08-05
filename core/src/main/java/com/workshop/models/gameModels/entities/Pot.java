@@ -1,4 +1,4 @@
-package models.gameModels.entities;
+package com.workshop.models.gameModels.entities;
 
 public class Pot {
 

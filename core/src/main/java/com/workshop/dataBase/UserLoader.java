@@ -1,9 +1,9 @@
-package dataBase;
+package com.workshop.dataBase;
 
-import ObjectDTO.PlayerDTO;
+import com.workshop.ObjectDTO.PlayerDTO;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import models.Player;
+import com.workshop.models.Player;
 
 import java.io.*;
 import java.nio.file.Files;

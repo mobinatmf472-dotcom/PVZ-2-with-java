@@ -1,9 +1,9 @@
-package models.gameModels.entities.plants.foodEffects;
+package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import models.enums.messages.GameMechanismMessages;
-import models.gameModels.entities.Sun;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.enums.SunType;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.enums.SunType;
 
 public class BurstSunFoodEffect implements PlantFoodEffect {
     private int totalSunsToProduce;

@@ -1,7 +1,7 @@
-package factories;
+package com.workshop.factories;
 
-import ObjectDTO.TileDTO;
-import models.gameModels.entities.tiles.Tile;
+import com.workshop.ObjectDTO.TileDTO;
+import com.workshop.models.gameModels.entities.tiles.Tile;
 
 import java.util.List;
 

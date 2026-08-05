@@ -1,7 +1,7 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
-import models.gameModels.enums.PlantType;
-import models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
 import java.util.*;
 
 public class PlayerDTO {

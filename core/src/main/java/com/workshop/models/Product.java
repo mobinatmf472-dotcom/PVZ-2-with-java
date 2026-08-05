@@ -1,4 +1,4 @@
-package models;
+package com.workshop.models;
 
 public class Product {
     private String type;

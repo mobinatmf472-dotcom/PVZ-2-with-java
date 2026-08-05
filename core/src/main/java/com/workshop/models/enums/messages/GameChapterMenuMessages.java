@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum GameChapterMenuMessages {
     COIN_AMOUNT("coin amount: %d"),

@@ -1,13 +1,13 @@
-package services;
+package com.workshop.services;
 
-import factories.PlantFactory;
-import models.Game;
-import models.enums.messages.BeghouledMessages;
-import models.gameModels.CurrentGameData;
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.PlantType;
-import models.gameStrategies.miniGames.Beghouled;
+import com.workshop.factories.PlantFactory;
+import com.workshop.models.Game;
+import com.workshop.models.enums.messages.BeghouledMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameStrategies.miniGames.Beghouled;
 
 import java.util.ArrayList;
 import java.util.List;

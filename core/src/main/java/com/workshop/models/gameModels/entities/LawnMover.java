@@ -1,7 +1,8 @@
-package models.gameModels.entities;
+package com.workshop.models.gameModels.entities;
 
-import ObjectDTO.LawnMoverDTO;
-import models.gameModels.Vec2;
+import com.workshop.ObjectDTO.LawnMoverDTO;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.Vec2;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,12 +71,12 @@ public class LawnMover extends Entity implements Moveable {
     // when the mower finishes its run, report every zombie it killed in one message
     private void postKilledZombiesMessage() {
         StringBuilder message = new StringBuilder();
-        message.append(models.enums.messages.GameMechanismMessages.LAWN_MOWER_TRIGGERED.getFormatted(line));
+        message.append(GameMechanismMessages.LAWN_MOWER_TRIGGERED.getFormatted(line));
         for (String zombieName : killedZombieNames) {
             message.append("- ").append(zombieName).append("\n");
         }
         killedZombieNames.clear();
-        models.gameModels.CurrentGameData.postMessage(message.toString());
+        com.workshop.models.gameModels.CurrentGameData.postMessage(message.toString());
     }
 
     public double getSpeed() {

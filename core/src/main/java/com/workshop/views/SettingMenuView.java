@@ -1,9 +1,9 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.SettingsMenuController;
-import models.enums.commands.SettingsMenuCommands;
-import models.enums.messages.MenuMessages;
-import models.enums.messages.SettingsMenuMessages;
+import com.workshop.controllers.menues.SettingsMenuController;
+import com.workshop.models.enums.commands.SettingsMenuCommands;
+import com.workshop.models.enums.messages.MenuMessages;
+import com.workshop.models.enums.messages.SettingsMenuMessages;
 
 public class SettingMenuView implements MenuView {
 

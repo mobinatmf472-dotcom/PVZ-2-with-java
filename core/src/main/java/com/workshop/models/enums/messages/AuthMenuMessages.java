@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum AuthMenuMessages {
     INVALID_USERNAME("Error: Invalid username format."),

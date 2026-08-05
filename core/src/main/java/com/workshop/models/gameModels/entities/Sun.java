@@ -1,11 +1,13 @@
-package models.gameModels.entities;
+package com.workshop.models.gameModels.entities;
 
-import ObjectDTO.SunDTO;
-import models.enums.messages.GameMechanismMessages;
-import models.gameModels.CurrentGameData;
-import models.gameModels.Vec2;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.enums.SunType;
+import com.workshop.ObjectDTO.SunDTO;
+import com.workshop.models.enums.messages.GameMechanismMessages;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.SunType;
 
 public class Sun extends Entity implements Moveable, GridObject {
     private static final int FALL_DURATION_TICKS = 50;
@@ -118,7 +120,7 @@ public class Sun extends Entity implements Moveable, GridObject {
         String questMessages = "";
         if (gameData != null) {
             gameData.increaseSun(getValue());
-            questMessages = services.QuestService.onSunCollected(getValue());
+            questMessages = com.workshop.services.QuestService.onSunCollected(getValue());
         }
         removeFromGame();
         return questMessages;
@@ -135,13 +137,13 @@ public class Sun extends Entity implements Moveable, GridObject {
         if (gameData == null || tile == null) return "";
         int centerRow = tile.getRow();
         int centerCol = tile.getCol();
-        for (models.gameModels.entities.zombies.Zombie zombie
+        for (Zombie zombie
                 : new java.util.ArrayList<>(gameData.getZombies())) {
             if (Math.abs(zombie.getRow() - centerRow) <= 2 && Math.abs(zombie.getColumn() - centerCol) <= 2) {
                 zombie.takeDamage(150);
             }
         }
-        for (models.gameModels.entities.plants.Plant plant
+        for (Plant plant
                 : new java.util.ArrayList<>(gameData.getPlants())) {
             if (Math.abs(plant.getRow() - centerRow) <= 1 && Math.abs(plant.getColumn() - centerCol) <= 1) {
                 plant.takeDamage(80);

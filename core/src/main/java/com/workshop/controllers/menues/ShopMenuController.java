@@ -1,12 +1,12 @@
-package controllers.menues;
+package com.workshop.controllers.menues;
 
-import models.GeneralApp;
-import models.Player;
-import models.Pot;
-import models.Product;
-import models.enums.MenuMode;
-import models.enums.messages.ShopMenuMessages;
-import models.gameModels.enums.PlantType;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.Pot;
+import com.workshop.models.Product;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.enums.messages.ShopMenuMessages;
+import com.workshop.models.gameModels.enums.PlantType;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

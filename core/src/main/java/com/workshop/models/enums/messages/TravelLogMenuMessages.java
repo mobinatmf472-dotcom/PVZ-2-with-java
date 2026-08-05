@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum TravelLogMenuMessages {
     PAGE_NAME_REQUIRED("Error: page name is required."),

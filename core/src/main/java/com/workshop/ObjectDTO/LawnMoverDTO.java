@@ -1,4 +1,4 @@
-package ObjectDTO;
+package com.workshop.ObjectDTO;
 
 
 public class LawnMoverDTO {

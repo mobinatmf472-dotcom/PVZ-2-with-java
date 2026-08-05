@@ -1,7 +1,7 @@
-package views;
+package com.workshop.views;
 
-import controllers.menues.MiniGamePageController;
-import models.enums.commands.MiniGamesPageCommands;
+import com.workshop.controllers.menues.MiniGamePageController;
+import com.workshop.models.enums.commands.MiniGamesPageCommands;
 
 import java.util.regex.Matcher;
 

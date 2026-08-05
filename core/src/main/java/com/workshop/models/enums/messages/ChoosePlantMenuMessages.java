@@ -1,4 +1,4 @@
-package models.enums.messages;
+package com.workshop.models.enums.messages;
 
 public enum ChoosePlantMenuMessages {
     NO_UNLOCKED_PLANTS("Error: You haven't unlocked any plants yet!"),

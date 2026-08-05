@@ -1,10 +1,10 @@
-package models.gameModels.entities.plants.foodEffects;
+package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import models.gameModels.entities.plants.Plant;
-import models.gameModels.entities.tiles.Tile;
-import models.gameModels.entities.zombies.Zombie;
-import models.gameModels.effects.ZombieFrozen;
-import services.TiledService;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.services.TiledService;
 
 public class BoardWideDebuffFoodEffect implements PlantFoodEffect {
     private String debuffType;

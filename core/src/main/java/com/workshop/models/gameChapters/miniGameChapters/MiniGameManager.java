@@ -1,11 +1,11 @@
-package models.gameChapters.miniGameChapters;
+package com.workshop.models.gameChapters.miniGameChapters;
 
-import models.Game;
-import models.GeneralApp;
-import models.Player;
-import models.enums.MenuMode;
-import models.gameChapters.AdventureManager;
-import services.PlayerSessionService;
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.services.PlayerSessionService;
 
 public class MiniGameManager {
     private static MiniGameManager instance;
@@ -81,7 +81,7 @@ public class MiniGameManager {
 
             if (game.getCurrentGameData() != null
                     && game.getCurrentGameData().absorbPurchasedPlantFood(player)) {
-                new services.PlayerSessionService().persistCurrentPlayer();
+                new com.workshop.services.PlayerSessionService().persistCurrentPlayer();
             }
 
             if (player != null) {

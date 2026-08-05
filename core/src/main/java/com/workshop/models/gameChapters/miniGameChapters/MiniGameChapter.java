@@ -1,6 +1,6 @@
-package models.gameChapters.miniGameChapters;
+package com.workshop.models.gameChapters.miniGameChapters;
 
-import models.gameChapters.Chapter;
+import com.workshop.models.gameChapters.Chapter;
 
 public abstract class MiniGameChapter extends Chapter {
 

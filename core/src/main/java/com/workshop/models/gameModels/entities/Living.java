@@ -1,4 +1,4 @@
-package models.gameModels.entities;
+package com.workshop.models.gameModels.entities;
 
 public abstract class Living extends Entity{
     protected int hp;
