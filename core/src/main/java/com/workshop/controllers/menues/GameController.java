@@ -255,9 +255,9 @@ public class GameController {
         }
         if (!service.hasEnoughSun(currentGameData.getSunAmount(), newPlant.getSunCost()))
             return GameMechanismErrors.NOT_ENOUGH_SUN.getString();
-        Float lastPlantedTick = currentGameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000.0f);
+        float lastPlantedSeconds = currentGameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000.0f);
         if (!service.isCooldownFinished(currentGameData.getElapsedTime(),
-                lastPlantedTick, service.effectiveRechargeTicks(effectiveType, currentGameData)))
+                lastPlantedSeconds, service.effectiveRechargeSeconds(effectiveType, currentGameData)))
             return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
         if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
         if (!service.checkCanPlant(newPlant, tile)) return GameMechanismErrors.TILE_IS_FULL.getString();
@@ -266,7 +266,7 @@ public class GameController {
         currentGameData.getLastPlantingTimes().put(type.getPlantName(), currentGameData.getElapsedTime());
         currentGameData.recordPlanting(type, tile.getRow(), tile.getCol());
         newPlant.onPlanted();
-        if (currentGameData.isBoosted(type)) newPlant.activateFoodEffect(0);
+        if (currentGameData.isBoosted(type)) newPlant.activateFoodEffect(0f);
         return GameMechanismMessages.PLANT_PLANTED.getFormatted();
     }
 
@@ -338,21 +338,8 @@ public class GameController {
         return GameMenuMessages.PLANT_FED.getFormatted();
     }
 
-    public String advanceTime(String input) {
-        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        int tick = Integer.parseInt(GameMenuCommands.ADVANCE_TIME.getGroup(input, "count"));
-        gameEngine.advanceBySeconds(tick);
-        currentGameData.getCurrGame().setElapsedTime(currentGameData.getElapsedTime() + tick);
-        String result = gameEngine.run();
-        if (currentGameData.getCurrGame().isGameOver()) {
-            Player player = GeneralApp.getCurrentPlayer();
-            Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
-            if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player,
-                    chapter.getChapterName(), currentGameData.getCurrGame().getChapterLevel());
-            if (player != null) { player.increaseGamesPlayed(); new PlayerSessionService().persistCurrentPlayer(); }
-        }
-        return service.normalizeAdvanceTimeOutput(result);
-    }
+    // The terminal "advance time" command is gone: game time is now continuous
+    // and driven by libGDX calling GameEngine.update(delta) once per frame.
 
     public String saveGame() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();

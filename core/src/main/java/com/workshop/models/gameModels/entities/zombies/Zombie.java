@@ -50,6 +50,23 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean hasEatenPlant = false;
     private boolean isHypnotized;
 
+    // --- Fake z-axis physics (thrown imps), same convention as Projectile ---
+    public static final float Z_GROUND = 100f;
+    private static final float THROW_GRAVITY = 0.6f; // per-tick units, scaled by delta * TICKS_PER_SECOND
+    private static final float THROW_INITIAL_SPEED_Z = -12f; // per-tick upward
+    private float z = Z_GROUND;
+    private float speedZ = 0f;
+    private boolean airborne = false;
+
+    // --- death visuals ---
+    private boolean killedByExplosion = false;
+    private float deathAnimSecondsLeft = 0f;
+    private static final float DEATH_ANIM_SECONDS = 1.0f;
+    private static final float POWDER_ANIM_SECONDS = 1.5f;
+
+    // zombies closer than this (pixels) to the house are "near the finish line"
+    private static final float NEAR_FINISH_LINE_X = 150f;
+
     // glowing zombie (doc: 5% chance on spawn; drops a plant food on death)
     private final boolean glowing = Math.random() < 0.05;
 
@@ -108,7 +125,7 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // آسیب واردشده به زامبی را با درنظرگرفتن زره اعمال می‌کند
     public void takeDamage(int damage) {
-        if (zombieState != null && zombieState == ZombieState.DEAD) return;
+        if (isDeadOrDying()) return;
 
         syncArmors();
         int remainingDamage = damage;
@@ -135,10 +152,18 @@ public class Zombie extends CombatLivings implements Moveable {
     }
 
     public void takeDamageDirectly(int damage) {
-        if (zombieState != null && zombieState == ZombieState.DEAD) return;
+        if (isDeadOrDying()) return;
 
         this.hp -= damage;
         checkOrHit();
+    }
+
+    // Damage dealt by an explosion: if this kills the zombie, it turns to powder
+    // (POWDERED state) instead of playing the normal death animation.
+    public void takeExplosionDamage(int damage) {
+        if (isDeadOrDying()) return;
+        takeDamage(damage);
+        this.killedByExplosion = (this.hp <= 0);
     }
 
     @Override
@@ -156,9 +181,13 @@ public class Zombie extends CombatLivings implements Moveable {
     }
 
     // مرگ زامبی را پردازش می‌کند: جایزه، پیام مرگ و حذف از بازی
+    // The body stays on the board for a short death/powder animation; the entity
+    // is actually unregistered when deathAnimSecondsLeft runs out in update().
     public String dying() {
-        die();
-        this.zombieState = ZombieState.DEAD;
+        if (isDeadOrDying()) return "";
+        this.hp = 0;
+        this.zombieState = killedByExplosion ? ZombieState.POWDERED : ZombieState.DEAD;
+        this.deathAnimSecondsLeft = killedByExplosion ? POWDER_ANIM_SECONDS : DEATH_ANIM_SECONDS;
 
         if (CurrentGameData.getCurrentGameData() != null) {
             CurrentGameData.getCurrentGameData().increaseKilledZombies();
@@ -184,12 +213,21 @@ public class Zombie extends CombatLivings implements Moveable {
         }
 
         com.workshop.models.gameModels.CurrentGameData.postMessage(type + " died!");
+        if (killedByExplosion) {
+            com.workshop.models.gameModels.CurrentGameData.postMessage(type + " was powdered by the explosion!");
+        }
 
         if (glowing && CurrentGameData.getCurrentGameData() != null) {
             CurrentGameData gameData = CurrentGameData.getCurrentGameData();
-            gameData.increasePlantFood();
-            CurrentGameData.postMessage(GameMechanismMessages.GLOWING_ZOMBIE_DROPPED_FOOD
-                    .getFormatted(gameData.getPlantFoodCount()));
+            // the plant food falls on the ground at the zombie's tile and the
+            // player picks it up manually (like suns) instead of getting it instantly
+            Tile foodTile = gameData.findTile(getRow(), getColumn());
+            if (foodTile != null) {
+                new com.workshop.models.gameModels.entities.PlantFoodDrop(foodTile);
+                CurrentGameData.postMessage(type + " dropped a plant food! pick it up from the ground.");
+            } else {
+                gameData.increasePlantFood();
+            }
         }
 
         String questMessages = com.workshop.services.QuestService.onZombieKilled(this);
@@ -247,7 +285,16 @@ public class Zombie extends CombatLivings implements Moveable {
     // هر فریم حرکت، حمله و توانایی‌های زامبی را بر اساس delta به‌روز می‌کند
     public String update(float delta) {
         StringBuilder output= new StringBuilder();
-        if (zombieState != null && zombieState == ZombieState.DEAD) {
+        if (zombieState == ZombieState.DEAD || zombieState == ZombieState.POWDERED) {
+            // let the death/powder animation play out, then remove the body
+            deathAnimSecondsLeft -= delta;
+            if (deathAnimSecondsLeft <= 0f) {
+                die(); // unregisters the entity from the game
+            }
+            return "";
+        }
+        if (airborne) {
+            updateThrownPhysics(delta);
             return "";
         }
         if (spawnTime < 0 && CurrentGameData.getCurrentGameData() != null) {
@@ -274,7 +321,7 @@ public class Zombie extends CombatLivings implements Moveable {
         updateEffects(delta);
 
         releaseFinishedTarget();
-        attackTarget(frozenSolid);
+        attackTarget(frozenSolid, delta);
         moveWhenNoTarget(delta);
         return output.toString();
     }
@@ -301,13 +348,13 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    private void attackTarget(boolean frozenSolid) {
+    private void attackTarget(boolean frozenSolid, float delta) {
         if (target != null && attackStrategy != null && !frozenSolid) {
             if (type == ZombieType.NEWS_PAPER && (armors == null || armors.isEmpty())) {
-                attackStrategy.attack(target);
-                attackStrategy.attack(target);
+                attackStrategy.attack(target, delta);
+                attackStrategy.attack(target, delta);
             }
-            attackStrategy.attack(target);
+            attackStrategy.attack(target, delta);
         }
     }
 
@@ -329,9 +376,50 @@ public class Zombie extends CombatLivings implements Moveable {
     public void setUnderWater(boolean underWater) { this.isUnderWater = underWater; }
 
     public boolean isFlyingNow() {
+        if (airborne) return true;
         return movementStrategy != null
                 && movementStrategy.getFlyingMovement() != null
                 && !movementStrategy.getFlyingMovement().isOnGround();
+    }
+
+    public boolean isDeadOrDying() {
+        return zombieState == ZombieState.DEAD || zombieState == ZombieState.POWDERED;
+    }
+
+    // The view tints zombies near the house (e.g. reddish) so the player notices the danger.
+    public boolean isNearFinishLine() {
+        return !isDeadOrDying() && position != null && position.x <= NEAR_FINISH_LINE_X;
+    }
+
+    public boolean isAirborne() { return airborne; }
+    public float getZ() { return z; }
+    public boolean isKilledByExplosion() { return killedByExplosion; }
+
+    // این زامبی را با یک قوس فرضی روی محور z به سمت targetX پرتاب می‌کند (پرتاب ایمپ)
+    public void launchTowards(float targetX) {
+        if (position == null) return;
+        airborne = true;
+        zombieState = ZombieState.FLYING;
+        speedZ = THROW_INITIAL_SPEED_Z;
+        // flight lasts until z returns to the ground: t = -2*speedZ/gravity = 40 ticks
+        float flightTicks = -2f * THROW_INITIAL_SPEED_Z / THROW_GRAVITY;
+        float distance = targetX - position.x;
+        speed = new Vec2(distance / flightTicks, 0);
+    }
+
+    private void updateThrownPhysics(float delta) {
+        float ticksElapsed = delta * Game.TICKS_PER_SECOND;
+        changePosition(new Vec2(speed.x * ticksElapsed, speed.y * ticksElapsed));
+        speedZ += THROW_GRAVITY * ticksElapsed;
+        z += speedZ * ticksElapsed;
+        if (z >= Z_GROUND) {
+            z = Z_GROUND;
+            speedZ = 0f;
+            airborne = false;
+            speed = new Vec2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
+            zombieState = ZombieState.MOVING;
+            CurrentGameData.postMessage(type + " landed!");
+        }
     }
 
     public boolean isSubmerged() {
@@ -403,7 +491,7 @@ public class Zombie extends CombatLivings implements Moveable {
     // زامبی را به ردیف مقصد جابه‌جا می‌کند
     public void moveToRow(int newRow) {
         if (newRow < 0 || newRow > 4 || newRow == this.row) return;
-        if (zombieState != null && zombieState == ZombieState.DEAD) return;
+        if (isDeadOrDying()) return;
 
         Tile oldTile = getTile();
         if (oldTile != null) {

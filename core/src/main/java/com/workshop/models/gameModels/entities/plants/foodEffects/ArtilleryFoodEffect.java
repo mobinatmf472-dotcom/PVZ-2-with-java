@@ -69,7 +69,7 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
         List<Zombie> enemies = new ArrayList<>();
         for (Tile tile : TiledService.getInstance().getAllTiles()) {
             for (Zombie zombie : tile.getZombies()) {
-                if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
+                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
                     enemies.add(zombie);
                 }
             }

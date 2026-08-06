@@ -15,16 +15,8 @@ import com.workshop.services.*;
 
 
 public class GameEngine {
-    // Fixed simulation step (seconds) used by the legacy "advance time" terminal
-    // command so that discrete-step behavior (wave triggers, cooldown ticks,
-    // etc.) stays identical to the old tick-based simulation. 10 steps = 1 second.
-    private static final float FIXED_STEP = 1f / Game.TICKS_PER_SECOND;
-
     private Game game;
     private CollisionService collisionService;
-    // Remaining simulation time (seconds) requested by the legacy "advance time"
-    // command. Replaces the old integer `tick` countdown.
-    private float remainingSeconds;
 
     public GameEngine(Game game) {
         this.game = game;
@@ -40,58 +32,11 @@ public class GameEngine {
         }
     }
 
-    // Legacy/debug entry point used by the terminal "advance time" command.
-    // It steps the simulation forward in fixed FIXED_STEP (0.1s == 1 tick)
-    // increments until `remainingSeconds` is exhausted, which reproduces the
-    // exact discrete-step behavior the terminal test-suite relies on.
-    // (This also fixes the original bug where the countdown was decremented
-    // twice per loop iteration.)
-    public String run() {
-        StringBuilder result = new StringBuilder();
-        while (remainingSeconds > 0f) {
-            setUpSurround();
-            GameStrategy gameStrategy = game.getGameStrategy();
-            // do we win
-            if (gameStrategy != null && gameStrategy.checkWining()) {
-                result.append("you won\n");
-                result.append(QuestService.onLevelWon(game));
-                result.append(MioPointService.finalizeRun());
-                finishLevelWithoutSavingGame();
-                return result.toString();
-            }
-            // losing condition in special levels
-            if (gameStrategy != null && !(gameStrategy instanceof IZombie)) {
-                String loseReason = gameStrategy.checkLosing();
-                if (loseReason != null) {
-                    result.append(loseReason).append("\n");
-                    result.append("you lose\n");
-                    com.workshop.services.QuestService.onLevelLost();
-                    result.append(MioPointService.finalizeRun());
-                    finishLevelWithoutSavingGame();
-                    return result.toString();
-                }
-            }
-            // timer of the timed war
-            if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
-                result.append(getTimedWarStatus());
-            }
-            // check the winning or losing in IZombie minigame
-            if (gameStrategy instanceof IZombie) {
-                String zombieResult = checkIZombieResult((IZombie) gameStrategy, result);
-                if (zombieResult != null) return zombieResult;
-            }
-            // update the game according to its strategies, one fixed step at a time
-            String stepResult = stepFrame(gameStrategy, FIXED_STEP);
-            if (stepResult != null) { result.append(stepResult); return result.toString(); }
-            remainingSeconds -= FIXED_STEP;
-        }
-        return result.toString();
-    }
-
     /**
-     * libGDX-facing per-frame entry point: call this once per render() with the
-     * real elapsed time (e.g. Gdx.graphics.getDeltaTime()) to advance the game
-     * continuously in sync with the actual frame rate, instead of discrete ticks.
+     * The single game-loop entry point. Call this once per frame from the
+     * libGDX screen (e.g. GameScreen.render) with Gdx.graphics.getDeltaTime().
+     * Time is continuous: every entity, strategy, cooldown and collision is
+     * advanced by the real elapsed `delta` seconds, and win/lose checks run here.
      */
     public String update(float delta) {
         setUpSurround();
@@ -127,11 +72,6 @@ public class GameEngine {
             result.append(stepResult);
         }
         return result.toString();
-    }
-
-    /** Advances the requested number of seconds using the debug/terminal fixed-step loop. */
-    public void advanceBySeconds(float seconds) {
-        this.remainingSeconds = seconds;
     }
 
     public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
@@ -219,8 +159,7 @@ public class GameEngine {
 
     /**
      * Advances the whole simulation by `delta` seconds: strategy hooks, entity
-     * updates, collisions, and lawn mowers. This is the shared body used by
-     * both the legacy fixed-step `run()` loop and the new per-frame `update(delta)`.
+     * updates, collisions, and lawn mowers. Used by the per-frame `update(delta)`.
      */
     private String stepFrame(GameStrategy gameStrategy, float delta) {
         StringBuilder frameSb = new StringBuilder();

@@ -14,18 +14,19 @@ public class ProduceSunAction implements PlantAction {
     private int currentSunCount;
     private final int maxSunCount = 75;
 
-    private int coolDownInTicks;
-    private int animationDurationTicks;
+    private float cooldownSeconds;
+    private float animationSeconds;
 
     private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
 
     private boolean doubleSunChance = false;
-    private int growTimeReductionTicks = 0;
+    private float growTimeReductionSeconds = 0f;
 
+    // cooldown/animation arrive in legacy ticks; stored as seconds
     public ProduceSunAction(int baseSunCount, int coolDownInTicks, int animationDurationTicks, boolean shouldIncrease) {
         this.currentSunCount = baseSunCount;
-        this.coolDownInTicks = coolDownInTicks;
-        this.animationDurationTicks = animationDurationTicks;
+        this.cooldownSeconds = coolDownInTicks / 10f;
+        this.animationSeconds = animationDurationTicks / 10f;
         this.shouldIncrease = shouldIncrease;
     }
 
@@ -42,12 +43,12 @@ public class ProduceSunAction implements PlantAction {
             case ACTIONING:
                 currentSeconds += delta;
 
-                if (currentSeconds >= animationDurationTicks / 10.0f) {
+                if (currentSeconds >= animationSeconds) {
                     executeAction(plant);
                     String msg = GameMechanismMessages.PLANT_PRODUCED_SUN.getFormatted
                             (plant.getPlantType().getPlantName(),currentSunCount/25,
                                     plant.getColumn(),plant.getRow());
-                    if (coolDownInTicks == 0) {
+                    if (cooldownSeconds <= 0f) {
                         plant.dying();
                     } else {
                         currentSeconds = 0f;
@@ -59,11 +60,11 @@ public class ProduceSunAction implements PlantAction {
 
             default:
                 currentSeconds += delta;
-                int effectiveCoolDown = coolDownInTicks;
+                float effectiveCooldownSeconds = cooldownSeconds;
                 if (shouldIncrease && currentSunCount < maxSunCount) {
-                    effectiveCoolDown = Math.max(1, coolDownInTicks - growTimeReductionTicks);
+                    effectiveCooldownSeconds = Math.max(0.1f, cooldownSeconds - growTimeReductionSeconds);
                 }
-                if (currentSeconds >= Math.max(1, effectiveCoolDown - animationDurationTicks) / 10.0f) {
+                if (currentSeconds >= Math.max(0.1f, effectiveCooldownSeconds - animationSeconds)) {
                     currentSeconds = 0f;
                     plant.setState(PlantState.ACTIONING);
                 }
@@ -103,7 +104,7 @@ public class ProduceSunAction implements PlantAction {
     @Override
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
         if (upgrade.intervalChg != 0) {
-            this.coolDownInTicks = Math.max(1, this.coolDownInTicks + (int) Math.round(upgrade.intervalChg * 10));
+            this.cooldownSeconds = Math.max(0.1f, this.cooldownSeconds + (float) upgrade.intervalChg);
         }
 
         if (upgrade.specialModifier == null) return;
@@ -115,7 +116,7 @@ public class ProduceSunAction implements PlantAction {
                 this.doubleSunChance = true;
                 break;
             case "Grow Time -5s":
-                this.growTimeReductionTicks += 50;
+                this.growTimeReductionSeconds += 5f;
                 break;
         }
     }

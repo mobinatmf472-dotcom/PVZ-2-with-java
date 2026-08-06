@@ -24,17 +24,18 @@ public class WallNutAction implements PlantAction {
     private ReactionType type;
     private int effectValue;
 
-    private int reactionDurationTicks;
+    private float reactionDurationSeconds;
     private float currentSeconds = 0f; // was currentTick (int)
 
     private float attractSeconds = 0f; // was attractTick (int)
 
     private Object lastAttacker;
 
+    // reactionDurationTicks arrives in legacy ticks; stored as seconds
     public WallNutAction(ReactionType type, int effectValue, int reactionDurationTicks) {
         this.type = type;
         this.effectValue = effectValue;
-        this.reactionDurationTicks = reactionDurationTicks;
+        this.reactionDurationSeconds = reactionDurationTicks / 10f;
     }
 
     @Override
@@ -46,7 +47,7 @@ public class WallNutAction implements PlantAction {
 
         if (type == ReactionType.ATTRACT_ZOMBIES) {
             attractSeconds += delta;
-            if (attractSeconds >= reactionDurationTicks / 10.0f) {
+            if (attractSeconds >= reactionDurationSeconds) {
                 attractSeconds = 0f;
                 attractZombies(plant);
             }
@@ -65,7 +66,7 @@ public class WallNutAction implements PlantAction {
         switch (plant.getState()) {
             case ACTIONING:
                 currentSeconds += delta;
-                if (currentSeconds >= reactionDurationTicks / 10.0f) {
+                if (currentSeconds >= reactionDurationSeconds) {
                     executeAction(plant);
 
                     currentSeconds = 0f;
@@ -117,7 +118,7 @@ public class WallNutAction implements PlantAction {
         if (plant.getTile() == null) return null;
         for (Zombie zombie : plant.getTile().getZombies()) {
             if (zombie.isHypnotized()) continue;
-            if (zombie.getZombieState() == com.workshop.models.gameModels.enums.ZombieState.DEAD) continue;
+            if (zombie.isDeadOrDying()) continue;
             if (zombie.getTarget() == plant) return zombie;
         }
         return null;
@@ -130,7 +131,7 @@ public class WallNutAction implements PlantAction {
             if (tile.getRow() == myRow) continue;
             for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
                 if (zombie.isHypnotized()) continue;
-                if (zombie.getZombieState() == com.workshop.models.gameModels.enums.ZombieState.DEAD) continue;
+                if (zombie.isDeadOrDying()) continue;
                 zombie.moveToRow(myRow);
                 com.workshop.models.gameModels.CurrentGameData.postMessage("Sweet Potato pulled a zombie into its lane!");
             }

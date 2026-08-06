@@ -179,9 +179,6 @@ public enum PlantType {
         return rechargeSeconds;
     }
 
-    public int getRechargeTicks() {
-        return (int) Math.round(rechargeSeconds * 10);
-    }
 
     public PlantAction createAction() {
         return actionType.createAction();

@@ -22,8 +22,8 @@ public class TrapExplodeAction implements PlantAction {
     }
 
     private int damage;
-    private int armingDurationTicks;
-    private int animationDurationTicks;
+    private float armingDurationSeconds;
+    private float animationDurationSeconds;
     private ExplosionPattern pattern;
     private TrapSpecial specialEffect;
 
@@ -31,19 +31,20 @@ public class TrapExplodeAction implements PlantAction {
     private boolean isArmed = false;
     private Tile lockedTargetTile = null;
 
-    private float freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_SECONDS;
+    private float freezeDurationSeconds = ZombieFrozen.DEFAULT_DURATION_SECONDS;
     private int maxTargets = Integer.MAX_VALUE;
     private int remainingUses = 1;
 
     public TrapExplodeAction(int damage, int armingDurationTicks, int animationDurationTicks, ExplosionPattern pattern,
             TrapSpecial specialEffect) {
         this.damage = damage;
-        this.armingDurationTicks = armingDurationTicks;
-        this.animationDurationTicks = animationDurationTicks;
+        // arming/animation durations arrive in legacy ticks; stored as seconds
+        this.armingDurationSeconds = armingDurationTicks / 10f;
+        this.animationDurationSeconds = animationDurationTicks / 10f;
         this.pattern = pattern;
         this.specialEffect = specialEffect;
 
-        if (this.armingDurationTicks <= 0) {
+        if (this.armingDurationSeconds <= 0f) {
             this.isArmed = true;
         }
     }
@@ -88,7 +89,7 @@ public class TrapExplodeAction implements PlantAction {
     private void updateIdlePhase(Plant plant, float delta) {
         if (!isArmed) {
             currentSeconds += delta;
-            if (currentSeconds >= armingDurationTicks / 10.0f) {
+            if (currentSeconds >= armingDurationSeconds) {
                 isArmed = true;
                 com.workshop.models.gameModels.CurrentGameData
                         .postMessage(plant.getPlantType().getPlantName() + " is now armed and ready!");
@@ -107,7 +108,7 @@ public class TrapExplodeAction implements PlantAction {
 
     private void updateActioningPhase(Plant plant, float delta) {
         currentSeconds += delta;
-        if (currentSeconds < animationDurationTicks / 10.0f) return;
+        if (currentSeconds < animationDurationSeconds) return;
 
         executeAction(plant);
         remainingUses--;
@@ -144,11 +145,11 @@ public class TrapExplodeAction implements PlantAction {
                 if (damage > 0) {
                     com.workshop.models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() +
                             " triggered and dealt " + damage + " damage!");
-                    zombie.takeDamage(damage);
+                    zombie.takeExplosionDamage(damage);
                 }
 
                 if (specialEffect == TrapSpecial.FREEZE_ZOMBIE) {
-                    zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
+                    zombie.addEffect(new ZombieFrozen(freezeDurationSeconds));
                     com.workshop.models.gameModels.CurrentGameData
                             .postMessage(plant.getPlantType().getPlantName() + " froze the zombie!");
                 }
@@ -195,7 +196,7 @@ public class TrapExplodeAction implements PlantAction {
     }
 
     private boolean isValidTrigger(Zombie zombie) {
-        if (zombie.getZombieState() != null && zombie.getZombieState() == ZombieState.DEAD) {
+        if (zombie.getZombieState() != null && zombie.isDeadOrDying()) {
             return false;
         }
 
@@ -238,7 +239,7 @@ public class TrapExplodeAction implements PlantAction {
     public void applyBuff(String buffType) {
         if (buffType.equals("INSTANT_ARM")) {
             this.isArmed = true;
-            this.currentSeconds = this.armingDurationTicks / 10.0f;
+            this.currentSeconds = this.armingDurationSeconds;
         }
     }
 
@@ -250,13 +251,13 @@ public class TrapExplodeAction implements PlantAction {
         if (upgrade.specialModifier == null) return;
         switch (upgrade.specialModifier) {
             case "Arm Time -1s":
-                this.armingDurationTicks = Math.max(0, this.armingDurationTicks - 10);
+                this.armingDurationSeconds = Math.max(0f, this.armingDurationSeconds - 1f);
                 break;
             case "Arm Time -3s":
-                this.armingDurationTicks = Math.max(0, this.armingDurationTicks - 30);
+                this.armingDurationSeconds = Math.max(0f, this.armingDurationSeconds - 3f);
                 break;
             case "Freeze Time +2s":
-                this.freezeDurationTicks += 20;
+                this.freezeDurationSeconds += 2f;
                 break;
             case "Can crush 2x":
                 this.remainingUses = 2;

@@ -24,6 +24,7 @@ public class CurrentGameData {
     private final ArrayList<Plant> plants = new ArrayList<>();
     private final ArrayList<Zombie> zombies = new ArrayList<>();
     private final ArrayList<Sun> sunsOnFloor = new ArrayList<>();
+    private final List<PlantFoodDrop> plantFoodDrops = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
     private final List<LawnMover> lawnMovers = new ArrayList<>();
 
@@ -83,6 +84,8 @@ public class CurrentGameData {
             if (!zombies.contains(zombie)) zombies.add(zombie);
         } else if (entity instanceof Sun sun) {
             if (!sunsOnFloor.contains(sun)) sunsOnFloor.add(sun);
+        } else if (entity instanceof PlantFoodDrop drop) {
+            if (!plantFoodDrops.contains(drop)) plantFoodDrops.add(drop);
         } else if (entity instanceof Projectile projectile) {
             if (!projectiles.contains(projectile)) projectiles.add(projectile);
         } else if (entity instanceof LawnMover lawnMover) {
@@ -108,6 +111,8 @@ public class CurrentGameData {
         } else if (entity instanceof Sun sun) {
             sunsOnFloor.remove(sun);
             if (sun.getTile() != null) sun.getTile().removeSun(sun);
+        } else if (entity instanceof PlantFoodDrop drop) {
+            plantFoodDrops.remove(drop);
         } else if (entity instanceof Projectile projectile) {
             projectiles.remove(projectile);
         } else if (entity instanceof LawnMover lawnMover) {
@@ -279,6 +284,11 @@ public class CurrentGameData {
 
     public ArrayList<Sun> getSunsOnFloor() {
         return sunsOnFloor;
+    }
+
+    // غذاهای گیاهی که روی زمین افتاده‌اند و منتظر برداشته‌شدن توسط بازیکن‌اند
+    public List<PlantFoodDrop> getPlantFoodDrops() {
+        return plantFoodDrops;
     }
 
     public List<Projectile> getProjectiles() {

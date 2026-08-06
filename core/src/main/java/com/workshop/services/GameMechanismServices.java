@@ -76,20 +76,20 @@ public class GameMechanismServices {
         gameData.unregisterEntity(plant);
     }
 
-    public int getRemainingCooldownTicks(float currentTick,
-                                         float lastPlantedTick,
-                                         float cooldownDurationTicks) {
-        float elapsedTicks = currentTick - lastPlantedTick;
-        return (int) Math.max(0, cooldownDurationTicks - elapsedTicks);
+    public float getRemainingCooldownSeconds(float currentSeconds,
+                                             float lastPlantedSeconds,
+                                             float cooldownDurationSeconds) {
+        float elapsedSeconds = currentSeconds - lastPlantedSeconds;
+        return Math.max(0f, cooldownDurationSeconds - elapsedSeconds);
     }
 
     public boolean hasEnoughSun(int currentSun, int sunCost) {
         return currentSun >= sunCost;
     }
-    public boolean isCooldownFinished(float currentTick,
-                                      float lastPlantedTick,
-                                      float cooldownDurationTicks) {
-        return currentTick - lastPlantedTick >= cooldownDurationTicks;
+    public boolean isCooldownFinished(float currentSeconds,
+                                      float lastPlantedSeconds,
+                                      float cooldownDurationSeconds) {
+        return currentSeconds - lastPlantedSeconds >= cooldownDurationSeconds;
     }
 
     public String getFormattedTileStatus(Tile tile) {
@@ -106,18 +106,6 @@ public class GameMechanismServices {
         appendZombiesInfo(sb, tile);
 
         return sb.toString();
-    }
-
-    public String normalizeAdvanceTimeOutput(String raw) {
-        if (raw == null) return "";
-        StringBuilder cleaned = new StringBuilder();
-        for (String line : raw.split("\n")) {
-            String trimmedLine = line.replace("\r", "").trim();
-            if (trimmedLine.isEmpty()) continue;
-            if (cleaned.length() > 0) cleaned.append('\n');
-            cleaned.append(trimmedLine);
-        }
-        return cleaned.toString();
     }
 
     public String getLawnMowerMark(int row, CurrentGameData currentGameData) {
@@ -145,28 +133,28 @@ public class GameMechanismServices {
         return GameMenuMessages.SAVED_GAME_LOADED_FOR.getFormatted(chapterName, level);
     }
 
-    public int effectiveRechargeTicks(PlantType type, CurrentGameData currentGameData) {
-        if (currentGameData != null && currentGameData.isCooldownsRemoved()) return 0;
-        int ticks = type.getRechargeTicks();
+    public float effectiveRechargeSeconds(PlantType type, CurrentGameData currentGameData) {
+        if (currentGameData != null && currentGameData.isCooldownsRemoved()) return 0f;
+        float seconds = (float) type.getRechargeSeconds();
         Player player = GeneralApp.getCurrentPlayer();
         if (player != null && type.isMint() && player.getPlantLevel(type) >= 3) {
-            ticks = Math.max(0, ticks - 50);
+            seconds = Math.max(0f, seconds - 5f); // mint level 3: cooldown -5s
         }
-        return ticks;
+        return seconds;
     }
 
-    public String buildPlantStatusText(PlantType plantType, int currentSun, float currentTick,
+    public String buildPlantStatusText(PlantType plantType, int currentSun, float currentSeconds,
             CurrentGameData currentGameData) {
         StringBuilder sb = new StringBuilder();
         String typeName = plantType.getPlantName();
 
         int sunCost = plantType.getSunCost();
-        int cooldownDurationTicks = effectiveRechargeTicks(plantType, currentGameData); // لول ۳ مینت: Cooldown -5s
-        float lastPlantedTick = currentGameData.getLastPlantingTimes().getOrDefault(typeName, -9999.0f);
+        float cooldownDurationSeconds = effectiveRechargeSeconds(plantType, currentGameData); // mint level 3: cooldown -5s
+        float lastPlantedSeconds = currentGameData.getLastPlantingTimes().getOrDefault(typeName, -9999.0f);
         boolean hasEnoughSun = hasEnoughSun(currentSun, sunCost);
-        boolean isCooldownFinished = isCooldownFinished(currentTick, lastPlantedTick, cooldownDurationTicks);
+        boolean isCooldownFinished = isCooldownFinished(currentSeconds, lastPlantedSeconds, cooldownDurationSeconds);
         boolean canPlant = hasEnoughSun && isCooldownFinished;
-        int remainingTicks = getRemainingCooldownTicks(currentTick, lastPlantedTick, cooldownDurationTicks);
+        float remainingSeconds = getRemainingCooldownSeconds(currentSeconds, lastPlantedSeconds, cooldownDurationSeconds);
 
         sb.append(typeName).append(":\n");
         sb.append("  - Sun Cost: ").append(sunCost).append("\n");
@@ -183,7 +171,7 @@ public class GameMechanismServices {
                 }
             }
             if (!isCooldownFinished) {
-                sb.append("Cooldown: ").append(remainingTicks).append(" ticks remaining");
+                sb.append("Cooldown: ").append(String.format("%.1f", remainingSeconds)).append("s remaining");
             }
             sb.append(")\n");
         }

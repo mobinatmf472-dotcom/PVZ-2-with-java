@@ -39,11 +39,11 @@ public class CollisionService {
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
-            if (plantProj.isDestroyed()) continue;
+            if (plantProj.isDestroyed() || plantProj.isImpacting()) continue;
             if (plantProj.getSpeed() != null && plantProj.getSpeed().x < 0 && plantProj.getSpeed().y == 0) continue;
             if (plantProj.getType() == PlantProjectileType.FUME) {
                 for (Zombie zombie : zombies) {
-                    if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
+                    if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
                     if (zombie.isSubmerged()) continue; // fume is not lobbed and an underwater Snorkel is safe
                     if (plantProj.getRow() == zombie.getRow() && isHitting(plantProj, zombie)
                         && !plantProj.hasAlreadyHit(zombie)) {
@@ -67,6 +67,7 @@ public class CollisionService {
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
 
+            if (plantProj.isDestroyed() || plantProj.isImpacting()) continue;
             if (plantProj.isLobbed()) continue;
 
             int row = plantProj.getRow();
@@ -77,7 +78,7 @@ public class CollisionService {
 
                 if (currentTile.hasGrave()) {
                     currentTile.getGrave().decreaseHP(plantProj.getDamage());
-                    plantProj.destroy();
+                    plantProj.onHit();
                 }
 
                 if (!plantProj.isDestroyed() && game.getCurrentGameData() != null) {
@@ -86,7 +87,7 @@ public class CollisionService {
                             && dataTiles[row][col].hasBarrel()) {
                         com.workshop.models.gameModels.entities.Barrel barrel = dataTiles[row][col].getBarrel();
                         barrel.decreaseHP(plantProj.getDamage());
-                        plantProj.destroy();
+                        plantProj.onHit();
                         if (barrel.getHp() <= 0) {
                             dataTiles[row][col].setBarrel(null);
                             // when the barrel breaks, two imps come out of it in this row
@@ -105,7 +106,7 @@ public class CollisionService {
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
-            if (plantProj.isDestroyed() || plantProj.isLobbed()) continue;
+            if (plantProj.isDestroyed() || plantProj.isImpacting() || plantProj.isLobbed()) continue;
 
             int row = plantProj.getRow();
             int col = (int) (plantProj.getPosition().x / TILE_WIDTH);
@@ -120,7 +121,7 @@ public class CollisionService {
                 } else {
                     plant.getFrozenEffect().damageIce(plant, plantProj.getDamage());
                 }
-                plantProj.destroy();
+                plantProj.onHit();
                 break;
             }
         }
@@ -136,6 +137,7 @@ public class CollisionService {
 
         for (Zombie zombie : allZombies) {
             if (zombie.isHypnotized()) continue;
+            if (zombie.isDeadOrDying()) continue; // a dying zombie must not start attacking again
 
             if (zombie.isFlyingNow()) continue;
 
@@ -171,7 +173,9 @@ public class CollisionService {
         }
 
         for (Zombie normalZombie : normalZombies) {
+            if (normalZombie.isDeadOrDying()) continue;
             for (Zombie hypnotizedZombie : hypnotizedZombies) {
+                if (hypnotizedZombie.isDeadOrDying()) continue;
                 if (normalZombie.getRow() == hypnotizedZombie.getRow() &&
                     normalZombie.getColumn() == hypnotizedZombie.getColumn()) {
 
@@ -202,7 +206,7 @@ public class CollisionService {
         for (Zombie zombie : new ArrayList<>(zombies)) {
             if (zombie == null) continue;
             if (zombie.isHypnotized()) continue;
-            if (zombie.getZombieState() == ZombieState.DEAD) continue;
+            if (zombie.isDeadOrDying()) continue;
             if (!zombies.contains(zombie)) continue;
 
             if (!hasZombieReachedEnd(zombie)) continue;
@@ -254,7 +258,7 @@ public class CollisionService {
 
             for (Zombie zombie : new ArrayList<>(zombies)) {
                 if (zombie == null) continue;
-                if (zombie.getZombieState() == ZombieState.DEAD) continue;
+                if (zombie.isDeadOrDying()) continue;
                 if (!zombies.contains(zombie)) continue;
                 if (zombie.getRow() != mowerRow || isBossZombie(zombie)) continue;
 
@@ -277,7 +281,7 @@ public class CollisionService {
         if (projectiles == null || tiles == null) return;
 
         for (Projectile projectile : new ArrayList<>(projectiles)) {
-            if (projectile == null || projectile.isDestroyed()) continue;
+            if (projectile == null || projectile.isDestroyed() || projectile.isImpacting()) continue;
 
             boolean movesTowardPlants = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile
                     || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0);
@@ -301,7 +305,7 @@ public class CollisionService {
 
     public static boolean checkZombieCollisionWithProjectile(Projectile projectile, Zombie zombie) {
         if (projectile == null || zombie == null) return false;
-        if (projectile.isDestroyed()) return false;
+        if (projectile.isDestroyed() || projectile.isImpacting()) return false;
         if (projectile.getPosition() == null || zombie.getPosition() == null) return false;
         if (projectile.getRow() != zombie.getRow()) return false;
         return projectile.getPosition().x >= zombie.getPosition().x;
@@ -326,7 +330,7 @@ public class CollisionService {
 
         double mowerX = mower.getPosition() != null ? mower.getPosition().x : Double.NEGATIVE_INFINITY;
         for (Zombie zombie : new ArrayList<>(zombies)) {
-            if (zombie == null || zombie.getZombieState() == ZombieState.DEAD) continue;
+            if (zombie == null || zombie.isDeadOrDying()) continue;
             if (!zombies.contains(zombie)) continue;
             if (zombie.getRow() != mower.getLine()) continue;
             if (isBossZombie(zombie)) continue; // boss skip the lawn mover
@@ -344,7 +348,7 @@ public class CollisionService {
     private Zombie findHitTarget(PlantProjectile plantProj, List<Zombie> zombies) {
         Zombie hitTarget = null;
         for (Zombie zombie : zombies) {
-            if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
+            if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
             if (zombie.isSubmerged() && !plantProj.isLobbed()) continue;
             if (zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) continue;
             if (zombie.hasTag(ZombieTagType.FIRE_IMMUNE)
@@ -361,7 +365,7 @@ public class CollisionService {
     }
     private void applyProjectileHit(PlantProjectile plantProj, Zombie hitTarget, List<Zombie> zombies) {
         plantProj.markHit(hitTarget);
-        if (!plantProj.consumePierce()) plantProj.destroy();
+        if (!plantProj.consumePierce()) plantProj.onHit();
         if (plantProj.getType() == PlantProjectileType.POISON_PEA) {
             hitTarget.addEffect(new Poisoned(game.getElapsedTime(), plantProj.getDamage()));
         } else if (plantProj.getType() == PlantProjectileType.BUTTER) {
@@ -396,7 +400,7 @@ public class CollisionService {
         if (plantProj.getSplashDamage() <= 0) return;
         for (Zombie other : zombies) {
             if (other == hitTarget || other.isHypnotized()
-                    || other.getZombieState() == ZombieState.DEAD) continue;
+                    || other.isDeadOrDying()) continue;
             if (other.getRow() == hitTarget.getRow() && other.getColumn() == hitTarget.getColumn())
                 other.takeDamage(plantProj.getSplashDamage());
         }
@@ -409,7 +413,7 @@ public class CollisionService {
         if (octopusShot) {
             targetPlant.addEffect(new com.workshop.models.gameModels.effects.Octopus(
                     com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getElapsedTime()));
-            projectile.destroy(); return true;
+            projectile.onHit(); return true;
         }
         boolean hunterIceShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp
                 && zp.getThrower() != null
@@ -420,17 +424,17 @@ public class CollisionService {
                 com.workshop.models.gameModels.CurrentGameData.postMessage(targetPlant.getPlantType().getPlantName()
                         + " at (" + targetPlant.getTile().getCol() + ", "
                         + targetPlant.getTile().getRow() + ") is fully frozen by a Hunter ice shot!");
-            projectile.destroy(); return true;
+            projectile.onHit(); return true;
         }
         boolean reflectedIcyShot = projectile instanceof PlantProjectile icyPp
                 && (icyPp.getType() == PlantProjectileType.SNOW_PEA
                     || icyPp.getType() == PlantProjectileType.WINTER_MELON);
         if (reflectedIcyShot) {
             targetPlant.increaseFreezeLevel();
-            projectile.destroy(); return true;
+            projectile.onHit(); return true;
         }
         targetPlant.takeDamage(projectile.getDamage());
-        projectile.destroy();
+        projectile.onHit();
         return true;
     }
 }

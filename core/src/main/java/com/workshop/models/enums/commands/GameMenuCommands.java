@@ -2,8 +2,6 @@ package com.workshop.models.enums.commands;
 
 public enum GameMenuCommands implements Commands {
 
-    ADVANCE_TIME("\\s*advance\\s+time\\s+-t\\s+(?<count>\\d+)\\s+ticks\\s*"),
-
     COLLECT_SUN("\\s*collect\\s+sun\\s+-l\\s+\\(\\s*(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*\\)\\s*"),
     SHOW_SUN_AMOUNT("\\s*show\\s+sun\\s+amount\\s*"),
     CHEAT_ADD_SUN("\\s*cheat\\s+add\\s+-n\\s+(?<count>\\d+)\\s+suns\\s*"),

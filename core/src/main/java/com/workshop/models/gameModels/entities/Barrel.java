@@ -1,6 +1,7 @@
 package com.workshop.models.gameModels.entities;
 
 import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.IntegrityState;
 
 public class Barrel extends Living implements GridObject {
 
@@ -22,5 +23,13 @@ public class Barrel extends Living implements GridObject {
     @Override
     public String update(float delta) {
         return "";
+    }
+
+    // با کاهش جان، ظاهر بشکه تغییر می‌کند؛ ویو بر اساس این استیت اسپرایت را عوض می‌کند
+    public IntegrityState getIntegrityState() {
+        float ratio = (float) getHp() / (float) getFirstHp();
+        if (ratio > 2f / 3f) return IntegrityState.INTACT;
+        if (ratio > 1f / 3f) return IntegrityState.DAMAGED;
+        return IntegrityState.CRITICALLY_DAMAGED;
     }
 }

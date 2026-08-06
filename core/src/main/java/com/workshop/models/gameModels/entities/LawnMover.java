@@ -43,6 +43,13 @@ public class LawnMover extends Entity implements Moveable {
         return isDestroyed;
     }
 
+    // ظاهر چمن‌زن بر اساس این استیت انتخاب می‌شود (ایستاده / در حال حرکت / نابودشده)
+    public com.workshop.models.gameModels.enums.LawnMoverState getState() {
+        if (isDestroyed) return com.workshop.models.gameModels.enums.LawnMoverState.DESTROYED;
+        return isActive ? com.workshop.models.gameModels.enums.LawnMoverState.RUNNING
+                : com.workshop.models.gameModels.enums.LawnMoverState.IDLE;
+    }
+
     public void recordKilledZombie(String zombieName) {
         if (zombieName != null) killedZombieNames.add(zombieName);
     }

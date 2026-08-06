@@ -23,8 +23,8 @@ public class MeleeAction implements PlantAction {
     }
 
     private int damage;
-    private int coolDownInTicks;
-    private int animationDurationTicks;
+    private float cooldownSeconds;
+    private float animationSeconds;
     private MeleeTargetPattern pattern;
     private boolean scalesOverTime;
 
@@ -40,11 +40,12 @@ public class MeleeAction implements PlantAction {
     public MeleeAction(int damage, int coolDownInTicks, int animationDurationTicks, MeleeTargetPattern pattern,
             boolean scalesOverTime) {
         this.damage = damage;
-        this.coolDownInTicks = coolDownInTicks;
-        this.animationDurationTicks = animationDurationTicks;
+        // cooldown/animation arrive in legacy ticks; stored as seconds
+        this.cooldownSeconds = coolDownInTicks / 10f;
+        this.animationSeconds = animationDurationTicks / 10f;
         this.pattern = pattern;
         this.scalesOverTime = scalesOverTime;
-        this.currentSeconds = coolDownInTicks / 10.0f;
+        this.currentSeconds = this.cooldownSeconds;
     }
 
     public MeleeAction(int damage, int coolDownInTicks, int animationDurationTicks, MeleeTargetPattern pattern) {
@@ -76,7 +77,7 @@ public class MeleeAction implements PlantAction {
         switch (plant.getState()) {
             case ACTIONING:
                 currentSeconds += delta;
-                if (currentSeconds >= animationDurationTicks / 10.0f) {
+                if (currentSeconds >= animationSeconds) {
                     executeAction(plant);
                     currentSeconds = 0f;
                     plant.setState(PlantState.IDLE);
@@ -86,12 +87,12 @@ public class MeleeAction implements PlantAction {
             default:
                 if (hasTarget(plant)) {
                     currentSeconds += delta;
-                    if (currentSeconds >= coolDownInTicks / 10.0f) {
+                    if (currentSeconds >= cooldownSeconds) {
                         currentSeconds = 0f;
                         plant.setState(PlantState.ACTIONING);
                     }
                 } else {
-                    if (currentSeconds < coolDownInTicks / 10.0f) {
+                    if (currentSeconds < cooldownSeconds) {
                         currentSeconds += delta;
                     }
                 }
@@ -115,7 +116,7 @@ public class MeleeAction implements PlantAction {
             for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
                 if (zombie.isSubmerged()) continue;
 
-                if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
+                if (!zombie.isHypnotized() && !zombie.isDeadOrDying()) {
                     com.workshop.models.gameModels.CurrentGameData.postMessage(plant.getPlantType().getPlantName() +
                             " dealt " + finalDamage + " melee damage!");
                     zombie.takeDamage(finalDamage);
@@ -133,7 +134,7 @@ public class MeleeAction implements PlantAction {
         for (Tile tile : targetTiles) {
             for (Zombie zombie : tile.getZombies()) {
                 if (zombie.isSubmerged()) continue;
-                if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
+                if (!zombie.isHypnotized() && !zombie.isDeadOrDying()) {
                     return true;
                 }
             }
@@ -201,19 +202,19 @@ public class MeleeAction implements PlantAction {
         this.damage += upgrade.dmgChg;
 
         if (upgrade.intervalChg != 0) {
-            this.coolDownInTicks = Math.max(1, this.coolDownInTicks + (int) Math.round(upgrade.intervalChg * 10));
+            this.cooldownSeconds = Math.max(0.1f, this.cooldownSeconds + (float) upgrade.intervalChg);
         }
 
         if (upgrade.specialModifier == null) return;
         switch (upgrade.specialModifier) {
             case "Atk Speed +10%":
-                this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.9));
+                this.cooldownSeconds = Math.max(0.1f, this.cooldownSeconds * 0.9f);
                 break;
             case "Digest -2s":
-                this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 20);
+                this.cooldownSeconds = Math.max(0.1f, this.cooldownSeconds - 2f);
                 break;
             case "Digest -3s":
-                this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 30);
+                this.cooldownSeconds = Math.max(0.1f, this.cooldownSeconds - 3f);
                 break;
             case "Range +1 Tile":
                 this.reachTiles++;

@@ -1,6 +1,7 @@
 package com.workshop.models.gameModels.entities;
 
 import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.IntegrityState;
 
 public class Grave extends Living implements GridObject {
 
@@ -38,5 +39,13 @@ public class Grave extends Living implements GridObject {
     @Override
     public String update(float delta) {
         return "";
+    }
+
+    // با کاهش جان، ظاهر قبر تغییر می‌کند (مثل زره زامبی)؛ ویو بر اساس این استیت اسپرایت را عوض می‌کند
+    public IntegrityState getIntegrityState() {
+        float ratio = (float) getHp() / (float) getFirstHp();
+        if (ratio > 2f / 3f) return com.workshop.models.gameModels.enums.IntegrityState.INTACT;
+        if (ratio > 1f / 3f) return com.workshop.models.gameModels.enums.IntegrityState.DAMAGED;
+        return com.workshop.models.gameModels.enums.IntegrityState.CRITICALLY_DAMAGED;
     }
 }

@@ -5,24 +5,25 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Kill implements AttackStrategy {
-    private int animationTicks;
-    private int tickCounter = 0;
+    private float animationSeconds;
+    private float elapsedSeconds = 0f;
 
+    // animationTicks arrives in legacy ticks at the call sites; stored as seconds
     public Kill(int animationTicks) {
-        this.animationTicks = animationTicks;
+        this.animationSeconds = animationTicks / 10f;
     }
 
     @Override
-    // حمله‌ای که گیاه را فوری نابود می‌کند اجرا می‌کند
-    public void attack(CombatLivings target) {
+    // حمله‌ای که گیاه را فوری نابود می‌کند اجرا می‌کند (کولداون بر اساس ثانیه و delta)
+    public void attack(CombatLivings target, float deltaSeconds) {
         if (target == null || target.getHp() <= 0) {
-            tickCounter = 0;
+            elapsedSeconds = 0f;
             return;
         }
 
-        tickCounter++;
+        elapsedSeconds += deltaSeconds;
 
-        if (tickCounter >= animationTicks) {
+        if (elapsedSeconds >= animationSeconds) {
 
             if (target instanceof Zombie) {
                 ((Zombie) target).takeDamage(target.getHp());
@@ -35,10 +36,10 @@ public class Kill implements AttackStrategy {
                 plant.die();
             }
 
-            tickCounter = 0;
+            elapsedSeconds = 0f;
         }
     }
 
-    public int getAnimationTicks() { return animationTicks; }
-    public void setAnimationTicks(int animationTicks) { this.animationTicks = animationTicks; }
+    public float getAnimationSeconds() { return animationSeconds; }
+    public void setAnimationSeconds(float animationSeconds) { this.animationSeconds = animationSeconds; }
 }

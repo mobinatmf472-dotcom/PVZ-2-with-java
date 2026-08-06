@@ -41,10 +41,7 @@ public class BeghouledView implements MenuView {
     public void handleCommand(String input) {
         input = input.trim();
 
-        if (BeghouledCommands.ADVANCE_TIME.matches(input)) {
-            // استفاده مجدد از موتور گذر زمان موجود (مثل بقیه مینی‌گیم‌ها)
-            System.out.println(gameController.advanceTime(input));
-        } else if (BeghouledCommands.SHOW_MAP.matches(input)) {
+        if (BeghouledCommands.SHOW_MAP.matches(input)) {
             System.out.println(beghouledController.showMap());
         } else if (BeghouledCommands.SWAP_PLANT.matches(input)) {
             int x1 = Integer.parseInt(BeghouledCommands.SWAP_PLANT.getGroup(input, "x1"));

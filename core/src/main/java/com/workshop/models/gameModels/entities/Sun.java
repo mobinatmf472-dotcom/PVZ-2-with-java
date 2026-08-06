@@ -10,8 +10,9 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.SunType;
 
 public class Sun extends Entity implements Moveable, GridObject {
-    private static final int FALL_DURATION_TICKS = 50;
-    private static final int GROUND_LIFETIME_TICKS = 10;
+    // Falling from the sky takes 5 seconds (was 50 ticks); afterwards the sun
+    // lives on the ground for `remainingLifeTime` seconds (default 5s).
+    private static final float FALL_DURATION_SECONDS = 5.0f;
 
     private float comingFromSkySpeed = 100.0f;
     private float speed;
@@ -23,8 +24,7 @@ public class Sun extends Entity implements Moveable, GridObject {
     private int value = 25;
     private boolean collected = false;
 
-    private int groundTicksRemaining = GROUND_LIFETIME_TICKS;
-    private int fallTicksElapsed = 0;
+    private float fallSecondsElapsed = 0f;
     private boolean expiresOnGround = false;
 
     public Sun(Tile tile, float remainingLifeTime, SunType sunType, boolean isOnGround) {
@@ -74,7 +74,7 @@ public class Sun extends Entity implements Moveable, GridObject {
     }
 
     @Override
-    // هر تیک افتادن و طول عمر خورشید را به‌روز می‌کند
+    // هر فریم (بر اساس delta) افتادن و طول عمر خورشید را به‌روز می‌کند
     public String update(float delta) {
         if (collected) return "";
         if (position == null) initPosition();
@@ -84,14 +84,13 @@ public class Sun extends Entity implements Moveable, GridObject {
             expiresOnGround = true;
 
             float targetY = tile.getRow() * 100f;
-            fallTicksElapsed++;
-            position.y = targetY * Math.min(1f, fallTicksElapsed / (float) FALL_DURATION_TICKS);
+            fallSecondsElapsed += delta;
+            position.y = targetY * Math.min(1f, fallSecondsElapsed / FALL_DURATION_SECONDS);
 
-            if (fallTicksElapsed >= FALL_DURATION_TICKS) {
+            if (fallSecondsElapsed >= FALL_DURATION_SECONDS) {
                 position.y = targetY;
                 speed = 0;
                 isOnGround = true;
-                groundTicksRemaining = GROUND_LIFETIME_TICKS;
                 if (sunType == SunType.RADIO_ACTIVE) {
                     sunType = SunType.NORMAL;
                     value = 25;
@@ -99,8 +98,8 @@ public class Sun extends Entity implements Moveable, GridObject {
                 return GameMechanismMessages.SUN_REACHED_GROUND.getFormatted(tile.getCol(), tile.getRow());
             }
         } else if (expiresOnGround) {
-            groundTicksRemaining--;
-            if (groundTicksRemaining <= 0) {
+            remainingLifeTime -= delta;
+            if (remainingLifeTime <= 0f) {
                 expire();
             }
         }
@@ -196,6 +195,13 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     public boolean isOnGround() {
         return isOnGround;
+    }
+
+    // ظاهر خورشید بر اساس این استیت انتخاب می‌شود (افتادن از آسمان / روی زمین / جمع‌شده)
+    public com.workshop.models.gameModels.enums.SunState getSunState() {
+        if (collected) return com.workshop.models.gameModels.enums.SunState.COLLECTED;
+        return isOnGround ? com.workshop.models.gameModels.enums.SunState.ON_GROUND
+                : com.workshop.models.gameModels.enums.SunState.FALLING;
     }
 
     public SunDTO toDTO() {

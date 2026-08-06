@@ -24,20 +24,21 @@ public class InstantExplodeAction implements PlantAction {
     }
 
     private int damage;
-    private int animationDurationTicks;
+    private float animationDurationSeconds;
     private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
     private ExplosionPattern pattern;
     private ExplosionSpecial specialEffect;
 
-    private float freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_SECONDS;
+    private float freezeDurationSeconds = ZombieFrozen.DEFAULT_DURATION_SECONDS;
     private int bounceCount = 0;
     private boolean explodeOnFinish = false;
     private static final int FINISH_EXPLOSION_DAMAGE = 300;
 
+    // animationDurationTicks arrives in legacy ticks at the call sites; stored as seconds
     public InstantExplodeAction(int damage, int animationDurationTicks, ExplosionPattern pattern,
             ExplosionSpecial specialEffect) {
         this.damage = damage;
-        this.animationDurationTicks = animationDurationTicks;
+        this.animationDurationSeconds = animationDurationTicks / 10f;
         this.pattern = pattern;
         this.specialEffect = specialEffect;
     }
@@ -60,7 +61,7 @@ public class InstantExplodeAction implements PlantAction {
 
             case ACTIONING:
                 currentSeconds += delta;
-                if (currentSeconds >= animationDurationTicks / 10.0f) {
+                if (currentSeconds >= animationDurationSeconds) {
                     executeAction(plant);
                     plant.dying();
                 }
@@ -107,11 +108,11 @@ public class InstantExplodeAction implements PlantAction {
             }
 
             if (damage > 0) {
-                zombie.takeDamage(damage);
+                zombie.takeExplosionDamage(damage);
             }
 
             if (specialEffect == ExplosionSpecial.FREEZE_ZOMBIES) {
-                zombie.addEffect(new ZombieFrozen(freezeDurationTicks));
+                zombie.addEffect(new ZombieFrozen(freezeDurationSeconds));
             }
         }
     }
@@ -143,7 +144,7 @@ public class InstantExplodeAction implements PlantAction {
         for (Tile tile : TiledService.getInstance().getTilesIn3x3Area(plant.getTile())) {
             for (Zombie zombie : new ArrayList<>(tile.getZombies())) {
                 if (!zombie.isHypnotized()) {
-                    zombie.takeDamage(FINISH_EXPLOSION_DAMAGE);
+                    zombie.takeExplosionDamage(FINISH_EXPLOSION_DAMAGE);
                 }
             }
         }
@@ -160,7 +161,7 @@ public class InstantExplodeAction implements PlantAction {
             }
         }
         for (int index = 0; index < bounceCount && index < candidates.size(); index++) {
-            candidates.get(index).takeDamage(damage);
+            candidates.get(index).takeExplosionDamage(damage);
         }
     }
 
@@ -200,7 +201,7 @@ public class InstantExplodeAction implements PlantAction {
         if (upgrade.specialModifier == null) return;
         switch (upgrade.specialModifier) {
             case "Freeze Time +2s":
-                this.freezeDurationTicks += 20;
+                this.freezeDurationSeconds += 2f;
                 break;
             case "Bounces +1":
                 this.bounceCount++;
@@ -212,7 +213,7 @@ public class InstantExplodeAction implements PlantAction {
                 this.explodeOnFinish = true;
                 break;
             case "Eat Time -1s":
-                this.animationDurationTicks = Math.max(1, this.animationDurationTicks - 10);
+                this.animationDurationSeconds = Math.max(0.1f, this.animationDurationSeconds - 1f);
                 break;
         }
     }

@@ -241,7 +241,7 @@ public class ShootAction implements PlantAction {
             List<Zombie> magicEnemies = getAllEnemiesOnBoard();
             Zombie hypnoTarget = null;
             for (Zombie zombie : magicEnemies) {
-                if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
+                if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
                 if (hypnoTarget == null || zombie.getHp() > hypnoTarget.getHp()) hypnoTarget = zombie;
             }
             if (hypnoTarget != null) {
@@ -330,7 +330,7 @@ public class ShootAction implements PlantAction {
     private boolean hasEnemyInTiles(List<Tile> tiles) {
         for (Tile tile : tiles) {
             for (Zombie zombie : tile.getZombies()) {
-                if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
+                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
                     return true;
                 }
             }
@@ -343,7 +343,7 @@ public class ShootAction implements PlantAction {
         List<Tile> allTiles = TiledService.getInstance().getAllTiles();
         for (Tile tile : allTiles) {
             for (Zombie zombie : tile.getZombies()) {
-                if (!zombie.isHypnotized() && zombie.getZombieState() != ZombieState.DEAD) {
+                if (!zombie.isHypnotized() && !zombie.isDeadOrDying()) {
                     enemies.add(zombie);
                 }
             }
@@ -354,7 +354,7 @@ public class ShootAction implements PlantAction {
         if (centerTile == null) return null;
         for (Tile tile : TiledService.getInstance().getTilesInRadius(centerTile, Math.max(1, rangeInTiles))) {
             for (Zombie zombie : tile.getZombies()) {
-                if (zombie.isHypnotized() || zombie.getZombieState() == ZombieState.DEAD) continue;
+                if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
 
                 for (ArmorType armorType : zombie.getArmors()) {
                     if (armorType.isMetallic()) return zombie;

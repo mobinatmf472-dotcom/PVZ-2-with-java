@@ -18,12 +18,15 @@ public class ThrowImp implements ZombieAbility {
 
     private void throwImp() {
         CurrentGameData gameData = GeneralApp.getCurrentGameData();
-        if (gameData == null || self == null) return;
+        if (gameData == null || self == null || self.getPosition() == null) return;
 
         int targetRow = self.getRow();
         int targetCol = 2;
 
-        Zombie imp = new Zombie(ZombieType.IMP, targetCol * 100f, targetRow * 100f);
+        // the imp is launched from the gargantuar's position and flies in an arc
+        // (fake z-axis physics, like lobbed projectiles) towards column 2
+        Zombie imp = new Zombie(ZombieType.IMP, self.getPosition().x, targetRow * 100f);
+        imp.launchTowards(targetCol * 100f);
 
         gameData.spawnZombie(imp);
         com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("zombie threw imp"));

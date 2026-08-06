@@ -4,8 +4,6 @@ public enum BeghouledCommands implements Commands {
 
     SHOW_MAP("\\s*show\\s+map\\s*"),
 
-    ADVANCE_TIME("\\s*advance\\s+time\\s+-t\\s+(?<count>\\d+)\\s+ticks\\s*"),
-
     SWAP_PLANT("\\s*swap\\s+plant\\s+-l\\s+\\(\\s*(?<x1>\\d+)\\s*,\\s*(?<y1>\\d+)\\s*\\)\\s+with\\s+\\(\\s*(?<" +
             "x2>\\d+)\\s*,\\s*(?<y2>\\d+)\\s*\\)\\s*"),
 

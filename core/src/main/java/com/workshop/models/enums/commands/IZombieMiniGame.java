@@ -5,7 +5,6 @@ import java.util.regex.Pattern;
 
 public enum IZombieMiniGame {
     PUT_ZOMBIE("put (?<zombieName>[a-zA-Z]+) in (?<row>\\d+),(?<col>\\d+)"),
-    ADVANCE_TIME("advance time -t (?<ticks>\\d+)"),
     SHOW_MAP("show map"),
     SHOW_ZOMBIES("show zombies"),
     EXIT("exit");

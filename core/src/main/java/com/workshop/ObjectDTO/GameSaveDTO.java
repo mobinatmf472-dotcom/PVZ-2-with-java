@@ -12,7 +12,7 @@ public class GameSaveDTO {
     public GameStrategyType strategyType;
     public SpecialLevelType specialLevelType;
     public int timedWarTargetKills;
-    public float timedWarDurationTicks;
+    public float timedWarDurationSeconds;
     public int maxPlantLosses;
     public boolean gameOver;
     public int sunAmount;
@@ -31,5 +31,5 @@ public class GameSaveDTO {
     public List<SunDTO> suns = new ArrayList<>();
     public List<ProjectileDTO> projectiles = new ArrayList<>();
     public List<LawnMoverDTO> lawnMovers = new ArrayList<>();
-    public Map<String, Float> lastPlantingTicks = new HashMap<>();
+    public Map<String, Float> lastPlantingTimes = new HashMap<>();
 }

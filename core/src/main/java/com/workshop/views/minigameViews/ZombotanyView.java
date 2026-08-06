@@ -14,10 +14,7 @@ public class ZombotanyView implements MenuView {
 
     @Override
     public void handleCommand(String input) {
-        if (GameMenuCommands.ADVANCE_TIME.matches(input)) {
-            System.out.println(controller.advanceTime(input));
-        }
-        else if (GameMenuCommands.COLLECT_SUN.matches(input)) {
+        if (GameMenuCommands.COLLECT_SUN.matches(input)) {
             System.out.println(controller.collectSun(input));
         }
         else if (GameMenuCommands.SHOW_SUN_AMOUNT.matches(input)) {

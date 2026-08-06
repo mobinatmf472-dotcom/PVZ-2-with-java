@@ -7,5 +7,6 @@ public enum ZombieState {
     USING_ABILITY,
     HIT,
     FLYING,
-    DEAD;
+    DEAD,
+    POWDERED;
 }

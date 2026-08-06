@@ -5,27 +5,28 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Bite implements AttackStrategy {
-    private int coolDown;
+    private float cooldownSeconds;
     private int damagePerBite;
-    private int tickCounter = 0;
+    private float elapsedSeconds = 0f;
 
+    // coolDown arrives in legacy ticks at the call sites; stored as seconds
     public Bite(int coolDown, int damagePerBite) {
-        this.coolDown = coolDown;
+        this.cooldownSeconds = coolDown / 10f;
         this.damagePerBite = damagePerBite;
     }
 
     @Override
-    // حمله‌ی گازگرفتن زامبی به گیاه را اجرا می‌کند
-    public void attack(CombatLivings target) {
+    // حمله‌ی گازگرفتن زامبی به گیاه را اجرا می‌کند (کولداون بر اساس ثانیه و delta)
+    public void attack(CombatLivings target, float deltaSeconds) {
 
         if (target == null || target.getHp() <= 0) {
-            tickCounter = 0;
+            elapsedSeconds = 0f;
             return;
         }
 
-        tickCounter++;
+        elapsedSeconds += deltaSeconds;
 
-        if (tickCounter >= coolDown) {
+        if (elapsedSeconds >= cooldownSeconds) {
 
             if (target instanceof Zombie) {
                 ((Zombie) target).takeDamage(damagePerBite);
@@ -38,12 +39,12 @@ public class Bite implements AttackStrategy {
                         + " at (" + plant.getColumn() + ", " + plant.getRow() + ")! (-" + damagePerBite + " HP)");
             }
 
-            tickCounter = 0;
+            elapsedSeconds = 0f;
         }
     }
 
-    public int getCoolDown() { return coolDown; }
-    public void setCoolDown(int coolDown) { this.coolDown = coolDown; }
+    public float getCooldownSeconds() { return cooldownSeconds; }
+    public void setCooldownSeconds(float cooldownSeconds) { this.cooldownSeconds = cooldownSeconds; }
 
     public int getDamagePerBite() { return damagePerBite; }
     public void setDamagePerBite(int damagePerBite) { this.damagePerBite = damagePerBite; }

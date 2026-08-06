@@ -47,7 +47,7 @@ public class GarlicFoodEffect implements PlantFoodEffect {
 
         for (Tile tile : rowTiles) {
             for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
-                if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
+                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
                     zombie.shiftLane();
                 }
             }

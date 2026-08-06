@@ -27,7 +27,7 @@ public class GameSaveService {
         dto.strategyType = game.getStrategyType();
         dto.specialLevelType = game.getSpecialLevelType();
         dto.timedWarTargetKills = game.getTimedWarTargetKills();
-        dto.timedWarDurationTicks = game.getTimedWarDurationSeconds();//l
+        dto.timedWarDurationSeconds = game.getTimedWarDurationSeconds();
         dto.maxPlantLosses = game.getMaxPlantLosses();
         dto.gameOver = game.isGameOver();
         dto.sunAmount = data.getSunAmount();
@@ -40,7 +40,7 @@ public class GameSaveService {
         dto.allowedZombies = new ArrayList<>(game.getAllowedZombies());
         if (data.getChosenPlants() != null) dto.chosenPlants = new ArrayList<>(data.getChosenPlants());
         if (data.getBoostedPlantTypes() != null) dto.boostedPlantTypes = new ArrayList<>(data.getBoostedPlantTypes());
-        dto.lastPlantingTicks = new HashMap<>(data.getLastPlantingTimes());
+        dto.lastPlantingTimes = new HashMap<>(data.getLastPlantingTimes());
         for (Tile[] row : data.getGamePlay()) for (Tile tile : row) if (tile != null) dto.tiles.add(tile.toDTO());
         for (Plant plant : data.getPlants()) dto.plants.add(plant.toDTO());
         for (Zombie zombie : data.getZombies()) dto.zombies.add(zombie.toDTO());
@@ -59,7 +59,7 @@ public class GameSaveService {
                 dto.strategyType != null ? dto.strategyType : GameStrategyType.NORMAL);
         game.setSpecialLevelType(dto.specialLevelType);
         game.setTimedWarTargetKills(dto.timedWarTargetKills);
-        game.setTimedWarDurationSeconds(dto.timedWarDurationTicks);
+        game.setTimedWarDurationSeconds(dto.timedWarDurationSeconds);
         game.setMaxPlantLosses(dto.maxPlantLosses);
         game.setGameOver(dto.gameOver);
         game.setSurroundingSetUp(true); // saved have once done the setup
@@ -80,7 +80,7 @@ public class GameSaveService {
         data.setChosenPlants(dto.chosenPlants);
         data.setBoostedPlantTypes(dto.boostedPlantTypes);
         data.getLastPlantingTimes().clear();
-        if (dto.lastPlantingTicks != null) data.getLastPlantingTimes().putAll(dto.lastPlantingTicks);
+        if (dto.lastPlantingTimes != null) data.getLastPlantingTimes().putAll(dto.lastPlantingTimes);
         PlantSaveLoader plantLoader = new PlantSaveLoader(new PlantFactory());
         for (Plant plant : plantLoader.createRestoredPlants(dto.plants)) {
             Tile tile = data.findTile(plant.getSavedRow(), plant.getSavedCol());

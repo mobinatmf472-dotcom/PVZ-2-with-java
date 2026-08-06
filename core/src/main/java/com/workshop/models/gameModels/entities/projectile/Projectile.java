@@ -4,6 +4,7 @@ import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.Entity;
 import com.workshop.models.gameModels.entities.Moveable;
+import com.workshop.models.gameModels.enums.ProjectileState;
 
 public abstract class Projectile extends Entity implements Moveable {
 
@@ -19,6 +20,12 @@ public abstract class Projectile extends Entity implements Moveable {
 
     protected float z = Z_GROUND;
     protected float speedZ = 0f;
+
+    // visual state: FLYING plays the travel animation; on impact a short hit
+    // animation plays (IMPACT) and then the projectile is destroyed.
+    protected ProjectileState projectileState = ProjectileState.FLYING;
+    private float impactSecondsLeft = 0f;
+    private static final float IMPACT_ANIM_SECONDS = 0.2f;
 
     protected int maxTravelTiles = -1;
     protected float startX;
@@ -54,6 +61,11 @@ public abstract class Projectile extends Entity implements Moveable {
     // با ضرب در delta * TICKS_PER_SECOND به حرکتی پیوسته و هماهنگ با فریم‌ریت تبدیل می‌شوند.
     protected String updatePhysics(float delta) {
         if (isDestroyed) return "";
+        if (projectileState == ProjectileState.IMPACT) {
+            impactSecondsLeft -= delta;
+            if (impactSecondsLeft <= 0f) destroy();
+            return "";
+        }
 
         float ticksElapsed = delta * com.workshop.models.Game.TICKS_PER_SECOND;
 
@@ -98,6 +110,23 @@ public abstract class Projectile extends Entity implements Moveable {
         if (gameData != null) {
             gameData.removeProjectile(this);
         }
+    }
+
+    // پس از برخورد با یک موجودیت صدا می‌شود: انیمیشن کوتاه برخورد پخش و سپس نابود می‌شود
+    public void onHit() {
+        if (isDestroyed || projectileState == ProjectileState.IMPACT) return;
+        projectileState = ProjectileState.IMPACT;
+        impactSecondsLeft = IMPACT_ANIM_SECONDS;
+        speed = new Vec2(0, 0);
+        speedZ = 0f;
+    }
+
+    public boolean isImpacting() {
+        return projectileState == ProjectileState.IMPACT;
+    }
+
+    public ProjectileState getProjectileState() {
+        return projectileState;
     }
 
     @Override

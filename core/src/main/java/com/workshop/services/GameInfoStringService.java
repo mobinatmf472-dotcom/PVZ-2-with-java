@@ -25,7 +25,7 @@ public class GameInfoStringService {
         ArrayList<Zombie> zombies = currentGameData.getZombies();
         if (zombies == null || zombies.isEmpty()) return GameMenuMessages.NO_ZOMBIES_ON_GROUND.getFormatted();
 
-        float currentTick = currentGameData.getElapsedTime();
+        float currentSeconds = currentGameData.getElapsedTime();
         StringBuilder sb = new StringBuilder();
         for (Zombie zombie : new ArrayList<>(zombies)) {
             if (zombie == null) continue;
@@ -44,7 +44,7 @@ public class GameInfoStringService {
             sb.append("effects:\n");
             for (Effect effect : zombie.getEffects()) {
                 if (effect == null) continue;
-                sb.append(effect.getInfoLabel(currentTick)).append("\n");
+                sb.append(effect.getInfoLabel(currentSeconds)).append("\n");
             }
             sb.append("\n");
         }
@@ -111,16 +111,16 @@ public class GameInfoStringService {
 
     public String buildPlantsStatusText(CurrentGameData currentGameData) {
         int currentSun = currentGameData.getSunAmount();
-        float currentTick = currentGameData.getElapsedTime();
+        float currentSeconds = currentGameData.getElapsedTime();
 
         StringBuilder sb = new StringBuilder();
-        sb.append(GameMechanismMessages.PLANTS_STATUS_HEADER.getFormatted(currentSun, currentTick));
+        sb.append(GameMechanismMessages.PLANTS_STATUS_HEADER.getFormatted(currentSun, currentSeconds));
         List<PlantType> chosenPlants = currentGameData.getChosenPlants();
         if (chosenPlants == null || chosenPlants.isEmpty()) {
             sb.append(GameMechanismMessages.NO_PLANTS_CHOSEN.getFormatted());
         } else {
             for (PlantType plantType : chosenPlants) {
-                sb.append(mechanismServices.buildPlantStatusText(plantType, currentSun, currentTick, currentGameData));
+                sb.append(mechanismServices.buildPlantStatusText(plantType, currentSun, currentSeconds, currentGameData));
             }
         }
         return sb.toString();

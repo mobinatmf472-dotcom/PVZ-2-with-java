@@ -115,11 +115,11 @@ public class Plant extends CombatLivings implements GridObject {
 
     public boolean hasFoodEffect() { return plantFoodEffect != null; }
 
-    public void activateFoodEffect(int bonusDurationTicks) {
+    public void activateFoodEffect(float bonusDurationSeconds) {
         if (state == PlantState.DEAD || plantFoodEffect == null) return;
         plantFoodEffect.reset();
-        if (bonusDurationTicks > 0) {
-            plantFoodEffect.extendDuration(bonusDurationTicks);
+        if (bonusDurationSeconds > 0f) {
+            plantFoodEffect.extendDuration(bonusDurationSeconds);
         }
         this.state = PlantState.FOOD_EFFECTING;
         postFoodEffectActivatedMessage();
@@ -134,8 +134,8 @@ public class Plant extends CombatLivings implements GridObject {
     public void onPlanted() {
         if (plantType == null || !plantType.isMint()) return;
 
-        int bonusTicks = (level >= 2) ? 10 : 0;
-        applyMintEffectToFamily(bonusTicks);
+        float bonusSeconds = (level >= 2) ? 1.0f : 0f; // was 10 ticks == 1 second
+        applyMintEffectToFamily(bonusSeconds);
 
         if (level >= 4) {
             com.workshop.models.gameModels.CurrentGameData data = com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
@@ -149,7 +149,7 @@ public class Plant extends CombatLivings implements GridObject {
         }
     }
 
-    private void applyMintEffectToFamily(int bonusDurationTicks) {
+    private void applyMintEffectToFamily(float bonusDurationSeconds) {
         com.workshop.models.gameModels.CurrentGameData data = com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
         if (data == null) return;
         for (Plant plant : new ArrayList<>(data.getPlants())) {
@@ -157,7 +157,7 @@ public class Plant extends CombatLivings implements GridObject {
             if (plant.getPlantType().isMint()) continue;
             if (plant.getState() == PlantState.DEAD) continue;
             if (plant.getPlantType().getFamily() == this.plantType.getFamily()) {
-                plant.activateFoodEffect(bonusDurationTicks);
+                plant.activateFoodEffect(bonusDurationSeconds);
             }
         }
     }

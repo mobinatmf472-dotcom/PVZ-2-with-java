@@ -38,7 +38,7 @@ public class AreaDamageFoodEffect implements PlantFoodEffect {
         List<Tile> areaTiles = TiledService.getInstance().getTilesInRadius(centerTile, radius);
         for (Tile tile : areaTiles) {
             for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
-                if (zombie.getZombieState() != ZombieState.DEAD && !zombie.isHypnotized()) {
+                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
                     zombie.takeDamage(damage);
                 }
             }

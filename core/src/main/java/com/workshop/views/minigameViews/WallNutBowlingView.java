@@ -19,10 +19,7 @@ public class WallNutBowlingView implements MenuView {
     public void handleCommand(String input) {
         input = input.trim();
 
-        if (GameMenuCommands.ADVANCE_TIME.matches(input)) {
-            System.out.println(controller.advanceTime(input));
-        }
-        else if (GameMenuCommands.SHOW_MAP.matches(input)) {
+        if (GameMenuCommands.SHOW_MAP.matches(input)) {
             // دقت کنید: برای مینی‌گیم از showMap اختصاصی همین کنترلر استفاده می‌کنیم
             System.out.println(wallNutBowlingController.showMap());
         }
