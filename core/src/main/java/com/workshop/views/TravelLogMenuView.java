@@ -30,7 +30,7 @@ public class TravelLogMenuView implements MenuView {
             System.out.println(controller.changeMenu(TravelLogMenuCommands.MENU_ENTER.getGroup(input, "menuName")));
         }
         else if (TravelLogMenuCommands.SHOW_CURRENT.matches(input)) {
-            System.out.println(controller.showCurrentMenu());
+//            System.out.println(controller.showCurrentMenu());
         }
         else if (TravelLogMenuCommands.SHOW.matches(input)) {
             show();

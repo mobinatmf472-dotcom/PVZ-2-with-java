@@ -10,8 +10,8 @@ abstract class Menu {
         if (rawName == null) return null;
         String name = rawName.trim().toLowerCase().replace("_", "-");
         switch (name) {
-            case "login": case "login-menu": return MenuMode.LOGIN_MENU;
-            case "register": case "auth": case "signup": case "sign-up": return MenuMode.AUTH_MENU;
+//            case "login": case "login-menu": return MenuMode.LOGIN_MENU;
+//            case "register": case "auth": case "signup": case "sign-up": return MenuMode.AUTH_MENU;
             case "main": case "main-menu": return MenuMode.MAIN_MENU;
             case "game": case "play": case "game-menu": return MenuMode.GAME_CHAPTER_MENU;
             case "settings": case "setting": return MenuMode.SETTING_MENU;
@@ -40,16 +40,16 @@ abstract class Menu {
         }
         MenuMode mode = resolveMenuMode(name);
         if (mode == null) return MenuMessages.MENU_NOT_FOUND.getFormatted(menuName.trim());
-        GeneralApp.getInstance().setCurrentMenu(mode);
+//        GeneralApp.getInstance().setCurrentMenu(mode);
         return MenuMessages.CURRENT_MENU.getFormatted(mode.name());
     }
 
-    public String showCurrentMenu() {
-        return MenuMessages.CURRENT_MENU_IS.getFormatted(GeneralApp.getCurrentMenu().name());
-    }
+//    public String showCurrentMenu() {
+//        return MenuMessages.CURRENT_MENU_IS.getFormatted(GeneralApp.getCurrentMenu().name());
+//    }
 
     protected String exitTo(MenuMode target) {
-        GeneralApp.getInstance().setCurrentMenu(target);
+//        GeneralApp.getInstance().setCurrentMenu(target);
         return MenuMessages.EXITED_TO.getFormatted(target.name());
     }
 

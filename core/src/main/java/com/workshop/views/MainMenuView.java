@@ -19,7 +19,7 @@ public class MainMenuView implements MenuView {
         input = input.trim();
 
         if (MainMenuCommands.MENU_SHOW_CURRENT.matches(input)) {
-            System.out.println(controller.showCurrentMenu());
+//            System.out.println(controller.showCurrentMenu());
         }
         else if (MainMenuCommands.MENU_ENTER.matches(input)) {
             System.out.println(controller.changeMenu(MainMenuCommands.MENU_ENTER.getGroup(input, "menuName")));

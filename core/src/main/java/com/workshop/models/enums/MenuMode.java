@@ -4,8 +4,8 @@ import com.workshop.views.*;
 import com.workshop.views.minigameViews.*;
 
 public enum MenuMode {
-    AUTH_MENU(new AuthMenuView()),
-    LOGIN_MENU(new LoginMenuView()),
+//    AUTH_MENU(new AuthMenuView()),
+//    LOGIN_MENU(new LoginMenuView()),
     MAIN_MENU(new MainMenuView()),
     GAME_CHAPTER_MENU(new GameChapterMenuView()),
     CHOOSE_PLANT_MENU(new ChoosePlantView()),

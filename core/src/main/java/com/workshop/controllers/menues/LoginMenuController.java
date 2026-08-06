@@ -45,7 +45,7 @@ public class LoginMenuController extends Menu {
 
         loginService.resetWrongPasswordAttempts(playername);
         player = new PlayerSessionService().login(playername);
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
+//        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         if (stayLoggedIn) {
             loginService.saveStayLoggedIn(playername);
         } else {
@@ -123,7 +123,7 @@ public class LoginMenuController extends Menu {
     }
 
     public String enterRegisterMenu() {
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.AUTH_MENU);
+//        GeneralApp.getInstance().setCurrentMenu(MenuMode.AUTH_MENU);
         return LoginMenuMessages.NAVIGATE_TO_REGISTER.getFormatted();
     }
 
@@ -135,6 +135,6 @@ public class LoginMenuController extends Menu {
     @Override
     public String exit() {
         this.isWaitingForPasswordReset = false;
-        return exitTo(MenuMode.AUTH_MENU);
+        return exitTo(MenuMode.GAME_CHAPTER_MENU);
     }
 }

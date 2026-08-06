@@ -1,0 +1,32 @@
+{
+  "username": "benyamin",
+  "passwordHash": "77515d4843bd77b279bf1aafd01681a7c1c76d43675291cb087417d868a9b226",
+  "nickname": "benyamin",
+  "email": "benyamin2007@gmail.com",
+  "gender": "Male",
+  "securityQuestionNumber": 2,
+  "securityAnswer": "jj",
+  "coins": 100,
+  "diamonds": 0,
+  "pots": 0,
+  "foodEffectsHave": 0,
+  "gamesPlayed": 0,
+  "levelsPassed": 0,
+  "highestMewpoint": 0,
+  "passedMinigames": 0,
+  "lastCompletedChapter": 0,
+  "lastCompletedLevel": 0,
+  "dailyQuestsDone": 0,
+  "otherQuestsDone": 0,
+  "hardness": 3,
+  "openedPlants": [
+    "SUNFLOWER",
+    "PEASHOOTER"
+  ],
+  "openedZombies": [],
+  "seedPackets": [],
+  "plantLevels": {},
+  "activeGameSaves": [],
+  "chapterProgress": {},
+  "miniGameProgress": {}
+}

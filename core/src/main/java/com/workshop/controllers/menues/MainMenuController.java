@@ -21,7 +21,7 @@ public class MainMenuController extends Menu {
     public String logout() {
         LoginMenuController.logout();
         new PlayerSessionService().persistCurrentPlayer();
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.AUTH_MENU);
+//        GeneralApp.getInstance().setCurrentMenu(MenuMode.AUTH_MENU);
         return MainMenuMessages.LOGGED_OUT.getFormatted();
     }
 

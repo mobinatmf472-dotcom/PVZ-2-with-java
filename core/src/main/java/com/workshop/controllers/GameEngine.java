@@ -115,11 +115,11 @@ public class GameEngine {
         if (GeneralApp.getInstance() != null) {
             GeneralApp.getInstance().setCurrentGameData(null);
             // get back to its upper menu
-            if (game != null && game.getChapter() > 100) {
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU);
-            } else {
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
-            }
+//            if (game != null && game.getChapter() > 100) {
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU);
+//            } else {
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+//            }
         }
     }
 

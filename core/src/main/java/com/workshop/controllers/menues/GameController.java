@@ -141,9 +141,9 @@ public class GameController {
             String loadMessage = service.tryLoadSavedGame(chapter.getChapterName(), level, this);
             if (!loadMessage.isEmpty()) { // load the saved game
                 result += "\n" + loadMessage;
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
             } else { // no save
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
                 result += "\n" + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
             }
         }
@@ -178,7 +178,7 @@ public class GameController {
 
         com.workshop.services.MioPointService.startNewRun();
         service.refreshCurrentGame(this);
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
+//        GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
 
         return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted()
                 + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
@@ -194,7 +194,7 @@ public class GameController {
             new PlayerSessionService().persistCurrentPlayer();
             GeneralApp.getInstance().setCurrentGameData(null);
             service.refreshCurrentGame(this);
-            GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+//            GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
             return scoreReport;
         }
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
@@ -209,7 +209,7 @@ public class GameController {
         new com.workshop.services.AdventureProgressService().saveAdventureProgressToPlayer();
         new PlayerSessionService().persistCurrentPlayer();
         service.refreshCurrentGame(this);
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+//        GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
         return result;
     }
 
@@ -351,7 +351,7 @@ public class GameController {
     public String exitGameMenu() {
         String saveMessage =  ""; //saveGame();
         new PlayerSessionService().persistCurrentPlayer();
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
+//        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         GeneralApp.getInstance().setCurrentGameData(null);
         return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
     }

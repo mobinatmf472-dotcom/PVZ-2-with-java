@@ -86,7 +86,7 @@ public class AuthMenuController extends Menu {
     }
 
     public String enterLoginMenu() {
-        GeneralApp.getInstance().setCurrentMenu(MenuMode.LOGIN_MENU);
+//        GeneralApp.getInstance().setCurrentMenu(MenuMode.LOGIN_MENU);
         return AuthMenuMessages.NAVIGATE_TO_LOGIN.getFormatted();
     }
 

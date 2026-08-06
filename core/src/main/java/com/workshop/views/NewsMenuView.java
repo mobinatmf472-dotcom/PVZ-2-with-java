@@ -43,7 +43,7 @@ public class NewsMenuView implements MenuView {
             }
         }
         else if (NewsMenuCommands.SHOW_CURRENT.matches(input)) {
-            System.out.println(controller.showCurrentMenu());
+//            System.out.println(controller.showCurrentMenu());
         }
         else if (NewsMenuCommands.SHOW.matches(input)) {
             show();

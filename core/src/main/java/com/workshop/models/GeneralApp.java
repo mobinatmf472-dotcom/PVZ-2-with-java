@@ -64,13 +64,13 @@ public class GeneralApp {
     public List<PlantType> getAllPlants() {
         return allPlants;
     }
-    private MenuMode currentMenu = MenuMode.AUTH_MENU;
-
-    public static MenuMode getCurrentMenu() {
-        return instance.currentMenu;
-    }
-
-    public void setCurrentMenu(MenuMode currentMenu) {
-        this.currentMenu = currentMenu;
-    }
+//    private MenuMode currentMenu = MenuMode.AUTH_MENU;
+//
+//    public static MenuMode getCurrentMenu() {
+//        return instance.currentMenu;
+//    }
+//
+//    public void setCurrentMenu(MenuMode currentMenu) {
+//        this.currentMenu = currentMenu;
+//    }
 }
