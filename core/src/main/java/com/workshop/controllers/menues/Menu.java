@@ -17,10 +17,10 @@ abstract class Menu {
             case "settings": case "setting": return MenuMode.SETTING_MENU;
             case "news": return MenuMode.NEWS_MENU;
             case "profile": return MenuMode.PROFILE_MENU;
-            case "collection": return MenuMode.COLLECTION_MENU;
-            case "greenhouse": case "green-house": return MenuMode.GREEN_HOUSE_MENU;
+//            case "collection": return MenuMode.COLLECTION_MENU;
+//            case "greenhouse": case "green-house": return MenuMode.GREEN_HOUSE_MENU;
             case "travel-log": case "travel": case "quest": case "quests": return MenuMode.TRAVEL_LOG_MENU;
-            case "shop": return MenuMode.SHOP_MENU;
+//            case "shop": return MenuMode.SHOP_MENU;
             default:
                 try {
                     return MenuMode.valueOf(rawName.trim().toUpperCase().replace('-', '_'));

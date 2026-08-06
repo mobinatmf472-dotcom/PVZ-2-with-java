@@ -196,4 +196,9 @@ public class ShopMenuController extends Menu {
             default: return ShopMenuMessages.UNKNOWN_PRODUCT.getFormatted();
         }
     }
+
+    public List<Product> getPrimitiveProducts() {
+        return primitiveProducts;
+    }
+
 }

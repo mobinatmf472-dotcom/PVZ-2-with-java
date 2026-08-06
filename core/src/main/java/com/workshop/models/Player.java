@@ -25,6 +25,9 @@ public class Player {
 
     private RamApp ramApp;
 
+    public Player(String testUser, String number) {
+    }
+
     public Chapter getCurrChapter() {
         return currChapter;
     }
