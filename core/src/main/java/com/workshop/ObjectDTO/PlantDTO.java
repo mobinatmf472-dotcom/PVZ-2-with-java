@@ -17,8 +17,8 @@ public class PlantDTO {
     public int sunCost;
 
     // تایمرها و فیلدهای تغییریافته بر اثر زمان یا لول‌آپ
-    public int ageTicks;
-    public int lifespanTicks;
+    public float ageSeconds;
+    public float lifespanSeconds;
     public double rechargeModifier;
     public int plantFoodChanceBonus;
 }

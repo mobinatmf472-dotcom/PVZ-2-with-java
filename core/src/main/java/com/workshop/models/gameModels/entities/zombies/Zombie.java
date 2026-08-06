@@ -152,7 +152,7 @@ public class Zombie extends CombatLivings implements Moveable {
                 this.previousState = this.zombieState;
             }
             this.zombieState = ZombieState.HIT;
-            this.currentHitTick = 0;
+            this.currentHitSeconds = 0;
     }
 
     // مرگ زامبی را پردازش می‌کند: جایزه، پیام مرگ و حذف از بازی

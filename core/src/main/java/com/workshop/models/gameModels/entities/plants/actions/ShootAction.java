@@ -403,7 +403,7 @@ public class ShootAction implements PlantAction {
         this.damage += upgrade.dmgChg;
 
         if (upgrade.intervalChg != 0) {
-            this.coolDownSeconds = Math.max(0.1f, this.coolDownSeconds + upgrade.intervalChg);
+            this.coolDownSeconds = (float) Math.max(0.1f, this.coolDownSeconds + upgrade.intervalChg);
         }
 
         if (upgrade.specialModifier == null) return;
@@ -413,14 +413,14 @@ public class ShootAction implements PlantAction {
     private boolean applyAttackSpeedModifier(String specialModifier) {
         switch (specialModifier) {
             case "Atk Speed +10%":
-                this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.9));
+                this.coolDownSeconds = Math.max(1, (int) Math.round(this.coolDownSeconds* 0.9));
                 return true;
             case "Atk Speed +15%":
-                this.coolDownInTicks = Math.max(1, (int) Math.round(this.coolDownInTicks * 0.85));
+                this.coolDownSeconds = Math.max(1, (int) Math.round(this.coolDownSeconds * 0.85));
                 return true;
             case "Charge Time -1s":
             case "Regen -1s":
-                this.coolDownInTicks = Math.max(1, this.coolDownInTicks - 10);
+                this.coolDownSeconds = Math.max(1, this.coolDownSeconds - 10);
                 return true;
             default:
                 return false;
@@ -446,16 +446,16 @@ public class ShootAction implements PlantAction {
                 }
                 break;
             case "Chill Time +2s":
-                this.chillDurationTicks += 20;
+                this.chillDurationSeconds += 20;
                 break;
             case "AoE Dmg +15":
                 this.splashDamage += 15;
                 break;
             case "Lifespan +10s":
-                if (plant.getLifespanTicks() > 0) {
-                    plant.addLifespanTicks(100);
+                if (plant.getLifespanSeconds() > 0) {
+                    plant.addLifespanSeconds(100);
                 } else {
-                    this.lifespanBonusTicks += 100;
+                    this.lifespanBonusSeconds += 100;
                 }
                 break;
             case "Target Priority Up":

@@ -75,7 +75,7 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     @Override
     // هر تیک افتادن و طول عمر خورشید را به‌روز می‌کند
-    public String update() {
+    public String update(float delta) {
         if (collected) return "";
         if (position == null) initPosition();
         if (tile == null || position == null) return "";

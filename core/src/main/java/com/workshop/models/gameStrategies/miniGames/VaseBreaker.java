@@ -83,6 +83,6 @@ public class VaseBreaker implements GameStrategy {
     }
 
     @Override
-    public void handleSurroundingEffect() {
+    public void handleSurroundingEffect(float delta) {
     }
 }

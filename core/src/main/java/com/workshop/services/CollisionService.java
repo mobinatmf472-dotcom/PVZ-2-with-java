@@ -378,8 +378,8 @@ public class CollisionService {
         if ((plantProj.getType() == PlantProjectileType.SNOW_PEA
                 || plantProj.getType() == PlantProjectileType.WINTER_MELON)
                 && game.getStrategyType() != GameStrategyType.FROZEN_LAND) {
-            int duration = plantProj.getEffectDurationTicks() > 0
-                    ? plantProj.getEffectDurationTicks() : Chilled.DEFAULT_DURATION_TICKS;
+             float duration = plantProj.getEffectDurationSeconds() > 0
+                    ? plantProj.getEffectDurationSeconds() : Chilled.DEFAULT_DURATION_SECONDS;
             hitTarget.addEffect(new Chilled(game.getElapsedTime(), duration));
         }
     }
@@ -408,7 +408,7 @@ public class CollisionService {
                 && ozp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.OCTOPUS;
         if (octopusShot) {
             targetPlant.addEffect(new com.workshop.models.gameModels.effects.Octopus(
-                    com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getElapsedTick()));
+                    com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getElapsedTime()));
             projectile.destroy(); return true;
         }
         boolean hunterIceShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp

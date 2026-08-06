@@ -241,6 +241,6 @@ public class NormalGame implements GameStrategy {
     }
 
     @Override
-    public void handleSurroundingEffect() {
+    public void handleSurroundingEffect(float delta) {
     }
 }

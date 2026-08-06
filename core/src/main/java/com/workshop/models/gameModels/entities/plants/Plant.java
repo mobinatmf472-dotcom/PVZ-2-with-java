@@ -91,7 +91,7 @@ public class Plant extends CombatLivings implements GridObject {
                 this.previousState = this.state;
             }
             this.state = PlantState.HIT;
-            this.currentHitTick = 0;
+            this.currentHitSeconds = 0;
         }
     }
     public void dying() {
@@ -142,7 +142,7 @@ public class Plant extends CombatLivings implements GridObject {
             if (data != null) {
                 for (PlantType plantType2 : PlantType.values()) {
                     if (!plantType2.isMint() && plantType2.getFamily() == plantType.getFamily()) {
-                        data.getLastPlantingTicks().remove(plantType2.getPlantName());
+                        data.getLastPlantingTimes().remove(plantType2.getPlantName());
                     }
                 }
             }

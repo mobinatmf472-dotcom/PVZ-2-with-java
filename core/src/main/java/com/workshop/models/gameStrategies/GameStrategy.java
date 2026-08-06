@@ -8,7 +8,7 @@ public interface GameStrategy {
     public boolean checkWining();
     public String sunMaking();
     public void onTick(float delta);
-    public void handleSurroundingEffect();
+    public void handleSurroundingEffect(float delta);
 
     default String checkLosing() {
         return null;

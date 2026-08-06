@@ -228,7 +228,7 @@ public class GameEngine {
             String sunResult = gameStrategy.sunMaking();
             if (sunResult != null) frameSb.append(sunResult);
             gameStrategy.onTick(delta);
-            gameStrategy.handleSurroundingEffect();
+            gameStrategy.handleSurroundingEffect(delta);
             String spawnResult = gameStrategy.spawnZombies();
             if (spawnResult != null) frameSb.append(spawnResult);
         }

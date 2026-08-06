@@ -5,7 +5,7 @@ import com.workshop.models.enums.commands.CollectionMenuCommands;
 import com.workshop.models.enums.messages.CollectionMenuMessages;
 import com.workshop.models.enums.messages.MenuMessages;
 
-public class CollectionMenuView implements views.MenuView {
+public class CollectionMenuView implements MenuView {
 
     private final CollectionMenuController controller = new CollectionMenuController();
 

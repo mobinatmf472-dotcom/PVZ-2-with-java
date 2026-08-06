@@ -29,7 +29,7 @@ public class InstantExplodeAction implements PlantAction {
     private ExplosionPattern pattern;
     private ExplosionSpecial specialEffect;
 
-    private int freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_TICKS;
+    private float freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_SECONDS;
     private int bounceCount = 0;
     private boolean explodeOnFinish = false;
     private static final int FINISH_EXPLOSION_DAMAGE = 300;

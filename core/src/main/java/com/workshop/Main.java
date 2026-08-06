@@ -1,9 +1,12 @@
 package com.workshop;
 
+import com.badlogic.gdx.Game;
 import com.workshop.views.AppView;
 
-public class Main {
-    public static void main(String[] args) {
+public class Main extends Game {
+
+    @Override
+    public void create() {
         AppView.run();
     }
 }

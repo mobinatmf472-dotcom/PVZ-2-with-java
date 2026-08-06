@@ -31,7 +31,7 @@ public class TrapExplodeAction implements PlantAction {
     private boolean isArmed = false;
     private Tile lockedTargetTile = null;
 
-    private int freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_TICKS;
+    private float freezeDurationTicks = ZombieFrozen.DEFAULT_DURATION_SECONDS;
     private int maxTargets = Integer.MAX_VALUE;
     private int remainingUses = 1;
 

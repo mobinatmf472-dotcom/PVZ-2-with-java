@@ -27,12 +27,12 @@ public class GameSaveService {
         dto.strategyType = game.getStrategyType();
         dto.specialLevelType = game.getSpecialLevelType();
         dto.timedWarTargetKills = game.getTimedWarTargetKills();
-        dto.timedWarDurationTicks = game.getTimedWarDurationTicks();
+        dto.timedWarDurationTicks = game.getTimedWarDurationSeconds();//l
         dto.maxPlantLosses = game.getMaxPlantLosses();
         dto.gameOver = game.isGameOver();
         dto.sunAmount = data.getSunAmount();
         dto.plantFoodCount = data.getPlantFoodCount();
-        dto.elapsedTick = data.getElapsedTick();
+        dto.elapsedTime =  data.getElapsedTime();//l
         dto.killedZombies = data.getKilledZombies();
         dto.plantsLostCount = data.getPlantsLostCount();
         dto.zombiesKilledWithLawnMover = data.getZombiesKilledWithLawnMover();
@@ -40,7 +40,7 @@ public class GameSaveService {
         dto.allowedZombies = new ArrayList<>(game.getAllowedZombies());
         if (data.getChosenPlants() != null) dto.chosenPlants = new ArrayList<>(data.getChosenPlants());
         if (data.getBoostedPlantTypes() != null) dto.boostedPlantTypes = new ArrayList<>(data.getBoostedPlantTypes());
-        dto.lastPlantingTicks = new HashMap<>(data.getLastPlantingTicks());
+        dto.lastPlantingTicks = new HashMap<>(data.getLastPlantingTimes());
         for (Tile[] row : data.getGamePlay()) for (Tile tile : row) if (tile != null) dto.tiles.add(tile.toDTO());
         for (Plant plant : data.getPlants()) dto.plants.add(plant.toDTO());
         for (Zombie zombie : data.getZombies()) dto.zombies.add(zombie.toDTO());
@@ -59,7 +59,7 @@ public class GameSaveService {
                 dto.strategyType != null ? dto.strategyType : GameStrategyType.NORMAL);
         game.setSpecialLevelType(dto.specialLevelType);
         game.setTimedWarTargetKills(dto.timedWarTargetKills);
-        game.setTimedWarDurationTicks(dto.timedWarDurationTicks);
+        game.setTimedWarDurationSeconds(dto.timedWarDurationTicks);
         game.setMaxPlantLosses(dto.maxPlantLosses);
         game.setGameOver(dto.gameOver);
         game.setSurroundingSetUp(true); // saved have once done the setup
@@ -70,7 +70,7 @@ public class GameSaveService {
         for (int rowIndex = 0; rowIndex < map.length; rowIndex++) for (int colIndex = 0; colIndex < map[0]
             .length; colIndex++) data.setTile(rowIndex, colIndex, map[rowIndex][colIndex]);
         data.clearLawnMovers();
-        data.setElapsedTick(dto.elapsedTick);
+        data.setElapsedTime(dto.elapsedTime);
         data.setSunAmount(dto.sunAmount);
         data.setPlantFoodCount(dto.plantFoodCount);
         data.setKilledZombies(dto.killedZombies);
@@ -79,8 +79,8 @@ public class GameSaveService {
         data.setZombiesKilledInFirstColumn(dto.zombiesKilledInFirstColumn);
         data.setChosenPlants(dto.chosenPlants);
         data.setBoostedPlantTypes(dto.boostedPlantTypes);
-        data.getLastPlantingTicks().clear();
-        if (dto.lastPlantingTicks != null) data.getLastPlantingTicks().putAll(dto.lastPlantingTicks);
+        data.getLastPlantingTimes().clear();
+        if (dto.lastPlantingTicks != null) data.getLastPlantingTimes().putAll(dto.lastPlantingTicks);
         PlantSaveLoader plantLoader = new PlantSaveLoader(new PlantFactory());
         for (Plant plant : plantLoader.createRestoredPlants(dto.plants)) {
             Tile tile = data.findTile(plant.getSavedRow(), plant.getSavedCol());

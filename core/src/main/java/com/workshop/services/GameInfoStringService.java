@@ -25,7 +25,7 @@ public class GameInfoStringService {
         ArrayList<Zombie> zombies = currentGameData.getZombies();
         if (zombies == null || zombies.isEmpty()) return GameMenuMessages.NO_ZOMBIES_ON_GROUND.getFormatted();
 
-        int currentTick = currentGameData.getElapsedTick();
+        float currentTick = currentGameData.getElapsedTime();
         StringBuilder sb = new StringBuilder();
         for (Zombie zombie : new ArrayList<>(zombies)) {
             if (zombie == null) continue;
@@ -111,7 +111,7 @@ public class GameInfoStringService {
 
     public String buildPlantsStatusText(CurrentGameData currentGameData) {
         int currentSun = currentGameData.getSunAmount();
-        int currentTick = currentGameData.getElapsedTick();
+        float currentTick = currentGameData.getElapsedTime();
 
         StringBuilder sb = new StringBuilder();
         sb.append(GameMechanismMessages.PLANTS_STATUS_HEADER.getFormatted(currentSun, currentTick));

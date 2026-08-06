@@ -76,19 +76,19 @@ public class GameMechanismServices {
         gameData.unregisterEntity(plant);
     }
 
-    public int getRemainingCooldownTicks(int currentTick,
-                                         int lastPlantedTick,
-                                         int cooldownDurationTicks) {
-        int elapsedTicks = currentTick - lastPlantedTick;
-        return Math.max(0, cooldownDurationTicks - elapsedTicks);
+    public int getRemainingCooldownTicks(float currentTick,
+                                         float lastPlantedTick,
+                                         float cooldownDurationTicks) {
+        float elapsedTicks = currentTick - lastPlantedTick;
+        return (int) Math.max(0, cooldownDurationTicks - elapsedTicks);
     }
 
     public boolean hasEnoughSun(int currentSun, int sunCost) {
         return currentSun >= sunCost;
     }
-    public boolean isCooldownFinished(int currentTick,
-                                      int lastPlantedTick,
-                                      int cooldownDurationTicks) {
+    public boolean isCooldownFinished(float currentTick,
+                                      float lastPlantedTick,
+                                      float cooldownDurationTicks) {
         return currentTick - lastPlantedTick >= cooldownDurationTicks;
     }
 
@@ -155,14 +155,14 @@ public class GameMechanismServices {
         return ticks;
     }
 
-    public String buildPlantStatusText(PlantType plantType, int currentSun, int currentTick,
+    public String buildPlantStatusText(PlantType plantType, int currentSun, float currentTick,
             CurrentGameData currentGameData) {
         StringBuilder sb = new StringBuilder();
         String typeName = plantType.getPlantName();
 
         int sunCost = plantType.getSunCost();
         int cooldownDurationTicks = effectiveRechargeTicks(plantType, currentGameData); // لول ۳ مینت: Cooldown -5s
-        int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(typeName, -9999);
+        float lastPlantedTick = currentGameData.getLastPlantingTimes().getOrDefault(typeName, -9999.0f);
         boolean hasEnoughSun = hasEnoughSun(currentSun, sunCost);
         boolean isCooldownFinished = isCooldownFinished(currentTick, lastPlantedTick, cooldownDurationTicks);
         boolean canPlant = hasEnoughSun && isCooldownFinished;

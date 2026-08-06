@@ -127,10 +127,10 @@ public class BeghouledController {
         if (board.livingPlantAt(y2, x2) == null) return BeghouledErrors.NO_PLANT_ON_TILE.getFormatted(x2, y2);
 
         if (strategy.hasPendingSwap()) {
-            return BeghouledErrors.SWAP_ALREADY_PENDING.getFormatted(strategy.getPendingSwapTicksLeft());
+            return BeghouledErrors.SWAP_ALREADY_PENDING.getFormatted(strategy.getPendingSwapSecondsLeft());
         }
         strategy.queueSwap(y1, x1, y2, x2);
-        return BeghouledMessages.SWAP_QUEUED.getFormatted(x1, y1, x2, y2, Beghouled.SWAP_RESOLVE_TICKS);
+        return BeghouledMessages.SWAP_QUEUED.getFormatted(x1, y1, x2, y2, Beghouled.SWAP_RESOLVE_SECONDS);
     }
 
     public String upgradePlant(String typeName) {
@@ -202,7 +202,7 @@ public class BeghouledController {
         if (strategy.hasPendingSwap()) {
             int[] p = strategy.getPendingSwapCoords();
             progress += BeghouledMessages.PENDING_SWAP_STATUS.getFormatted(
-                    p[1], p[0], p[3], p[2], strategy.getPendingSwapTicksLeft());
+                    p[1], p[0], p[3], p[2], strategy.getPendingSwapSecondsLeft());
         }
         return progress;
     }

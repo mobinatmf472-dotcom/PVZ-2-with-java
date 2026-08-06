@@ -12,12 +12,11 @@ import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.TileType;
 
 import java.util.*;
-import java.util.*;
 
 public class CurrentGameData {
     private int sunAmount;
-    private int elapsedTick;
-    private int firstWaveStartTick = -1;
+    private float elapsedTime;
+    private float firstWaveStartTime= -1;
     private int plantFoodCount = 0;
     private int plantsLostCount = 0;
 
@@ -47,7 +46,7 @@ public class CurrentGameData {
     public CurrentGameData(Game game) {
         this.currGame = game;
         for (PlantType type : PlantType.values()) {
-            lastPlantingTicks.put(type.getPlantName(), -100000);
+            lastPlantingTimes.put(type.getPlantName(), (float) -100000);
         }
 
         Tile[][] tiles = currGame.getGameplay();

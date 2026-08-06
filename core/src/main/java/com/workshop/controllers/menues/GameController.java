@@ -255,15 +255,15 @@ public class GameController {
         }
         if (!service.hasEnoughSun(currentGameData.getSunAmount(), newPlant.getSunCost()))
             return GameMechanismErrors.NOT_ENOUGH_SUN.getString();
-        int lastPlantedTick = currentGameData.getLastPlantingTicks().getOrDefault(type.getPlantName(), -100000);
-        if (!service.isCooldownFinished(currentGameData.getElapsedTick(),
+        Float lastPlantedTick = currentGameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000.0f);
+        if (!service.isCooldownFinished(currentGameData.getElapsedTime(),
                 lastPlantedTick, service.effectiveRechargeTicks(effectiveType, currentGameData)))
             return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
         if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
         if (!service.checkCanPlant(newPlant, tile)) return GameMechanismErrors.TILE_IS_FULL.getString();
         service.addPlant(newPlant, tile, currentGameData);
         currentGameData.decreaseSun(newPlant.getSunCost());
-        currentGameData.getLastPlantingTicks().put(type.getPlantName(), currentGameData.getElapsedTick());
+        currentGameData.getLastPlantingTimes().put(type.getPlantName(), currentGameData.getElapsedTime());
         currentGameData.recordPlanting(type, tile.getRow(), tile.getCol());
         newPlant.onPlanted();
         if (currentGameData.isBoosted(type)) newPlant.activateFoodEffect(0);
@@ -341,8 +341,8 @@ public class GameController {
     public String advanceTime(String input) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         int tick = Integer.parseInt(GameMenuCommands.ADVANCE_TIME.getGroup(input, "count"));
-        gameEngine.setTick(tick);
-        currentGameData.getCurrGame().setElapsedTick(currentGameData.getElapsedTick() + tick);
+        gameEngine.advanceBySeconds(tick);
+        currentGameData.getCurrGame().setElapsedTime(currentGameData.getElapsedTime() + tick);
         String result = gameEngine.run();
         if (currentGameData.getCurrGame().isGameOver()) {
             Player player = GeneralApp.getCurrentPlayer();

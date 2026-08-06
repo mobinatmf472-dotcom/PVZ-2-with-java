@@ -138,7 +138,7 @@ public class IZombie implements GameStrategy {
     }
 
     @Override
-    public void handleSurroundingEffect() {
+    public void handleSurroundingEffect(float delta) {
     }
 
     public static int getZombiePrice(ZombieType type) {

@@ -111,8 +111,8 @@ public class FrozenLandStrategy extends NormalGame {
     }
 
     @Override
-    public void handleSurroundingEffect() {
-        super.handleSurroundingEffect();
+    public void handleSurroundingEffect(float delta) {
+        super.handleSurroundingEffect(delta);
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
 
@@ -124,7 +124,7 @@ public class FrozenLandStrategy extends NormalGame {
                 for (Plant plant : new ArrayList<>(tile.getPlants())) {
                     if (!plant.isFullyFrozen()) continue;
                     if (hasFireNeighbor(gameData, row, col)) {
-                        plant.getFrozenEffect().damageIce(plant, FrozenCavesChapter.FIRE_MELT_DAMAGE_PER_TICK * delta * 10.0f);
+                        plant.getFrozenEffect().damageIce(plant, (int) (FrozenCavesChapter.FIRE_MELT_DAMAGE_PER_TICK* delta * 10.0f));
                     }
                 }
             }
