@@ -40,7 +40,7 @@ public class ChoosePlantView implements MenuView {
             System.out.println(controller.startGame());
         }
         else if (ChoosePlantMenuCommands.SHOW_CURRENT.matches(input)) {
-            System.out.println(controller.showCurrentMenu());
+//            System.out.println(controller.showCurrentMenu());
         }
         else if (ChoosePlantMenuCommands.SHOW.matches(input)) {
             show();

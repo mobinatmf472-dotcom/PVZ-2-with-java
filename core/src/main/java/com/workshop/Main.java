@@ -1,12 +1,20 @@
 package com.workshop;
 
 import com.badlogic.gdx.Game;
-import com.workshop.views.AppView;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.views.*;
 
 public class Main extends Game {
 
     @Override
     public void create() {
-        AppView.run();
+        setScreen(new LoginMenuView());
+    }
+
+
+    @Override
+    public void render() {
+        super.render();
     }
 }

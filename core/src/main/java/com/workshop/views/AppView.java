@@ -19,7 +19,7 @@ public class AppView {
                     .login(stayLoggedInUsername);// حتما باید از این لودش کنیم ک جیسون و همه چی اوکی لود بشه
             if (player != null) {
                 LoginMenuController.handleAutoLogin(player);
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
                 System.out.println("Auto logged in as " + player.getUsername());
             } else {
                 loginService.clearStayLoggedIn();
@@ -29,15 +29,15 @@ public class AppView {
         com.workshop.models.enums.MenuMode previousMenu = null;
 
         while (true) {
-            com.workshop.models.enums.MenuMode currentMenu = GeneralApp.getCurrentMenu();
-            MenuView view = currentMenu.getMenuInstance();
-            if (currentMenu != previousMenu) { // show the menu.show when just entered
-                view.show();
-                previousMenu = currentMenu;
-            }
+//            com.workshop.models.enums.MenuMode currentMenu = GeneralApp.getCurrentMenu();
+//            MenuView view = currentMenu.getMenuInstance();
+//            if (currentMenu != previousMenu) { // show the menu.show when just entered
+//                view.show();
+//                previousMenu = currentMenu;
+//            }
 
             String input = scanner.nextLine().trim();
-            view.handleCommand(input);
+//            view.handleCommand(input);
         }
     }
 }

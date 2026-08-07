@@ -24,7 +24,7 @@ public class SettingMenuView implements MenuView {
                 .getGroup(input, "level")));
         }
         else if (SettingsMenuCommands.SHOW_CURRENT.matches(input)) {
-            System.out.println(controller.showCurrentMenu());
+//            System.out.println(controller.showCurrentMenu());
         }
         else if (SettingsMenuCommands.SHOW.matches(input)) {
             show();

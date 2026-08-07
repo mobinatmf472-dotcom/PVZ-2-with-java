@@ -99,19 +99,19 @@ public class MiniGameManager {
     private void openMiniGameMenu(MiniGameChapter chapter) {
         switch (chapter.getChapterName()) {
             case "Zombotany":
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
                 break;
             case "Wall-nut Bowling":
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.WALL_NUT_BOWLING_MENU);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.WALL_NUT_BOWLING_MENU);
                 break;
             case "I, Zombie":
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.I_ZOMBIE_MENU);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.I_ZOMBIE_MENU);
                 break;
             case "Vase Breaker":
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.VASE_BREAKER_MENU);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.VASE_BREAKER_MENU);
                 break;
             case "Beghouled":
-                GeneralApp.getInstance().setCurrentMenu(MenuMode.BEGHOULED_MENU);
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.BEGHOULED_MENU);
                 break;
         }
     }

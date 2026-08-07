@@ -22,6 +22,9 @@ public class Product {
     public int getCoinCost() { return coinCost; }
     public int getGemCost() { return gemCost; }
     public int getCountOfProducts() { return countOfProducts; }
+    public String getDescription() {
+        return description;
+    }
 
     public String show() {
         return String.format("ID: %d | %s | %s | Cost: %d Coins, %d Gems | Gives: %d unit(s)",

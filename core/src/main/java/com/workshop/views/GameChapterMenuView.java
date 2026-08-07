@@ -39,7 +39,7 @@ public class GameChapterMenuView implements MenuView {
             System.out.println(controller.cheatAddCurrency(type, amount));
         }
         else if (GameChapterMenuCommands.SHOW_CURRENT.matches(input)) {
-            System.out.println(controller.showCurrentMenu());
+//            System.out.println(controller.showCurrentMenu());
         }
         else if (GameChapterMenuCommands.SHOW.matches(input)) {
             show();

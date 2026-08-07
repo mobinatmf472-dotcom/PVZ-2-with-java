@@ -38,7 +38,7 @@ public class ProfileMenuView implements MenuView {
                     ProfileMenuCommands.CHANGE_PASSWORD.getGroup(input, "newPassword")));
         }
         else if (ProfileMenuCommands.SHOW_CURRENT.matches(input)) {
-            System.out.println(controller.showCurrentMenu());
+//            System.out.println(controller.showCurrentMenu());
         }
         else if (ProfileMenuCommands.SHOW.matches(input)) {
             show();

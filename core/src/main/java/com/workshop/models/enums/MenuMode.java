@@ -4,18 +4,18 @@ import com.workshop.views.*;
 import com.workshop.views.minigameViews.*;
 
 public enum MenuMode {
-    AUTH_MENU(new AuthMenuView()),
-    LOGIN_MENU(new LoginMenuView()),
+//    AUTH_MENU(new AuthMenuView()),
+//    LOGIN_MENU(new LoginMenuView()),
     MAIN_MENU(new MainMenuView()),
     GAME_CHAPTER_MENU(new GameChapterMenuView()),
     CHOOSE_PLANT_MENU(new ChoosePlantView()),
     GAME_PLAY(new GameMenuView()),
-    COLLECTION_MENU(new CollectionMenuView()),
-    GREEN_HOUSE_MENU(new GreenHouseMenuView()),
+//    COLLECTION_MENU(new CollectionMenuView()),
+//    GREEN_HOUSE_MENU(new GreenHouseMenuView()),
     NEWS_MENU(new NewsMenuView()),
     PROFILE_MENU(new ProfileMenuView()),
     SETTING_MENU(new SettingMenuView()),
-    SHOP_MENU(new ShopMenuView()),
+//    SHOP_MENU(new ShopMenuView()),
     MINI_GAME_MENU(new MiniGamesPageView()),
     WALL_NUT_BOWLING_MENU(new WallNutBowlingView()),
     I_ZOMBIE_MENU(new IZombieView()),

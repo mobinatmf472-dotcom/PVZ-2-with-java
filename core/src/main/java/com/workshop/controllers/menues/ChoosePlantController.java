@@ -264,9 +264,9 @@ public class ChoosePlantController extends Menu {
             gameData.setImitaterCopiedType(imitaterCopiedType);
         }
 
-        if (currGame.getGameStrategy() instanceof Zombotany) GeneralApp.getInstance()
-                .setCurrentMenu(MenuMode.ZOMBOTANY_MENU);
-        else GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
+//        if (currGame.getGameStrategy() instanceof Zombotany) GeneralApp.getInstance()
+//                .setCurrentMenu(MenuMode.ZOMBOTANY_MENU);
+//        else GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_PLAY);
 
         int selectedCount = selectedPlants.size();
         selectedPlants = new ArrayList<>();
