@@ -12,7 +12,7 @@ abstract class Menu {
         switch (name) {
 //            case "login": case "login-menu": return MenuMode.LOGIN_MENU;
 //            case "register": case "auth": case "signup": case "sign-up": return MenuMode.AUTH_MENU;
-            case "main": case "main-menu": return MenuMode.MAIN_MENU;
+//            case "main": case "main-menu": return MenuMode.MAIN_MENU;
             case "game": case "play": case "game-menu": return MenuMode.GAME_CHAPTER_MENU;
             case "settings": case "setting": return MenuMode.SETTING_MENU;
             case "news": return MenuMode.NEWS_MENU;

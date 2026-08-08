@@ -139,7 +139,7 @@ public class GreenHouseController extends Menu {
 
     @Override
     public String exit() {
-        return exitTo(MenuMode.MAIN_MENU);
+        return exitTo(MenuMode.GAME_CHAPTER_MENU);
     }
 
 }

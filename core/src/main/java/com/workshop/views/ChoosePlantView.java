@@ -9,6 +9,11 @@ public class ChoosePlantView implements MenuView {
 
     private final ChoosePlantController controller = new ChoosePlantController();
 
+    /** استفاده در {@link TerminalGameBridge} برای فراخوانی مستقیم startGame() و خواندن نتیجه‌اش. */
+    public ChoosePlantController getController() {
+        return controller;
+    }
+
     @Override
     public void show() {
         System.out.println(ChoosePlantMenuMessages.HELP.getFormatted());

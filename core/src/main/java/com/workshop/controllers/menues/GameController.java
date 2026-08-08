@@ -353,7 +353,7 @@ public class GameController {
         new PlayerSessionService().persistCurrentPlayer();
 //        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         GeneralApp.getInstance().setCurrentGameData(null);
-        return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.MAIN_MENU.name());
+        return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.GAME_CHAPTER_MENU.name());
     }
 
     public CurrentGameData getCurrentGameData() {

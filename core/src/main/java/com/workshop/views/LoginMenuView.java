@@ -14,8 +14,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.LoginMenuController;
-// import com.workshop.models.GeneralApp;
-// import com.workshop.models.enums.MenuMode;
 
 public class LoginMenuView implements Screen {
 
@@ -24,7 +22,7 @@ public class LoginMenuView implements Screen {
     private LoginMenuController controller;
 
     public LoginMenuView() {
-        createBasicSkin();
+        this.skin = Uimanager.getSkin();
         this.stage = new Stage(new ScreenViewport());
         this.controller = new LoginMenuController();
     }
@@ -90,9 +88,9 @@ public class LoginMenuView implements Screen {
 
                 showResultDialog("Login Result", result);
 
-                if (result.contains("SUCCESS")) {
-                    // تغییر صفحه به منوی اصلی پس از موفقیت
-                    // GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
+                if (result.contains("SUCCESS") || result.equals(
+                        com.workshop.models.enums.messages.LoginMenuMessages.SUCCESS.getFormatted())) {
+                    Uimanager.setScreen(new MainMenuView());
                 }
             }
         });
@@ -101,9 +99,8 @@ public class LoginMenuView implements Screen {
         registerBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                String result = controller.enterRegisterMenu();
-                // GeneralApp.getInstance().setCurrentMenu(MenuMode.AUTH_MENU);
-                System.out.println(result); // لاگ کنسول
+                controller.enterRegisterMenu();
+                Uimanager.setScreen(new AuthMenuView());
             }
         });
 
@@ -242,83 +239,6 @@ public class LoginMenuView implements Screen {
         stage.dispose();
     }
 
-    private void createBasicSkin() {
-        skin = new Skin();
-        BitmapFont font = new BitmapFont();
-        skin.add("default", font);
 
-        // ۱. ساخت بافت‌های پایه (رنگ‌ها) برای استفاده در ویجت‌ها
-        Pixmap whitePix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        whitePix.setColor(Color.WHITE);
-        whitePix.fill();
-        TextureRegionDrawable whiteDrawable = new TextureRegionDrawable(new Texture(whitePix));
 
-        Pixmap darkGrayPix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        darkGrayPix.setColor(0.2f, 0.2f, 0.2f, 1);
-        darkGrayPix.fill();
-        TextureRegionDrawable darkGrayDrawable = new TextureRegionDrawable(new Texture(darkGrayPix));
-
-        Pixmap lightGrayPix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        lightGrayPix.setColor(Color.LIGHT_GRAY);
-        lightGrayPix.fill();
-        TextureRegionDrawable lightGrayDrawable = new TextureRegionDrawable(new Texture(lightGrayPix));
-
-        Pixmap bluePix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        bluePix.setColor(Color.ROYAL);
-        bluePix.fill();
-        TextureRegionDrawable blueDrawable = new TextureRegionDrawable(new Texture(bluePix));
-
-        Pixmap btnPix = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        btnPix.setColor(0.4f, 0.6f, 0.4f, 1);
-        btnPix.fill();
-        TextureRegionDrawable btnDrawable = new TextureRegionDrawable(new Texture(btnPix));
-
-        // اضافه کردن پس‌زمینه کارت (که در کدهای دیگرتان استفاده شده)
-        skin.add("card-bg", darkGrayDrawable);
-
-        // ۲. استایل Label
-        Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = font;
-        labelStyle.fontColor = Color.WHITE;
-        skin.add("default", labelStyle);
-
-        // ۳. استایل TextButton
-        TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.up = btnDrawable;
-        textButtonStyle.down = lightGrayDrawable; // رنگ دکمه هنگام فشرده شدن
-        textButtonStyle.font = font;
-        skin.add("default", textButtonStyle);
-
-        // ۴. استایل TextField
-        TextField.TextFieldStyle textFieldStyle = new TextField.TextFieldStyle();
-        textFieldStyle.font = font;
-        textFieldStyle.fontColor = Color.BLACK;
-        textFieldStyle.background = whiteDrawable; // پس‌زمینه سفید برای تکست‌فیلد
-        textFieldStyle.cursor = darkGrayDrawable;  // نشانگر چشمک‌زن
-        textFieldStyle.selection = blueDrawable;   // رنگ پس‌زمینه وقتی متن را انتخاب می‌کنید
-        skin.add("default", textFieldStyle);
-
-        // ۵. استایل ScrollPane
-        ScrollPane.ScrollPaneStyle scrollStyle = new ScrollPane.ScrollPaneStyle();
-        // (می‌توانید اسکرول‌بارهای گرافیکی هم اینجا اضافه کنید، فعلا خالی گذاشتیم تا نامرئی باشد)
-        skin.add("default", scrollStyle);
-
-        // ۶. استایل List (مورد نیاز برای منوی بازشونده SelectBox)
-        List.ListStyle listStyle = new List.ListStyle();
-        listStyle.font = font;
-        listStyle.fontColorSelected = Color.WHITE;
-        listStyle.fontColorUnselected = Color.BLACK;
-        listStyle.selection = blueDrawable; // رنگ روی آیتم انتخاب شده در لیست
-        listStyle.background = whiteDrawable; // پس‌زمینه لیست بازشونده
-        skin.add("default", listStyle);
-
-        // ۷. استایل SelectBox
-        SelectBox.SelectBoxStyle selectBoxStyle = new SelectBox.SelectBoxStyle();
-        selectBoxStyle.font = font;
-        selectBoxStyle.fontColor = Color.BLACK;
-        selectBoxStyle.background = lightGrayDrawable; // پس‌زمینه حالت بسته منو
-        selectBoxStyle.scrollStyle = scrollStyle; // پاس دادن استایل اسکرول
-        selectBoxStyle.listStyle = listStyle;     // پاس دادن استایل لیست
-        skin.add("default", selectBoxStyle);
-    }
 }

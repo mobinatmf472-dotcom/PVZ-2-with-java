@@ -13,8 +13,8 @@ public class NewsService {
         List<News> temp = new ArrayList<>(unreadNews);
         unreadNews.clear();
         List<String> stringBuilder = new ArrayList<>();
-        for (int index = 0; index < unreadNews.size(); index++) {
-            stringBuilder.add(unreadNews.get(index).getNews() + "\n");
+        for (int index = 0; index < temp.size(); index++) {
+            stringBuilder.add(temp.get(index).getNews());
         }
         return stringBuilder;
     }

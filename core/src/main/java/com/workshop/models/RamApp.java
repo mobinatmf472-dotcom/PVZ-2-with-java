@@ -9,6 +9,9 @@ import java.util.List;
 public class RamApp {
 
     private int hardness = 3;
+    private int gameSpeed = 1; // 1..3, phase 2 setting: how fast the game progresses
+    private boolean showGrid = false; // phase 2 setting: draw red grid lines on the lawn
+    private boolean debugMode = false; // phase 2 setting: reveal cheat buttons in-game
     private Game currentGame;
     private ArrayList<Quest> quests;
     private List<GameSaveDTO> activeGameSaves = new ArrayList<>();
@@ -27,6 +30,30 @@ public class RamApp {
 
     public void setHardness(int hardness) {
         if (hardness >= 1 && hardness <= 5) this.hardness = hardness;
+    }
+
+    public int getGameSpeed() {
+        return gameSpeed;
+    }
+
+    public void setGameSpeed(int gameSpeed) {
+        if (gameSpeed >= 1 && gameSpeed <= 3) this.gameSpeed = gameSpeed;
+    }
+
+    public boolean isShowGrid() {
+        return showGrid;
+    }
+
+    public void setShowGrid(boolean showGrid) {
+        this.showGrid = showGrid;
+    }
+
+    public boolean isDebugMode() {
+        return debugMode;
+    }
+
+    public void setDebugMode(boolean debugMode) {
+        this.debugMode = debugMode;
     }
 
     public List<GameSaveDTO> getActiveGameSaves() { return activeGameSaves; }

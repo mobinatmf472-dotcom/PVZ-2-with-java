@@ -9,6 +9,11 @@ public class GameMenuView implements MenuView {
 
     private GameController controller = new GameController();
 
+    /** استفاده در {@link TerminalGameBridge} برای فراخوانی مستقیم exitGameMenu() و خواندن نتیجه‌اش. */
+    public GameController getController() {
+        return controller;
+    }
+
     @Override
     public void handleCommand(String input) {
 

@@ -9,6 +9,7 @@ public class Main extends Game {
 
     @Override
     public void create() {
+        Uimanager.init(this);
         setScreen(new LoginMenuView());
     }
 
@@ -16,5 +17,11 @@ public class Main extends Game {
     @Override
     public void render() {
         super.render();
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        Uimanager.dispose();
     }
 }

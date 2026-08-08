@@ -6,15 +6,19 @@ import com.workshop.views.minigameViews.*;
 public enum MenuMode {
 //    AUTH_MENU(new AuthMenuView()),
 //    LOGIN_MENU(new LoginMenuView()),
-    MAIN_MENU(new MainMenuView()),
-    GAME_CHAPTER_MENU(new GameChapterMenuView()),
+//    MAIN_MENU(new MainMenuView()),
+    // GameChapterMenuView is a libGDX Screen now (graphical), reached via
+    // Uimanager.setScreen(new GameChapterMenuView()) instead of this lookup.
+    GAME_CHAPTER_MENU(null),
     CHOOSE_PLANT_MENU(new ChoosePlantView()),
     GAME_PLAY(new GameMenuView()),
 //    COLLECTION_MENU(new CollectionMenuView()),
 //    GREEN_HOUSE_MENU(new GreenHouseMenuView()),
-    NEWS_MENU(new NewsMenuView()),
-    PROFILE_MENU(new ProfileMenuView()),
-    SETTING_MENU(new SettingMenuView()),
+    // NewsMenuView/ProfileMenuView/SettingMenuView are libGDX Screens now (graphical),
+    // reached via Uimanager.setScreen(new NewsMenuView()) etc. instead of this lookup.
+    NEWS_MENU(null),
+    PROFILE_MENU(null),
+    SETTING_MENU(null),
 //    SHOP_MENU(new ShopMenuView()),
     MINI_GAME_MENU(new MiniGamesPageView()),
     WALL_NUT_BOWLING_MENU(new WallNutBowlingView()),
@@ -22,7 +26,9 @@ public enum MenuMode {
     VASE_BREAKER_MENU(new VaseBreakerView()),
     ZOMBOTANY_MENU(new ZombotanyView()),
     BEGHOULED_MENU(new BeghouledView()),
-    TRAVEL_LOG_MENU(new TravelLogMenuView());
+    // TravelLogMenuView is a libGDX Screen now (graphical), reached via
+    // Uimanager.setScreen(new TravelLogMenuView()) instead of this lookup.
+    TRAVEL_LOG_MENU(null);
 
     private final MenuView menu;
 

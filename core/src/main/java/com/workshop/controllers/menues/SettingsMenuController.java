@@ -27,8 +27,36 @@ public class SettingsMenuController extends Menu {
         return settingsService.getCurrentDifficulty();
     }
 
+    public int getGameSpeed() {
+        return settingsService.getGameSpeed();
+    }
+
+    public String changeGameSpeed(int speed) {
+        if (speed < 1 || speed > 3) {
+            return SettingsMenuMessages.GAME_SPEED_OUT_OF_RANGE.getFormatted();
+        }
+        settingsService.updateGameSpeed(speed);
+        return SettingsMenuMessages.GAME_SPEED_CHANGED.getFormatted(speed);
+    }
+
+    public boolean isShowGrid() {
+        return settingsService.isShowGrid();
+    }
+
+    public void setShowGrid(boolean showGrid) {
+        settingsService.setShowGrid(showGrid);
+    }
+
+    public boolean isDebugMode() {
+        return settingsService.isDebugMode();
+    }
+
+    public void setDebugMode(boolean debugMode) {
+        settingsService.setDebugMode(debugMode);
+    }
+
     @Override
     public String exit() {
-        return exitTo(MenuMode.MAIN_MENU);
+        return exitTo(MenuMode.GAME_CHAPTER_MENU);
     }
 }
