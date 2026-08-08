@@ -279,39 +279,39 @@ public class ZombieAnimator {
     private String getPamPathForZombie(ZombieType type) {
         switch (type) {
             case DEFAULT: return null;
-            case CONE_HEAD: return null;
-            case BUCKET_HEAD: return null;
+            case CONE_HEAD: return "768/FULL/ZOMBIE/LNY_CONEHEAD_ZOMBIE/LNY_CONEHEAD_ZOMBIE.PAM";
+            case BUCKET_HEAD: return "768/FULL/ZOMBIE/LNY_BUCKETHEAD_ZOMBIE/LNY_BUCKETHEAD_ZOMBIE.PAM";
             case BRICK_HEAD: return null;
             case KNIGHT: return null;
 
-            case GARGANTUAR: return null;
+            case GARGANTUAR: return null;//we have 4 item of this name!
             case IMP: return null;
 
-            case RA: return null;
-            case EXPLORER: return null;
-            case TOMB_RAISER: return null;
+            case RA: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM";
+            case EXPLORER: return "768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM";
+            case TOMB_RAISER: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_TOMBRAISER/ZOMBIE_EGYPT_TOMBRAISER.PAM";
 
-            case DODO: return null;
-            case HUNTER: return null;
-            case TROGLOBITE: return null;
+            case DODO: return "768/FULL/ZOMBIE/ZOMBIE_STPATRICKS_DODORIDER/ZOMBIE_STPATRICKS_DODORIDER.PAM";
+            case HUNTER: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_RELICHUNTER/ZOMBIE_LOSTCITY_RELICHUNTER.PAM";// relichunter not ice age hunter!
+            case TROGLOBITE: return "768/FULL/ZOMBIE/ZOMBIE_DINO_TROGLOBITE/ZOMBIE_DINO_TROGLOBITE.PAM";
 
-            case FISHERMAN: return null;
-            case OCTOPUS: return null;
-            case SNORKEL: return null;
+            case FISHERMAN: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_FISHERMAN/ZOMBIE_BEACH_FISHERMAN.PAM";
+            case OCTOPUS: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_OCTOPUS/ZOMBIE_BEACH_OCTOPUS.PAM";
+            case SNORKEL: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_SNORKELER/ZOMBIE_BEACH_SNORKELER.PAM";
 
-            case JUGGLER: return null;
-            case WIZARD: return null;
-            case KING: return null;
-            case IMP_DRAGON: return null;
+            case JUGGLER: return "768/FULL/ZOMBIE/ZOMBIE_DARK_JESTER/ZOMBIE_DARK_JESTER.PAM";
+            case WIZARD: return "768/FULL/ZOMBIE/ZOMBIE_DARK_WIZARD/ZOMBIE_DARK_WIZARD.PAM";
+            case KING: return "768/FULL/ZOMBIE/ZOMBIE_DARK_KING/ZOMBIE_DARK_KING.PAM";
+            case IMP_DRAGON: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_DRAGON/ZOMBIE_DARK_IMP_DRAGON.PAM";
 
-            case ALLSTAR: return null;
-            case ARCADE: return null;
-            case PARASOL: return null;
+            case ALLSTAR: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_ALLSTAR/ZOMBIE_MODERN_ALLSTAR.PAM";
+            case ARCADE: return "768/FULL/ZOMBIE/ZOMBIE_80S_ARCADE/ZOMBIE_80S_ARCADE.PAM";
+            case PARASOL: return null;//dos not exist in excell file !
             case TURQUOISE: return null;
-            case PROSPECTOR: return null;
-            case PIANO: return null;
-            case NEWS_PAPER: return null;
-            case BARREL_ROLLER: return null;
+            case PROSPECTOR: return "768/FULL/ZOMBIE/ZOMBIE_PROSPECTOR/ZOMBIE_PROSPECTOR.PAM";
+            case PIANO: return "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM";
+            case NEWS_PAPER: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_NEWSPAPER/ZOMBIE_MODERN_NEWSPAPER.PAM";
+            case BARREL_ROLLER: return "768/FULL/ZOMBIE/ZOMBIE_PIRATE_BARREL_PUSHER/ZOMBIE_PIRATE_BARREL_PUSHER.PAM";
 
             case PEASHOOTER_ZOMBIE: return null;
             case WALLNUT_ZOMBIE: return null;
