@@ -170,7 +170,7 @@ public class PlantAnimator {
     //  - اجباری: جزء یخ متناسب با سطح یخ‌زدگی نمایش داده می‌شود
     //    (سطح ۳ = گیاه کاملاً داخل بلوک یخ، طبق خواسته‌ی داک برای فصل غارهای یخی)
     //  - اجباری: اختاپوس روی گیاه نمایش داده می‌شود
-    
+
     private Map<String, Boolean> buildVisibilityMap(int frozenLevel, boolean octopused) {
         Map<String, Boolean> visibilityMap = new HashMap<>();
 
