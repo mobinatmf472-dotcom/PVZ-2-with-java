@@ -298,14 +298,14 @@ public class ZombieAnimator {
 
     private String getPamPathForZombie(ZombieType type) {
         switch (type) {
-            case DEFAULT: return null;
+            case DEFAULT: return "768/FULL/ZOMBIE/LNY_BASIC_ZOMBIE/LNY_BASIC_ZOMBIE.PAM"; // or 768/FULL/ZOMBIE/ZOMBIE_DARK_BASIC_BRICK/ZOMBIE_DARK_BASIC_BRICK.PAM
             case CONE_HEAD: return "768/FULL/ZOMBIE/LNY_CONEHEAD_ZOMBIE/LNY_CONEHEAD_ZOMBIE.PAM";
             case BUCKET_HEAD: return "768/FULL/ZOMBIE/LNY_BUCKETHEAD_ZOMBIE/LNY_BUCKETHEAD_ZOMBIE.PAM";
             case BRICK_HEAD: return null;
-            case KNIGHT: return null;
+            case KNIGHT: return null;// داخل اکسل هم نیست.
 
-            case GARGANTUAR: return null;//we have 4 item of this name!
-            case IMP: return null;
+            case GARGANTUAR: return "768/FULL/ZOMBIE/DARK_GARGANTUAR/DARK_GARGANTUAR.PAM";
+            case IMP: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_MONK/ZOMBIE_DARK_IMP_MONK.PAM";
 
             case RA: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM";
             case EXPLORER: return "768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM";
