@@ -69,7 +69,7 @@ public class GameView {
     // مسیر اسیت‌های نماد کنار موس (اسکین این بخش را پوشش نمی‌دهد)
     //to do: آدرس فایل‌ها را با اسیت‌های خودتان پر کنید
     // ------------------------------------------------------------------
-    private static final String SHOVEL_CURSOR_PATH = "Exports/shovel.png";       //to do — نماد بیلچه کنار موس
+    private static final String SHOVEL_CURSOR_PATH = "Exports/shove.png";       //to do — نماد بیلچه کنار موس
     private static final String PLANT_FOOD_CURSOR_PATH = "Exports/plantfood.png";   //to do — نماد برگ کنار موس
 
     private final SpriteBatch batch;
@@ -181,7 +181,6 @@ public class GameView {
             }
         } catch (Exception ignored) {
         }
-        System.out.println("lllll");
         return null;
     }
 
