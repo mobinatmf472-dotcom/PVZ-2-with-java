@@ -4,6 +4,7 @@ import com.workshop.models.gameModels.effects.PlantFrozen;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.enums.PlantState;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import pvz.libpvz.pam.ClipRef;
@@ -55,28 +56,46 @@ public class PlantAnimator {
             String pamPath = getPamPathForPlant(type);
 
             if (pamPath != null) {
-                pamPlayer.loadSync(pamPath);
+                // loadSync هم ممکن است exception بیندازد (مسیر خراب، فایل پوشه باشد و...)؛
+                // در آن صورت فقط همین گیاه رد می‌شود تا کل بازی کرش نکند
+                try {
+                    pamPlayer.loadSync(pamPath);
+                } catch (Exception e) {
+                    Gdx.app.error("PlantAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
+                    continue;
+                }
 
-                // گرفتن کلیپ حالت بیکار (Idle)
-                ClipRef idleClip = pamPlayer.getClip(pamPath, CLIP_IDLE);
+                // مهم: getClip برای کلیپ‌هایی که در PAM نیستند exception می‌اندازد (نه null)؛
+                // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد —
+                // مثلاً گل آفتابگردان کلیپ shoot ندارد (کلیپ‌هایش: idle, special, plantfood, ...)
+                ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
                 if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
 
                 // کلیپ انیمیشن غذای گیاه
-                ClipRef plantFoodClip = pamPlayer.getClip(pamPath, CLIP_PLANT_FOOD);
+                ClipRef plantFoodClip = tryGetClip(pamPath, CLIP_PLANT_FOOD);
                 if (plantFoodClip != null) clips.put(CLIP_PLANT_FOOD, plantFoodClip);
 
                 // کلیپ‌های زیبایی: شلیک / ضربه‌ی تن‌به‌تن / انفجار — هرکدام که در PAM بود اضافه می‌شود
-                ClipRef shootClip = pamPlayer.getClip(pamPath, CLIP_SHOOT);
+                ClipRef shootClip = tryGetClip(pamPath, CLIP_SHOOT);
                 if (shootClip != null) clips.put(CLIP_SHOOT, shootClip);
 
-                ClipRef attackClip = pamPlayer.getClip(pamPath, CLIP_ATTACK);
+                ClipRef attackClip = tryGetClip(pamPath, CLIP_ATTACK);
                 if (attackClip != null) clips.put(CLIP_ATTACK, attackClip);
 
-                ClipRef explodeClip = pamPlayer.getClip(pamPath, CLIP_EXPLODE);
+                ClipRef explodeClip = tryGetClip(pamPath, CLIP_EXPLODE);
                 if (explodeClip != null) clips.put(CLIP_EXPLODE, explodeClip);
 
                 plantAnimations.put(type, clips);
             }
+        }
+    }
+
+    // گرفتن امن کلیپ: اگر PAM آن کلیپ را نداشته باشد null برمی‌گردد (بدون کرش)
+    private ClipRef tryGetClip(String pamPath, String clipName) {
+        try {
+            return pamPlayer.getClip(pamPath, clipName);
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 
@@ -263,7 +282,7 @@ public class PlantAnimator {
             case ENFORCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENFORCEMINT/ENFORCEMINT.PAM";
             case REINFORCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/REINFORCEMINT/REINFORCEMINT.PAM";
             case ENCHANT_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENCHANTMINT/ENCHANTMINT.PAM";
-            case PIERCE_MINT: return "";
+            case PIERCE_MINT: return null; // مسیر PAM ندارد — رشته‌ی خالی نگذارید (loadSync("") پوشه را به‌جای فایل می‌خواند و AccessDeniedException می‌دهد)
             case CAT_TAIL_MINT: return null;
 
             default: return null;

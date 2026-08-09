@@ -341,6 +341,68 @@ public class GameController {
     // The terminal "advance time" command is gone: game time is now continuous
     // and driven by libGDX calling GameEngine.update(delta) once per frame.
 
+    // ------------------------------------------------------------------
+    // نسخه‌های گرافیکی دستورات کاشت / برداشت / غذای گیاه
+    // (ورودی مستقیم به‌جای رشته‌ی ترمینال — منطق همان متدهای قبلی است)
+    // قرارداد: در صورت موفقیت رشته‌ی خالی و در صورت خطا پیام خطا برمی‌گردد
+    // تا GameInputHandler بتواند آن را روی صفحه نشان دهد.
+    // ------------------------------------------------------------------
+    public String plantPlant(PlantType type, int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        if (type == null) return GameMechanismErrors.NO_PLANT.getString();
+        Tile tile = currentGameData.findTile(row, col);
+        if (!currentGameData.hasChosen(type)) return GameMechanismErrors.NOT_CHOSEN.getString();
+        Plant newPlant;
+        PlantType effectiveType = type;
+        if (type == PlantType.IMITATER) {
+            PlantType copiedType = currentGameData.getImitaterCopiedType();
+            if (copiedType == null) return GameMechanismErrors.NOT_CHOSEN.getString();
+            newPlant = plantFactory.createImitaterPlant(copiedType);
+            effectiveType = copiedType;
+        } else {
+            newPlant = plantFactory.createNewPlant(type);
+        }
+        if (!service.hasEnoughSun(currentGameData.getSunAmount(), newPlant.getSunCost()))
+            return GameMechanismErrors.NOT_ENOUGH_SUN.getString();
+        float lastPlantedSeconds = currentGameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000.0f);
+        if (!service.isCooldownFinished(currentGameData.getElapsedTime(),
+                lastPlantedSeconds, service.effectiveRechargeSeconds(effectiveType, currentGameData)))
+            return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
+        if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
+        if (!service.checkCanPlant(newPlant, tile)) return GameMechanismErrors.TILE_IS_FULL.getString();
+        service.addPlant(newPlant, tile, currentGameData);
+        currentGameData.decreaseSun(newPlant.getSunCost());
+        currentGameData.getLastPlantingTimes().put(type.getPlantName(), currentGameData.getElapsedTime());
+        currentGameData.recordPlanting(type, tile.getRow(), tile.getCol());
+        newPlant.onPlanted();
+        if (currentGameData.isBoosted(type)) newPlant.activateFoodEffect(0f);
+        return "";
+    }
+
+    public String pluckPlant(int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        Tile tile = currentGameData.findTile(row, col);
+        if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
+        if (tile.getPlant() == null) return GameMechanismErrors.NO_PLANT.getString();
+        service.removePlant(tile.getPlant(), tile, currentGameData);
+        return "";
+    }
+
+    public String feedPlant(int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        Tile targetTile = currentGameData.findTile(row, col);
+        if ((targetTile == null) || (targetTile.getPlant() == null))
+            return GameMenuMessages.INVALID_LOCATION.getFormatted();
+        Plant targetPlant = targetTile.getPlant();
+        if (currentGameData.getPlantFoodCount() <= 0)
+            return GameMenuMessages.NOT_ENOUGH_PLANT_FOOD.getFormatted();
+        if (!targetPlant.hasFoodEffect())
+            return GameMenuMessages.PLANT_HAS_NO_FOOD_EFFECT.getFormatted();
+        currentGameData.decreasePlantFood();
+        targetPlant.activatePlantFood();
+        return "";
+    }
+
     public String saveGame() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         if (currentGameData.getCurrGame() != null && currentGameData.getCurrGame().isScoreGame())

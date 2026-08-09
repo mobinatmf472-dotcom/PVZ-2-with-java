@@ -6,6 +6,7 @@ import com.workshop.models.gameModels.effects.ZombieFrozen;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
 import com.workshop.models.gameModels.enums.ZombieType;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import pvz.libpvz.pam.ClipRef;
@@ -83,26 +84,45 @@ public class ZombieAnimator {
             String pamPath = getPamPathForZombie(type);
 
             if (pamPath != null) {
-                pamPlayer.loadSync(pamPath);
+                // loadSync هم ممکن است exception بیندازد (مسیر خراب، فایل پوشه باشد و...)؛
+                // در آن صورت فقط همین زامبی رد می‌شود تا کل بازی کرش نکند
+                try {
+                    pamPlayer.loadSync(pamPath);
+                } catch (Exception e) {
+                    Gdx.app.error("ZombieAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
+                    continue;
+                }
+
+                // مهم: getClip برای کلیپ‌هایی که در PAM نیستند exception می‌اندازد (نه null)؛
+                // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد
 
                 //  حالت پیش‌فرض زامبی
-                ClipRef walkClip = pamPlayer.getClip(pamPath, CLIP_WALK);
+                ClipRef walkClip = tryGetClip(pamPath, CLIP_WALK);
                 if (walkClip != null) clips.put(CLIP_WALK, walkClip);
 
                 // کلیپ خوردن گیاه
-                ClipRef eatClip = pamPlayer.getClip(pamPath, CLIP_EAT);
+                ClipRef eatClip = tryGetClip(pamPath, CLIP_EAT);
                 if (eatClip != null) clips.put(CLIP_EAT, eatClip);
 
                 // کلیپ بیکار
-                ClipRef idleClip = pamPlayer.getClip(pamPath, CLIP_IDLE);
+                ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
                 if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
 
                 // کلیپ مرگ
-                ClipRef deathClip = pamPlayer.getClip(pamPath, CLIP_DEATH);
+                ClipRef deathClip = tryGetClip(pamPath, CLIP_DEATH);
                 if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
                 zombieAnimations.put(type, clips);
             }
+        }
+    }
+
+    // گرفتن امن کلیپ: اگر PAM آن کلیپ را نداشته باشد null برمی‌گردد (بدون کرش)
+    private ClipRef tryGetClip(String pamPath, String clipName) {
+        try {
+            return pamPlayer.getClip(pamPath, clipName);
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 
