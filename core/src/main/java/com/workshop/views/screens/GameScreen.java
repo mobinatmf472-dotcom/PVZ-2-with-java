@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
 import com.workshop.Main;
+import com.workshop.controllers.GameEngine;
 import com.workshop.controllers.menues.GameController;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.views.GameView;
@@ -23,6 +24,7 @@ public class GameScreen implements Screen {
 
     private CurrentGameData gameData;
     private GameController gameController;
+    private GameEngine gameEngine;
     private GameView gameView;
     private GameInputHandler inputHandler;
 
@@ -43,6 +45,14 @@ public class GameScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
+        // ساخت موتور بازی — نکته‌ی مهم: اسپاون زامبی‌ها، ساخت خورشید، برخوردها و
+        // بررسی برد/باخت فقط در GameEngine.update اتفاق می‌افتد؛ بدون این بخش
+        // هیچ‌وقت زامبی‌ای وارد زمین نمی‌شود
+        if (gameData != null && gameData.getCurrGame() != null) {
+            gameEngine = new GameEngine(gameData.getCurrGame());
+            gameController.setGameEngine(gameEngine);
+        }
+
         // اول Stage ویو می‌آید تا کلیک روی ویجت‌های اسکین‌دار (پاکت‌ها، بیل، غذای گیاه)
         // توسط ClickListener های خودشان مصرف شود؛ کلیک‌های باقی‌مانده (روی زمین یا
         // کلیک راست برای لغو حالت) به GameInputHandler می‌رسد
@@ -56,9 +66,15 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-        // یک فریم منطق بازی جلو می‌رود (جایگزین tick قدیمیِ فاز یک)
+        if (gameEngine != null) {
+            String frameMessages = gameEngine.update(clampedDelta);
+            if (frameMessages != null && !frameMessages.isEmpty()) {
+                gameView.showMessage(frameMessages.trim());
+            }
+        }
         if (gameData != null) {
-            gameData.advance(clampedDelta);
+
+            gameData.setElapsedTime(gameData.getElapsedTime() + clampedDelta);
             gameData.cleanupDeadEntities();
         }
 

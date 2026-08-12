@@ -217,7 +217,7 @@ public class PlantAnimator {
             case PEASHOOTER: return "768/INITIAL/PLANT/PEASHOOTER/PEASHOOTER.PAM";
             case REPEATER: return "768/INITIAL/PLANT/REPEATER/REPEATER.PAM";
             case THREEPEATER: return "768/INITIAL/PLANT/THREEPEATER/THREEPEATER.PAM";
-            case SNOW_PEA: return "768/INITIAL/EFFECTS/T_SNOW_PEA/T_SNOW_PEA.PAM";// its like a projectile and its category is effect.
+            case SNOW_PEA: return null;
             case ROTOBAGA: return null;
             case PEA_POD: return "768/FULL/PLANT/PEAPOD/PEAPOD.PAM";
             case SPLIT_PEA: return "768/FULL/PLANT/SPLITPEA/SPLITPEA.PAM";
