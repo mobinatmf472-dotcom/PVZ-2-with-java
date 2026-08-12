@@ -13,6 +13,9 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.GameChaptersMenuController;
 import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
+import com.workshop.views.pam.PamActor;
+import com.workshop.views.pam.PamAssets;
+import com.workshop.views.pam.WorldMapAssets;
 
 /**
  * ‫منوی ماجراجویی (فاز دو): طبق تصویر مرجع - فهرست فصل‌های بازی به‌همراه نام، تعداد مراحل طی‌شده و‬
@@ -40,20 +43,22 @@ public class GameChapterMenuView implements Screen {
 
         Table root = new Table();
         root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
 
         Table header = new Table();
-        TextButton backButton = new TextButton("< Back", skin);
+        ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> Uimanager.setScreen(new MainMenuView())));
-        header.add(backButton).left().pad(10);
+        header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
-        root.add(new Label("ADVENTURE", skin, "title")).padTop(6).padBottom(16).row();
+        root.add(new Label("ADVENTURE", skin, "big_outline")).padTop(6).padBottom(16).row();
 
         Table chaptersRow = new Table();
-        for (Chapter chapter : AdventureManager.getInstance().getChapters()) {
+        java.util.List<Chapter> chapters = AdventureManager.getInstance().getChapters();
+        for (Chapter chapter : chapters) {
             chaptersRow.add(buildChapterCard(chapter)).width(260).height(320).pad(12);
         }
         ScrollPane scrollPane = new ScrollPane(chaptersRow, skin);
@@ -61,39 +66,58 @@ public class GameChapterMenuView implements Screen {
         scrollPane.setFadeScrollBars(false);
         root.add(scrollPane).width(800).height(360).row();
 
-        TextButton scoreGameBtn = new TextButton("Play Score Game (Endless)", skin, "green-btn");
+        // ---------------- نقطه‌های صفحه‌بندی (شبیه تصویر مرجع، زیر کاروسل) ----------------
+        Table dots = new Table();
+        for (int i = 0; i < chapters.size(); i++) {
+            Label dot = new Label("•", skin, chapters.get(i).isUnlocked() ? "medium" : "secondary");
+            dots.add(dot).pad(2);
+        }
+        root.add(dots).padTop(6).row();
+
+        TextButton scoreGameBtn = new TextButton("Play Score Game (Endless)", skin, "purple");
         scoreGameBtn.addListener(clickHandler(() ->
-                TerminalGameBridge.enterAndPlay(stage, controller::enterScoreGame, GameChapterMenuView::new)));
+                TerminalGameBridge.enterThenChoosePlants(stage, controller::enterScoreGame,
+                        () -> new ChoosePlantView(null))));
         root.add(scoreGameBtn).width(280).height(45).padTop(20).row();
     }
 
     private Table buildChapterCard(Chapter chapter) {
         Table card = new Table();
-//        card.setBackground(skin.getDrawable("card-bg"));
+//        card.setBackground(skin.getDrawable("image_ui_almanac_plant_card_10"));
 
-        Label nameLabel = new Label(chapter.getChapterName(), skin, "title");
+        Label nameLabel = new Label(chapter.getChapterName(), skin, "medium");
         nameLabel.setWrap(true);
         nameLabel.setAlignment(Align.center);
-        card.add(nameLabel).width(220).padTop(16).padBottom(10).row();
+        card.add(nameLabel).width(220).padTop(16).padBottom(6).row();
+
+        // آیکون واقعی «گره خطر» همون دنیا، فقط برای تزیین کارت (مثل نماد جزیره‌ی هر فصل)
+        if (PamAssets.isEnabled()) {
+            String dangerPath = "768/" + (WorldMapAssets.worldKeyFor(chapter).equals("EGYPT") ? "INITIAL" : "FULL")
+                    + "/WORLDMAP/DANGER_NODE_" + WorldMapAssets.worldKeyFor(chapter)
+                    + "/DANGER_NODE_" + WorldMapAssets.worldKeyFor(chapter) + ".PAM";
+            String clip = chapter.isUnlocked() ? "unlocked_idle" : "locked_idle";
+            card.add(new PamActor(dangerPath, clip)).size(70, 70).padBottom(8).row();
+        }
 
         if (!chapter.isUnlocked()) {
-            Label lockLabel = new Label("LOCKED", skin, "error");
-            card.add(lockLabel).expand().row();
-            Label hint = new Label("Finish the previous\nchapter to unlock.", skin);
+            Label lockLabel = new Label("LOCKED", skin, "medium");
+            lockLabel.setColor(Color.SCARLET);
+            card.add(lockLabel).row();
+            Label hint = new Label("Finish the previous\nchapter to unlock.", skin, "secondary");
             hint.setAlignment(Align.center);
-            card.add(hint).padBottom(16).row();
+            card.add(hint).expand().top().padBottom(16).row();
             return card;
         }
 
         Label progressLabel = new Label(
-                "Level " + chapter.getCurrentLevel() + " / " + Chapter.IMPLEMENTED_LEVELS, skin);
+                "Level " + chapter.getCurrentLevel() + " / " + Chapter.IMPLEMENTED_LEVELS, skin, "default");
         progressLabel.setColor(Color.GOLD);
-        card.add(progressLabel).padBottom(8).row();
+        card.add(progressLabel).padBottom(4).row();
 
-        Label completedLabel = new Label("Completed: " + chapter.getCompletedLevels(), skin);
-        card.add(completedLabel).expand().top().padBottom(16).row();
+        Label completedLabel = new Label("Completed: " + chapter.getCompletedLevels(), skin, "secondary");
+        card.add(completedLabel).expand().top().padBottom(12).row();
 
-        TextButton enterBtn = new TextButton("ENTER", skin, "green-btn");
+        TextButton enterBtn = new TextButton("ENTER", skin, "green");
         enterBtn.addListener(clickHandler(() -> Uimanager.setScreen(new ChapterLevelMapView(chapter))));
         card.add(enterBtn).width(160).height(45).padBottom(16).row();
 
@@ -111,6 +135,7 @@ public class GameChapterMenuView implements Screen {
 
     @Override
     public void render(float delta) {
+        PamAssets.update();
         Gdx.gl.glClearColor(0.08f, 0.08f, 0.1f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));

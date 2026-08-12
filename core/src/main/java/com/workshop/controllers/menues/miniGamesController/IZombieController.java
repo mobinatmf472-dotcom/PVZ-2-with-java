@@ -140,4 +140,16 @@ public class IZombieController {
         boolean[] booleans = {true, true, true, true, true};
         ((IZombie) currentGameData.getCurrGame().getGameStrategy()).setBrainsEaten(booleans);
     }
+
+    public void initGameForView() {
+        refreshCurrentGame();
+    }
+
+    public CurrentGameData getCurrentGameData() {
+        return currentGameData;
+    }
+
+    public GameEngine getGameEngine() {
+        return gameEngine;
+    }
 }

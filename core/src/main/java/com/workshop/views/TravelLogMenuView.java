@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.workshop.controllers.menues.MiniGamePageController;
 import com.workshop.controllers.menues.TravelLogMenuController;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
@@ -18,6 +19,9 @@ import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.quests.Quest;
 import com.workshop.models.quests.QuestManager;
+import com.workshop.views.minigameViews.BeghouledView;
+import com.workshop.views.minigameViews.IZombieView;
+import com.workshop.views.minigameViews.WallNutBowlingView;
 
 import java.util.List;
 
@@ -54,20 +58,21 @@ public class TravelLogMenuView implements Screen {
 
         Table root = new Table();
         root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
 
         Table header = new Table();
-        TextButton backButton = new TextButton("< Back", skin);
+        ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> {
             controller.exit();
             Uimanager.setScreen(new MainMenuView());
         }));
-        header.add(backButton).left().pad(10);
+        header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
-        root.add(new Label("QUESTS / TRAVEL LOG", skin, "title")).padTop(10).padBottom(10).row();
+        root.add(new Label("QUESTS / TRAVEL LOG", skin, "big_outline")).padTop(10).padBottom(10).row();
 
         // ---------------- تب‌ها ----------------
         Table tabs = new Table();
@@ -76,10 +81,8 @@ public class TravelLogMenuView implements Screen {
         tabs.add(tabButton("Epic", Tab.EPIC)).pad(4);
         tabs.add(tabButton("Progress", Tab.PROGRESS)).pad(4);
 
-        TextButton miniGamesButton = new TextButton("Mini Games ->", skin, "green-btn");
-        miniGamesButton.addListener(clickHandler(() ->
-                Uimanager.showToast(stage,
-                        "Mini games menu is not converted to graphical UI yet.", true)));
+        TextButton miniGamesButton = new TextButton("Mini Games ->", skin, "purple");
+        miniGamesButton.addListener(clickHandler(this::showMiniGamesPicker));
         tabs.add(miniGamesButton).pad(4).padLeft(30);
 
         root.add(tabs).padBottom(20).row();
@@ -95,7 +98,7 @@ public class TravelLogMenuView implements Screen {
     }
 
     private TextButton tabButton(String text, Tab tab) {
-        TextButton button = new TextButton(text, skin, activeTab == tab ? "green-btn" : "default");
+        TextButton button = new TextButton(text, skin, activeTab == tab ? "green" : "brown");
         button.addListener(clickHandler(() -> {
             activeTab = tab;
             rebuild();
@@ -122,7 +125,7 @@ public class TravelLogMenuView implements Screen {
 
         List<Quest> quests = QuestManager.getInstance().getByCategory(category);
         if (quests.isEmpty()) {
-            contentTable.add(new Label("No quests in this page.", skin)).pad(20);
+            contentTable.add(new Label("No quests in this page.", skin, "default")).pad(20);
             return;
         }
 
@@ -133,22 +136,20 @@ public class TravelLogMenuView implements Screen {
 
     private Table buildQuestCard(Quest quest) {
         Table card = new Table();
-//        card.setBackground(skin.getDrawable("card-bg"));
+        card.setBackground(skin.getDrawable("image_ui_quests_panel_edge_to_edge_ten"));
 
-        Label.LabelStyle priorityStyle = new Label.LabelStyle(skin.get("default", Label.LabelStyle.class));
-        priorityStyle.fontColor = priorityColor(quest.getPriority().getDisplayName());
-
-        Label nameLabel = new Label(quest.getQuestName() + "  [" + quest.getPriority().getDisplayName() + "]", skin, "title");
-        Label descLabel = new Label(quest.getDescription(), skin);
+        Label nameLabel = new Label(quest.getQuestName() + "  [" + quest.getPriority().getDisplayName() + "]", skin, "medium");
+        nameLabel.setColor(priorityColor(quest.getPriority().getDisplayName()));
+        Label descLabel = new Label(quest.getDescription(), skin, "secondary");
         descLabel.setWrap(true);
-        Label rewardLabel = new Label("Reward: " + (quest.getReward() != null ? quest.getReward().describe() : "-"), skin);
+        Label rewardLabel = new Label("Reward: " + (quest.getReward() != null ? quest.getReward().describe() : "-"), skin, "default");
 
-        ProgressBar progressBar = new ProgressBar(0, Math.max(1, quest.getTargetAmount()), 1, false, skin);
+        ProgressBar progressBar = new ProgressBar(0, Math.max(1, quest.getTargetAmount()), 1, false, skin, "xp_green");
         progressBar.setValue(quest.getProgress());
         progressBar.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
 
         Label progressLabel = new Label(
-                quest.isCompleted() ? "DONE" : quest.getProgress() + " / " + quest.getTargetAmount(), skin);
+                quest.isCompleted() ? "DONE" : quest.getProgress() + " / " + quest.getTargetAmount(), skin, "default");
 
         card.add(nameLabel).left().colspan(2).padBottom(6).row();
         card.add(descLabel).left().width(600).colspan(2).padBottom(6).row();
@@ -174,22 +175,22 @@ public class TravelLogMenuView implements Screen {
                 : AdventureManager.getInstance().getCurrentChapter();
 
         Table summary = new Table();
-//        summary.setBackground(skin.getDrawable("card-bg"));
+        summary.setBackground(skin.getDrawable("image_ui_quests_panel_edge_to_edge_ten"));
         if (current != null) {
-            summary.add(new Label("Chapter: " + current.getChapterName() + " (chapter " + current.getChapterNumber() + ")", skin))
+            summary.add(new Label("Chapter: " + current.getChapterName() + " (chapter " + current.getChapterNumber() + ")", skin, "default"))
                     .left().row();
-            summary.add(new Label("Current level: " + current.getCurrentLevel(), skin)).left().row();
-            summary.add(new Label("Completed levels in this chapter: " + current.getCompletedLevels(), skin)).left().row();
+            summary.add(new Label("Current level: " + current.getCurrentLevel(), skin, "default")).left().row();
+            summary.add(new Label("Completed levels in this chapter: " + current.getCompletedLevels(), skin, "default")).left().row();
         } else {
-            summary.add(new Label("No adventure progress yet.", skin)).left().row();
+            summary.add(new Label("No adventure progress yet.", skin, "default")).left().row();
         }
         if (player != null) {
-            summary.add(new Label("Total levels passed: " + player.getLevelsPassed(), skin)).left().row();
+            summary.add(new Label("Total levels passed: " + player.getLevelsPassed(), skin, "default")).left().row();
         }
         summary.pad(16);
         contentTable.add(summary).width(700).padBottom(16).row();
 
-        contentTable.add(new Label("Completed Quests", skin, "title")).left().padBottom(6).row();
+        contentTable.add(new Label("Completed Quests", skin, "big")).left().padBottom(6).row();
         boolean anyCompleted = false;
         for (Quest quest : QuestManager.getInstance().getQuests()) {
             if (quest.isCompleted()) {
@@ -198,10 +199,10 @@ public class TravelLogMenuView implements Screen {
             }
         }
         if (!anyCompleted) {
-            contentTable.add(new Label("No completed quests yet.", skin)).left().padBottom(16).row();
+            contentTable.add(new Label("No completed quests yet.", skin, "default")).left().padBottom(16).row();
         }
 
-        contentTable.add(new Label("Quests In Progress", skin, "title")).left().padBottom(6).row();
+        contentTable.add(new Label("Quests In Progress", skin, "big")).left().padBottom(6).row();
         boolean anyInProgress = false;
         for (Quest quest : QuestManager.getInstance().getQuests()) {
             if (!quest.isCompleted() && quest.getProgress() > 0) {
@@ -210,7 +211,7 @@ public class TravelLogMenuView implements Screen {
             }
         }
         if (!anyInProgress) {
-            contentTable.add(new Label("No quests in progress.", skin)).left().row();
+            contentTable.add(new Label("No quests in progress.", skin, "default")).left().row();
         }
     }
 
@@ -243,5 +244,50 @@ public class TravelLogMenuView implements Screen {
     @Override
     public void dispose() {
         stage.dispose();
+    }
+
+    /** فعلاً فقط Vase Breaker گرافیکی شده؛ بقیه هنوز دستوری‌ان و به‌زودی اضافه می‌شن. */
+    private void showMiniGamesPicker() {
+        Uimanager.showOverlay(stage, "Mini Games", 420, (content, close) -> {
+            TextButton vaseBreakerBtn = new TextButton("Vase Breaker", skin, "green");
+            vaseBreakerBtn.addListener(clickHandler(() -> {
+                String result = new MiniGamePageController().startVaseBreakerMiniGame(1);
+                System.out.println(result);
+                close.run();
+                Uimanager.setScreen(new com.workshop.views.minigameViews.VaseBreakerView());
+            }));
+            content.add(vaseBreakerBtn).width(280).height(45).padBottom(10).row();
+            TextButton IZombieBtn = new TextButton("I, Zombie", skin, "green");
+            IZombieBtn.addListener(clickHandler(() -> {
+                String result = new MiniGamePageController().startIZombieGame(1);
+                System.out.println(result);
+                close.run();
+                Uimanager.setScreen(new IZombieView());
+            }));
+            content.add(IZombieBtn).width(280).height(45).padBottom(10).row();
+            TextButton wallnutBowlingBtn = new TextButton("Wall-nut Bowling", skin, "green");
+            wallnutBowlingBtn.addListener(clickHandler(() -> {
+                String result = new MiniGamePageController().startWallNutBowlingGame(1);
+                System.out.println(result);
+                close.run();
+                Uimanager.setScreen(new WallNutBowlingView());
+            }));
+            content.add(wallnutBowlingBtn).width(280).height(45).padBottom(10).row();
+            TextButton beghouledBtn = new TextButton("Beghouled", skin, "green");
+            beghouledBtn.addListener(clickHandler(() -> {
+                String result = new MiniGamePageController().startBeghouled(1);
+                System.out.println(result);
+                close.run();
+                Uimanager.setScreen(new BeghouledView());
+            }));
+            content.add(beghouledBtn).width(280).height(45).padBottom(10).row();
+
+            for (String comingSoon : new String[]{"Zombotany"}) {
+                TextButton btn = new TextButton(comingSoon + " (coming soon)", skin, "brown");
+                btn.addListener(clickHandler(() ->
+                        Uimanager.showToast(stage, comingSoon + " is not converted to graphical UI yet.", true)));
+                content.add(btn).width(280).height(40).padBottom(6).row();
+            }
+        });
     }
 }

@@ -42,12 +42,13 @@ public class ProfileMenuView implements Screen {
 
         Table root = new Table();
         root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
 
         // ---------------- نوار بالا: دکمه بازگشت + سکه/الماس (طبق سند در همه منوها) ----------------
         Table header = new Table();
-        TextButton backButton = new TextButton("< Back", skin);
+        ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -55,29 +56,29 @@ public class ProfileMenuView implements Screen {
                 Uimanager.setScreen(new MainMenuView());
             }
         });
-        header.add(backButton).left().pad(10);
+        header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
-        root.add(new Label("PROFILE", skin, "title")).padTop(10).padBottom(20).row();
+        root.add(new Label("PROFILE", skin, "big_outline")).padTop(10).padBottom(20).row();
 
         // ---------------- بخش اطلاعات کاربر (نمایشی) ----------------
         Player player = GeneralApp.getCurrentPlayer();
-        statsLabel = new Label(buildStatsText(player), skin);
+        statsLabel = new Label(buildStatsText(player), skin, "default");
         statsLabel.setAlignment(Align.left);
 
         Table statsPanel = new Table();
-//        statsPanel.setBackground(skin.getDrawable("panel-bg"));
+        statsPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         statsPanel.add(statsLabel).pad(20).left();
         root.add(statsPanel).width(500).padBottom(30).row();
 
         // ---------------- بخش تغییر اطلاعات ----------------
         Table editPanel = new Table();
-//        editPanel.setBackground(skin.getDrawable("panel-bg"));
+        editPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
 
         TextField usernameField = new TextField("", skin);
         usernameField.setMessageText(player != null ? player.getUsername() : "username");
-        TextButton usernameBtn = new TextButton("Change Username", skin);
+        TextButton usernameBtn = new TextButton("Change Username", skin, "brown");
         usernameBtn.addListener(clickHandler(() -> {
             String result = controller.changeUsername(usernameField.getText());
             afterAction(result, !result.toLowerCase().contains("error"));
@@ -85,7 +86,7 @@ public class ProfileMenuView implements Screen {
 
         TextField nicknameField = new TextField("", skin);
         nicknameField.setMessageText(player != null ? player.getNickname() : "nickname");
-        TextButton nicknameBtn = new TextButton("Change Nickname", skin);
+        TextButton nicknameBtn = new TextButton("Change Nickname", skin, "brown");
         nicknameBtn.addListener(clickHandler(() -> {
             String result = controller.changeNickname(nicknameField.getText());
             afterAction(result, !result.toLowerCase().contains("error"));
@@ -93,13 +94,13 @@ public class ProfileMenuView implements Screen {
 
         TextField emailField = new TextField("", skin);
         emailField.setMessageText(player != null ? player.getEmail() : "email");
-        TextButton emailBtn = new TextButton("Change Email", skin);
+        TextButton emailBtn = new TextButton("Change Email", skin, "brown");
         emailBtn.addListener(clickHandler(() -> {
             String result = controller.changeEmail(emailField.getText());
             afterAction(result, !result.toLowerCase().contains("error"));
         }));
 
-        editPanel.add(new Label("Edit Info", skin, "title")).colspan(2).padBottom(10).row();
+        editPanel.add(new Label("Edit Info", skin, "big")).colspan(2).padBottom(10).row();
         addFieldRow(editPanel, usernameField, usernameBtn);
         addFieldRow(editPanel, nicknameField, nicknameBtn);
         addFieldRow(editPanel, emailField, emailBtn);
@@ -108,7 +109,7 @@ public class ProfileMenuView implements Screen {
 
         // ---------------- بخش تغییر رمز عبور ----------------
         Table passwordPanel = new Table();
-//        passwordPanel.setBackground(skin.getDrawable("panel-bg"));
+        passwordPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
 
         TextField oldPasswordField = new TextField("", skin);
         oldPasswordField.setPasswordMode(true);
@@ -125,7 +126,7 @@ public class ProfileMenuView implements Screen {
         confirmPasswordField.setPasswordCharacter('*');
         confirmPasswordField.setMessageText("confirm new password");
 
-        TextButton changePasswordBtn = new TextButton("Change Password", skin, "green-btn");
+        TextButton changePasswordBtn = new TextButton("Change Password", skin, "green");
         changePasswordBtn.addListener(clickHandler(() -> {
             if (!newPasswordField.getText().equals(confirmPasswordField.getText())) {
                 Uimanager.showToast(stage, "Error: New password confirmation does not match.", true);
@@ -138,7 +139,7 @@ public class ProfileMenuView implements Screen {
             confirmPasswordField.setText("");
         }));
 
-        passwordPanel.add(new Label("Change Password", skin, "title")).colspan(2).padBottom(10).row();
+        passwordPanel.add(new Label("Change Password", skin, "big")).colspan(2).padBottom(10).row();
         passwordPanel.add(oldPasswordField).width(280).height(40).pad(6).row();
         passwordPanel.add(newPasswordField).width(280).height(40).pad(6).row();
         passwordPanel.add(confirmPasswordField).width(280).height(40).pad(6).row();

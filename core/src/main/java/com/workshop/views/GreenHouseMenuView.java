@@ -12,6 +12,10 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.GreenHouseController;
 import com.workshop.models.Pot;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.views.pam.CreatureAssets;
+import com.workshop.views.pam.PamActor;
+import com.workshop.views.pam.PamAssets;
 
 /**
  * ‫منوی گلخانه (فاز دو): طبق تصویر مرجع - گرید گلدان‌ها با وضعیت (خالی/در حال رشد/آماده/قفل)‬
@@ -41,19 +45,20 @@ public class GreenHouseMenuView implements Screen {
 
         Table root = new Table();
         root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
 
         Table header = new Table();
-        TextButton backButton = new TextButton("< Back", skin);
+        ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> Uimanager.setScreen(new MainMenuView())));
-        header.add(backButton).left().pad(10);
+        header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
-        root.add(new Label("GREEN HOUSE", skin, "title")).padTop(6).padBottom(6).row();
+        root.add(new Label("GREEN HOUSE", skin, "big_outline")).padTop(6).padBottom(6).row();
 
-        TextButton shopButton = new TextButton("Go to Shop", skin);
+        TextButton shopButton = new TextButton("Go to Shop", skin, "brown");
         shopButton.addListener(clickHandler(() -> Uimanager.setScreen(new ShopMenuView())));
         root.add(shopButton).width(180).height(40).padBottom(16).row();
 
@@ -86,21 +91,26 @@ public class GreenHouseMenuView implements Screen {
         private final int xPos, yPos;
         private final Label statusLabel;
         private final TextButton actionBtn;
+        private final Table plantSlot;
+        private String currentPlantShown = null;
 
         public PotWidget(int x, int y, Skin skin) {
             this.xPos = x;
             this.yPos = y;
-//            setBackground(skin.getDrawable("card-bg"));
+//            setBackground(skin.getDrawable("image_ui_almanac_plant_card_10"));
 
-            Label coordsLabel = new Label("Pot (" + x + "," + y + ")", skin);
+            Label coordsLabel = new Label("Pot (" + x + "," + y + ")", skin, "secondary");
             coordsLabel.setColor(Color.LIGHT_GRAY);
             coordsLabel.setFontScale(0.8f);
 
-            statusLabel = new Label("Checking...", skin);
+            plantSlot = new Table();
+
+            statusLabel = new Label("Checking...", skin, "default");
             statusLabel.setAlignment(Align.center);
             statusLabel.setWrap(true);
+            statusLabel.setFontScale(0.75f);
 
-            actionBtn = new TextButton("Action", skin, "green-btn");
+            actionBtn = new TextButton("Action", skin, "green");
             actionBtn.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -109,7 +119,8 @@ public class GreenHouseMenuView implements Screen {
             });
 
             add(coordsLabel).padTop(6).row();
-            add(statusLabel).expand().fill().width(120).pad(6).row();
+            add(plantSlot).size(60, 60).row();
+            add(statusLabel).expand().fill().width(120).pad(4).row();
             add(actionBtn).width(110).height(36).padBottom(6).row();
         }
 
@@ -128,12 +139,15 @@ public class GreenHouseMenuView implements Screen {
                 statusLabel.setText("LOCKED");
                 statusLabel.setColor(Color.SALMON);
                 actionBtn.setVisible(false);
+                updatePlantSlot(null);
             } else if (pot.getPlantName() == null) {
                 statusLabel.setText("EMPTY");
                 statusLabel.setColor(Color.WHITE);
                 actionBtn.setVisible(true);
                 actionBtn.setText("Plant");
+                updatePlantSlot(null);
             } else {
+                updatePlantSlot(pot.getPlantName());
                 long currentTimeSeconds = System.currentTimeMillis() / 1000;
                 long totalPeriod = pot.getPlantName().equalsIgnoreCase("Marigold") ? 7200 : 28800;
                 long secondsLeft = totalPeriod - (currentTimeSeconds - pot.getLastTakeIn());
@@ -155,6 +169,20 @@ public class GreenHouseMenuView implements Screen {
             }
         }
 
+        private void updatePlantSlot(String plantName) {
+            if (java.util.Objects.equals(plantName, currentPlantShown)) return;
+            currentPlantShown = plantName;
+            plantSlot.clearChildren();
+            if (plantName == null || !PamAssets.isEnabled()) return;
+
+            PlantType type = PlantType.fromString(plantName);
+            if (type == null) return;
+            CreatureAssets.PamRef ref = CreatureAssets.forPlant(type);
+            if (ref != null) {
+                plantSlot.add(new PamActor(ref.path, ref.clip)).size(56, 56);
+            }
+        }
+
         private void handleAction() {
             String btnText = actionBtn.getText().toString();
             String resultMessage = "";
@@ -173,6 +201,7 @@ public class GreenHouseMenuView implements Screen {
 
     @Override
     public void render(float delta) {
+        PamAssets.update();
         Gdx.gl.glClearColor(0.08f, 0.08f, 0.1f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));

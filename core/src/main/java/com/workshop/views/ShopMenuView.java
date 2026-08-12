@@ -44,20 +44,21 @@ public class ShopMenuView implements Screen {
 
         Table root = new Table();
         root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
 
         Table header = new Table();
-        TextButton backButton = new TextButton("< Back", skin);
+        ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> {
             controller.exit();
             Uimanager.setScreen(new MainMenuView());
         }));
-        header.add(backButton).left().pad(10);
+        header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
-        root.add(new Label("SHOP", skin, "title")).padTop(6).padBottom(20).row();
+        root.add(new Label("SHOP", skin, "big_outline")).padTop(6).padBottom(20).row();
 
         Table productsTable = new Table();
         List<Product> products = controller.getPrimitiveProducts();
@@ -73,14 +74,14 @@ public class ShopMenuView implements Screen {
 
     private Table createProductCard(final Product product) {
         Table card = new Table();
-//        card.setBackground(skin.getDrawable("card-bg"));
+//        card.setBackground(skin.getDrawable("image_ui_almanac_plant_card_10"));
 
-        Label nameLabel = new Label(capitalize(product.getType()), skin, "title");
+        Label nameLabel = new Label(capitalize(product.getType()), skin, "medium");
         nameLabel.setFontScale(0.9f);
         nameLabel.setAlignment(Align.center);
         card.add(nameLabel).width(180).padTop(10).row();
 
-        Label descLabel = new Label(product.getDescription(), skin);
+        Label descLabel = new Label(product.getDescription(), skin, "secondary");
         descLabel.setWrap(true);
         descLabel.setAlignment(Align.center);
         card.add(descLabel).width(180).pad(8).row();
@@ -89,7 +90,7 @@ public class ShopMenuView implements Screen {
         if (product.getCoinCost() > 0) costText += product.getCoinCost() + " Coins ";
         if (product.getGemCost() > 0) costText += product.getGemCost() + " Gems";
         if (costText.isEmpty()) costText = "Free";
-        Label costLabel = new Label("Cost: " + costText, skin, "title");
+        Label costLabel = new Label("Cost: " + costText, skin, "medium");
         costLabel.setFontScale(0.8f);
         card.add(costLabel).padBottom(10).row();
 
@@ -110,7 +111,7 @@ public class ShopMenuView implements Screen {
         }
 
         final SelectBox<String> finalPlantSelect = plantSelect;
-        TextButton buyButton = new TextButton("BUY", skin, "green-btn");
+        TextButton buyButton = new TextButton("BUY", skin, "green");
         buyButton.addListener(clickHandler(() -> {
             String targetPlant = finalPlantSelect != null ? finalPlantSelect.getSelected() : "";
             String resultMessage = controller.buyProduct(product.getId(), 1, targetPlant);

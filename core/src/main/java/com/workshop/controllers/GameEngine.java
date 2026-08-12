@@ -141,6 +141,7 @@ public class GameEngine {
     }
     private void advanceElapsedTime(float delta) {
         CurrentGameData.getCurrentGameData().cleanupDeadEntities();
+        CurrentGameData.getCurrentGameData().setElapsedTime(CurrentGameData.getCurrentGameData().getElapsedTime() + delta);
     }
 
     private int lastReportedWholeSecond = -1;

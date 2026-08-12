@@ -38,7 +38,7 @@ public class Beghouled extends NormalGame {
 
     private boolean victoryHandled = false;
 
-    public static final float SWAP_RESOLVE_SECONDS = 10.0f;
+    public static final float SWAP_RESOLVE_SECONDS = 0.0f;
 
     private int[] pendingSwap = null;
 

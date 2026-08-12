@@ -42,6 +42,7 @@ public class AuthMenuView implements Screen {
 
         Table rootTable = new Table();
         rootTable.setFillParent(true);
+        rootTable.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         stage.addActor(rootTable);
 
         // لیبل برای نمایش خطاها و پیام‌ها
@@ -97,8 +98,8 @@ public class AuthMenuView implements Screen {
         infoTable.add(new Label("Gender:", skin)).right().pad(5);
         infoTable.add(genderBox).width(200).pad(5).row();
 
-        TextButton nextButton = new TextButton("Next", skin);
-        TextButton backButton = new TextButton("Back to Login", skin);
+        TextButton nextButton = new TextButton("Next", skin, "green");
+        TextButton backButton = new TextButton("Back to Login", skin, "brown");
 
         infoTable.add(backButton).padTop(20);
         infoTable.add(nextButton).padTop(20).row();
@@ -156,7 +157,7 @@ public class AuthMenuView implements Screen {
         securityTable.add(new Label("Confirm Answer:", skin)).right().pad(5);
         securityTable.add(confirmAnswerField).width(300).pad(5).row();
 
-        TextButton submitButton = new TextButton("Complete Registration", skin);
+        TextButton submitButton = new TextButton("Complete Registration", skin, "green");
         securityTable.add(submitButton).colspan(2).padTop(20).row();
 
         submitButton.addListener(new ChangeListener() {

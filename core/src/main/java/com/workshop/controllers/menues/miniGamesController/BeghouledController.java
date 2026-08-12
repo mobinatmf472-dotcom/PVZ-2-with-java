@@ -1,5 +1,6 @@
 package com.workshop.controllers.menues.miniGamesController;
 
+import com.workshop.controllers.GameEngine;
 import com.workshop.models.Game;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
@@ -239,5 +240,52 @@ public class BeghouledController {
         strategy.addMatches(count);
         return BeghouledMessages.CHEAT_MATCHES_ADDED.getFormatted(
                 count, strategy.getMatchesMade(), strategy.getTargetMatches());
+    }
+
+    public void initGameForView() {
+        refreshCurrentGame();
+    }
+
+    public Beghouled getStrategyGame() {
+        return getStrategy();
+    }
+
+    public Tile[][] getGrid() {
+        if (!ensureActiveGame()) return null;
+        return currentGameData.getGamePlay();
+    }
+
+    // دسترسی مستقیم به انجین برای آپدیت در حلقه render
+    public GameEngine getGameEngine() {
+        ;
+        return null;
+    }
+
+    // متد فراخوانی Swap برای گرافیک (به جای خروجی String، مستقیم دستور می‌دهد)
+    public boolean performUIGuiSwap(int row1, int col1, int row2, int col2) {
+        if (!ensureActiveGame()) return false;
+        Beghouled strategy = getStrategy();
+
+        if (strategy == null || strategy.hasPendingSwap()) return false;
+
+        // لاجیک بررسی مجاورت
+        if (Math.abs(row1 - row2) + Math.abs(col1 - col2) != 1) return false;
+
+        // ارسال صحیح سطر و ستون به مدل
+        strategy.queueSwap(row1, col1, row2, col2);
+        return true;
+    }
+
+    // متد فراخوانی ارتقا برای گرافیک
+    public boolean performUIGuiUpgrade(PlantType fromType) {
+        Beghouled strategy = getStrategy();
+        BeghouledUpgrade rule = strategy.getUpgradeTable().get(fromType);
+
+        if (rule == null || strategy.getBeghouledSuns() < rule.getSunCost()) return false;
+
+        strategy.spendBeghouledSuns(rule.getSunCost());
+        strategy.getBoardService().transformAll(fromType, rule.getTo());
+        strategy.getBoardService().resolveExistingMatches();
+        return true;
     }
 }

@@ -30,6 +30,18 @@ public class ChoosePlantController extends Menu {
         return imitaterPendingCopy;
     }
 
+    public List<PlantType> getSelectedPlants() {
+        return new ArrayList<>(selectedPlants);
+    }
+
+    public List<PlantType> getBoostedPlants() {
+        return new ArrayList<>(boostedPlantTypes);
+    }
+
+    public int getMaxSlots() {
+        return maxSlots;
+    }
+
     public PlantType getImitaterCopiedType() {
         return imitaterCopiedType;
     }
@@ -70,7 +82,7 @@ public class ChoosePlantController extends Menu {
     }
 
     // lock for that kinda family
-    private PlantType getFamilyLocker(PlantType target) {
+    public PlantType getFamilyLocker(PlantType target) {
         if (!isLockedPlantsLevel()) return null;
         for (PlantType selected : selectedPlants) {
             if (selected != target && selected.getFamily() == target.getFamily()) {
@@ -88,7 +100,7 @@ public class ChoosePlantController extends Menu {
         return game.getAllowedPlants();
     }
 
-    private List<PlantType> getAvailablePlants() {
+    public List<PlantType> getAvailablePlants() {
         Player player = GeneralApp.getCurrentPlayer();
         // Score game: ALL plants of the game are available (no unlock requirement)
         if (player != null && player.getRamApp() != null

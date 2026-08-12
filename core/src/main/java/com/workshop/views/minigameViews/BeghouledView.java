@@ -1,76 +1,293 @@
 package com.workshop.views.minigameViews;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.workshop.controllers.GameEngine;
 import com.workshop.controllers.menues.GameController;
 import com.workshop.controllers.menues.miniGamesController.BeghouledController;
-import com.workshop.models.enums.commands.BeghouledCommands;
-import com.workshop.models.enums.messages.BeghouledErrors;
-import com.workshop.views.MenuView;
+import com.workshop.models.gameModels.BeghouledUpgrade;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameStrategies.miniGames.Beghouled;
+import com.workshop.views.Uimanager;
+import com.workshop.views.pam.CreatureAssets;
+import com.workshop.views.pam.PamActor;
+import com.workshop.views.pam.PamAssets;
 
+import java.util.Map;
 
-public class BeghouledView implements MenuView {
+/**
+ * نسخه‌ی گرافیکی مینی‌گیم Beghouled: زمین بازی زنده با آپدیت‌های GameEngine،
+ * مکانیزم دو کلیک برای Swap گیاهان مجاور، و جدول ارتقای گیاهان با هزینه‌ی Sun.
+ */
+public class BeghouledView implements Screen {
 
-    private GameController gameController = new GameController();
-    private BeghouledController beghouledController = new BeghouledController();
+    private final Stage stage;
+    private final Skin skin;
+    private final BeghouledController controller = new BeghouledController();
+    private final GameController gameController = new GameController();
 
-    @Override
-    public void show() {
-        System.out.println("=== Welcome to Beghouled! (match-3 mini-game) ===");
-        System.out.println("Swap two adjacent plants to make a line of 3+ same plants.");
-        System.out.println("Each match gives Beghouled suns (separate from normal suns); spend them on upgrades.");
-        System.out.println("You start with 500 Beghouled suns - enough for your first upgrade!");
-        System.out.println("A swap does NOT happen instantly: it is queued, and only after 300 ticks of advance time");
-        System.out.println("the plants are swapped and the match is checked (in sync with the zombie spawn pace).");
-        System.out.println("Reach the target number of matches to destroy all zombies and win!");
-        System.out.println("If a zombie eats a plant, its tile becomes a crater forever. Don't let zombies reach your" +
-                " house!");
-        System.out.println("Commands:");
-        System.out.println("1. show map");
-        System.out.println("2. swap plant -l (x1, y1) with (x2, y2)   (x = column, y = row; resolves after 300 ticks)");
-        System.out.println("3. advance time -t <n> ticks");
-        System.out.println("4. upgrade plant -t <plant name>");
-        System.out.println("5. show sun amount");
-        System.out.println("6. show progress");
-        System.out.println("7. show upgrades");
-        System.out.println("8. cheat add -n <n> suns   |   cheat add -n <n> matches");
-        System.out.println("9. help   |   exit");
-        System.out.println(beghouledController.showUpgradeTable());
-        System.out.println(beghouledController.showMap());
+    private Label statsLabel;
+    private Table upgradesTable;
+    private Table gridTable;
+
+    // متغیرهای ذخیره مختصات کلیک اول برای جابجایی
+    private Integer selectedX = null;
+    private Integer selectedY = null;
+
+    private String lastEngineMessage = "";
+    private float refreshTimer = 0f;
+    private static final float REFRESH_INTERVAL = 0.4f;
+
+    public BeghouledView() {
+        this.skin = Uimanager.getSkin();
+        this.stage = new Stage(new ScreenViewport());
     }
 
     @Override
-    public void handleCommand(String input) {
-        input = input.trim();
+    public void show() {
+        Gdx.input.setInputProcessor(stage);
 
-        if (BeghouledCommands.SHOW_MAP.matches(input)) {
-            System.out.println(beghouledController.showMap());
-        } else if (BeghouledCommands.SWAP_PLANT.matches(input)) {
-            int x1 = Integer.parseInt(BeghouledCommands.SWAP_PLANT.getGroup(input, "x1"));
-            int y1 = Integer.parseInt(BeghouledCommands.SWAP_PLANT.getGroup(input, "y1"));
-            int x2 = Integer.parseInt(BeghouledCommands.SWAP_PLANT.getGroup(input, "x2"));
-            int y2 = Integer.parseInt(BeghouledCommands.SWAP_PLANT.getGroup(input, "y2"));
-            System.out.println(beghouledController.swapPlants(x1, y1, x2, y2));
-        } else if (BeghouledCommands.UPGRADE_PLANT.matches(input)) {
-            System.out.println(beghouledController.upgradePlant(
-                    BeghouledCommands.UPGRADE_PLANT.getGroup(input, "type")));
-        } else if (BeghouledCommands.SHOW_SUN_AMOUNT.matches(input)) {
-            System.out.println(beghouledController.showSunAmount());
-        } else if (BeghouledCommands.SHOW_PROGRESS.matches(input)) {
-            System.out.println(beghouledController.showProgress());
-        } else if (BeghouledCommands.SHOW_UPGRADES.matches(input)) {
-            System.out.println(beghouledController.showUpgradeTable());
-        } else if (BeghouledCommands.CHEAT_ADD_SUNS.matches(input)) {
-            int count = Integer.parseInt(BeghouledCommands.CHEAT_ADD_SUNS.getGroup(input, "count"));
-            System.out.println(beghouledController.cheatAddSuns(count));
-        } else if (BeghouledCommands.CHEAT_ADD_MATCHES.matches(input)) {
-            int count = Integer.parseInt(BeghouledCommands.CHEAT_ADD_MATCHES.getGroup(input, "count"));
-            System.out.println(beghouledController.cheatAddMatches(count));
-        } else if (BeghouledCommands.EXIT.matches(input)) {
+        // مقداردهی اولیه به لاجیک بازی در کنترلر
+        controller.initGameForView();
+
+        rebuild();
+    }
+
+    private void rebuild() {
+        stage.clear();
+
+        Table root = new Table();
+        root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        root.top();
+        stage.addActor(root);
+
+        // --- نوار بالا (هدر) ---
+        Table header = new Table();
+        ImageButton backButton = new ImageButton(skin, "previous");
+        backButton.addListener(clickHandler(() -> {
             System.out.println(gameController.exitGameMenu());
-        } else if (BeghouledCommands.HELP.matches(input)) {
+            Uimanager.setScreen(new com.workshop.views.GameChapterMenuView()); // بازگشت به منوی مینی‌گیم‌ها
+        }));
+        header.add(backButton).size(50).left().pad(10);
+        header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
+        root.add(header).fillX().row();
 
-            show();
-        } else {
-            System.out.println(BeghouledErrors.INVALID_COMMAND.getFormatted());
+        root.add(new Label("BEGHOULED", skin, "big_outline")).padTop(4).padBottom(10).row();
+
+        // --- اطلاعات بازی (تعداد خورشید و مچ‌ها) ---
+        statsLabel = new Label("", skin, "default");
+        root.add(statsLabel).padBottom(10).row();
+
+        // جدول شامل پنل ارتقا و زمین بازی
+        Table contentTable = new Table();
+        root.add(contentTable).expand().fill().pad(10).row();
+
+        // --- پنل ارتقا (سمت چپ) ---
+        upgradesTable = new Table();
+        contentTable.add(upgradesTable).width(250).align(Align.top).padRight(20);
+
+        // --- زمین اصلی (Grid) ---
+        gridTable = new Table();
+        contentTable.add(gridTable).align(Align.top);
+
+        Label hint = new Label("Tap two adjacent plants to swap them. Match 3 to earn suns!",
+            skin, "secondary");
+        hint.setWrap(true);
+        hint.setAlignment(Align.center);
+        root.add(hint).width(650).padTop(10).row();
+
+        refresh();
+    }
+
+    private void refresh() {
+        Beghouled strategy = controller.getStrategyGame();
+        if (strategy == null) return;
+
+        // ---- آپدیت اطلاعات بالا ----
+        statsLabel.setText("Beghouled Suns: " + strategy.getBeghouledSuns() + "  |  Matches: "
+            + strategy.getMatchesMade() + " / " + strategy.getTargetMatches());
+
+        // ---- آپدیت پنل ارتقا ----
+        upgradesTable.clearChildren();
+        upgradesTable.add(new Label("Upgrades", skin, "medium")).padBottom(10).row();
+
+        for (Map.Entry<PlantType, BeghouledUpgrade> entry : strategy.getUpgradeTable().entrySet()) {
+            BeghouledUpgrade upgrade = entry.getValue();
+            String btnText = upgrade.getFrom().name() + " -> " + upgrade.getTo().name() + "\nCost: " + upgrade.getSunCost();
+            TextButton upgradeBtn = new TextButton(btnText, skin);
+
+            // در صورت کمبود خورشید دکمه قرمز می‌شود
+            if (strategy.getBeghouledSuns() < upgrade.getSunCost()) {
+                upgradeBtn.setColor(Color.RED);
+            } else {
+                upgradeBtn.setColor(Color.WHITE);
+            }
+
+            upgradeBtn.addListener(clickHandler(() -> {
+                boolean success = controller.performUIGuiUpgrade(upgrade.getFrom());
+                if (!success) {
+                    Uimanager.showToast(stage, "Not enough suns or invalid upgrade!", true);
+                } else {
+                    Uimanager.showToast(stage, "Upgraded successfully!", false);
+                    refresh();
+                }
+            }));
+            upgradesTable.add(upgradeBtn).fillX().pad(5).row();
         }
+
+        // ---- آپدیت زمین بازی ----
+        gridTable.clearChildren();
+        Tile[][] grid = controller.getGrid();
+        if (grid == null) return;
+
+        for (int row = 0; row < grid.length; row++) {
+            for (int col = 0; col < grid[row].length; col++) {
+                gridTable.add(buildTileActor(grid[row][col], row, col, strategy)).size(58, 58).pad(1);
+            }
+            gridTable.row();
+        }
+    }
+
+    private Table buildTileActor(Tile tile, int row, int col, Beghouled strategy) {
+        Table cell = new Table();
+
+        // بسیار مهم برای دریافت رویداد کلیک
+        cell.setTouchable(Touchable.enabled);
+
+        // بک‌گراند کاشی
+        cell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
+
+        if (tile == null) return cell;
+
+        // تغییر رنگ (Highlight) برای سلول انتخاب شده
+        if (selectedX != null && selectedY != null && selectedX == col && selectedY == row) {
+            cell.setColor(Color.GREEN);
+        } else if (strategy.getBoardService().hasCrater(row, col)) {
+            cell.setColor(Color.DARK_GRAY);
+        } else {
+            cell.setColor(Color.WHITE);
+        }
+
+        // نمایش گیاه (از طریق PamActor یا Label جایگزین)
+        Plant plant = tile.getPlant();
+        if (plant != null) {
+            CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant.getPlantType());
+            if (PamAssets.isEnabled() && ref != null) {
+                cell.add(new PamActor(ref.path, ref.clip)).grow();
+            } else {
+                Label l = new Label(plant.getPlantType().getPlantName(), skin, "default");
+                l.setFontScale(0.5f);
+                cell.add(l).grow();
+            }
+        }
+
+        // رویداد کلیک روی سلول برای جابجایی
+        cell.addListener(clickHandler(() -> {
+            handleGridClick(col, row);
+        }));
+
+        return cell;
+    }
+
+    private void handleGridClick(int x, int y) {
+        if (selectedX == null && selectedY == null) {
+            // کلیک اول
+            selectedX = x;
+            selectedY = y;
+        } else {
+            // کلیک دوم
+            if (selectedX == x && selectedY == y) {
+                // لغو انتخاب در صورت کلیک مجدد روی همان سلول
+                selectedX = null;
+                selectedY = null;
+            } else {
+                // بررسی مجاورت
+                boolean isAdjacent = (Math.abs(selectedX - x) + Math.abs(selectedY - y) == 1);
+                if (isAdjacent) {
+                    boolean success = controller.performUIGuiSwap(selectedY, selectedX, y, x);
+                    if (!success) {
+                        Uimanager.showToast(stage, "Invalid swap or swap pending!", true);
+                    }
+                } else {
+                    Uimanager.showToast(stage, "Plants must be adjacent to swap!", true);
+                }
+
+                // پاک کردن انتخاب بعد از اعمال
+                selectedX = null;
+                selectedY = null;
+            }
+        }
+        refresh(); // رفرش فوری برای نمایش/حذف رنگ سبز
+    }
+
+    private InputListener clickHandler(Runnable action) {
+        return new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                action.run();
+                return true;
+            }
+        };
+    }
+
+    @Override
+    public void render(float delta) {
+        PamAssets.update();
+
+        // تیک خوردن متور بازی برای اجرای منطق
+        GameEngine engine = controller.getGameEngine();
+        if (engine != null) {
+            String message = engine.update(Math.min(delta, 1 / 20f));
+            if (message != null && !message.isEmpty() && !message.equals(lastEngineMessage)) {
+                lastEngineMessage = message;
+                Uimanager.showToast(stage, message, false);
+            }
+        } else {
+            // ----- اضافه شده -----
+            // اگر انجین نال است، حداقل استراتژی مینی‌گیم را دستی آپدیت کنیم
+            // تا Swap ها گیر نکنند!
+            Beghouled strategy = controller.getStrategyGame();
+            if (strategy != null) {
+                strategy.onTick(Math.min(delta, 1 / 20f));
+            }
+        }
+
+        // رفرش منظم برای همگام‌سازی بازی و انیمیشن‌ها
+        refreshTimer += delta;
+        if (refreshTimer >= REFRESH_INTERVAL) {
+            refreshTimer = 0f;
+            refresh();
+        }
+
+        Gdx.gl.glClearColor(0.08f, 0.08f, 0.1f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
+        stage.draw();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+    }
+
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void hide() {}
+
+    @Override
+    public void dispose() {
+        stage.dispose();
     }
 }

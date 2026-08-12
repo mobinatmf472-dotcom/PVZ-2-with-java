@@ -1,0 +1,307 @@
+package com.workshop.views.hud;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.services.GameMechanismServices;
+import com.workshop.views.Uimanager;
+import com.workshop.views.inputHandlers.GameInputHandler;
+import pvz.skin.PvzSkin;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * HUD صفحه‌ی بازی — تمام UI اسکین‌دار (Scene2D) اینجا ساخته و مدیریت می‌شود تا
+ * GameView فقط به رسم زمین و موجودیت‌ها برسد:
+ *  - دکمه‌ی بیل        -> ImageButton با استایل آماده‌ی اسکین "ingame_shovel"
+ *  - دکمه‌ی غذای گیاه  -> ImageButton با استایل آماده‌ی اسکین "plantfood" + Label تعداد
+ *  - نوار پاکت گیاهان  -> SeedPacketWidget ها (کلاس جدا در همین پکیج)
+ *  - پیام خطا/توست     -> Label با استایل "big_outline" اسکین
+ *
+ * اسکین از کتابخونه‌ی pvz-skin می‌آید (PvzSkin.get()) و طبق قرارداد پروژه در
+ * Uimanager.skin نگه‌داری می‌شود تا بین ویوها مشترک بماند (پس اینجا dispose نمی‌شود).
+ *
+ * Stage روی همان viewport/batch دنیای مجازی‌ی GameView ساخته می‌شود تا مختصات
+ * دکمه‌ها با بقیه‌ی رندر هم‌مقیاس باشد. GameScreen باید getStage() را همراه
+ * GameInputHandler در یک InputMultiplexer ثبت کند (Stage اول، تا کلیک روی
+ * ویجت‌ها زودتر مصرف شود).
+ */
+public class GameHud {
+
+    // ------------------------------------------------------------------
+    // ثابت‌های چیدمان و رنگ (بین HUD و ویجت پاکت مشترک‌اند)
+    // ------------------------------------------------------------------
+    public static final float SEED_PACKET_SIZE = 90f;
+    public static final Color SELECTED_TINT = new Color(1f, 0.85f, 0.25f, 1f);
+    public static final Color DISABLED_TINT = new Color(0.35f, 0.35f, 0.35f, 1f);
+
+    private static final float SEED_PACKET_GAP = 12f;
+    private static final float SEED_BAR_X = 25f;             // نوار پاکت‌ها سمت چپ صفحه
+    private static final float SEED_BAR_TOP_MARGIN = 140f;   // فاصله‌ی بالای اولین پاکت از سقف
+    private static final float SHOVEL_X_MARGIN = 145f;       // دکمه‌ی بیل: پایین سمت راست
+    private static final float SHOVEL_Y = 25f;
+    private static final float SHOVEL_SIZE = 110f;
+    private static final float PLANT_FOOD_X = 25f;           // دکمه‌ی غذای گیاه: پایین سمت چپ
+    private static final float PLANT_FOOD_Y = 25f;
+    private static final float PLANT_FOOD_SIZE = 110f;
+    private static final float MESSAGE_WIDTH = 600f;
+    private static final float MESSAGE_HEIGHT = 60f;
+    private static final float MESSAGE_Y = 140f;
+    private static final float MESSAGE_DURATION = 2.5f;
+
+    //to do: آیکون پاکت هر گیاه اینجا لود می‌شود — <PLANTTYPE>.png مثل PEASHOOTER.png
+    private static final String PACKET_ICON_FOLDER = "assets/ui/packets/"; //to do
+
+    private final Stage stage;
+    private final Skin skin;
+    private final Texture whitePixel;              // بافت ۱×۱ سفید برای فالبک پس‌زمینه‌ی پاکت
+    private final Drawable packetBackgroundFallback;
+    private final float worldWidth;
+    private final float worldHeight;
+
+    // برای محاسبه‌ی وضعیت کول‌داون/خورشید پاکت‌ها (فقط خواندنی)
+    private final GameMechanismServices service = new GameMechanismServices();
+
+    private final Map<PlantType, Texture> packetIconTextures = new HashMap<>();
+    private final List<SeedPacketWidget> seedPacketWidgets = new ArrayList<>();
+    private List<PlantType> builtSeedBarTypes = new ArrayList<>();
+
+    private ImageButton shovelButton;
+    private ImageButton plantFoodButton;
+    private Label plantFoodCountLabel;
+    private Label messageLabel;
+
+    // هندلر ورودی — HUD حالت تعامل را از آن می‌خواند (رنگ دکمه‌های فعال و پاکت انتخاب‌شده)
+    private GameInputHandler inputHandler;
+
+    private float messageTimer = 0f;
+
+    public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight) {
+        this.worldWidth = worldWidth;
+        this.worldHeight = worldHeight;
+
+        // بافت ۱×۱ سفید و درا‌ویبل فالبک برای وقتی‌که کلید TenPatch در اطلس اسکین نباشد
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        whitePixel = new Texture(pixmap);
+        pixmap.dispose();
+        packetBackgroundFallback = new TextureRegionDrawable(new TextureRegion(whitePixel))
+                .tint(new Color(0.15f, 0.15f, 0.15f, 0.85f));
+
+
+        skin = Uimanager.getSkin();
+
+        stage = new Stage(viewport, batch);
+        buildShovelButton();
+        buildPlantFoodButton();
+        buildMessageLabel();
+    }
+
+    // ==================================================================
+    //  ساخت ویجت‌ها
+    // ==================================================================
+
+    // دکمه‌ی بیل (پایین سمت راست) — استایل آماده‌ی "ingame_shovel" از اسکین
+    private void buildShovelButton() {
+        shovelButton = new ImageButton(skin, "ingame_shovel");
+        shovelButton.setPosition(worldWidth - SHOVEL_X_MARGIN, SHOVEL_Y);
+        shovelButton.setSize(SHOVEL_SIZE, SHOVEL_SIZE);
+        shovelButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (inputHandler != null) inputHandler.toggleShovel();
+            }
+        });
+        stage.addActor(shovelButton);
+    }
+
+    // دکمه‌ی غذای گیاه (پایین سمت چپ) — استایل آماده‌ی "plantfood" از اسکین + Label تعداد
+    private void buildPlantFoodButton() {
+        plantFoodButton = new ImageButton(skin, "plantfood");
+        plantFoodButton.setPosition(PLANT_FOOD_X, PLANT_FOOD_Y);
+        plantFoodButton.setSize(PLANT_FOOD_SIZE, PLANT_FOOD_SIZE);
+        plantFoodButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (inputHandler != null) inputHandler.togglePlantFood();
+            }
+        });
+        stage.addActor(plantFoodButton);
+
+        // تعداد غذای گیاه موجود، گوشه‌ی دکمه (Label با استایل اسکین)
+        plantFoodCountLabel = new Label("x0", skin, "medium_outline");
+        plantFoodCountLabel.setPosition(PLANT_FOOD_X + PLANT_FOOD_SIZE - 42f, PLANT_FOOD_Y + 4f);
+        stage.addActor(plantFoodCountLabel);
+    }
+
+    // برچسب پیام خطا/توست — استایل "big_outline" اسکین تا روی زمین بازی خوانا باشد
+    private void buildMessageLabel() {
+        messageLabel = new Label("", skin, "big_outline");
+        messageLabel.setAlignment(Align.center);
+        messageLabel.setBounds(worldWidth / 2f - MESSAGE_WIDTH / 2f, MESSAGE_Y, MESSAGE_WIDTH, MESSAGE_HEIGHT);
+        messageLabel.setVisible(false);
+        stage.addActor(messageLabel);
+    }
+
+    // اگر لیست گیاهان انتخاب‌شده عوض شده باشد، نوار پاکت‌ها از نو ساخته می‌شود
+    private void ensureSeedBarBuilt(CurrentGameData gameData) {
+        List<PlantType> chosen = gameData.getChosenPlants();
+        if (chosen == null) chosen = new ArrayList<>();
+        if (chosen.equals(builtSeedBarTypes)) return;
+
+        for (SeedPacketWidget widget : seedPacketWidgets) {
+            widget.remove();
+        }
+        seedPacketWidgets.clear();
+        builtSeedBarTypes = new ArrayList<>(chosen);
+
+        for (int i = 0; i < chosen.size(); i++) {
+            SeedPacketWidget widget = new SeedPacketWidget(chosen.get(i), this);
+            widget.setPosition(SEED_BAR_X, seedPacketY(i));
+            widget.setSize(SEED_PACKET_SIZE, SEED_PACKET_SIZE);
+            seedPacketWidgets.add(widget);
+            stage.addActor(widget);
+        }
+    }
+
+    private float seedPacketY(int index) {
+        return worldHeight - SEED_BAR_TOP_MARGIN - SEED_PACKET_SIZE
+                - index * (SEED_PACKET_SIZE + SEED_PACKET_GAP);
+    }
+
+    // ==================================================================
+    //  به‌روزرسانی و رسم فریم‌به‌فریم
+    // ==================================================================
+
+    // وضعیت ظاهری ویجت‌ها (رنگ حالت فعال، تعداد غذا، ساخت/به‌روزرسانی نوار پاکت، تایمر توست)
+    public void update(CurrentGameData gameData, float delta) {
+        ensureSeedBarBuilt(gameData);
+
+        GameInputHandler.Mode mode = inputHandler != null ? inputHandler.getMode() : GameInputHandler.Mode.NONE;
+
+        // رنگ زرد وقتی حالت برداشت یا غذا فعال است (استایل‌های اسکین حالت checked ندارند)
+        shovelButton.setColor(mode == GameInputHandler.Mode.SHOVEL ? SELECTED_TINT : Color.WHITE);
+        plantFoodButton.setColor(mode == GameInputHandler.Mode.PLANT_FOOD ? SELECTED_TINT : Color.WHITE);
+
+        plantFoodCountLabel.setText("x" + gameData.getPlantFoodCount());
+
+        if (messageTimer > 0f) {
+            messageTimer -= delta;
+            if (messageTimer <= 0f) {
+                messageLabel.setVisible(false);
+            }
+        }
+    }
+
+    public void render(float delta) {
+        stage.act(delta);
+        stage.draw();
+    }
+
+    // ==================================================================
+    //  تعامل با GameView / GameInputHandler / SeedPacketWidget
+    // ==================================================================
+
+    public Stage getStage() {
+        return stage;
+    }
+
+    public Skin getSkin() {
+        return skin;
+    }
+
+    public Drawable getPacketBackgroundFallback() {
+        return packetBackgroundFallback;
+    }
+
+    public GameInputHandler getInputHandler() {
+        return inputHandler;
+    }
+
+    public void setInputHandler(GameInputHandler inputHandler) {
+        this.inputHandler = inputHandler;
+    }
+
+    // توسط ClickListener ویجت پاکت صدا زده می‌شود
+    public void notifySeedPacketClicked(PlantType type) {
+        if (inputHandler != null) inputHandler.selectPlant(type);
+    }
+
+    public void showMessage(String text) {
+        if (text == null || text.isEmpty()) return;
+        messageTimer = MESSAGE_DURATION;
+        messageLabel.setText(text);
+        messageLabel.setVisible(true);
+    }
+
+    // ==================================================================
+    //  وضعیت قابل‌کاشت‌بودن (برای تیره‌کردن پاکت و پیام خطا)
+    // ==================================================================
+    public boolean hasEnoughSunFor(PlantType type, CurrentGameData gameData) {
+        return service.hasEnoughSun(gameData.getSunAmount(), type.getSunCost());
+    }
+
+    public float remainingCooldownSeconds(PlantType type, CurrentGameData gameData) {
+        float lastPlanted = gameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000f);
+        return service.getRemainingCooldownSeconds(gameData.getElapsedTime(), lastPlanted,
+                service.effectiveRechargeSeconds(type, gameData));
+    }
+
+    public boolean isPlantableNow(PlantType type, CurrentGameData gameData) {
+        return hasEnoughSunFor(type, gameData) && remainingCooldownSeconds(type, gameData) <= 0f;
+    }
+
+    // ==================================================================
+    //  ابزارهای داخلی
+    // ==================================================================
+    public Texture packetIconFor(PlantType type) {
+        if (!packetIconTextures.containsKey(type)) {
+            //to do: آیکون پاکت هر گیاه اینجا لود می‌شود
+            packetIconTextures.put(type, tryLoadTexture(PACKET_ICON_FOLDER + type.name() + ".png"));
+        }
+        return packetIconTextures.get(type);
+    }
+
+    // لود امن تکسچر: اگر فایل نبود null برمی‌گردد تا فالبک رسم شود (کرش نمی‌کند)
+    private Texture tryLoadTexture(String internalPath) {
+        try {
+            FileHandle file = Gdx.files.internal(internalPath);
+            if (file.exists()) {
+                return new Texture(file);
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    public void dispose() {
+        stage.dispose();
+        // توجه: skin اینجا dispose نمی‌شود چون مشترک است و در Uimanager.skin نگه‌داری می‌شود
+        whitePixel.dispose();
+        for (Texture texture : packetIconTextures.values()) {
+            if (texture != null) texture.dispose();
+        }
+        packetIconTextures.clear();
+        seedPacketWidgets.clear();
+    }
+}

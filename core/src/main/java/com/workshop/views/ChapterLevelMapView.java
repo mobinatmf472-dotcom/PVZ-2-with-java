@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -12,11 +13,15 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.GameChaptersMenuController;
 import com.workshop.models.gameChapters.Chapter;
+import com.workshop.views.pam.PamActor;
+import com.workshop.views.pam.PamAssets;
+import com.workshop.views.pam.WorldMapAssets;
 
 /**
  * ‫نقشه‌ی مراحل یک فصل (فاز دو): طبق تصویر مرجع - مسیری از گره‌های مرحله که به ترتیب باز می‌شوند.‬
- * ‫با کلیک روی مرحله‌ی قابل‌بازی، وارد آن مرحله شده و بازی (طبق درخواست) در کنسول/ترمینال به‌صورت‬
- * ‫دستوری شروع می‌شود - دقیقا مثل قبل از تبدیل شدن این بخش به رابط گرافیکی.‬
+ * ‫اینجا از اسپرایت‌های واقعی خودِ بازی برای نقشه استفاده شده: LEVEL_NODE (با حالت قفل/باز/تمام‌شده)‬
+ * ‫برای مراحل عادی، ZOMBOSS_NODE_<دنیا> برای آخرین مرحله (شبیه غول‌آخر فصل)، و MAP_PATH برای پرتوی‬
+ * ‫اتصال بین گره‌ها. با کلیک روی مرحله‌ی قابل‌بازی، بازی (طبق درخواست) در کنسول شروع می‌شود.‬
  */
 public class ChapterLevelMapView implements Screen {
 
@@ -42,31 +47,33 @@ public class ChapterLevelMapView implements Screen {
 
         Table root = new Table();
         root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
 
         Table header = new Table();
-        TextButton backButton = new TextButton("< Back", skin);
+        ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> Uimanager.setScreen(new GameChapterMenuView())));
-        header.add(backButton).left().pad(10);
+        header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
-        root.add(new Label(chapter.getChapterName(), skin, "title")).padTop(6).padBottom(6).row();
+        root.add(new Label(chapter.getChapterName(), skin, "big_outline")).padTop(6).padBottom(6).row();
         root.add(new Label("Completed levels: " + chapter.getCompletedLevels()
-                + " / " + Chapter.IMPLEMENTED_LEVELS, skin)).padBottom(30).row();
+                + " / " + Chapter.IMPLEMENTED_LEVELS, skin, "secondary")).padBottom(30).row();
 
-        // ---------------- مسیر مراحل (شبیه تصویر مرجع: گره‌های پیاپی روی یک مسیر) ----------------
+        // ---------------- مسیر مراحل (زیگزاگ، با اسپرایت‌های واقعی LEVEL_NODE/MAP_PATH) ----------------
         Table path = new Table();
         for (int level = 1; level <= Chapter.LEVELS_PER_CHAPTER; level++) {
-            path.add(buildLevelNode(level)).size(120, 120).pad(10);
+            float yOffset = (level % 2 == 0) ? -30f : 30f;
+            Table nodeHolder = new Table();
+            nodeHolder.add(buildLevelNode(level)).size(170, 170);
+            path.add(nodeHolder).padTop(30 + yOffset).padBottom(30 - yOffset);
             if (level < Chapter.LEVELS_PER_CHAPTER) {
-                Table connector = new Table();
-//                connector.setBackground(skin.getDrawable("progress-fill"));
-                path.add(connector).width(40).height(6);
+                path.add(buildPathBeam(level)).size(50, 30);
             }
         }
-        root.add(path).padBottom(30).row();
+        root.add(path).padBottom(20).row();
     }
 
     private Table buildLevelNode(int level) {
@@ -75,46 +82,92 @@ public class ChapterLevelMapView implements Screen {
         boolean notImplemented = level > Chapter.IMPLEMENTED_LEVELS;
         boolean completed = level <= chapter.getCompletedLevels();
         boolean unlocked = !notImplemented && chapter.isLevelUnlocked(level);
+        boolean isBossLevel = level == Chapter.IMPLEMENTED_LEVELS; // آخرین مرحله‌ی قابل‌بازی = «غول‌آخر»
 
-        String style;
-        String label;
-        if (notImplemented) {
-            style = "btn-up"; // فقط رنگ خنثی؛ این استایل روی دکمه استفاده نمی‌شود، فقط پس‌زمینه Label
-            label = "Level " + level + "\n(Soon)";
-        } else if (completed) {
-            style = "green-btn";
-            label = "Level " + level + "\nDONE";
-        } else if (unlocked) {
-            style = "green-btn";
-            label = "Level " + level + "\nPLAY";
-        } else {
-            style = "btn-up";
-            label = "Level " + level + "\nLOCKED";
+        Stack stack = new Stack();
+
+        // ---- لایه‌ی پس‌زمینه: صخره/سکوی شناور با انیمیشن بالا-پایین (بزرگ‌تر، از پشت بیرون می‌زنه) ----
+        if (PamAssets.isEnabled()) {
+            PamActor rock = new PamActor(WorldMapAssets.backgroundRockPath(chapter), "idle");
+            stack.add(rock);
         }
 
-        if (unlocked) {
-            TextButton button = new TextButton(label, skin, style);
-            button.getLabel().setAlignment(Align.center);
-            button.addListener(clickHandler(() -> playLevel(level)));
-            node.add(button).grow();
+        // ---- لایه‌ی جلو: خودِ گره‌ی مرحله (کوچیک‌تر از صخره، وسط‌چین) ----
+        Table nodeCenterer = new Table();
+        nodeCenterer.add(node).size(115, 115);
+        stack.add(nodeCenterer);
+
+        if (PamAssets.isEnabled()) {
+            String pamPath = isBossLevel ? WorldMapAssets.zombossNodePath(chapter) : WorldMapAssets.LEVEL_NODE;
+            String clip;
+            if (isBossLevel) {
+                clip = completed ? "defeated" : WorldMapAssets.zombossActiveClip(chapter);
+            } else if (completed) {
+                clip = "finished";
+            } else if (unlocked) {
+                clip = "unlocked_animation";
+            } else {
+                clip = "locked_idle";
+            }
+            PamActor actor = new PamActor(pamPath, clip);
+            node.add(actor).grow();
+            if (unlocked) {
+                actor.addListener(clickHandler(() -> playLevel(level)));
+            }
         } else {
-//            node.setBackground(skin.getDrawable("progress-bg"));
-            Label lbl = new Label(label, skin);
-            lbl.setAlignment(Align.center);
-            lbl.setColor(notImplemented ? Color.GRAY : Color.LIGHT_GRAY);
-            node.add(lbl).expand();
+            // نسخه‌ی جایگزین متنی وقتی asset ها فعال نیستن
+            String style = (completed || unlocked) ? "green" : "brown";
+            String label = notImplemented ? ("Level " + level + "\n(Soon)")
+                    : completed ? ("Level " + level + "\nDONE")
+                    : unlocked ? ("Level " + level + "\nPLAY")
+                    : ("Level " + level + "\nLOCKED");
+            if (unlocked) {
+                TextButton button = new TextButton(label, skin, style);
+                button.getLabel().setAlignment(Align.center);
+                button.addListener(clickHandler(() -> playLevel(level)));
+                node.add(button).grow();
+            } else {
+                node.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+                Label lbl = new Label(label, skin, "default");
+                lbl.setAlignment(Align.center);
+                lbl.setColor(notImplemented ? Color.GRAY : Color.LIGHT_GRAY);
+                node.add(lbl).expand();
+            }
         }
 
-        return node;
+        // شماره‌ی مرحله رو همیشه (حتی رو انیمیشن) به‌عنوان لیبل کوچیک نشون می‌دیم تا خونا باشه
+        Table numberBadge = new Table();
+        numberBadge.top().left();
+        Label numLabel = new Label(String.valueOf(level), skin, "medium");
+        numberBadge.add(numLabel).pad(2);
+        stack.add(numberBadge);
+
+        Table wrapper = new Table();
+        wrapper.add(stack).grow();
+        return wrapper;
+    }
+
+    /** پرتوی اتصال واقعی بازی بین دو گره - روشن اگه مرحله‌ی بعدی باز باشه، خاموش در غیر این صورت. */
+    private Actor buildPathBeam(int fromLevel) {
+        boolean segmentUnlocked = fromLevel < Chapter.IMPLEMENTED_LEVELS
+                ? chapter.isLevelUnlocked(fromLevel + 1)
+                : false;
+        if (PamAssets.isEnabled()) {
+            String clip = segmentUnlocked ? "beam_path_on" : "beam_path_off";
+            return new PamActor(WorldMapAssets.MAP_PATH, clip);
+        }
+        Table connector = new Table();
+        connector.setBackground(Uimanager.connectorLine());
+        return connector;
     }
 
     private void playLevel(int level) {
+        // اجرای دستور منطقی در کنترلر برای تنظیم مرحله در بک‌اند
         String command = "menu enter chapter -c " + chapter.getChapterName() + " -l " + level;
-        TerminalGameBridge.enterAndPlay(
-                stage,
-                () -> controller.enterChapter(command),
-                () -> new ChapterLevelMapView(chapter)
-        );
+        controller.enterChapter(command);
+
+        // مستقیماً به صفحه انتخاب گیاه بروید (بدون واسطه ترمینال)
+        Uimanager.setScreen(new ChoosePlantView(chapter));
     }
 
     private ClickListener clickHandler(Runnable action) {
@@ -128,6 +181,7 @@ public class ChapterLevelMapView implements Screen {
 
     @Override
     public void render(float delta) {
+        PamAssets.update();
         Gdx.gl.glClearColor(0.08f, 0.08f, 0.1f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));

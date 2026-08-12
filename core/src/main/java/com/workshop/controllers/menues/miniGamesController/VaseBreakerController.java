@@ -63,6 +63,29 @@ public class VaseBreakerController {
         return currentGameData != null && currentGameData.getCurrGame() != null;
     }
 
+    public GameEngine getGameEngine() {
+        ensureActiveGame();
+        return gameEngine;
+    }
+
+    public CurrentGameData getCurrentGameData() {
+        ensureActiveGame();
+        return currentGameData;
+    }
+
+    /** لیست گیاهان تو دست (بعد از حذف اونایی که منقضی شدن) - برای UI گرافیکی. */
+    public List<PlantType> getHandList() {
+        while (hand.size() != 0 && currentGameData != null) {
+            if (currentGameData.getElapsedTime() - tickadded.getFirst() >= 10.0f) {
+                tickadded.remove(0);
+                hand.remove(0);
+            } else {
+                break;
+            }
+        }
+        return new ArrayList<>(hand);
+    }
+
     public String breakVase(int xPosition, int yPosition) {
         if (!ensureActiveGame()) return VaseBreakerMessages.NO_ACTIVE_GAME.getFormatted();
         Tile tile = currentGameData.findTile(yPosition, xPosition);

@@ -172,4 +172,16 @@ public class WallNutBowlingController {
         if (!tile.getBowlingWallNuts().isEmpty()) cellBuilder.append("W");
         return cellBuilder.length() == 0 ? "_" : cellBuilder.toString();
     }
+
+    public void initGameForView() {
+        refreshCurrentGame();
+    }
+
+    public CurrentGameData getCurrentGameData() {
+        return currentGameData;
+    }
+
+    public GameEngine getGameEngine() {
+        return gameEngine;
+    }
 }

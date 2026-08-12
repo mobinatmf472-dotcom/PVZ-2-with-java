@@ -54,7 +54,7 @@ public class GameController {
         if (suns != null) {
             for (Sun sun : new ArrayList<>(suns)) {
                 boolean matchesTargetTile = sun.getTile() != null
-                        && sun.getTile().getCol() == xPosition && sun.getTile().getRow() == yPosition;
+                    && sun.getTile().getCol() == xPosition && sun.getTile().getRow() == yPosition;
                 if (matchesTargetTile || (sun.getColumn() == xPosition && sun.getRow() == yPosition)) {
                     String collectResult = sun.collect();
                     if (collectResult != null) questMessages = collectResult;
@@ -65,7 +65,7 @@ public class GameController {
         }
         if (collected) {
             return GameMenuMessages.SUN_COLLECTED
-                    .getFormatted() + (questMessages.isEmpty() ? "" : "\n" + questMessages);
+                .getFormatted() + (questMessages.isEmpty() ? "" : "\n" + questMessages);
         }
         return GameMenuMessages.NO_SUN_FOUND.getFormatted();
     }
@@ -157,7 +157,7 @@ public class GameController {
         }
 
         com.workshop.models.Game game = new com.workshop.models.Game(allZombies, new ArrayList<>(), 0, 0,
-                com.workshop.models.gameModels.enums.GameStrategyType.NORMAL);
+            com.workshop.models.gameModels.enums.GameStrategyType.NORMAL);
         game.setScoreGame(true);
         game.setAllowedPlants(new ArrayList<>(java.util.Arrays.asList(PlantType.values())));
         CurrentGameData gameData = new CurrentGameData(game);
@@ -181,7 +181,7 @@ public class GameController {
 //        GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
 
         return GameMenuMessages.SCORE_GAME_ENTERED.getFormatted()
-                + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
+            + GameChapterMenuMessages.NO_SAVED_GAME.getFormatted();
     }
 
     public String completeLevelCheat() {
@@ -200,7 +200,7 @@ public class GameController {
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         int level = chapter != null ? chapter.getCurrentLevel() : -1;
         if (player != null && chapter != null) new PlayerSessionService().clearSavedGame(player,
-                chapter.getChapterName(), level);
+            chapter.getChapterName(), level);
         if (player != null) { player.increaseGamesPlayed(); player.increaseLevelsPassed(); }
         // record for use in leaderboard
         if (player != null && chapter != null) player.recordLevelCompletion(chapter.getChapterNumber(), level);
@@ -257,7 +257,7 @@ public class GameController {
             return GameMechanismErrors.NOT_ENOUGH_SUN.getString();
         float lastPlantedSeconds = currentGameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000.0f);
         if (!service.isCooldownFinished(currentGameData.getElapsedTime(),
-                lastPlantedSeconds, service.effectiveRechargeSeconds(effectiveType, currentGameData)))
+            lastPlantedSeconds, service.effectiveRechargeSeconds(effectiveType, currentGameData)))
             return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
         if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
         if (!service.checkCanPlant(newPlant, tile)) return GameMechanismErrors.TILE_IS_FULL.getString();
@@ -300,7 +300,7 @@ public class GameController {
         int xPosition = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "x"));
         int yPosition = Integer.parseInt(GameMenuCommands.SHOW_TILE_STATUS.getGroup(Input, "y"));
         Tile tile = currentGameData.findTile(yPosition,
-                xPosition); // doc convention: xPosition = column, yPosition = row
+            xPosition); // doc convention: xPosition = column, yPosition = row
 
         if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
 
@@ -341,6 +341,68 @@ public class GameController {
     // The terminal "advance time" command is gone: game time is now continuous
     // and driven by libGDX calling GameEngine.update(delta) once per frame.
 
+    // ------------------------------------------------------------------
+    // نسخه‌های گرافیکی دستورات کاشت / برداشت / غذای گیاه
+    // (ورودی مستقیم به‌جای رشته‌ی ترمینال — منطق همان متدهای قبلی است)
+    // قرارداد: در صورت موفقیت رشته‌ی خالی و در صورت خطا پیام خطا برمی‌گردد
+    // تا GameInputHandler بتواند آن را روی صفحه نشان دهد.
+    // ------------------------------------------------------------------
+    public String plantPlant(PlantType type, int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        if (type == null) return GameMechanismErrors.NO_PLANT.getString();
+        Tile tile = currentGameData.findTile(row, col);
+        if (!currentGameData.hasChosen(type)) return GameMechanismErrors.NOT_CHOSEN.getString();
+        Plant newPlant;
+        PlantType effectiveType = type;
+        if (type == PlantType.IMITATER) {
+            PlantType copiedType = currentGameData.getImitaterCopiedType();
+            if (copiedType == null) return GameMechanismErrors.NOT_CHOSEN.getString();
+            newPlant = plantFactory.createImitaterPlant(copiedType);
+            effectiveType = copiedType;
+        } else {
+            newPlant = plantFactory.createNewPlant(type);
+        }
+        if (!service.hasEnoughSun(currentGameData.getSunAmount(), newPlant.getSunCost()))
+            return GameMechanismErrors.NOT_ENOUGH_SUN.getString();
+        float lastPlantedSeconds = currentGameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000.0f);
+        if (!service.isCooldownFinished(currentGameData.getElapsedTime(),
+            lastPlantedSeconds, service.effectiveRechargeSeconds(effectiveType, currentGameData)))
+            return GameMechanismErrors.PLANT_ON_COOLDOWN.getString();
+        if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
+        if (!service.checkCanPlant(newPlant, tile)) return GameMechanismErrors.TILE_IS_FULL.getString();
+        service.addPlant(newPlant, tile, currentGameData);
+        currentGameData.decreaseSun(newPlant.getSunCost());
+        currentGameData.getLastPlantingTimes().put(type.getPlantName(), currentGameData.getElapsedTime());
+        currentGameData.recordPlanting(type, tile.getRow(), tile.getCol());
+        newPlant.onPlanted();
+        if (currentGameData.isBoosted(type)) newPlant.activateFoodEffect(0f);
+        return "";
+    }
+
+    public String pluckPlant(int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        Tile tile = currentGameData.findTile(row, col);
+        if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
+        if (tile.getPlant() == null) return GameMechanismErrors.NO_PLANT.getString();
+        service.removePlant(tile.getPlant(), tile, currentGameData);
+        return "";
+    }
+
+    public String feedPlant(int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        Tile targetTile = currentGameData.findTile(row, col);
+        if ((targetTile == null) || (targetTile.getPlant() == null))
+            return GameMenuMessages.INVALID_LOCATION.getFormatted();
+        Plant targetPlant = targetTile.getPlant();
+        if (currentGameData.getPlantFoodCount() <= 0)
+            return GameMenuMessages.NOT_ENOUGH_PLANT_FOOD.getFormatted();
+        if (!targetPlant.hasFoodEffect())
+            return GameMenuMessages.PLANT_HAS_NO_FOOD_EFFECT.getFormatted();
+        currentGameData.decreasePlantFood();
+        targetPlant.activatePlantFood();
+        return "";
+    }
+
     public String saveGame() {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         if (currentGameData.getCurrGame() != null && currentGameData.getCurrGame().isScoreGame())
@@ -353,7 +415,7 @@ public class GameController {
         new PlayerSessionService().persistCurrentPlayer();
 //        GeneralApp.getInstance().setCurrentMenu(MenuMode.MAIN_MENU);
         GeneralApp.getInstance().setCurrentGameData(null);
-        return saveMessage + "\n" + MenuMessages.EXITED_TO.getFormatted(MenuMode.GAME_CHAPTER_MENU.name());
+        return "hey";
     }
 
     public CurrentGameData getCurrentGameData() {

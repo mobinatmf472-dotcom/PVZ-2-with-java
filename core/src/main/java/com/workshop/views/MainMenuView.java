@@ -41,6 +41,7 @@ public class MainMenuView implements Screen {
 
         Table root = new Table();
         root.setFillParent(true);
+        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
 
@@ -49,17 +50,17 @@ public class MainMenuView implements Screen {
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
-        Label logoLabel = new Label("PLANTS VS ZOMBIES", skin, "title");
-        root.add(logoLabel).padTop(10).row();
+        Label logoLabel = new Label("PLANTS VS ZOMBIES", skin, "big_outline");
+        root.add(logoLabel).padTop(6).row();
 
         // ---------------- بنر اخبار (شبیه‌سازی کاروسل بالای تصویر مرجع) ----------------
         java.util.List<String> allNews = newsController.getAllNews();
         int unreadCount = newsController.getUnreadNews() != null ? newsController.getUnreadNews().size() : 0;
 
         Table banner = new Table();
-//        banner.setBackground(skin.getDrawable("panel-bg"));
+        banner.setBackground(skin.getDrawable("image_ui_quests_panel_edge_to_edge_ten"));
         String bannerText = (allNews != null && !allNews.isEmpty()) ? allNews.get(0) : "No news at the moment.";
-        Label bannerLabel = new Label(bannerText, skin);
+        Label bannerLabel = new Label(bannerText, skin, "default");
         bannerLabel.setWrap(true);
         bannerLabel.setAlignment(Align.center);
         banner.add(bannerLabel).width(560).pad(20);
@@ -69,19 +70,27 @@ public class MainMenuView implements Screen {
                 NewsMenuView.open(stage);
             }
         });
-        root.add(banner).width(600).height(160).padTop(20).row();
+        root.add(banner).width(600).height(160).padTop(16).row();
 
-        // ---------------- ردیف دسترسی سریع (کلکسیون / گلخانه / فروشگاه / مأموریت‌ها / پروفایل) ----------------
+        // ---------------- ردیف آیکون‌های واقعی (بالا چپ، مثل تصویر مرجع) ----------------
+        Table iconRow = new Table();
+        ImageButton almanacBtn = new ImageButton(skin, "almanac");
+        almanacBtn.addListener(clickHandler(() -> Uimanager.setScreen(new CollectionMenuView())));
+        ImageButton questsBtn = new ImageButton(skin, "hud_quests");
+        questsBtn.addListener(clickHandler(() -> Uimanager.setScreen(new TravelLogMenuView())));
+        iconRow.add(almanacBtn).size(56).pad(4);
+        iconRow.add(questsBtn).size(56).pad(4);
+        root.add(iconRow).left().padLeft(10).row();
+
+        // ---------------- ردیف دسترسی سریع (گلخانه / فروشگاه / پروفایل) ----------------
         Table navRow = new Table();
-        navRow.add(navButton("Collection", () -> Uimanager.setScreen(new CollectionMenuView()))).pad(6);
-        navRow.add(navButton("Green House", () -> Uimanager.setScreen(new GreenHouseMenuView()))).pad(6);
-        navRow.add(navButton("Shop", () -> Uimanager.setScreen(new ShopMenuView()))).pad(6);
-        navRow.add(navButton("Quests", () -> Uimanager.setScreen(new TravelLogMenuView()))).pad(6);
-        navRow.add(navButton("Profile", () -> Uimanager.setScreen(new ProfileMenuView()))).pad(6);
-        root.add(navRow).padTop(20).row();
+        navRow.add(navButton("Green House", () -> Uimanager.setScreen(new GreenHouseMenuView()))).pad(4);
+        navRow.add(navButton("Shop", () -> Uimanager.setScreen(new ShopMenuView()))).pad(4);
+        navRow.add(navButton("Profile", () -> Uimanager.setScreen(new ProfileMenuView()))).pad(4);
+        root.add(navRow).padTop(10).row();
 
         // ---------------- دکمه PLAY ----------------
-        TextButton playButton = new TextButton("PLAY", skin, "green-btn");
+        TextButton playButton = new TextButton("PLAY", skin, "green");
         playButton.getLabel().setFontScale(1.3f);
         playButton.addListener(new ClickListener() {
             @Override
@@ -89,12 +98,12 @@ public class MainMenuView implements Screen {
                 Uimanager.setScreen(new GameChapterMenuView());
             }
         });
-        root.add(playButton).width(220).height(70).padTop(30).expandY().row();
+        root.add(playButton).width(220).height(70).padTop(24).expandY().row();
 
         // ---------------- نوار پایین: خروج / اخبار (با نشان) / تنظیمات / جدول امتیازات ----------------
         Table bottomTable = new Table();
 
-        TextButton logoutButton = new TextButton("Logout", skin, "red-btn");
+        TextButton logoutButton = new TextButton("Logout", skin, "purple");
         logoutButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -102,11 +111,11 @@ public class MainMenuView implements Screen {
                 Uimanager.setScreen(new LoginMenuView());
             }
         });
-        bottomTable.add(logoutButton).width(110).height(45).pad(10);
+        bottomTable.add(logoutButton).width(110).height(45).pad(8);
 
         // آیکون اخبار با نشان قرمز (badge) اگر خبر خوانده‌نشده وجود داشته باشد
         Stack newsStack = new Stack();
-        TextButton newsButton = new TextButton("News", skin);
+        TextButton newsButton = new TextButton("News", skin, "brown");
         newsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -115,39 +124,43 @@ public class MainMenuView implements Screen {
         });
         newsStack.add(newsButton);
         if (unreadCount > 0) {
-            Table badgeHolder = new Table();
-//            badgeHolder.setBackground(skin.getDrawable("btn-red-up"));
-            badgeHolder.add(new Label("!", skin, "error")).size(18);
             Table badgeCorner = new Table();
             badgeCorner.top().right();
-            badgeCorner.add(badgeHolder).size(22).padTop(-4).padRight(-4);
+            Label badge = new Label("!", skin, "big_outline");
+            badge.setColor(Color.SCARLET);
+            badgeCorner.add(badge).padTop(-6).padRight(-4);
             newsStack.add(badgeCorner);
         }
-        bottomTable.add(newsStack).width(110).height(45).pad(10);
+        bottomTable.add(newsStack).width(110).height(45).pad(8);
 
-        TextButton settingsBtn = new TextButton("Settings", skin);
-        settingsBtn.addListener(new ClickListener() {
+        ImageButton settingsIcon = new ImageButton(skin, "settings");
+        settingsIcon.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 SettingMenuView.open(stage);
             }
         });
-        bottomTable.add(settingsBtn).width(110).height(45).pad(10);
+        bottomTable.add(settingsIcon).size(56).pad(8);
 
-        TextButton leaderboardBtn = new TextButton("Trophy", skin, "green-btn");
+        TextButton leaderboardBtn = new TextButton("Trophy", skin, "green");
         leaderboardBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                showDialog("Leaderboard", controller.showLeaderboard());
+                Uimanager.showOverlay(stage, "Leaderboard", 460, (content, close) -> {
+                    Label label = new Label(controller.showLeaderboard(), skin, "default");
+                    label.setWrap(true);
+                    content.add(label).width(400).pad(10);
+                });
             }
         });
-        bottomTable.add(leaderboardBtn).width(110).height(45).pad(10);
+        bottomTable.add(leaderboardBtn).width(110).height(45).pad(8);
 
-        root.add(bottomTable).padTop(10).padBottom(20).row();
+        root.add(bottomTable).padTop(6).padBottom(16).row();
     }
 
     private TextButton navButton(String text, Runnable action) {
-        TextButton button = new TextButton(text, skin);
+        TextButton button = new TextButton(text, skin, "brown");
+        button.getLabel().setFontScale(0.85f);
         button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -157,18 +170,13 @@ public class MainMenuView implements Screen {
         return button;
     }
 
-    private void showDialog(String title, String message) {
-        Dialog dialog = new Dialog(title, skin) {
+    private ClickListener clickHandler(Runnable action) {
+        return new ClickListener() {
             @Override
-            protected void result(Object object) {
-                hide();
+            public void clicked(InputEvent event, float x, float y) {
+                action.run();
             }
         };
-        Label label = new Label(message, skin);
-        label.setWrap(true);
-        dialog.getContentTable().add(label).width(400).pad(10);
-        dialog.button("OK", true);
-        dialog.show(stage);
     }
 
     @Override

@@ -10,7 +10,9 @@ public enum MenuMode {
     // GameChapterMenuView is a libGDX Screen now (graphical), reached via
     // Uimanager.setScreen(new GameChapterMenuView()) instead of this lookup.
     GAME_CHAPTER_MENU(null),
-    CHOOSE_PLANT_MENU(new ChoosePlantView()),
+    // ChoosePlantView is a libGDX Screen now (graphical), reached via
+    // Uimanager.setScreen(new ChoosePlantView(...)) instead of this lookup.
+    CHOOSE_PLANT_MENU(null),
     GAME_PLAY(new GameMenuView()),
 //    COLLECTION_MENU(new CollectionMenuView()),
 //    GREEN_HOUSE_MENU(new GreenHouseMenuView()),
@@ -21,11 +23,13 @@ public enum MenuMode {
     SETTING_MENU(null),
 //    SHOP_MENU(new ShopMenuView()),
     MINI_GAME_MENU(new MiniGamesPageView()),
-    WALL_NUT_BOWLING_MENU(new WallNutBowlingView()),
-    I_ZOMBIE_MENU(new IZombieView()),
-    VASE_BREAKER_MENU(new VaseBreakerView()),
+//    WALL_NUT_BOWLING_MENU(new WallNutBowlingView()),
+//    I_ZOMBIE_MENU(new IZombieView()),
+    // VaseBreakerView is a libGDX Screen now (graphical), reached via
+    // Uimanager.setScreen(new VaseBreakerView()) instead of this lookup.
+    VASE_BREAKER_MENU(null),
     ZOMBOTANY_MENU(new ZombotanyView()),
-    BEGHOULED_MENU(new BeghouledView()),
+//    BEGHOULED_MENU(new BeghouledView()),
     // TravelLogMenuView is a libGDX Screen now (graphical), reached via
     // Uimanager.setScreen(new TravelLogMenuView()) instead of this lookup.
     TRAVEL_LOG_MENU(null);
