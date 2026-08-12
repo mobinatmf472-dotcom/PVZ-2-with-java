@@ -3,6 +3,8 @@ package com.workshop;
 import com.badlogic.gdx.Game;
 import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.views.screens.GameScreen;
 
 import java.util.ArrayList;
@@ -21,6 +23,7 @@ public class Main extends Game {
 
     // ساخت مرحله‌ی ۱ مصر باستان + انتخاب خودکار هر ۴ گیاه مجاز آن مرحله
     private void startAncientEgyptLevel1ForTest() {
+
         // همین متد مرحله را می‌سازد (نقشه، موج‌های زامبی، قبرها) و
         // CurrentGameData را در GeneralApp ثبت می‌کند
         AdventureManager.getInstance().enterChapter("Ancient Egypt", 1);
@@ -33,6 +36,7 @@ public class Main extends Game {
 
         // خورشید اولیه — مشابه منطق startGame در ChoosePlantController
         gameData.setSunAmount(200);
+
     }
 
     @Override

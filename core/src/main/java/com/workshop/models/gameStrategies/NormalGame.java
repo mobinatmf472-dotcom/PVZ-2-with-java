@@ -10,6 +10,7 @@ import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +51,9 @@ public class NormalGame implements GameStrategy {
 
     @Override
     public String spawnZombies() {
+
+        System.out.println("spawnzombies is calling");
+      //  CurrentGameData.getCurrentGameData().spawnZombie(new Zombie(ZombieType.DEFAULT,500,100));
         ensureInitialized();
         if (currentWave == null || livingThings == null) return "";
 
@@ -65,6 +69,7 @@ public class NormalGame implements GameStrategy {
     }
 
     private void maybeStartFirstWave(StringBuilder resultSpawn) {
+        System.out.println(" maybeStartFirstWave is calling");
         if (firstWaveStarted) return;
         if (CurrentGameData.getCurrentGameData().getElapsedTime() < 30.0f) return;
 
@@ -85,6 +90,7 @@ public class NormalGame implements GameStrategy {
 
     // اگر موج فعلی تمام شده باشد به موج بعدی می‌رود
     private void maybeAdvanceToNextWave(StringBuilder resultSpawn) {
+        System.out.println(" maybeAdvanceToNextWave is calling");
         if (!currentWave.isAllSpwaned()) return;
 
         int allHp = 0;
@@ -94,7 +100,9 @@ public class NormalGame implements GameStrategy {
 
         if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
             currentWave = waves.get(currentWave.getIndex() + 1);
-            lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
+
+             lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
+
 
             if (currentWave.getIndex() + 1 == waves.size()) {
                 resultSpawn.append(GameMechanismMessages.FINAL_WAVE_CAME.getFormatted());
