@@ -72,6 +72,9 @@ public class GameScreen implements Screen {
                 gameView.showMessage(frameMessages.trim());
             }
         }
+        // نکته: پیش‌بردن elapsedTime و پاک‌سازی موجودیت‌های مرده فقط داخل
+        // GameEngine.update انجام می‌شود (advanceElapsedTime)؛ این‌جا دوباره
+        // انجامش می‌داد و زمان بازی را با سرعت دو برابر جلو می‌برد.
         gameView.render(gameData, clampedDelta);
     }
 

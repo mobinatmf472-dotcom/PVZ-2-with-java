@@ -19,6 +19,8 @@ import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.HandleMapServices;
 import com.workshop.views.animators.PlantAnimator;
@@ -61,9 +63,15 @@ public class GameView {
     // طول هر tile = عرض آن مستطیل / Game.PLAYABLE_COLS (۹) و عرض هر tile = ارتفاع آن مستطیل / Game.ROWS (۵)
     private final HandleMapServices mapServices = new HandleMapServices();
 
-    // TODO: مسیر پیش‌فرض نقشه‌ی Tiled (بک‌گراند + مستطیل محدوده‌ی بازی)؛ بعداً بر اساس فصل جاری
-    // عوضش کنید (هر فصل نقشه‌ی خودش را دارد)
-    private static final String DEFAULT_MAP_PATH = "Maps/game_map.tmx"; //to do
+    // هر یک از ۴ فصل (چپتر) ماجراجویی نقشه‌ی Tiled خودش را دارد: assets/maps/<نام‌چپتر>.tmx
+    // (طبق فرضِ داده‌شده نیازی به نوشتنِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
+    // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
+    // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
+    // داشته باشند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
+    private static final String MAPS_FOLDER = "maps/";
+    private static final String MAPS_FILE_EXTENSION = ".tmx";
+    // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
+    private static final String FALLBACK_CHAPTER_NAME = "Ancient Egypt";
 
     // ------------------------------------------------------------------
     // مسیر اسیت‌های نماد کنار موس (اسکین این بخش را پوشش نمی‌دهد)
@@ -141,7 +149,7 @@ public class GameView {
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
 
-        loadMap(DEFAULT_MAP_PATH);
+        loadMap(resolveMapPathForCurrentChapter());
 
         // HUD روی همان viewport/batch دنیای مجازی سوار می‌شود تا مختصاتش با رندر زمین هم‌مقیاس باشد
         hud = new GameHud(viewport, batch, WORLD_WIDTH, WORLD_HEIGHT);
@@ -162,6 +170,22 @@ public class GameView {
     // مستطیل داخل نقشه) دوباره محاسبه می‌شوند — دیگر هیچ عدد هاردکدی برای آن‌ها نیست.
     public void loadMap(String internalPath) {
         mapServices.loadMap(internalPath, batch);
+    }
+
+    // مسیرِ نقشه‌ی فصل جاری را طبق قرارداد assets/maps/<نام‌چپتر>.tmx می‌سازد؛ اگر فصل جاری در
+    // AdventureManager در دسترس نبود، به اولین فصلِ موجود و در نهایت به FALLBACK_CHAPTER_NAME برمی‌گردد
+    private String resolveMapPathForCurrentChapter() {
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        if (chapter == null && !AdventureManager.getInstance().getChapters().isEmpty()) {
+            chapter = AdventureManager.getInstance().getChapters().get(0);
+        }
+        String chapterName = (chapter != null) ? chapter.getChapterName() : FALLBACK_CHAPTER_NAME;
+        return MAPS_FOLDER + chapterName + MAPS_FILE_EXTENSION;
+    }
+
+    // اگر لازم بود در طول اجرا (مثلاً هنگام ورود به فصلِ بعدی) نقشه دوباره بر اساس فصلِ جاری عوض شود
+    public void reloadMapForCurrentChapter() {
+        loadMap(resolveMapPathForCurrentChapter());
     }
 
     // لود امن تکسچر: اگر فایل نبود null برمی‌گردد تا فالبک رسم شود (کرش نمی‌کند)
