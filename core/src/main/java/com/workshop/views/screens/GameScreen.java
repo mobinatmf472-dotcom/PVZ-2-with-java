@@ -72,12 +72,6 @@ public class GameScreen implements Screen {
                 gameView.showMessage(frameMessages.trim());
             }
         }
-        if (gameData != null) {
-
-            gameData.setElapsedTime(gameData.getElapsedTime() + clampedDelta);
-            gameData.cleanupDeadEntities();
-        }
-
         gameView.render(gameData, clampedDelta);
     }
 

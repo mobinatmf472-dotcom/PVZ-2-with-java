@@ -46,7 +46,7 @@ public class ObstacleAnimator {
         String[] obstacleTypes = {"GRAVE", "BARREL"};
         for (String type : obstacleTypes) {
             Map<String, ClipRef> clips = new HashMap<>();
-            String pamPath = getPamPathForObstacle(type);
+            String pamPath =null;// getPamPathForObstacle(type);
 
             if (pamPath != null) {
                 try {

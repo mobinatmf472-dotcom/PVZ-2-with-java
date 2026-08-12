@@ -163,7 +163,6 @@ public class GameEngine {
      * updates, collisions, and lawn mowers. Used by the per-frame `update(delta)`.
      */
     private String stepFrame(GameStrategy gameStrategy, float delta) {
-        System.out.println("stepframe is calling");
         StringBuilder frameSb = new StringBuilder();
         if (gameStrategy != null) {
             String sunResult = gameStrategy.sunMaking();
