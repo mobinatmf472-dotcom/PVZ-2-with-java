@@ -242,8 +242,7 @@ public class CollectibleAnimator {
     // مسیرِ مشترکِ فایلِ PAM خورشید — هر ۳ نوع خورشید (عادی/ویژه/رادیواکتیو) از همین یک فایل استفاده
     // می‌کنند؛ تفاوتِ ظاهری‌شان با اندازه (resolveSunScale) و رنگ (resolveSunTint) در همین کلاس ایجاد می‌شود
     private String getPamPathForSun() {
-        // TODO: مسیرِ دقیقِ فایلِ PAM مشترکِ خورشید را جایگزینِ null کنید
-        return null;
+        return "768/INITIAL/EFFECTS/SUN/SUN.PAM";
     }
 
     private String getPamPathForPlantFood() {

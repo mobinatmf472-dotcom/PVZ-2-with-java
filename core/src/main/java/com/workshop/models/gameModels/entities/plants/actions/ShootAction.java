@@ -44,16 +44,24 @@ public class ShootAction implements PlantAction {
     private float lifespanBonusSeconds = 0;
     private boolean plantLinkedStateInitialized = false;
 
+    // coolDownSeconds/animationDurationSeconds/burstDelaySeconds از PlantActionType همانند بقیهٔ
+    // اکشن‌ها (MeleeAction, InstantExplodeAction, TrapExplodeAction, WallNutAction,
+    // ProduceSunAction) در واقع بر واحد قدیمی تیک (legacy ticks, هر ۱۰ تیک = ۱ ثانیه) می‌رسند،
+    // نه ثانیهٌ واقعی؛ قبلاً این تبدیل (تقسیم بر ۱۰) اینجا انجام نمی‌شد و مقادیر مستقیماً به‌عنوان
+    // ثانیه ذخیره می‌شدند؛ به همین دلیل Peashooter به‌جای ۱.۵ ثانیه کول‌داون و ۰.۵ ثانیه
+    // انیمیشن، واقعاً ۱۵ و ۵ ثانیه (۱۰ برابر بیشتر) می‌شد، یعنی هر چرخهٔ شلیک
+    // (انیمیشن + کول‌داون) حدود ۲۰ ثانیه طول می‌کشد و بین دو شلیک، گیاه برای مدت زیادی
+    // در دید کاربر با انیمیشن idle می‌ماند (همان باگی که کاربر گزارش داد).
     public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType plantProjectileType,
             int damage,
                        int burstCount, float burstDelaySeconds,
                        PlantProjectileType altProjectileType, int altDamage, int altProbability) {
-        this.coolDownSeconds = coolDownSeconds;
-        this.animationDurationSeconds = animationDurationSeconds;
+        this.coolDownSeconds = coolDownSeconds / 10f;
+        this.animationDurationSeconds = animationDurationSeconds / 10f;
         this.plantProjectileType = plantProjectileType;
         this.damage = damage;
         this.burstCount = burstCount;
-        this.burstDelaySeconds = burstDelaySeconds;
+        this.burstDelaySeconds = burstDelaySeconds / 10f;
         this.altProjectileType = altProjectileType;
         this.altDamage = altDamage;
         this.altProbability = altProbability;
@@ -133,7 +141,13 @@ public class ShootAction implements PlantAction {
             case ACTIONING:
                 burstSecondsTimer += delta;
 
-                if (burstSecondsTimer >= burstDelaySeconds) {
+                // شلیک اول باید به اندازه‌ی animationDurationSeconds صبر کند تا انیمیشن
+                // shoot/attack واقعاً روی صفحه پخش شود (قبلاً این مقدار اصلاً استفاده نمی‌شد
+                // و burstSecondsTimer از همان ابتدا برابر burstDelaySeconds ست می‌شد، پس شلیک
+                // در همان فریمِ ورود به ACTIONING انجام و بلافاصله به IDLE برمی‌گشت و عملاً
+                // انیمیشن حمله دیده نمی‌شد)
+                float requiredDelaySeconds = (shotsFired == 0) ? animationDurationSeconds : burstDelaySeconds;
+                if (burstSecondsTimer >= requiredDelaySeconds) {
                     executeAction(plant);
                     shotsFired++;
                     burstSecondsTimer = 0;
@@ -146,16 +160,24 @@ public class ShootAction implements PlantAction {
                 break;
 
             default:
+                // باگ قبلی: وقتی هدفی دیده نمی‌شد، currentSeconds صفر می‌شد. پس با ورود
+                // زامبی به ستون، شمارنده‌ی کول‌داون از صفر شروع می‌شد و گیاه باید کامل
+                // coolDownSeconds (مثلاً ۱۵ ثانیه برای Peashooter) صبر می‌کرد تا اولین
+                // شلیک انجام شود؛ در همین فاصله زامبی به گیاه نزدیک‌تر می‌شد و به نظر
+                // می‌رسید شلیک فقط وقتی زامبی نزدیک شود شروع می‌شود.
+                // مثل MeleeAction، حالا currentSeconds حتی وقتی هدفی دیده نمی‌شود هم تا
+                // سقف coolDownSeconds بالا می‌رود ("شارژ" آماده‌به‌شلیک)؛ در نتیجه به محض
+                // ورود زامبی به ستون، گیاه تقریباً فوری (نه بعد از یک کول‌داون کامل) شلیک می‌کند
                 if (canSeeTarget(plant)) {
                     currentSeconds += delta;
                     if (currentSeconds >= coolDownSeconds) {
                         currentSeconds = 0;
-                        burstSecondsTimer = burstDelaySeconds;
+                        burstSecondsTimer = 0;
                         plant.setState(PlantState.ACTIONING);
                         return plant.getPlantType().getPlantName() + " has shooted";
                     }
-                } else {
-                    currentSeconds = 0;
+                } else if (currentSeconds < coolDownSeconds) {
+                    currentSeconds += delta;
                 }
                 break;
         }

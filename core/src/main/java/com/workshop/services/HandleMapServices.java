@@ -175,6 +175,27 @@ public class HandleMapServices {
         return tiledMap;
     }
 
+    // اندازه‌ی واقعیِ پیکسلیِ کلِ نقشه (نه فقط مستطیلِ game play) — از پراپرتی‌های استانداردِ
+    // Tiled (width/height به تعداد tile و tilewidth/tileheight به پیکسل) خوانده می‌شود. این برای
+    // این است که دوربینِ GameView دقیقاً هم‌اندازه‌ی خودِ نقشه ساخته شود و هیچ‌وقت فضای خارج از
+    // لبه‌های نقشه را نشان ندهد. اگر نقشه هنوز لود نشده یا فاقدِ این پراپرتی‌های استاندارد باشد،
+    // صفر برمی‌گردد (فراخوان باید در آن صورت به یک اندازه‌ی پیش‌فرض برگردد)
+    public float getMapPixelWidth() {
+        if (tiledMap == null) return 0f;
+        Integer widthInTiles = tiledMap.getProperties().get("width", Integer.class);
+        Integer tileWidthPx = tiledMap.getProperties().get("tilewidth", Integer.class);
+        if (widthInTiles == null || tileWidthPx == null) return 0f;
+        return widthInTiles * tileWidthPx;
+    }
+
+    public float getMapPixelHeight() {
+        if (tiledMap == null) return 0f;
+        Integer heightInTiles = tiledMap.getProperties().get("height", Integer.class);
+        Integer tileHeightPx = tiledMap.getProperties().get("tileheight", Integer.class);
+        if (heightInTiles == null || tileHeightPx == null) return 0f;
+        return heightInTiles * tileHeightPx;
+    }
+
     public void dispose() {
         if (renderer != null) {
             renderer.dispose();
