@@ -67,6 +67,11 @@ public class ZombieAnimator {
 
     private final Map<ZombieType, Map<String, ClipRef>> zombieAnimations = new HashMap<>();
 
+    // فالبک نهایی: اولین انیمیشنی که با موفقیت لود شود این‌جا نگه داشته می‌شود تا اگر نوعی
+    // مسیر PAM نداشت (یا فایلش روی دیسک نبود)، زامبی به‌جای نامرئی‌ماندن با بدنه‌ی یک
+    // زامبیِ دیگر رسم شود — ریشه‌ی باگ «گاهی رندر می‌شود، گاهی نه» همین null‌بودن بود
+    private Map<String, ClipRef> fallbackClips = null;
+
     private final PamPlayer pamPlayer;
 
     public ZombieAnimator(PamPlayer pamPlayer) {
@@ -78,8 +83,9 @@ public class ZombieAnimator {
     private void loadAllZombieAnimations() {
         for (ZombieType type : ZombieType.values()) {
 
-            if (getBaseZombieType(type) != type) continue;
-
+            // همه‌ی نوع‌هایی که مسیر PAM دارند لود می‌شوند — حتی زره‌دارها؛ قبلاً زره‌دارها
+            // (CONE_HEAD/BUCKET_HEAD/BRICK_HEAD/NEWS_PAPER) با بهانه‌ی نگاشت به بدنه‌ی پایه رد
+            // می‌شدند و چون DEFAULT هم مسیر ندارد، عملاً هیچ‌کدامشان هرگز رندر نمی‌شدند
             Map<String, ClipRef> clips = new HashMap<>();
             String pamPath = getPamPathForZombie(type);
 
@@ -113,6 +119,8 @@ public class ZombieAnimator {
                 if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
                 zombieAnimations.put(type, clips);
+
+                if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
             }
         }
     }
@@ -205,6 +213,12 @@ public class ZombieAnimator {
                                     boolean dead, boolean buttered, Color tint) {
         // زامبی‌های زره‌دارِ صرف، کلیپ‌های بدنه‌ی زامبی پایه را می‌گیرند
         Map<String, ClipRef> clips = zombieAnimations.get(getBaseZombieType(type));
+
+        // اگر بدنه‌ی پایه لود نشده بود (مثلاً DEFAULT مسیر PAM ندارد)، اول PAM خودِ نوع و در
+        // بدترین حالت فالبکِ اولین زامبیِ لودشده استفاده می‌شود تا هیچ زامبی‌ای نامرئی نماند؛
+        // قبلاً همین‌جا بی‌صدا return می‌شد و زامبی با وجود زنده‌بودن در منطق بازی دیده نمی‌شد
+        if (clips == null) clips = zombieAnimations.get(type);
+        if (clips == null) clips = fallbackClips;
 
         if (clips == null) return;
 

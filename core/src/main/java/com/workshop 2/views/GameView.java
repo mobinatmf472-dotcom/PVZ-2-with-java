@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -16,14 +17,18 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.HandleMapServices;
+import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.PlantAnimator;
+import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
 import com.workshop.views.hud.GameHud;
 import com.workshop.views.inputHandlers.GameInputHandler;
@@ -57,6 +62,12 @@ public class GameView {
     // ------------------------------------------------------------------
     private static final float WORLD_WIDTH = 1600f;
     private static final float WORLD_HEIGHT = 900f;
+
+    // زامبی‌ها بلندتر از یک تایل‌اند و لنگر انیمیشن PAM تقریباً وسط اسپرایت است؛ با لنگرِ دقیقاً
+    // وسط تایل، پاها وارد ردیف پایین می‌شد و زامبی «روی خط‌ها» راه می‌رفت. این آفست (به واحد
+    // ارتفاع تایل) لنگر را بالا می‌برد تا زامبی داخل ردیف بنشیند — اگر روی نقشه‌ی شما هنوز کمی
+    // بالا/پایین بود، فقط همین عدد را کم/زیاد کنید
+    private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.35f;
 
     // اندازه‌ی هر tile (طول/عرض) و نقطه‌ی شروع صفحه‌ی شطرنجی دیگر هاردکد نیستند؛ این‌ها هر بار با
     // بار کردن نقشه از روی مستطیل type="game play" محاسبه می‌شوند (نگاه کنید به HandleMapServices):
@@ -93,6 +104,8 @@ public class GameView {
     private final PamPlayer pamPlayer;
     private final PlantAnimator plantAnimator;
     private final ZombieAnimator zombieAnimator;
+    private final CollectibleAnimator collectibleAnimator; // خورشیدها (و غذای گیاه)
+    private final ProjectileAnimator projectileAnimator;   // تیرها (پرتابه‌ها)
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
@@ -145,6 +158,10 @@ public class GameView {
 
         plantAnimator = new PlantAnimator(pamPlayer);
         zombieAnimator = new ZombieAnimator(pamPlayer);
+        // این دو انیمیتر قبلاً هیچ‌جا ساخته نمی‌شدند و به همین دلیل خورشید و تیر هرگز رندر
+        // نمی‌شدند — باگ منطقیِ ناپدیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
+        collectibleAnimator = new CollectibleAnimator(pamPlayer);
+        projectileAnimator = new ProjectileAnimator(pamPlayer);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
@@ -254,6 +271,9 @@ public class GameView {
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
             renderRowZombies(gameData, row, delta);
+            // ۳) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
+            renderRowProjectiles(gameData, row, delta);
+            renderRowSuns(gameData, row, delta);
         }
     }
 
@@ -264,12 +284,37 @@ public class GameView {
 
         plants.sort(Comparator.comparingInt(this::stackPriority));
 
-        float x = mapServices.xForCol(tile.getCol());
-        float y = boardYForRow(tile.getRow());
+        // لنگر رسم گیاه = مرکز دقیق تایل است؛ قبلاً گوشه‌ی پایین-چپ تایل پاس داده می‌شد و
+        // تصویر گیاه روی مرکز تایل نمی‌نشست. این همان قراردادِ مرکزِ تایل است که زامبی‌ها
+        // با موقعیتِ «col*100 + 50» در واحد مدل دارند و این‌جا با نصف‌کردن طول/عرض تایل
+        // در واحد دنیای رسم اعمال می‌شود
+        float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
+        float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
+
+        // سینک اندازه‌ی اسپرایت با منطق تایل‌بندی: واحد داخلی مدل ۱۰۰ به‌ازای هر تایل است
+        // (HandleMapServices.MODEL_UNITS_PER_TILE)؛ اگر اندازه‌ی واقعی تایل روی نقشه با این
+        // قرارداد فرق داشته باشد، گیاه به همان نسبت دورِ مرکز تایل بزرگ/کوچک می‌شود تا همیشه
+        // متناسب با تایل دیده شود (همان تکنیک مقیاس‌دهی CollectibleAnimator)
+        float scaleX = mapServices.getTileWidth() / HandleMapServices.MODEL_UNITS_PER_TILE;
+        float scaleY = mapServices.getTileHeight() / HandleMapServices.MODEL_UNITS_PER_TILE;
+        boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
+
+        Matrix4 oldTransform = null;
+        if (needsScale) {
+            oldTransform = batch.getTransformMatrix().cpy();
+            batch.setTransformMatrix(oldTransform.cpy()
+                    .translate(x, y, 0)
+                    .scale(scaleX, scaleY, 1f)
+                    .translate(-x, -y, 0));
+        }
 
         for (Plant plant : plants) {
             float stateTime = nextStateTime(plant, plant.getState().name(), delta);
             plantAnimator.drawPlant(batch, plant, stateTime, x, y);
+        }
+
+        if (needsScale) {
+            batch.setTransformMatrix(oldTransform);
         }
     }
 
@@ -287,10 +332,45 @@ public class GameView {
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
             float y = boardYForRow(row)
-                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE);
+                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
+                    + mapServices.getTileHeight() * ZOMBIE_ANCHOR_LIFT_TILES; // بالا بردن لنگر تا زامبی داخل ردیف بنشیند، نه روی خط
 
             float stateTime = nextStateTime(zombie, zombie.getZombieState().name(), delta);
             zombieAnimator.drawZombie(batch, zombie, stateTime, x, y);
+        }
+    }
+
+    // تیرهای (پرتابه‌های) این ردیف — موقعیت مدل با همان مقیاس تایل به دنیای رسم تبدیل می‌شود
+    // (همان قرارداد رندر زامبی‌ها). قبلاً هیچ‌جا صدا زده نمی‌شد و تیرها نامرئی بودند
+    private void renderRowProjectiles(CurrentGameData gameData, int row, float delta) {
+        for (Projectile projectile : gameData.getProjectiles()) {
+            Vec2 position = projectile.getPosition();
+            if (position == null || projectile.getRow() != row) continue;
+
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(row)
+                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE);
+
+            float stateTime = nextStateTime(projectile, projectile.getProjectileState().name(), delta);
+            projectileAnimator.drawProjectile(batch, projectile, stateTime, x, y);
+        }
+    }
+
+    // خورشیدهای این ردیف — روی مرکز تایل. خورشید در‌حال‌سقوط: position.y مدل «مسافت طی‌شده از
+    // آسمان» است (۰ تا row*100)، پس هرقدر کمتر افتاده باشد بالاتر رسم می‌شود تا دقیقاً روی مرکز
+    // تایل فرود بیاید؛ خورشیدِ تولیدشده توسط گل آفتابگردان مستقیم روی مرکز تایل ظاهر می‌شود
+    private void renderRowSuns(CurrentGameData gameData, int row, float delta) {
+        for (Sun sun : gameData.getSunsOnFloor()) {
+            Tile tile = sun.getTile();
+            Vec2 position = sun.getPosition();
+            if (tile == null || position == null || tile.getRow() != row) continue;
+
+            float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
+            float y = boardYForRow(row) + mapServices.getTileHeight() / 2f
+                    + mapServices.scaleModelYToWorld(row * HandleMapServices.MODEL_UNITS_PER_TILE - position.y);
+
+            float stateTime = nextStateTime(sun, sun.getSunState().name(), delta);
+            collectibleAnimator.drawSun(batch, sun, stateTime, delta, x, y);
         }
     }
 
@@ -340,8 +420,11 @@ public class GameView {
             case PLANT: {
                 PlantType selected = inputHandler.getSelectedPlantType();
                 if (selected != null) {
+                    // پیش‌نمایش گیاه دقیقاً روی نشانگر با همان لنگرِ مرکزیِ رسم روی تایل؛
+                    // آفست‌های هاردکدِ -50/-30 مربوط به تایلِ فرضیِ ۱۰۰ واحدی بودند و با
+                    // اندازه‌ی واقعی تایل (خوانده‌شده از نقشه) سازگار نبودند
                     plantAnimator.drawPlant(batch, selected, "idle", cursorAnimTime,
-                            mouse.x - 50f, mouse.y - 30f);
+                            mouse.x, mouse.y);
                 }
                 break;
             }

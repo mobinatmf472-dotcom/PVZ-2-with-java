@@ -25,8 +25,9 @@ public class ThrowImp implements ZombieAbility {
 
         // the imp is launched from the gargantuar's position and flies in an arc
         // (fake z-axis physics, like lobbed projectiles) towards column 2
-        Zombie imp = new Zombie(ZombieType.IMP, self.getPosition().x, targetRow * 100f);
-        imp.launchTowards(targetCol * 100f);
+        // قرارداد مرکز تایل (+50) هم‌راستا با بقیه‌ی اسپاون‌ها حفظ می‌شود — هم مبدأ هم مقصد پرتاب
+        Zombie imp = new Zombie(ZombieType.IMP, self.getPosition().x, targetRow * 100f + 50f);
+        imp.launchTowards(targetCol * 100f + 50f);
 
         gameData.spawnZombie(imp);
         com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("zombie threw imp"));

@@ -105,7 +105,8 @@ public class FrozenLandStrategy extends NormalGame {
 
             zombie.setRow(newRow);
             if (zombie.getPosition() != null) {
-                zombie.getPosition().y = newRow * 100;
+                // حفظ قرارداد مرکز تایل بعد از تعویض ردیف روی کف‌لیز (+50)
+                zombie.getPosition().y = newRow * 100 + 50;
             }
         }
     }
