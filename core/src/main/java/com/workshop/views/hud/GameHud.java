@@ -51,7 +51,8 @@ public class GameHud {
     // ------------------------------------------------------------------
     public static final float SEED_PACKET_SIZE = 104f; // کمی بزرگ‌تر — با گپِ کمتر، تراکم کلی حفظ می‌شود
     public static final Color SELECTED_TINT = new Color(1f, 0.85f, 0.25f, 1f);
-    public static final Color DISABLED_TINT = new Color(0.35f, 0.35f, 0.35f, 1f);
+    // تینت تیره‌ی کول‌داون (DISABLED_TINT) حذف شد — به درخواست کاربر، وضعیت کول‌داون فقط با
+    // عدد تایمر روی پاکت دیده می‌شود و پاکت تیره نمی‌شود
 
     private static final float SEED_PACKET_GAP = 8f; // متراکم‌تر
     private static final float SEED_BAR_X = 25f;             // نوار پاکت‌ها سمت چپ صفحه
@@ -231,7 +232,7 @@ public class GameHud {
     //  به‌روزرسانی و رسم فریم‌به‌فریم
     // ==================================================================
 
-    // وضعیت ظاهری ویجت‌ها (رنگ حالت فعال، تعداد غذا، ساخت/به‌روزرسانی نوار پاکت، تایمر توست)
+    // وضعیت ظاهری ویجت‌ها (رنگ حالت فعال، تعداد غذا، ساخت/به‌روزرسانی ��وار پاکت، تایمر توست)
     public void update(CurrentGameData gameData, float delta) {
         ensureSeedBarBuilt(gameData);
 

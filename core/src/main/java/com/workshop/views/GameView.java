@@ -28,7 +28,6 @@ import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.HandleMapServices;
 import com.workshop.views.animators.CollectibleAnimator;
-import com.workshop.views.animators.LawnMoverAnimator;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
@@ -62,12 +61,8 @@ public class GameView {
     // ------------------------------------------------------------------
     // دنیای مجازی و چیدمان زمین
     // ------------------------------------------------------------------
-    // این دو دیگر ثابت هاردکد نیستند: بعد از لود شدن نقشه، دقیقاً با اندازه‌ی واقعی (پیکسلی) خودِ
-    // نقشه‌ی Tiled یکسان می‌شوند تا دوربین همیشه دقیقاً روی لبه‌های نقشه بماند و هیچ فضای خارج از
-    // نقشه (مثلاً رنگ پس‌زمینه‌ی خالی) نشان داده نشود. اگر نقشه فاقد پراپرتی‌های استاندارد
-    // width/height/tilewidth/tileheight بود (نباید پیش بیاید)، به این مقادیر پیش‌فرض برمی‌گردیم
-    private static final float DEFAULT_WORLD_WIDTH = 1600f;
-    private static final float DEFAULT_WORLD_HEIGHT = 900f;
+    private static final float WORLD_WIDTH = 1600f;
+    private static final float WORLD_HEIGHT = 900f;
 
     // زامبی‌ها بلندتر از یک تایل‌اند و لنگر انیمیشن PAM تقریباً وسط اسپرایت است؛ با لنگرِ دقیقاً
     // وسط تایل، پاها وارد ردیف پایین می‌شد و زامبی «روی خط‌ها» راه می‌رفت. این آفست (به واحد
@@ -100,10 +95,6 @@ public class GameView {
     private final SpriteBatch batch;
     private final ShapeRenderer shapeRenderer;
     private final Texture whitePixel; // بافت ۱×۱ سفید برای فالبک نمادهای کنار موس
-    // اندازه‌ی فعلیِ دنیای مجازی؛ در سازنده و هر بار reloadMapForCurrentChapter با ابعادِ واقعیِ
-    // پیکسلیِ نقشه‌ی تازه‌لودشده پر می‌شود (نگاه کنید resizeWorldToLoadedMap)
-    private float worldWidth = DEFAULT_WORLD_WIDTH;
-    private float worldHeight = DEFAULT_WORLD_HEIGHT;
     private final OrthographicCamera camera;
     private final Viewport viewport;
 
@@ -116,7 +107,6 @@ public class GameView {
     private final ZombieAnimator zombieAnimator;
     private final CollectibleAnimator collectibleAnimator; // خورشیدها (و غذای گیاه)
     private final ProjectileAnimator projectileAnimator;   // تیرها (پرتابه‌ها)
-    private final LawnMoverAnimator lawnMoverAnimator;      // چمن‌زن‌ها
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
@@ -147,7 +137,7 @@ public class GameView {
 
         camera = new OrthographicCamera();
         // FitViewport: نسبت ابعاد حفظ می‌شود و کل جدول همیشه داخل کادر دید است
-        viewport = new FitViewport(worldWidth, worldHeight, camera);
+        viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         viewport.apply(true);
 
         // --- راه‌اندازی libPVZ طبق README ---
@@ -173,25 +163,15 @@ public class GameView {
         // نمی‌شدند — باگ منطقیِ ناپدیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
         collectibleAnimator = new CollectibleAnimator(pamPlayer);
         projectileAnimator = new ProjectileAnimator(pamPlayer);
-        lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
 
-        // نقشه باید قبل از ساختن دوربین/viewport لود شود: دوربین بعداً دقیقاً با ابعادِ پیکسلیِ
-        // همین نقشه ساخته می‌شود تا هیچ‌وقت فضای خارج از نقشه را نشان ندهد
         loadMap(resolveMapPathForCurrentChapter());
-
-        float mapPixelWidth = mapServices.getMapPixelWidth();
-        float mapPixelHeight = mapServices.getMapPixelHeight();
-        if (mapPixelWidth > 0f && mapPixelHeight > 0f) {
-            worldWidth = mapPixelWidth;
-            worldHeight = mapPixelHeight;
-        } // اگر نقشه پراپرتی‌های استاندارد را نداشت، پیش‌فرض (DEFAULT_WORLD_WIDTH/HEIGHT) می‌ماند
 
         // HUD روی همان viewport/batch دنیای مجازی سوار می‌شود تا مختصاتش با رندر زمین هم‌مقیاس باشد
         // plantAnimator پاس داده می‌شود تا آیکون پاکت‌ها همان انیمیشن idle گیاه از فایل PAM باشد
-        hud = new GameHud(viewport, batch, worldWidth, worldHeight, plantAnimator);
+        hud = new GameHud(viewport, batch, WORLD_WIDTH, WORLD_HEIGHT, plantAnimator);
     }
 
     public void setInputHandler(GameInputHandler inputHandler) {
@@ -293,9 +273,7 @@ public class GameView {
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
             renderRowZombies(gameData, row, delta);
-            // ۳) چمن‌زنِ این ردیف — روی زامبی‌ها رسم می‌شود چون وقتی حرکت می‌کند از رویشان رد می‌شود
-            renderRowLawnMower(gameData, row, delta);
-            // ۴) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
+            // ۳) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
             renderRowProjectiles(gameData, row, delta);
             renderRowSuns(gameData, row, delta);
         }
@@ -364,24 +342,6 @@ public class GameView {
         }
     }
 
-    // چمن‌زنِ این ردیف: طبق مدلِ LawnMover فقط یک چمن‌زن به‌ازای هر ردیف وجود دارد (اگر ثابت/در حال
-    // حرکت باشد و هنوز نابود/خارج نشده باشد)؛ لنگرِ رسم مثلِ زامبی‌ها روی مرکزِ ارتفاعِ همان ردیف است
-    private void renderRowLawnMower(CurrentGameData gameData, int row, float delta) {
-        for (LawnMover mower : gameData.getLawnMovers()) {
-            if (mower.getLine() != row) continue;
-            Vec2 position = mower.getPosition();
-            if (position == null) continue;
-
-            // موقعیتِ x مثلِ زامبی‌ها با scaleModelXToWorld از واحدِ مدل (۱۰۰ = یک tile) به پیکسلِ
-            // دنیای رسم تبدیل می‌شود؛ y همیشه دقیقاً وسطِ همان ردیف است چون چمن‌زن فقط روی محورِ x حرکت می‌کند
-            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
-            float y = boardYForRow(row) + mapServices.getTileHeight() / 2f;
-
-            float stateTime = nextStateTime(mower, mower.getState().name(), delta);
-            lawnMoverAnimator.drawLawnMower(batch, mower, stateTime, x, y);
-        }
-    }
-
     // تیرهای (پرتابه‌های) این ردیف — موقعیت مدل با همان مقیاس تایل به دنیای رسم تبدیل می‌شود
     // (همان قرارداد رندر زامبی‌ها). قبلاً هیچ‌جا صدا زده نمی‌شد و تیرها نامرئی بودند
     private void renderRowProjectiles(CurrentGameData gameData, int row, float delta) {
@@ -427,40 +387,22 @@ public class GameView {
         int row = hover[0];
         int col = hover[1];
 
-        float rowX = mapServices.getBoardOriginX();
-        float rowY = boardYForRow(row);
-        float rowW = mapServices.getBoardWidth();
-        float rowH = mapServices.getTileHeight();
-
-        float colX = mapServices.xForCol(col);
-        float colY = mapServices.getBoardOriginY();
-        float colW = mapServices.getTileWidth();
-        float colH = mapServices.getBoardHeight();
-
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.setProjectionMatrix(camera.combined);
-
-        // کل سطر و ستون خانه‌ی هدف، هر دو با یک آلفای کاملاً یکسان (سفیدِ کم‌رنگ)
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(1f, 1f, 1f, 0.18f);
-        shapeRenderer.rect(rowX, rowY, rowW, rowH); // سطر — فقط داخل مستطیل اصلی ۹×۵
-        shapeRenderer.rect(colX, colY, colW, colH); // ستون — همین مستطیل
 
-        // خودِ خانه‌ی هدف (تقاطعِ سطر/ستون)، پررنگ‌تر از هر دو
-        shapeRenderer.setColor(1f, 1f, 1f, 0.4f);
-        shapeRenderer.rect(colX, rowY, colW, rowH);
+        // کل سطر و ستون خانه‌ی هدف، سفیدِ کم‌رنگ
+        shapeRenderer.setColor(1f, 1f, 1f, 0.15f);
+        // فقط داخل مستطیل اصلی ۹×۵ رسم می‌شود؛ ستون اسپاونِ فرضی جزو صفحه‌ی رسم‌شده نیست
+        shapeRenderer.rect(mapServices.getBoardOriginX(), boardYForRow(row), mapServices.getBoardWidth(), mapServices.getTileHeight());        // سطر
+        shapeRenderer.rect(mapServices.xForCol(col), mapServices.getBoardOriginY(), mapServices.getTileWidth(), mapServices.getBoardHeight());   // ستون
+
+        // خودِ خانه‌ی هدف پررنگ‌تر
+        shapeRenderer.setColor(1f, 1f, 1f, 0.35f);
+        shapeRenderer.rect(mapServices.xForCol(col), boardYForRow(row), mapServices.getTileWidth(), mapServices.getTileHeight());
+
         shapeRenderer.end();
-
-        // یک دورِ خطِ روشن هم دورِ کلِ نوارِ سطر و کلِ نوارِ ستون رسم می‌شود؛ نوارِ ستون چون فقط یک
-        // tile عرض دارد (در برابرِ نوارِ سطر که کل عرضِ صفحه‌ست) با تکیه‌ی صرف به پُرشدگیِ سطحی کم‌رنگ/نامحسوس به‌نظر برسد
-        // این خط‌ها با هر اندازه‌ی tile هم به‌وضوح دیده می‌شوند و تضمین می‌کنند سطر و ستون همیشه هر دو به‌طور یکسان قابل‌تشخیص باشند
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(1f, 1f, 1f, 0.9f);
-        shapeRenderer.rect(rowX, rowY, rowW, rowH);
-        shapeRenderer.rect(colX, colY, colW, colH);
-        shapeRenderer.end();
-
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
