@@ -2,6 +2,7 @@ package com.workshop.views.hud;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -20,7 +21,7 @@ import com.workshop.views.inputHandlers.GameInputHandler;
  *  - آیکون: انیمیشن idle خودِ گیاه که مستقیم از فایل PAM (نه PNG) در draw() رسم می‌شود؛
  *    اگر PAM گیاه لود نشده باشد فالبک = نام گیاه با Label اسکین
  *  - هزینه‌ی خورشید: Label اسکین پایین پاکت | کول‌داون: Label اسکین وسط پاکت | بوست: نشان "B"
- *  - تیره‌وکدر وقتی غیرقابل‌کاشت است، زرد وقتی انتخاب شده — هر فریم در draw() به‌روز می‌شود
+ *  - زرد وقتی انتخاب شده؛ در کول‌داون دیگر تیره نمی‌شود — عدد تایمر کول‌داون روی پاکت خوانده می‌شود
  */
 public class SeedPacketWidget extends Button {
 
@@ -53,11 +54,16 @@ public class SeedPacketWidget extends Button {
         float size = GameHud.SEED_PACKET_SIZE;
         Skin skin = hud.getSkin();
 
-        // آیکون پاکت = انیمیشن idle خودِ گیاه از فایل PAM (نه PNG) که در draw() رسم می‌شود؛
-        // اگر برای این گیاه PAM لود نشده باشد، مثل قبل نام گیاه نمایش داده می‌شود
+        // آیکون پاکت = انیمیشن idle خودِ گیاه از فایل PAM (نه PNG)؛ به‌صورت Actor فرزند و
+        // قبل از لیبل‌ها اضافه می‌شود تا زیر متن هزینه و عدد تایمر کول‌داون بماند
+        // (ترتیب رسم فرزندها = ترتیب افزودن)؛ اگر PAM گیاه لود نشده باشد، نام گیاه فالبک است
         plantAnimator = hud.getPlantAnimator();
         usePamIcon = plantAnimator != null && plantAnimator.hasAnimationFor(type);
-        if (!usePamIcon) {
+        if (usePamIcon) {
+            PamIconActor iconActor = new PamIconActor();
+            iconActor.setBounds(0, 0, size, size);
+            addActor(iconActor);
+        } else {
             Label nameLabel = new Label(type.getPlantName(), skin, "secondary");
             nameLabel.setAlignment(Align.center);
             nameLabel.setWrap(true);
@@ -103,30 +109,27 @@ public class SeedPacketWidget extends Button {
         return style;
     }
 
-    // رنگ پاکت هر فریم: زرد=انتخاب‌شده، تیره‌وکدر=غیرقابل‌کاشت (کول‌داون یا کمبود خورشید)
+    // رنگ پاکت هر فریم: فقط زرد=انتخاب‌شده؛ دیگر تیره‌کردن در کول‌داون/کمبود خورشید نیست —
+    // وضعیت کول‌داون با عدد تایمرِ روی پاکت خوانده می‌شود (به درخواست کاربر)
     @Override
     public void draw(Batch batch, float parentAlpha) {
-        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         GameInputHandler inputHandler = hud.getInputHandler();
         boolean selected = inputHandler != null
                 && inputHandler.getMode() == GameInputHandler.Mode.PLANT
                 && inputHandler.getSelectedPlantType() == type;
-        boolean plantable = gameData != null && hud.isPlantableNow(type, gameData);
 
-        if (selected) setColor(GameHud.SELECTED_TINT);
-        else if (!plantable) setColor(GameHud.DISABLED_TINT);
-        else setColor(Color.WHITE);
+        setColor(selected ? GameHud.SELECTED_TINT : Color.WHITE);
 
         super.draw(batch, parentAlpha);
+    }
 
-        // آیکون متحرک PAM (به‌جای PNG): کمی بالای مرکز پاکت و کوچک‌شده تا با لیبل هزینه و
-        // کول‌داون تداخل نکند؛ رنگش همان تینت پاکت است (تیره=کول‌داون، زرد=انتخاب)
-        if (usePamIcon) {
-            Color c = getColor();
+    // آیکون متحرک PAM گیاه — چون یک Actor فرزند است، در مختصات محلی خودِ پاکت رسم می‌شود
+    // و چون قبل از لیبل‌ها افزوده شده، زیر متن هزینه و عدد تایمر کول‌داون می‌ماند
+    private class PamIconActor extends Actor {
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            Color c = SeedPacketWidget.this.getColor();
             batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
-            // نکته‌ی مهم: بعد از super.draw ماتریس تبدیل Batch به مختصات والد (Table داخل
-            // ScrollPane) برمی‌گردد، نه مختصات محلی این ویجت؛ پس موقعیت خودِ ویجت (getX/getY)
-            // باید اضافه شود وگرنه آیکون به‌جای داخل پاکت، نسبت به مبنای جدول رسم می‌شود
             plantAnimator.drawPlant(batch, type, "idle", iconAnimTime,
                     getX() + getWidth() / 2f, getY() + getHeight() * 0.58f, PACKET_ICON_SCALE);
             batch.setColor(Color.WHITE);
