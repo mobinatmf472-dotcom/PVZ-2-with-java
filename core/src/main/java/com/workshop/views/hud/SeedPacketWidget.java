@@ -1,11 +1,9 @@
 package com.workshop.views.hud;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -13,13 +11,14 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.inputHandlers.GameInputHandler;
 
 /**
  * ویجت پاکت گیاه — چون اسکین pvz-skin استایل مخصوص پاکت ندارد، یک Button سفارشی است:
  *  - پس‌زمینه: درا‌ویبل TenPatch اسکین (PACKET_BG_DRAWABLE)؛ اگر در اطلس نبود -> فالبک تیره
- *  - آیکون: تکسچر مخصوص هر گیاه به‌عنوان Image فرزند (ButtonStyle معمولی imageUp ندارد؛
- *    imageUp فقط مال ImageButton.ImageButtonStyle است)؛ فالبک: نام گیاه با Label اسکین
+ *  - آیکون: انیمیشن idle خودِ گیاه که مستقیم از فایل PAM (نه PNG) در draw() رسم می‌شود؛
+ *    اگر PAM گیاه لود نشده باشد فالبک = نام گیاه با Label اسکین
  *  - هزینه‌ی خورشید: Label اسکین پایین پاکت | کول‌داون: Label اسکین وسط پاکت | بوست: نشان "B"
  *  - تیره‌وکدر وقتی غیرقابل‌کاشت است، زرد وقتی انتخاب شده — هر فریم در draw() به‌روز می‌شود
  */
@@ -33,8 +32,14 @@ public class SeedPacketWidget extends Button {
     private static final float COST_LABEL_HEIGHT = 24f;
     private static final float BOOST_LABEL_SIZE = 24f;
 
+    //to do: اگر آیکون PAM روی پاکت کوچک/بزرگ به نظر رسید، همین عدد را کم/زیاد کنید
+    private static final float PACKET_ICON_SCALE = 0.55f;
+
     private final PlantType type;
     private final GameHud hud;
+    private final PlantAnimator plantAnimator;
+    private final boolean usePamIcon;   // آیا PAM این گیاه لود شده و آیکون متحرک رسم شود؟
+    private float iconAnimTime = 0f;    // زمان انیمیشن idle آیکون، جدا برای هر پاکت
     private final Label costLabel;
     private final Label cooldownLabel;
     private final Label boostLabel;
@@ -48,13 +53,11 @@ public class SeedPacketWidget extends Button {
         float size = GameHud.SEED_PACKET_SIZE;
         Skin skin = hud.getSkin();
 
-        // آیکون گیاه به‌عنوان Image فرزند؛ تا وقتی فایل آیکون گذاشته نشده، نام گیاه نمایش داده می‌شود
-        Texture icon = hud.packetIconFor(type);
-        if (icon != null) {
-            Image iconImage = new Image(icon);
-            iconImage.setBounds(PADDING, PADDING, size - 2 * PADDING, size - 2 * PADDING);
-            addActor(iconImage);
-        } else {
+        // آیکون پاکت = انیمیشن idle خودِ گیاه از فایل PAM (نه PNG) که در draw() رسم می‌شود؛
+        // اگر برای این گیاه PAM لود نشده باشد، مثل قبل نام گیاه نمایش داده می‌شود
+        plantAnimator = hud.getPlantAnimator();
+        usePamIcon = plantAnimator != null && plantAnimator.hasAnimationFor(type);
+        if (!usePamIcon) {
             Label nameLabel = new Label(type.getPlantName(), skin, "secondary");
             nameLabel.setAlignment(Align.center);
             nameLabel.setWrap(true);
@@ -115,12 +118,26 @@ public class SeedPacketWidget extends Button {
         else setColor(Color.WHITE);
 
         super.draw(batch, parentAlpha);
+
+        // آیکون متحرک PAM (به‌جای PNG): کمی بالای مرکز پاکت و کوچک‌شده تا با لیبل هزینه و
+        // کول‌داون تداخل نکند؛ رنگش همان تینت پاکت است (تیره=کول‌داون، زرد=انتخاب)
+        if (usePamIcon) {
+            Color c = getColor();
+            batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
+            // نکته‌ی مهم: بعد از super.draw ماتریس تبدیل Batch به مختصات والد (Table داخل
+            // ScrollPane) برمی‌گردد، نه مختصات محلی این ویجت؛ پس موقعیت خودِ ویجت (getX/getY)
+            // باید اضافه شود وگرنه آیکون به‌جای داخل پاکت، نسبت به مبنای جدول رسم می‌شود
+            plantAnimator.drawPlant(batch, type, "idle", iconAnimTime,
+                    getX() + getWidth() / 2f, getY() + getHeight() * 0.58f, PACKET_ICON_SCALE);
+            batch.setColor(Color.WHITE);
+        }
     }
 
     // متن کول‌داون و نشان بوست هر فریم زنده به‌روز می‌شوند
     @Override
     public void act(float delta) {
         super.act(delta);
+        iconAnimTime += delta; // جلو بردن انیمیشن idle آیکون PAM
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null) return;
 

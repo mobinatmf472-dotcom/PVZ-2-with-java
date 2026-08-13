@@ -84,7 +84,7 @@ public class GameView {
     // (طبق فرضِ داده‌شده نیازی به نوشتنِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
     // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
     // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
-    // داشته باشند - مستطیل‌های دیگر با type ��تفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
+    // داشته باشند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
     private static final String MAPS_FOLDER = "maps/";
     private static final String MAPS_FILE_EXTENSION = ".tmx";
     // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
@@ -145,6 +145,11 @@ public class GameView {
         whitePixel = new Texture(pixmap);
         pixmap.dispose();
 
+        camera = new OrthographicCamera();
+        // FitViewport: نسبت ابعاد حفظ می‌شود و کل جدول همیشه داخل کادر دید است
+        viewport = new FitViewport(worldWidth, worldHeight, camera);
+        viewport.apply(true);
+
         // --- راه‌اندازی libPVZ طبق README ---
         // بسته به کانفیگ اجرای پروژه، ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
         // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحان می‌کنیم و اگر
@@ -164,8 +169,8 @@ public class GameView {
 
         plantAnimator = new PlantAnimator(pamPlayer);
         zombieAnimator = new ZombieAnimator(pamPlayer);
-        // این دو انیمیتر قبلاً هیچ‌جا ساخته نمی‌شدند و به همین دلیل خورشید و تیر هرگز ر��در
-        // نمی‌شدند — باگ منطقیِ نا��دیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
+        // این دو انیمیتر قبلاً هیچ‌جا ساخته نمی‌شدند و به همین دلیل خورشید و تیر هرگز رندر
+        // نمی‌شدند — باگ منطقیِ ناپدیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
         collectibleAnimator = new CollectibleAnimator(pamPlayer);
         projectileAnimator = new ProjectileAnimator(pamPlayer);
         lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
@@ -184,14 +189,9 @@ public class GameView {
             worldHeight = mapPixelHeight;
         } // اگر نقشه پراپرتی‌های استاندارد را نداشت، پیش‌فرض (DEFAULT_WORLD_WIDTH/HEIGHT) می‌ماند
 
-        camera = new OrthographicCamera();
-        // دنیای مجازی دیگر عددِ ثابتِ ۱۶۰۰×۹۰۰ نیست؛ دقیقاً برابرِ اندازه‌ی واقعیِ خودِ نقشه است، پس
-        // دوربین همیشه فقط و فقط خودِ نقشه را نشان می‌دهد و هیچ فضای خارج از لبه‌های آن دیده نمی‌شود
-        viewport = new FitViewport(worldWidth, worldHeight, camera);
-        viewport.apply(true);
-
         // HUD روی همان viewport/batch دنیای مجازی سوار می‌شود تا مختصاتش با رندر زمین هم‌مقیاس باشد
-        hud = new GameHud(viewport, batch, worldWidth, worldHeight);
+        // plantAnimator پاس داده می‌شود تا آیکون پاکت‌ها همان انیمیشن idle گیاه از فایل PAM باشد
+        hud = new GameHud(viewport, batch, worldWidth, worldHeight, plantAnimator);
     }
 
     public void setInputHandler(GameInputHandler inputHandler) {
@@ -205,7 +205,7 @@ public class GameView {
     }
 
     // جایی برای گذاشتن نقشه‌ی بازی (بک‌گراند + مستطیل type="game play")؛ با عوض‌کردن فصل این متد
-    // را ��ا مسیر نقشه‌ی همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
+    // را با مسیر نقشه‌ی همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
     // مستطیل داخل نقشه) دوباره محاسبه می‌شوند — دیگر هیچ عدد هاردکدی برای آن‌ها نیست.
     public void loadMap(String internalPath) {
         mapServices.loadMap(internalPath, batch);
@@ -273,7 +273,7 @@ public class GameView {
         }
         batch.end();
 
-        // ویجت‌های Scene2D (پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام) روی هما�� viewport رسم می‌شوند
+        // ویجت‌های Scene2D (پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام) روی همان viewport رسم می‌شوند
         if (gameData != null) {
             hud.update(gameData, delta);
         }
