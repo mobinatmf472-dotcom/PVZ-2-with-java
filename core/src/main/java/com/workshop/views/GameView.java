@@ -22,14 +22,13 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
-import com.workshop.services.HandleMapServices;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.animators.ZombieAnimator;
 import com.workshop.views.hud.GameHud;
 import com.workshop.views.inputHandlers.GameInputHandler;
 import pvz.libpvz.pam.PamPlayer;
 import pvz.libpvz.textures.TextureBank;
-
+import com.workshop.services.HandleMapServices;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -68,7 +67,7 @@ public class GameView {
     // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
     // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
     // داشته باشند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
-    private static final String MAPS_FOLDER = "maps/";
+    private static final String MAPS_FOLDER = "Exports/backgrounds/";
     private static final String MAPS_FILE_EXTENSION = ".tmx";
     // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
     private static final String FALLBACK_CHAPTER_NAME = "Ancient Egypt";
