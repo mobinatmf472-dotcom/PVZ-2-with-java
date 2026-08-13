@@ -108,7 +108,10 @@ public class GameHud {
         packetBackgroundFallback = new TextureRegionDrawable(new TextureRegion(whitePixel))
                 .tint(new Color(0.15f, 0.15f, 0.15f, 0.85f));
 
-
+        // اسکین pvz-skin — مشترک در Uimanager نگه‌داری می‌شود
+//        if (Uimanager.getSkin() == null) {
+//            Uimanager.getSkin() = PvzSkin.get();
+//        }
         skin = Uimanager.getSkin();
 
         stage = new Stage(viewport, batch);
@@ -216,6 +219,12 @@ public class GameHud {
     public void render(float delta) {
         stage.act(delta);
         stage.draw();
+        // باگ رنگ صفحه: پاکت‌ها (SeedPacketWidget) و دکمه‌های بیل/غذا رنگ خودشان را با
+        // setColor روی همین Batch مشترک با GameView تغییر می‌دهند (تیره=کول‌داون، زرد=انتخاب).
+        // چون این Batch بین Stage این HUD و رسم دنیای بازی در GameView مشترک است، هر رنگی
+        // که آخرین ویجت رسم‌شده باقی گذاشته برای فریم بعد هم باقی می‌ماند و پس‌زمینه/زمین/گیاه‌ها
+        // را ناخواسته تیره یا رنگی می‌کند. برای همین بعد از رسم HUD رنگ Batch را صریحاً به سفید برمی‌گردانیم.
+        stage.getBatch().setColor(Color.WHITE);
     }
 
     // ==================================================================

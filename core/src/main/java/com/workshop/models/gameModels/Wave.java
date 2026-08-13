@@ -23,7 +23,7 @@ public class Wave {
     }
 
     public void setWaveCost(int waveCost) {
-        waveCost = waveCost;
+        this.waveCost = waveCost;
     }
 
     public List<Zombie> getZombies() {

@@ -3,6 +3,7 @@ package com.workshop.models.gameStrategies;
 import com.workshop.models.gameModels.entities.plants.Plant;
 
 public interface GameStrategy {
+
     public void setUpSurrounding();
     public String spawnZombies();
     public boolean checkWining();
@@ -16,4 +17,5 @@ public interface GameStrategy {
 
     default void onPlantDying(Plant plant) {
     }
+    
 }

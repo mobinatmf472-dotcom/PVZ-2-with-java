@@ -13,12 +13,16 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.services.HandleMapServices;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.animators.ZombieAnimator;
 import com.workshop.views.hud.GameHud;
@@ -54,16 +58,20 @@ public class GameView {
     private static final float WORLD_WIDTH = 1600f;
     private static final float WORLD_HEIGHT = 900f;
 
-    private static final int ROWS = 5;          // Game.ROWS
-    private static final int COLS = 10;         // Game.TOTAL_COLS (۹ ستون بازی + ستون اسپاون)
-    private static final float TILE = 100f;     // هر خانه ۱۰۰ پیکسل (طبق منطق مدل: row = y/100)
+    // اندازه‌ی هر tile (طول/عرض) و نقطه‌ی شروع صفحه‌ی شطرنجی دیگر هاردکد نیستند؛ این‌ها هر بار با
+    // بار کردن نقشه از روی مستطیل type="game play" محاسبه می‌شوند (نگاه کنید به HandleMapServices):
+    // طول هر tile = عرض آن مستطیل / Game.PLAYABLE_COLS (۹) و عرض هر tile = ارتفاع آن مستطیل / Game.ROWS (۵)
+    private final HandleMapServices mapServices = new HandleMapServices();
 
-    // TODO: این دو مقدار را طوری تنظیم کنید که جدول دقیقاً روی زمینِ تصویر پس‌زمینه بنشیند
-    private static final float BOARD_X0 = 280f; // فاصله‌ی لبه‌ی چپ جدول از لبه‌ی چپ دنیای مجازی
-    private static final float BOARD_Y0 = 170f; // فاصله‌ی لبه‌ی پایین جدول از لبه‌ی پایین دنیای مجازی
-
-    // TODO: مسیر پیش‌فرض پس‌زمینه؛ بعداً بر اساس فصل جاری عوضش کنید (هر فصل پس‌زمینه‌ی خودش را دارد)
-    private static final String DEFAULT_BACKGROUND_PATH = "Exports/Egypt/texture.png"; //to do
+    // هر یک از ۴ فصل (چپتر) ماجراجویی نقشه‌ی Tiled خودش را دارد: assets/maps/<نام‌چپتر>.tmx
+    // (طبق فرضِ داده‌شده نیازی به نوشتنِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
+    // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
+    // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
+    // داشته باشند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
+    private static final String MAPS_FOLDER = "maps/";
+    private static final String MAPS_FILE_EXTENSION = ".tmx";
+    // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
+    private static final String FALLBACK_CHAPTER_NAME = "Ancient Egypt";
 
     // ------------------------------------------------------------------
     // مسیر اسیت‌های نماد کنار موس (اسکین این بخش را پوشش نمی‌دهد)
@@ -77,10 +85,6 @@ public class GameView {
     private final Texture whitePixel; // بافت ۱×۱ سفید برای فالبک نمادهای کنار موس
     private final OrthographicCamera camera;
     private final Viewport viewport;
-    // دوربین دوم فقط برای رسم پس‌زمینه در مختصات پیکسلیِ صفحه (تا کل صفحه را بپوشاند)
-    private final OrthographicCamera screenCamera;
-
-    private Texture backgroundTexture;
 
     // ------------------------------------------------------------------
     // libPVZ
@@ -122,8 +126,6 @@ public class GameView {
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         viewport.apply(true);
 
-        screenCamera = new OrthographicCamera();
-
         // --- راه‌اندازی libPVZ طبق README ---
         // بسته به کانفیگ اجرای پروژه، ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
         // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحان می‌کنیم و اگر
@@ -147,7 +149,7 @@ public class GameView {
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
 
-        loadBackground(DEFAULT_BACKGROUND_PATH);
+        loadMap(resolveMapPathForCurrentChapter());
 
         // HUD روی همان viewport/batch دنیای مجازی سوار می‌شود تا مختصاتش با رندر زمین هم‌مقیاس باشد
         hud = new GameHud(viewport, batch, WORLD_WIDTH, WORLD_HEIGHT);
@@ -163,13 +165,27 @@ public class GameView {
         return hud.getStage();
     }
 
-    // جایی برای گذاشتن بک‌گراند بازی؛ با عوض‌کردن فصل این متد را با مسیر پس‌زمینه‌ی همان فصل صدا بزنید
-    public void loadBackground(String internalPath) {
-        if (backgroundTexture != null) {
-            backgroundTexture.dispose();
-            backgroundTexture = null;
+    // جایی برای گذاشتن نقشه‌ی بازی (بک‌گراند + مستطیل type="game play")؛ با عوض‌کردن فصل این متد
+    // را با مسیر نقشه‌ی همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
+    // مستطیل داخل نقشه) دوباره محاسبه می‌شوند — دیگر هیچ عدد هاردکدی برای آن‌ها نیست.
+    public void loadMap(String internalPath) {
+        mapServices.loadMap(internalPath, batch);
+    }
+
+    // مسیرِ نقشه‌ی فصل جاری را طبق قرارداد assets/maps/<نام‌چپتر>.tmx می‌سازد؛ اگر فصل جاری در
+    // AdventureManager در دسترس نبود، به اولین فصلِ موجود و در نهایت به FALLBACK_CHAPTER_NAME برمی‌گردد
+    private String resolveMapPathForCurrentChapter() {
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        if (chapter == null && !AdventureManager.getInstance().getChapters().isEmpty()) {
+            chapter = AdventureManager.getInstance().getChapters().get(0);
         }
-        backgroundTexture = tryLoadTexture(internalPath);
+        String chapterName = (chapter != null) ? chapter.getChapterName() : FALLBACK_CHAPTER_NAME;
+        return MAPS_FOLDER + chapterName + MAPS_FILE_EXTENSION;
+    }
+
+    // اگر لازم بود در طول اجرا (مثلاً هنگام ورود به فصلِ بعدی) نقشه دوباره بر اساس فصلِ جاری عوض شود
+    public void reloadMapForCurrentChapter() {
+        loadMap(resolveMapPathForCurrentChapter());
     }
 
     // لود امن تکسچر: اگر فایل نبود null برمی‌گردد تا فالبک رسم شود (کرش نمی‌کند)
@@ -192,8 +208,15 @@ public class GameView {
         Gdx.gl.glClearColor(0.15f, 0.35f, 0.15f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // پس‌زمینه: کل صفحه را می‌پوشاند بدون اینکه کشیده/فشرده شود
-        drawBackgroundCover();
+        // دفاعی: batch بین این کلاس و Stage کلاس GameHud مشترک است؛ اگر فریم قبل رنگ آن
+        // (مثلاً به‌خاطر تیره‌کردن پاکت گیاه در حال کول‌داون) سفید نمانده باشد، بدون این خط
+        // پس‌زمینه و کل زمین بازی هم با همان رنگ باقی‌مانده و ناخواسته تیره/کدر رسم می‌شوند.
+        batch.setColor(Color.WHITE);
+
+        // پس‌زمینه دیگر یک Texture مستقیم نیست؛ حالا بخشی از نقشه‌ی Tiled است و با همان دوربین
+        // دنیای مجازی (camera) رسم می‌شود تا هم‌مقیاس با جدول و موجودیت‌ها بماند
+        mapServices.getRenderer().setView(camera);
+        mapServices.getRenderer().render();
 
         viewport.apply();
 
@@ -218,36 +241,13 @@ public class GameView {
         hud.render(delta);
     }
 
-    // رسم پس‌زمینه به حالت cover: بزرگ‌نمایی یکسان در هر دو بعد تا کل صفحه پوشانده شود و نسبت ابعاد حفظ شود
-    private void drawBackgroundCover() {
-        if (backgroundTexture == null) return;
-
-        float screenWidth = Gdx.graphics.getWidth();
-        float screenHeight = Gdx.graphics.getHeight();
-        screenCamera.setToOrtho(false, screenWidth, screenHeight);
-        screenCamera.update();
-
-        float bgWidth = backgroundTexture.getWidth();
-        float bgHeight = backgroundTexture.getHeight();
-        float scale = Math.max(screenWidth / bgWidth, screenHeight / bgHeight);
-        float drawWidth = bgWidth * scale;
-        float drawHeight = bgHeight * scale;
-
-        batch.setProjectionMatrix(screenCamera.combined);
-        batch.begin();
-        batch.draw(backgroundTexture,
-                (screenWidth - drawWidth) / 2f, (screenHeight - drawHeight) / 2f,
-                drawWidth, drawHeight);
-        batch.end();
-    }
-
     // رسم زمین: ردیف ۰ (بالای صفحه) اول کشیده می‌شود تا ردیف‌های پایین‌تر رویش بیفتند
     private void renderBoard(CurrentGameData gameData, float delta) {
         Tile[][] board = gameData.getGamePlay();
 
-        for (int row = 0; row < ROWS; row++) {
+        for (int row = 0; row < Game.ROWS; row++) {
             // ۱) گیاهان این ردیف
-            for (int col = 0; col < COLS; col++) {
+            for (int col = 0; col < Game.TOTAL_COLS; col++) {
                 Tile tile = board[row][col];
                 if (tile == null) continue;
                 renderTilePlants(tile, delta);
@@ -264,7 +264,7 @@ public class GameView {
 
         plants.sort(Comparator.comparingInt(this::stackPriority));
 
-        float x = BOARD_X0 + tile.getCol() * TILE;
+        float x = mapServices.xForCol(tile.getCol());
         float y = boardYForRow(tile.getRow());
 
         for (Plant plant : plants) {
@@ -285,8 +285,9 @@ public class GameView {
             Vec2 position = zombie.getPosition();
             if (position == null || zombie.getRow() != row) continue;
 
-            float x = BOARD_X0 + position.x;
-            float y = boardYForRow(row) + (position.y - row * TILE);
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(row)
+                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE);
 
             float stateTime = nextStateTime(zombie, zombie.getZombieState().name(), delta);
             zombieAnimator.drawZombie(batch, zombie, stateTime, x, y);
@@ -311,12 +312,13 @@ public class GameView {
 
         // کل سطر و ستون خانه‌ی هدف، سفیدِ کم‌رنگ
         shapeRenderer.setColor(1f, 1f, 1f, 0.15f);
-        shapeRenderer.rect(BOARD_X0, boardYForRow(row), COLS * TILE, TILE);        // سطر
-        shapeRenderer.rect(BOARD_X0 + col * TILE, BOARD_Y0, TILE, ROWS * TILE);   // ستون
+        // فقط داخل مستطیل اصلی ۹×۵ رسم می‌شود؛ ستون اسپاونِ فرضی جزو صفحه‌ی رسم‌شده نیست
+        shapeRenderer.rect(mapServices.getBoardOriginX(), boardYForRow(row), mapServices.getBoardWidth(), mapServices.getTileHeight());        // سطر
+        shapeRenderer.rect(mapServices.xForCol(col), mapServices.getBoardOriginY(), mapServices.getTileWidth(), mapServices.getBoardHeight());   // ستون
 
         // خودِ خانه‌ی هدف پررنگ‌تر
         shapeRenderer.setColor(1f, 1f, 1f, 0.35f);
-        shapeRenderer.rect(BOARD_X0 + col * TILE, boardYForRow(row), TILE, TILE);
+        shapeRenderer.rect(mapServices.xForCol(col), boardYForRow(row), mapServices.getTileWidth(), mapServices.getTileHeight());
 
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
@@ -377,10 +379,10 @@ public class GameView {
 
     // مختصات دنیای مجازی -> {row, col} یا null اگر بیرون جدول باشد
     public int[] worldToTile(float worldX, float worldY) {
-        int col = (int) ((worldX - BOARD_X0) / TILE);
-        int rowFromBottom = (int) ((worldY - BOARD_Y0) / TILE);
-        int row = ROWS - 1 - rowFromBottom; // ردیف ۰ بالای صفحه است
-        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return null;
+        int col = (int) ((worldX - mapServices.getBoardOriginX()) / mapServices.getTileWidth());
+        int rowFromBottom = (int) ((worldY - mapServices.getBoardOriginY()) / mapServices.getTileHeight());
+        int row = Game.ROWS - 1 - rowFromBottom; // ردیف ۰ بالای صفحه است
+        if (row < 0 || row >= Game.ROWS || col < 0 || col >= Game.TOTAL_COLS) return null;
         return new int[]{row, col};
     }
 
@@ -410,7 +412,7 @@ public class GameView {
 
     // ردیف ۰ بالاترین ردیف صفحه است (محور y به سمت بالا)
     private float boardYForRow(int row) {
-        return BOARD_Y0 + (ROWS - 1 - row) * TILE;
+        return mapServices.getBoardOriginY() + (Game.ROWS - 1 - row) * mapServices.getTileHeight();
     }
 
     // stateTime هر موجودیت را جدا جلو می‌برد و با تعویض حالت منطقی، صفرش می‌کند
@@ -435,7 +437,7 @@ public class GameView {
         batch.dispose();
         shapeRenderer.dispose();
         whitePixel.dispose();
-        if (backgroundTexture != null) backgroundTexture.dispose();
+        mapServices.dispose();
         if (shovelCursorTexture != null) shovelCursorTexture.dispose();
         if (plantFoodCursorTexture != null) plantFoodCursorTexture.dispose();
         stateTimes.clear();
