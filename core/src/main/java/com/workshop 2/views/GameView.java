@@ -169,7 +169,8 @@ public class GameView {
         loadMap(resolveMapPathForCurrentChapter());
 
         // HUD روی همان viewport/batch دنیای مجازی سوار می‌شود تا مختصاتش با رندر زمین هم‌مقیاس باشد
-        hud = new GameHud(viewport, batch, WORLD_WIDTH, WORLD_HEIGHT);
+        // plantAnimator پاس داده می‌شود تا آیکون پاکت‌ها همان انیمیشن idle گیاه از فایل PAM باشد
+        hud = new GameHud(viewport, batch, WORLD_WIDTH, WORLD_HEIGHT, plantAnimator);
     }
 
     public void setInputHandler(GameInputHandler inputHandler) {

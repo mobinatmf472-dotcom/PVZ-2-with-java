@@ -1,7 +1,5 @@
 package com.workshop.views.hud;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -11,7 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -20,14 +20,13 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.GameMechanismServices;
+import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
 import pvz.skin.PvzSkin;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * HUD صفحه‌ی بازی — تمام UI اسکین‌دار (Scene2D) اینجا ساخته و مدیریت می‌شود تا
@@ -50,11 +49,11 @@ public class GameHud {
     // ------------------------------------------------------------------
     // ثابت‌های چیدمان و رنگ (بین HUD و ویجت پاکت مشترک‌اند)
     // ------------------------------------------------------------------
-    public static final float SEED_PACKET_SIZE = 90f;
+    public static final float SEED_PACKET_SIZE = 104f; // کمی بزرگ‌تر — با گپِ کمتر، تراکم کلی حفظ می‌شود
     public static final Color SELECTED_TINT = new Color(1f, 0.85f, 0.25f, 1f);
     public static final Color DISABLED_TINT = new Color(0.35f, 0.35f, 0.35f, 1f);
 
-    private static final float SEED_PACKET_GAP = 12f;
+    private static final float SEED_PACKET_GAP = 8f; // متراکم‌تر
     private static final float SEED_BAR_X = 25f;             // نوار پاکت‌ها سمت چپ صفحه
     private static final float SEED_BAR_TOP_MARGIN = 140f;   // فاصله‌ی بالای اولین پاکت از سقف
     private static final float SHOVEL_X_MARGIN = 145f;       // دکمه‌ی بیل: پایین سمت راست
@@ -67,12 +66,15 @@ public class GameHud {
     private static final float MESSAGE_HEIGHT = 60f;
     private static final float MESSAGE_Y = 140f;
     private static final float MESSAGE_DURATION = 2.5f;
+    private static final float SEED_BAR_BOTTOM_MARGIN = 150f;    // پایین نوار پاکت‌ها، بالای دکمه‌ی غذای گیاه
+    private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;   // عرض اسکرول‌بار عمودی نوار پاکت‌ها
 
-    //to do: آیکون پاکت هر گیاه اینجا لود می‌شود — <PLANTTYPE>.png مثل PEASHOOTER.png
-    private static final String PACKET_ICON_FOLDER = "assets/ui/packets/"; //to do
+    // آیکون پاکت‌ها دیگر PNG لازم ندارد: انیمیشن idle خودِ گیاه از فایل PAM رسم می‌شود
+    // (نگاه کنید به SeedPacketWidget و PlantAnimator.hasAnimationFor)
 
     private final Stage stage;
     private final Skin skin;
+    private final PlantAnimator plantAnimator; // آیکون پاکت‌ها با انیمیشن PAM گیاهان رسم می‌شود
     private final Texture whitePixel;              // بافت ۱×۱ سفید برای فالبک پس‌زمینه‌ی پاکت
     private final Drawable packetBackgroundFallback;
     private final float worldWidth;
@@ -81,9 +83,12 @@ public class GameHud {
     // برای محاسبه‌ی وضعیت کول‌داون/خورشید پاکت‌ها (فقط خواندنی)
     private final GameMechanismServices service = new GameMechanismServices();
 
-    private final Map<PlantType, Texture> packetIconTextures = new HashMap<>();
     private final List<SeedPacketWidget> seedPacketWidgets = new ArrayList<>();
     private List<PlantType> builtSeedBarTypes = new ArrayList<>();
+
+    // نوار پاکت‌ها داخل یک ScrollPane است تا با زیادشدن تعداد گیاهان قابل‌اسکرول باشد
+    private Table seedPacketTable;
+    private ScrollPane seedPacketScrollPane;
 
     private ImageButton shovelButton;
     private ImageButton plantFoodButton;
@@ -95,9 +100,11 @@ public class GameHud {
 
     private float messageTimer = 0f;
 
-    public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight) {
+    public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight,
+                   PlantAnimator plantAnimator) {
         this.worldWidth = worldWidth;
         this.worldHeight = worldHeight;
+        this.plantAnimator = plantAnimator;
 
         // بافت ۱×۱ سفید و درا‌ویبل فالبک برای وقتی‌که کلید TenPatch در اطلس اسکین نباشد
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -118,6 +125,38 @@ public class GameHud {
         buildShovelButton();
         buildPlantFoodButton();
         buildMessageLabel();
+        buildSeedBar();
+    }
+
+    // نوار پاکت گیاهان (سمت چپ، عمودی) — یک ستون Table داخل ScrollPane تا با زیادشدن تعداد
+    // گیاهان قابل‌اسکرول باشد؛ چون pvz-skin استایل ScrollPane ندارد، ریل و دستگیره با همان
+    // بافت ۱×۱ سفید و تینت ساخته می‌شوند (بدون نیاز به فایل جدید در اسکین)
+    private void buildSeedBar() {
+        seedPacketTable = new Table();
+        seedPacketTable.top();
+
+        ScrollPane.ScrollPaneStyle scrollStyle = new ScrollPane.ScrollPaneStyle();
+        TextureRegionDrawable trackDrawable = new TextureRegionDrawable(new TextureRegion(whitePixel));
+        trackDrawable.setMinWidth(SEED_BAR_SCROLLBAR_WIDTH - 4f);
+        scrollStyle.vScroll = trackDrawable.tint(new Color(0f, 0f, 0f, 0.45f));
+        TextureRegionDrawable knobDrawable = new TextureRegionDrawable(new TextureRegion(whitePixel));
+        knobDrawable.setMinWidth(SEED_BAR_SCROLLBAR_WIDTH - 4f);
+        knobDrawable.setMinHeight(36f);
+        scrollStyle.vScrollKnob = knobDrawable.tint(new Color(1f, 1f, 1f, 0.75f));
+
+        seedPacketScrollPane = new ScrollPane(seedPacketTable, scrollStyle);
+        seedPacketScrollPane.setScrollingDisabled(true, false); // فقط اسکرول عمودی
+        seedPacketScrollPane.setFadeScrollBars(false);          // اسکرول‌بار همیشه دیده شود
+        seedPacketScrollPane.setScrollbarsVisible(true);
+        seedPacketScrollPane.setForceScroll(false, true);
+        seedPacketScrollPane.setOverscroll(false, false);
+        seedPacketScrollPane.setScrollBarPositions(false, true); // اسکرول‌بار سمت راست نوار
+
+        float barWidth = SEED_PACKET_SIZE + SEED_BAR_SCROLLBAR_WIDTH + 8f;
+        float barHeight = worldHeight - SEED_BAR_TOP_MARGIN - SEED_BAR_BOTTOM_MARGIN;
+        seedPacketScrollPane.setBounds(SEED_BAR_X, worldHeight - SEED_BAR_TOP_MARGIN - barHeight,
+                barWidth, barHeight);
+        stage.addActor(seedPacketScrollPane);
     }
 
     // ==================================================================
@@ -166,30 +205,26 @@ public class GameHud {
         stage.addActor(messageLabel);
     }
 
-    // اگر لیست گیاهان انتخاب‌شده عوض شده باشد، نوار پاکت‌ها از نو ساخته می‌شود
+    // اگر لیست گیاهان انتخاب‌شده عوض شده باشد، محتوای جدول پاکت‌ها از نو ساخته می‌شود؛
+    // چیدمان دیگر دستی نیست — Table داخل ScrollPane خودش پاکت‌ها را زیر هم می‌چیند
     private void ensureSeedBarBuilt(CurrentGameData gameData) {
         List<PlantType> chosen = gameData.getChosenPlants();
         if (chosen == null) chosen = new ArrayList<>();
         if (chosen.equals(builtSeedBarTypes)) return;
 
-        for (SeedPacketWidget widget : seedPacketWidgets) {
-            widget.remove();
-        }
+        seedPacketTable.clear();
         seedPacketWidgets.clear();
         builtSeedBarTypes = new ArrayList<>(chosen);
 
         for (int i = 0; i < chosen.size(); i++) {
             SeedPacketWidget widget = new SeedPacketWidget(chosen.get(i), this);
-            widget.setPosition(SEED_BAR_X, seedPacketY(i));
-            widget.setSize(SEED_PACKET_SIZE, SEED_PACKET_SIZE);
             seedPacketWidgets.add(widget);
-            stage.addActor(widget);
+            seedPacketTable.add(widget)
+                    .size(SEED_PACKET_SIZE, SEED_PACKET_SIZE)
+                    .padBottom(SEED_PACKET_GAP)
+                    .row();
         }
-    }
-
-    private float seedPacketY(int index) {
-        return worldHeight - SEED_BAR_TOP_MARGIN - SEED_PACKET_SIZE
-                - index * (SEED_PACKET_SIZE + SEED_PACKET_GAP);
+        seedPacketScrollPane.setScrollY(0); // بعد از بازسازی، به بالای لیست برگرد
     }
 
     // ==================================================================
@@ -239,6 +274,11 @@ public class GameHud {
         return skin;
     }
 
+    // انیمیتور مشترک گیاهان — SeedPacketWidget از آن برای رسم آیکون متحرک PAM استفاده می‌کند
+    public PlantAnimator getPlantAnimator() {
+        return plantAnimator;
+    }
+
     public Drawable getPacketBackgroundFallback() {
         return packetBackgroundFallback;
     }
@@ -283,34 +323,10 @@ public class GameHud {
     // ==================================================================
     //  ابزارهای داخلی
     // ==================================================================
-    public Texture packetIconFor(PlantType type) {
-        if (!packetIconTextures.containsKey(type)) {
-            //to do: آیکون پاکت هر گیاه اینجا لود می‌شود
-            packetIconTextures.put(type, tryLoadTexture(PACKET_ICON_FOLDER + type.name() + ".png"));
-        }
-        return packetIconTextures.get(type);
-    }
-
-    // لود امن تکسچر: اگر فایل نبود null برمی‌گردد تا فالبک رسم شود (کرش نمی‌کند)
-    private Texture tryLoadTexture(String internalPath) {
-        try {
-            FileHandle file = Gdx.files.internal(internalPath);
-            if (file.exists()) {
-                return new Texture(file);
-            }
-        } catch (Exception ignored) {
-        }
-        return null;
-    }
-
     public void dispose() {
         stage.dispose();
         // توجه: skin اینجا dispose نمی‌شود چون مشترک است و در Uimanager.skin نگه‌داری می‌شود
         whitePixel.dispose();
-        for (Texture texture : packetIconTextures.values()) {
-            if (texture != null) texture.dispose();
-        }
-        packetIconTextures.clear();
         seedPacketWidgets.clear();
     }
 }

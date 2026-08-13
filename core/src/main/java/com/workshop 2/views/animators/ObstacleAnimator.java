@@ -180,7 +180,7 @@ public class ObstacleAnimator {
                 return null;
             case SUN_50:
                 // TODO: مسیر دقیق فایل PAM قبری که نشانِ خورشید (۵۰ امتیازی) روی آن است
-                return "768/INITIAL/EFFECTS/SUN/SUN.PAM";
+                return null;
             case PLANT_FOOD:
                 // TODO: مسیر دقیق فایل PAM قبری که نشانِ غذای گیاه (برگ) روی آن است
                 return null;

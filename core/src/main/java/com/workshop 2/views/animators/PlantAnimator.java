@@ -7,6 +7,7 @@ import com.workshop.models.gameModels.enums.PlantType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Matrix4;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
@@ -53,7 +54,10 @@ public class PlantAnimator {
         for (PlantType type : PlantType.values()) {
             Map<String, ClipRef> clips = new HashMap<>();
 
+            // اول مسیر صریحِ مپ دستی؛ اگر null بود، با نامِ نرمال‌شده‌ی enum — حذف اندرلاین و
+            // بدون حساسیت به حروف — چند مسیر کاندید در فولدرهای PLANT امتحان می‌شود تا فایل پیدا شود
             String pamPath = getPamPathForPlant(type);
+            if (pamPath == null) pamPath = findPamPathByNormalizedName(type);
 
             if (pamPath != null) {
                 // loadSync هم ممکن است exception بیندازد (مسیر خراب، فایل پوشه باشد و...)؛
@@ -87,6 +91,53 @@ public class PlantAnimator {
 
                 plantAnimations.put(type, clips);
             }
+        }
+    }
+
+    // فالبک جستجوی PAM بر اساس نام گیاه، طبق قرارداد فولدرهای اسیت:
+    // «768/FULL|INITIAL/PLANT/<NAME>/<NAME>.PAM» (مثل BLAZELEAF/BLAZELEAF.PAM)
+    // تطبیق نام enum با نام فولدر/فایل بعد از حذف اندرلاین و بدون حساسیت به حروف است؛
+    // چون بعضی فایل‌ها اندرلاین دارند (مثل PRIMAL_PEASHOOTER.PAM) هر دو حالتِ با/بدون اندرلاین
+    // برای نام فولدر و نام فایل امتحان می‌شود
+    private String findPamPathByNormalizedName(PlantType type) {
+        java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
+        names.add(type.name().replace("_", ""));
+        names.add(type.name());
+        String[] roots = {"768/FULL/PLANT/", "768/INITIAL/PLANT/"};
+        for (String root : roots) {
+            for (String folder : names) {
+                for (String file : names) {
+                    String candidate = root + folder + "/" + file + ".PAM";
+                    try {
+                        pamPlayer.loadSync(candidate);
+                        return candidate;
+                    } catch (Exception ignored) {
+                        // این کاندید وجود نداشت — کاندید بعدی
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    // آیا برای این نوع گیاه انیمیشن (حداقل idle) لود شده است؟ — HUD برای آیکون پاکت از این می‌پرسد
+    public boolean hasAnimationFor(PlantType type) {
+        Map<String, ClipRef> clips = plantAnimations.get(type);
+        return clips != null && clips.get(CLIP_IDLE) != null;
+    }
+
+    //  نسخه‌ی مقیاس‌دار: بزرگ/کوچک‌نمایی دورِ نقطه‌ی لنگر (x,y) — برای آیکون پاکت در HUD
+    public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale) {
+        if (Math.abs(scale - 1f) > 0.001f) {
+            Matrix4 oldTransform = batch.getTransformMatrix().cpy();
+            batch.setTransformMatrix(oldTransform.cpy()
+                    .translate(x, y, 0)
+                    .scale(scale, scale, 1f)
+                    .translate(-x, -y, 0));
+            drawPlant(batch, type, state, stateTime, x, y);
+            batch.setTransformMatrix(oldTransform);
+        } else {
+            drawPlant(batch, type, state, stateTime, x, y);
         }
     }
 
