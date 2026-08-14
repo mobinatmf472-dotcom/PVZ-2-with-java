@@ -25,7 +25,8 @@ public abstract class Projectile extends Entity implements Moveable {
     // animation plays (IMPACT) and then the projectile is destroyed.
     protected ProjectileState projectileState = ProjectileState.FLYING;
     private float impactSecondsLeft = 0f;
-    private static final float IMPACT_ANIM_SECONDS = 0.2f;
+    // وقتی پرتابه برخورد می‌کند، حدود یک ثانیه در حالتِ IMPACT می‌ماند و انیمیشنِ برخورد پخش می‌شود
+    private static final float IMPACT_ANIM_SECONDS = 1.0f;
 
     protected int maxTravelTiles = -1;
     protected float startX;

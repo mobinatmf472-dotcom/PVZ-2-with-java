@@ -3,14 +3,17 @@ package com.workshop.views.hud;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
@@ -20,6 +23,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.GameMechanismServices;
+import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
@@ -70,12 +74,25 @@ public class GameHud {
     private static final float SEED_BAR_BOTTOM_MARGIN = 150f;    // پایین نوار پاکت‌ها، بالای دکمه‌ی غذای گیاه
     private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;   // عرض اسکرول‌بار عمودی نوار پاکت‌ها
 
+    // شمارنده‌ی خورشید: گوشه‌ی بالا-چپ، بالای نوار پاکت‌ها (مثل PvZ کلاسیک)
+    private static final float SUN_ICON_SIZE = 72f;
+    private static final float SUN_ICON_Y_FROM_TOP = 112f;
+    private static final float SUN_COUNT_Y_FROM_TOP = 136f;
+    //to do: اگر آیکون خورشید روی HUD کوچک/بزرگ بود، همین عدد را کم/زیاد کنید
+    private static final float SUN_ICON_SCALE = 1.2f;
+
+    // چیت‌های تست (به درخواست کاربر): دکمه‌های «+» بدون پس‌زمینه
+    private static final int SUN_CHEAT_AMOUNT = 25;   //to do: هر کلیک روی چیت خورشید، این مقدار اضافه می‌شود
+    private static final int FOOD_CHEAT_AMOUNT = 1;   //to do: هر کلیک روی چیت غذا، این مقدار اضافه می‌شود
+    private static final float CHEAT_BUTTON_SIZE = 44f;
+
     // آیکون پاکت‌ها دیگر PNG لازم ندارد: انیمیشن idle خودِ گیاه از فایل PAM رسم می‌شود
     // (نگاه کنید به SeedPacketWidget و PlantAnimator.hasAnimationFor)
 
     private final Stage stage;
     private final Skin skin;
     private final PlantAnimator plantAnimator; // آیکون پاکت‌ها با انیمیشن PAM گیاهان رسم می‌شود
+    private final CollectibleAnimator collectibleAnimator; // آیکون خورشیدِ HUD از PAM خورشید رسم می‌شود
     private final Texture whitePixel;              // بافت ۱×۱ سفید برای فالبک پس‌زمینه‌ی پاکت
     private final Drawable packetBackgroundFallback;
     private final float worldWidth;
@@ -95,6 +112,11 @@ public class GameHud {
     private ImageButton plantFoodButton;
     private Label plantFoodCountLabel;
     private Label messageLabel;
+    private Label sunCountLabel;          // تعداد خورشید، زیر آیکون خورشید
+    private SunIconActor sunIconActor;    // آیکون متحرک خورشید (بالا-چپ)
+    private float sunIconAnimTime = 0f;
+    private TextButton sunCheatButton;        // چیت +۲۵ خورشید (کنار شمارنده‌ی خورشید)
+    private TextButton plantFoodCheatButton;  // چیت +۱ غذای گیاه (کنار دکمه‌ی غذا)
 
     // هندلر ورودی — HUD حالت تعامل را از آن می‌خواند (رنگ دکمه‌های فعال و پاکت انتخاب‌شده)
     private GameInputHandler inputHandler;
@@ -102,10 +124,11 @@ public class GameHud {
     private float messageTimer = 0f;
 
     public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight,
-                   PlantAnimator plantAnimator) {
+                   PlantAnimator plantAnimator, CollectibleAnimator collectibleAnimator) {
         this.worldWidth = worldWidth;
         this.worldHeight = worldHeight;
         this.plantAnimator = plantAnimator;
+        this.collectibleAnimator = collectibleAnimator;
 
         // بافت ۱×۱ سفید و درا‌ویبل فالبک برای وقتی‌که کلید TenPatch در اطلس اسکین نباشد
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -127,6 +150,8 @@ public class GameHud {
         buildPlantFoodButton();
         buildMessageLabel();
         buildSeedBar();
+        buildSunCounter();
+        buildCheatButtons();
     }
 
     // نوار پاکت گیاهان (سمت چپ، عمودی) — یک ستون Table داخل ScrollPane تا با زیادشدن تعداد
@@ -158,6 +183,78 @@ public class GameHud {
         seedPacketScrollPane.setBounds(SEED_BAR_X, worldHeight - SEED_BAR_TOP_MARGIN - barHeight,
                 barWidth, barHeight);
         stage.addActor(seedPacketScrollPane);
+    }
+
+    // شمارنده‌ی خورشید بالای نوار پاکت‌ها: آیکون متحرک خورشید (کلیپ idle از PAM) + لیبل تعداد زیرش
+    private void buildSunCounter() {
+        sunIconActor = new SunIconActor();
+        sunIconActor.setBounds(SEED_BAR_X, worldHeight - SUN_ICON_Y_FROM_TOP, SUN_ICON_SIZE, SUN_ICON_SIZE);
+        stage.addActor(sunIconActor);
+
+        sunCountLabel = new Label("0", skin, "medium_outline");
+        sunCountLabel.setAlignment(Align.center);
+        sunCountLabel.setBounds(SEED_BAR_X - 14f, worldHeight - SUN_COUNT_Y_FROM_TOP,
+                SUN_ICON_SIZE + 28f, 24f);
+        stage.addActor(sunCountLabel);
+    }
+
+    // آیکون متحرک خورشید در HUD — با همان PAM خورشید از CollectibleAnimator رسم می‌شود
+    private class SunIconActor extends Actor {
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            if (collectibleAnimator == null) return;
+            collectibleAnimator.drawSunIcon(batch, sunIconAnimTime,
+                    getX() + getWidth() / 2f, getY() + getHeight() / 2f, SUN_ICON_SCALE);
+        }
+    }
+
+    // دکمه‌های چیت (تست): «+» طلایی کنار شمارنده‌ی خورشید (+۲۵ در هر کلیک) و «+» سبز کنار
+    // دکمه‌ی غذای گیاه (+۱ ��ر هر کلیک)؛ استایل TextButton برنامه‌ای ساخته می‌شود و عمداً هیچ
+    // drawableای برای پس‌زمینه (up/down/over) تنظیم نمی‌شود — طبق درخواست، دکمه بدون پس‌زمینه است
+    private void buildCheatButtons() {
+        Label.LabelStyle labelStyle = skin.get("medium_outline", Label.LabelStyle.class);
+
+        TextButton.TextButtonStyle sunStyle = new TextButton.TextButtonStyle();
+        sunStyle.font = labelStyle.font;
+        sunStyle.fontColor = new Color(1f, 0.85f, 0.2f, 1f);   // طلایی برای خورشید
+        sunStyle.overFontColor = Color.WHITE;
+        sunStyle.downFontColor = new Color(1f, 0.6f, 0.1f, 1f);
+
+        sunCheatButton = new TextButton("+", sunStyle);
+        sunCheatButton.getLabel().setFontScale(1.8f);
+        sunCheatButton.setBounds(SEED_BAR_X + SUN_ICON_SIZE + 16f,
+                worldHeight - SUN_ICON_Y_FROM_TOP + 14f, CHEAT_BUTTON_SIZE, CHEAT_BUTTON_SIZE);
+        sunCheatButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+                if (gameData != null) {
+                    gameData.setSunAmount(gameData.getSunAmount() + SUN_CHEAT_AMOUNT);
+                }
+            }
+        });
+        stage.addActor(sunCheatButton);
+
+        TextButton.TextButtonStyle foodStyle = new TextButton.TextButtonStyle();
+        foodStyle.font = labelStyle.font;
+        foodStyle.fontColor = new Color(0.4f, 1f, 0.4f, 1f);   // سبز برای غذای گیاه
+        foodStyle.overFontColor = Color.WHITE;
+        foodStyle.downFontColor = new Color(0.2f, 0.8f, 0.2f, 1f);
+
+        plantFoodCheatButton = new TextButton("+", foodStyle);
+        plantFoodCheatButton.getLabel().setFontScale(1.8f);
+        plantFoodCheatButton.setBounds(PLANT_FOOD_X + PLANT_FOOD_SIZE + 8f,
+                PLANT_FOOD_Y + 26f, CHEAT_BUTTON_SIZE, CHEAT_BUTTON_SIZE);
+        plantFoodCheatButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+                if (gameData != null) {
+                    gameData.setPlantFoodCount(gameData.getPlantFoodCount() + FOOD_CHEAT_AMOUNT);
+                }
+            }
+        });
+        stage.addActor(plantFoodCheatButton);
     }
 
     // ==================================================================
@@ -243,6 +340,10 @@ public class GameHud {
         plantFoodButton.setColor(mode == GameInputHandler.Mode.PLANT_FOOD ? SELECTED_TINT : Color.WHITE);
 
         plantFoodCountLabel.setText("x" + gameData.getPlantFoodCount());
+
+        // شمارنده‌ی خورشید: انیمیشن جلو می‌رود و عدد زیر آیکون هر فریم تازه می‌شود
+        sunIconAnimTime += delta;
+        sunCountLabel.setText(String.valueOf(gameData.getSunAmount()));
 
         if (messageTimer > 0f) {
             messageTimer -= delta;

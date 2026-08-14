@@ -6,6 +6,7 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.enums.ZombieProjectileType;
 
 import java.util.ArrayList;
 
@@ -57,8 +58,10 @@ public class ThrowProjectile implements ZombieAbility {
 
     private void throwAt(Plant target) {
         boolean lobbed = !isHunter();
+        // Hunter یخ پرت می‌کند؛ هر زامبی‌ی دیگری که از همین توانایی (مثلاً Wizard) استفاده کند، اختاپوس پرتاب می‌کند
+        ZombieProjectileType type = isHunter() ? ZombieProjectileType.ICE : ZombieProjectileType.OCTOPUS;
 
-        ZombieProjectile projectile = new ZombieProjectile(self, DAMAGE, lobbed);
+        ZombieProjectile projectile = new ZombieProjectile(self, DAMAGE, lobbed, type);
 
         if (lobbed && target.getPosition() != null) {
             projectile.setTargetX(target.getPosition().x);

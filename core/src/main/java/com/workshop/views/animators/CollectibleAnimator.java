@@ -261,6 +261,19 @@ public class CollectibleAnimator {
     }
 
     /**
+     * رسم آیکون خورشید برای HUD (گوشه‌ی صفحه) — همان کلیپ idle خورشید با مقیاس دلخواه؛
+     * اگر PAM خورشید لود نشده باشد، همان دایره‌ی زرد فالبک رسم می‌شود تا آیکون هرگز خالی نماند
+     */
+    public void drawSunIcon(Batch batch, float stateTime, float x, float y, float scale) {
+        ClipRef clip = sunAnimations.get(CLIP_IDLE);
+        if (clip == null) {
+            drawFallbackSun(batch, x, y, NORMAL_SUN_TINT, scale);
+            return;
+        }
+        drawTintedAndScaled(batch, clip, stateTime, x, y, NORMAL_SUN_TINT, scale);
+    }
+
+    /**
      * رسم موجودیتِ غذای گیاه در هر فریم.
      */
     public void drawPlantFood(Batch batch, PlantFoodDrop food, float stateTime, float x, float y) {

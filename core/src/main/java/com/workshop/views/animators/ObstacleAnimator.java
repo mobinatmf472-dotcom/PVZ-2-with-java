@@ -1,6 +1,9 @@
 package com.workshop.views.animators;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
@@ -38,7 +41,7 @@ public class ObstacleAnimator {
     // بین فایل‌های PAM هر پاداش فرق داشت، این آرایه را به ازای هر GraveBonus جدا تعریف کنید.
     // =================================================================
     private static final String[] GRAVE_DAMAGE_PARTS = {
-           " undamaged", // مرحله ۰ — undamaged
+           "undamaged", // مرحله ۰ — undamaged (فاصله‌ی ابتدای رشته تایپو بود و حذف شد)
             "damage1", // مرحله ۱ — damage1
             "damage2", // مرحله ۲ — damage2
             "damage3", // مرحله ۳ — damage3
@@ -76,29 +79,62 @@ public class ObstacleAnimator {
     private Map<String, ClipRef> loadClips(String pamPath, String debugLabel) {
         if (pamPath == null) return null;
 
+        boolean loadFailed = false;
         try {
             pamPlayer.loadSync(pamPath);
         } catch (Exception e) {
-            Gdx.app.error("ObstacleAnimator", "Could not load PAM for " + debugLabel, e);
-            return null;
+            // مهم: خطای لود را نمی‌خوریم و برنگشت — مثل SUN.PAM که هم برای خورشید و هم برای
+            // قبرِ خورشیدی استفاده می‌شود؛ اگر انیمیتور قبلی آن را لود کرده باشد، loadSync دوم
+            // ممکن است خطا بدهد ولی کلیپ‌ها در دسترس‌اند (قبلاً این‌جا return می‌شد و همان
+            // باعث می‌شد قبرِ SUN_50 هم هرگز رندر نشود)
+            loadFailed = true;
         }
 
         Map<String, ClipRef> clips = new HashMap<>();
 
-        ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
+        // نام کلیپ در بعضی PAMها ممکن است «idle» نباشد — چند نام رایج امتحان می‌شود
+        ClipRef idleClip = tryGetClipAny(pamPath, CLIP_IDLE, "undamaged", "main", "animation", "gravestone", "grave");
         if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
 
-        ClipRef spawnClip = tryGetClip(pamPath, CLIP_SPAWN);
+        ClipRef spawnClip = tryGetClipAny(pamPath, CLIP_SPAWN, "raise", "idle");
         if (spawnClip != null) clips.put(CLIP_SPAWN, spawnClip);
 
+        // مراحل آسیب قبر ممکن است به‌جای لایه (Part) به‌صورت کلیپ جدا در PAM باشند؛ اگر هستند
+        // با همان نام‌ها به‌عنوان کلیپ هم نگه می‌داریم تا drawGrave مستقیم استفاده‌شان کند
+        for (String stageName : GRAVE_DAMAGE_PARTS) {
+            if (stageName == null) continue;
+            ClipRef stageClip = tryGetClip(pamPath, stageName);
+            if (stageClip != null) clips.put(stageName, stageClip);
+        }
+
+        // لاگ دقیق برای تشخیص: «فایل نیست» با «فایل هست ولی نام کلیپ فرق دارد» متفاوت لاگ می‌شود
+        if (clips.isEmpty()) {
+            if (loadFailed) {
+                Gdx.app.error("ObstacleAnimator", "Could not load PAM for " + debugLabel + ": " + pamPath
+                        + " — فایل در این مسیر پیدا نشد؛ نام پوشه/فایل را در فولدر GRAVESTONES چک کنید");
+            } else {
+                Gdx.app.error("ObstacleAnimator", "PAM loaded but no clip matched for " + debugLabel + ": " + pamPath
+                        + " — فایل هست ولی نام کلیپ‌هایش با کاندیدها نمی‌خواند؛ نام کلیپ داخل PAM را چک کنید");
+            }
+        }
         return clips;
+    }
+
+    // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند
+    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
+        for (String name : clipNames) {
+            ClipRef clip = tryGetClip(pamPath, name);
+            if (clip != null) return clip;
+        }
+        return null;
     }
 
     // گرفتن امن کلیپ: اگر PAM آن کلیپ را نداشته باشد null برمی‌گردد (بدون کرش)
     private ClipRef tryGetClip(String pamPath, String clipName) {
         try {
             return pamPlayer.getClip(pamPath, clipName);
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
+            // عمداً Exception کلی: وقتی PAM اصلاً لود نشده هم getClip ممکن است خطای دیگری بیندازد
             return null;
         }
     }
@@ -111,12 +147,46 @@ public class ObstacleAnimator {
         if (grave.getHp() <= 0) return; // اگر از بین رفته رسم نشود
 
         Map<String, ClipRef> clips = graveAnimations.get(grave.getBonus());
-        if (clips == null) return;
 
-        ClipRef clip = clips.getOrDefault(state, clips.get(CLIP_IDLE));
-        if (clip == null) return;
+        // فالبک کلیپ: اگر PAM همین نوع پاداش لود نشده، از هر PAM قبرِ لودشده‌ی دیگری استفاده می‌شود
+        if (clips == null || clips.isEmpty()) {
+            for (Map<String, ClipRef> other : graveAnimations.values()) {
+                if (other != null && !other.isEmpty()) {
+                    clips = other;
+                    break;
+                }
+            }
+        }
 
-        Map<String, Boolean> visibilityMap = buildGraveVisibilityMap(grave);
+        // مرحله‌ی آسیب از روی نسبت جون (۰=سالم تا ۴=درحال فروپاشی)
+        int stage = resolveGraveDamageStage(grave);
+        String stageClipName = GRAVE_DAMAGE_PARTS[stage];
+
+        ClipRef clip = null;
+        boolean stageClipUsed = false;
+        if (clips != null) {
+            // قرارداد ۱: مراحل آسیب به‌صورت کلیپ جدا در PAM — مستقیم کلیپ همان مرحله رسم می‌شود
+            if (stageClipName != null && clips.containsKey(stageClipName)) {
+                clip = clips.get(stageClipName);
+                stageClipUsed = true;
+            } else {
+                // قرارداد ۲: مراحل آسیب لایه‌هایی (Parts) داخل کلیپ idle هستند — با visibilityMap
+                clip = clips.getOrDefault(state, clips.get(CLIP_IDLE));
+            }
+        }
+        if (clip == null) {
+            // فالبک دیداری: اگر هیچ PAM قبری لود نشده باشد (مسیر اشتباه یا نام کلیپ متفاوت)،
+            // یک سنگ‌قبر ساده رسم می‌شود که با هر مرحله‌ی آسیب تیره‌تر می‌شود تا مراحل دیده شوند
+            Texture fallback = getFallbackGraveTexture();
+            float shade = 1f - 0.15f * stage;
+            Color oldColor = new Color(batch.getColor());
+            batch.setColor(shade, shade, shade, oldColor.a);
+            batch.draw(fallback, x - 28f, y - 36f, 56f, 72f);
+            batch.setColor(oldColor);
+            return;
+        }
+
+        Map<String, Boolean> visibilityMap = stageClipUsed ? null : buildGraveVisibilityMap(grave);
         pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
     }
 
@@ -127,10 +197,45 @@ public class ObstacleAnimator {
         if (barrel.getHp() <= 0) return; // اگر از بین رفته رسم نشود
 
         ClipRef clip = barrelAnimations.getOrDefault(state, barrelAnimations.get(CLIP_IDLE));
-        if (clip == null) return;
+        if (clip == null) {
+            // فالبک دیداری برای بشکه — تا مثل قبر نامرئی نماند
+            Texture fallback = getFallbackBarrelTexture();
+            batch.draw(fallback, x - 28f, y - 28f, 56f, 56f);
+            return;
+        }
 
         Map<String, Boolean> visibilityMap = buildBarrelVisibilityMap(barrel.getIntegrityState());
         pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+    }
+
+    // بافت‌های فالبک — فقط وقتی PAM قبر/بشکه لود نشده باشد ساخته و رسم می‌شوند
+    private Texture fallbackGraveTexture = null;
+    private Texture fallbackBarrelTexture = null;
+
+    private Texture getFallbackGraveTexture() {
+        if (fallbackGraveTexture == null) {
+            int w = 56;
+            int h = 72;
+            Pixmap pixmap = new Pixmap(w, h, Pixmap.Format.RGBA8888);
+            pixmap.setColor(0.55f, 0.55f, 0.6f, 1f);
+            pixmap.fillCircle(w / 2, 20, (w - 8) / 2);       // تاج گرد سنگ‌قبر (بالا)
+            pixmap.fillRectangle(4, 20, w - 8, h - 20);      // بدنه‌ی سنگ‌قبر (پایین)
+            fallbackGraveTexture = new Texture(pixmap);
+            pixmap.dispose();
+        }
+        return fallbackGraveTexture;
+    }
+
+    private Texture getFallbackBarrelTexture() {
+        if (fallbackBarrelTexture == null) {
+            int size = 56;
+            Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
+            pixmap.setColor(0.5f, 0.35f, 0.15f, 1f);
+            pixmap.fillCircle(size / 2, size / 2, size / 2 - 2);
+            fallbackBarrelTexture = new Texture(pixmap);
+            pixmap.dispose();
+        }
+        return fallbackBarrelTexture;
     }
 
     // مرحله‌ی آسیبِ قبر (۰ تا GRAVE_DAMAGE_PARTS.length - 1) مستقیماً از روی نسبتِ جونِ فعلی به
@@ -139,8 +244,12 @@ public class ObstacleAnimator {
     private Map<String, Boolean> buildGraveVisibilityMap(Grave grave) {
         Map<String, Boolean> visibilityMap = new HashMap<>();
         int stage = resolveGraveDamageStage(grave);
-        String part = GRAVE_DAMAGE_PARTS[stage];
-        if (part != null) visibilityMap.put(part, true);
+        // فقط لایه‌ی مرحله‌ی فعلی روشن و بقیه‌ی مراحل صریحاً خاموش — تا اگر PAM همه‌ی لایه‌ها را
+        // پیش‌فرض باز نشان می‌دهد، مراحل آسیب روی هم نیفتند و همیشه دقیقاً یک مرحله دیده شود
+        for (int i = 0; i < GRAVE_DAMAGE_PARTS.length; i++) {
+            String part = GRAVE_DAMAGE_PARTS[i];
+            if (part != null) visibilityMap.put(part, i == stage);
+        }
         return visibilityMap;
     }
 

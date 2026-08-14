@@ -32,6 +32,8 @@ public class NormalGame implements GameStrategy {
     // هر کدام از این دو پیامِ هشدار فقط یک‌بار در طولِ بازی نشان داده می‌شوند
     private boolean firstWaveAnnounced = false;
     private boolean finalWaveAnnounced = false;
+    // تنها پیامی که مجاز است روی صفحه‌ی گرافیکی نشان داده شود: «موج اول/آخر داره میاد»
+    private String pendingWaveAnnouncement = "";
 
     public NormalGame(Game game) {
         this.game = game;
@@ -81,11 +83,10 @@ public class NormalGame implements GameStrategy {
 
         if (!firstWaveAnnounced && elapsedSeconds >= 30.0f - FIRST_WAVE_ANNOUNCE_LEAD_SECONDS) {
             firstWaveAnnounced = true;
-            if (waves != null && waves.size() == 1) {
-                resultSpawn.append(GameMechanismMessages.FINAL_WAVE_COMING.getFormatted());
-            } else {
-                resultSpawn.append(GameMechanismMessages.FIRST_WAVE_COMING.getFormatted());
-            }
+            String announcement = (waves != null && waves.size() == 1)
+                    ? GameMechanismMessages.FINAL_WAVE_COMING.getFormatted()
+                    : GameMechanismMessages.FIRST_WAVE_COMING.getFormatted();
+            pendingWaveAnnouncement = announcement;
         }
 
         if (elapsedSeconds < 30.0f) return;
@@ -94,11 +95,8 @@ public class NormalGame implements GameStrategy {
         CurrentGameData.getCurrentGameData().markFirstWaveStarted();
         lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
 
-        if (waves != null && waves.size() == 1) {
-            resultSpawn.append(GameMechanismMessages.FINAL_WAVE_CAME.getFormatted());
-        } else {
-            resultSpawn.append(GameMechanismMessages.WAVE_STARTED.getFormatted(1));
-        }
+        // خودِ شروعِ موج (برخلافِ پیش‌هشداری اولیه) دیگر روی صفحه نشان داده نمی‌شود
+        // (میراثِ نسخه‌ی ترمینالی)
         String firstWaveMessage = onWaveStart();
         if (firstWaveMessage != null) {
             resultSpawn.append(firstWaveMessage);
@@ -123,7 +121,7 @@ public class NormalGame implements GameStrategy {
         if (!finalWaveAnnounced && nextWaveIsFinal
                 && allHp <= currentWave.getAllHp() * FINAL_WAVE_ANNOUNCE_HP_FACTOR) {
             finalWaveAnnounced = true;
-            resultSpawn.append(GameMechanismMessages.FINAL_WAVE_COMING.getFormatted());
+            pendingWaveAnnouncement = GameMechanismMessages.FINAL_WAVE_COMING.getFormatted();
         }
 
         if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
@@ -131,13 +129,7 @@ public class NormalGame implements GameStrategy {
 
              lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
 
-
-            if (currentWave.getIndex() + 1 == waves.size()) {
-                resultSpawn.append(GameMechanismMessages.FINAL_WAVE_CAME.getFormatted());
-            } else {
-                resultSpawn.append(GameMechanismMessages.WAVE_STARTED.getFormatted(currentWave.getIndex() + 1));
-            }
-
+            // خودِ شروعِ موج (برخلافِ پیش‌هشداری) دیگر روی صفحه نشان داده نمی‌شود
             String waveStartMessage = onWaveStart();
             if (waveStartMessage != null) resultSpawn.append(waveStartMessage);
         }
@@ -161,11 +153,7 @@ public class NormalGame implements GameStrategy {
 
         Zombie zombie = currentWave.getZombies().get(index);
         currentWave.getZombies().remove(zombie);
-        resultSpawn.append(GameMechanismMessages.ZOMBIE_SPAWNED.getFormatted(
-                zombie.getType().getZombieName(),
-                currentWave.getIndex() + 1,
-                zombie.getRow(),
-                zombie.getCost()));
+        // پیامِ اسپاونِ زامبی دیگر روی صفحه نشان داده نمی‌شود (میراثِ نسخه‌ی ترمینالی)
 
         String enterMessage = onZombieEntering(zombie);
         if (enterMessage != null && !enterMessage.isEmpty()) resultSpawn.append(enterMessage);
@@ -233,6 +221,13 @@ public class NormalGame implements GameStrategy {
     }
 
     @Override
+    public String consumeWaveAnnouncement() {
+        String announcement = pendingWaveAnnouncement;
+        pendingWaveAnnouncement = "";
+        return announcement;
+    }
+
+    @Override
     // به‌صورت دوره‌ای خورشید از آسمان تولید می‌کند
     public String sunMaking() {
         if (game.getSpecialLevelType() == SpecialLevelType.NIGHT_OPS) {
@@ -266,8 +261,8 @@ public class NormalGame implements GameStrategy {
                 default:
                     sun.setValue(25);
             }
-            return GameMechanismMessages.NEW_SUN_DROPPING.getFormatted
-                    (sun.getSunType().toString(),sun.getTile().getColumn(),sun.getTile().getRow());
+            // پیامِ «خورشید داره می‌افتد» حذف شد؛ میراثِ نسخه‌ی ترمینالی بود و در گرافیک لازم نیست
+            return "";
         }
         return "";
     }
