@@ -17,5 +17,12 @@ public interface GameStrategy {
 
     default void onPlantDying(Plant plant) {
     }
-    
+
+    // پیامِ «موج اول/آخر داره میاد» را (اگر همین فریم تولید شده باشد) برمی‌گرداند
+    // و آن را مصرف‌شده علامت می‌زند؛ تنها این پیام مجاز است در گرافیک روی صفحه
+    // نشان داده شود، نه بقیه‌ی پیام‌های ریزِ هر فریم که میراثِ نسخه‌ی ترمینالی بودند.
+    default String consumeWaveAnnouncement() {
+        return null;
+    }
+
 }

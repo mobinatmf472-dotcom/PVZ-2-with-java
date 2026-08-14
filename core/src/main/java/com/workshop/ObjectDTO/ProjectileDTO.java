@@ -1,6 +1,7 @@
 package com.workshop.ObjectDTO;
 
 import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.ZombieProjectileType;
 
 public class ProjectileDTO {
     // هویت و نوع کلاس
@@ -31,4 +32,5 @@ public class ProjectileDTO {
     // مقادیر مخصوص ZombieProjectile
     // ==========================================
     public float targetX; // فقط برای پرتابه‌های منجنیقی زامبی
+    public ZombieProjectileType zombieProjectileType;
 }

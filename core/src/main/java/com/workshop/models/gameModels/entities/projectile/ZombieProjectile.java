@@ -3,6 +3,7 @@ package com.workshop.models.gameModels.entities.projectile;
 import com.workshop.ObjectDTO.ProjectileDTO;
 import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieProjectileType;
 
 public class ZombieProjectile extends Projectile {
 
@@ -12,7 +13,12 @@ public class ZombieProjectile extends Projectile {
     private final Zombie thrower;
     private float targetX = -1;
 
-    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed) {
+    // نوع پرتابهِ زامبی (ICE برای Hunter، OCTOPUS برای Wizard). ممکن است null باشد
+    // (مثلاً برای پرتابه‌های عمومی/قدیمی مانند نخودِ PeashooterZombieAbility)؛ آنیمیتور
+    // برای نوع null از رسمِ فالبک استفاده می‌کند.
+    private ZombieProjectileType type;
+
+    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type) {
         super(thrower != null ? thrower.getRow() : 0,
                 thrower != null && thrower.getPosition() != null
                         ? thrower.getPosition()
@@ -20,13 +26,24 @@ public class ZombieProjectile extends Projectile {
                 damage,
                 lobbed);
         this.thrower = thrower;
+        this.type = type;
+        setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
+    }
+
+    // سازگاری با فراخوانی‌های قدیمی: بدون نوعِ مشخص (پرتابه‌ی عمومی، بدون انیمیشن اختصاصیی یخ/اختاپوس)
+    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed) {
+        this(thrower, damage, lobbed, null);
+    }
+
+    public ZombieProjectile(int row, Vec2 startPosition, int damage, boolean lobbed, ZombieProjectileType type) {
+        super(row, startPosition != null ? startPosition : new Vec2(8 * TILE_SIZE, row * TILE_SIZE), damage, lobbed);
+        this.thrower = null;
+        this.type = type;
         setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 
     public ZombieProjectile(int row, Vec2 startPosition, int damage, boolean lobbed) {
-        super(row, startPosition != null ? startPosition : new Vec2(8 * TILE_SIZE, row * TILE_SIZE), damage, lobbed);
-        this.thrower = null;
-        setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
+        this(row, startPosition, damage, lobbed, null);
     }
 
     public void setTargetX(float targetX) {
@@ -35,6 +52,14 @@ public class ZombieProjectile extends Projectile {
 
     public Zombie getThrower() {
         return thrower;
+    }
+
+    public ZombieProjectileType getType() {
+        return type;
+    }
+
+    public void setType(ZombieProjectileType type) {
+        this.type = type;
     }
 
     @Override
@@ -67,6 +92,7 @@ public class ZombieProjectile extends Projectile {
         dto.maxTravelTiles = this.maxTravelTiles;
 
         dto.targetX = this.targetX;
+        dto.zombieProjectileType = this.type;
 
         return dto;
     }
@@ -85,5 +111,6 @@ public class ZombieProjectile extends Projectile {
         this.maxTravelTiles = dto.maxTravelTiles;
 
         this.targetX = dto.targetX;
+        this.type = dto.zombieProjectileType;
     }
 }

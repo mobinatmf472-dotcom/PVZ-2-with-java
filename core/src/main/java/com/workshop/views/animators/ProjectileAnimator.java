@@ -9,6 +9,7 @@ import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.workshop.models.gameModels.enums.ProjectileState;
+import com.workshop.models.gameModels.enums.ZombieProjectileType;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
@@ -16,25 +17,60 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * کلاس مسئول رندر کردن تمام پرتابه‌های بازی (مثل نخود، کلم، هندوانه و پرتابه‌های زامبی‌ها).
- * این کلاس انیمیشن‌های حرکت در هوا و برخورد (اسپلش) را مدیریت می‌کند.
+ * کلاس مسئول رندر کردن تمام پرتابه‌های بازی (هم پرتابه‌های گیاه مثل نخود، کلم و هندوانه، هم پرتابه‌های زامبی‌ها).
+ * این کلاس فقط دو حالت دارد: حالتِ عادی/پرواز در هوا (idle/fly — حالتِ FLYING) و حالتِ برخورد
+ * (impact — حالتِ IMPACT) را مدیریت می‌کند. وقتی پرتابه با چیزی برخورد می‌کند، حدود یک ثانیه در
+ * حالتِ IMPACT می‌ماند و انیمیشنِ برخورد پخش می‌شود؛ در بقیه‌ی موارد همیشه FLYING است.
+ *
+ * برای هر نوع پرتابه (هم گیاه، هم زامبی)، طبقِ فایل‌های PAM شما، این‌ها به‌صورت جداگانه قابل‌تنظیمند:
+ *   - آدرسِ فایلِ PAM و نامِ کلیپِ حالتِ عادی/پرواز (idle) — نامِ کلیپ می‌تواند بینِ پرتابه‌های
+ *     مختلف فرق داشته باشد (مثلاً بعضی‌ها "idle"اند، بعضی‌ها "fly" یا چیز دیگر).
+ *   - آدرسِ فایلِ PAM و نامِ کلیپِ حالتِ برخورد (impact) — اگر پرتابه‌ای اصلاً پمِ برخورد ندارد،
+ *     مقدارِ impactPamPath را null بگذارید؛ در آن صورت هنگامِ برخورد همان کلیپِ idle پخش می‌شود
+ *     ولی چشمک‌زن (فقط یکی‌درمیانِ فریم‌های واقعی‌ی نمایش رسم می‌شود) تا مشخص باشد پرتابه در
+ *     حالِ برخورد است.
+ *
+ * پرتابه‌های زامبی (ZombieProjectileType: ICE برای Hunter، OCTOPUS برای Wizard) هم دقیقاً به همان روشی که
+ * پرتابه‌های گیاه (PlantProjectileType) هندل می‌شوند در همین کلاس هندل می‌شوند.
  */
 public class ProjectileAnimator {
 
-    // نام کلیپ‌های استاندارد در فایل‌های PAM پرتابه‌ها
-    // TODO: اگر طراح فایل PAM، نام کلیپ پرواز را چیزی جز "idle" گذاشته (مثلاً "fly" یا "move")،
-    // باید این مقدار را متناسب با فایل‌های خودتان تغییر دهید.
-    private static final String CLIP_FLY = "idle";
+    // نام‌های پیش‌فرضِ کلیپ — فقط زمانی استفاده می‌شوند که در getVisualConfig برای آن پرتابه‌ی
+    // خاص نامِ دیگری مشخص نکرده باشید. طبقِ گفته‌ی شما نامِ idle بینِ پرتابه‌های مختلف فرق دارد،‌
+    // پس برای هرکدام در سوییچِ پایین نامِ دقیقِ خودش را بنویسید.
+    private static final String DEFAULT_IDLE_CLIP_NAME = "idle";
+    private static final String DEFAULT_IMPACT_CLIP_NAME = "impact";
 
-    // انیمیشنی که لحظه برخورد پرتابه به زامبی پخش می‌شود (مثل متلاشی شدن هندوانه)
-    private static final String CLIP_IMPACT = "impact";
+    // وقتی پرتابه‌ای پمِ برخورد ندارد و باید idle را چشمک‌زن پخش کند: هر چند فریمِ واقعیِ رندر
+    // یک‌بار واقعاً رسم شود. مقدار ۲ یعنی «یکی در میان» طبق درخواست.
+    private static final int BLINK_EVERY_N_FRAMES = 2;
 
-    // کش کردن انیمیشن‌های گیاهان برای جلوگیری از افت فریم در حین بازی
-    private final Map<PlantProjectileType, Map<String, ClipRef>> plantProjAnimations = new HashMap<>();
+    // پیکربندی بصریِ خامِ هر نوع پرتابه — همان چیزی که شما برحسب فایل‌های PAM‌تان پر می‌کنید
+    private static final class ProjectileVisualConfig {
+        final String idlePamPath;
+        final String idleClipName;
+        final String impactPamPath;   // اگر پمِ برخورد ندارید، null بگذارید
+        final String impactClipName;  // فقط وقتی impactPamPath != null خوانده می‌شود
 
-    // TODO (معماری مدل): در حال حاضر کلاس ZombieProjectile هیچ متغیری مثل ZombieProjectileType ندارد.
-    // کد نمی‌داند پرتابه زامبی از نوع توپ بسکتبال است یا استخوان!
-    // پس از اینکه یک Enum برای پرتابه‌های زامبی ساختید، یک Map مشابهِ خط بالا برای آن‌ها در اینجا تعریف کنید.
+        ProjectileVisualConfig(String idlePamPath, String idleClipName,
+                               String impactPamPath, String impactClipName) {
+            this.idlePamPath = idlePamPath;
+            this.idleClipName = idleClipName;
+            this.impactPamPath = impactPamPath;
+            this.impactClipName = impactClipName;
+        }
+    }
+
+    // کلیپ‌های واقعاً لودشده برای هر نوع، به‌همراه این‌که آیا پمِ برخورد اختصاصی دارد یا نه
+    private static final class LoadedProjectileVisual {
+        ClipRef idleClip;
+        ClipRef impactClip;       // اگر پمِ برخورد اختصاصی نداشته باشد، null می‌ماند
+        boolean hasOwnImpactClip; // true فقط وقتی impactClip واقعاً از PAM مخصوصِ برخورد لود شده باشد
+    }
+
+    // کش کردن انیمیشن‌های گیاهان و زامبی‌ها برای جلوگیری از افت فریم در حین بازی
+    private final Map<PlantProjectileType, LoadedProjectileVisual> plantProjAnimations = new HashMap<>();
+    private final Map<ZombieProjectileType, LoadedProjectileVisual> zombieProjAnimations = new HashMap<>();
 
     private final PamPlayer pamPlayer;
 
@@ -44,36 +80,57 @@ public class ProjectileAnimator {
     }
 
     /**
-     * بارگذاری تمام فایل‌های انیمیشن پرتابه‌ها در ابتدای بازی.
+     * بارگذاری تمام فایل‌های انیمیشن پرتابه‌های گیاه و زامبی در ابتدای بازی.
      */
     private void loadAllAnimations() {
         for (PlantProjectileType type : PlantProjectileType.values()) {
-            Map<String, ClipRef> clips = new HashMap<>();
-
-            // گرفتن مسیر فایل بر اساس نوع پرتابه
-            String pamPath = getPamPathForPlantProjectile(type);
-
-            if (pamPath != null) {
-                try {
-                    // لود کردن همگام (Sync). استفاده از try/catch ضروری است تا اگر
-                    // فایلی در مسیر وجود نداشت، کل بازی کرش نکند و فقط همان پرتابه رد شود.
-                    pamPlayer.loadSync(pamPath);
-                } catch (Exception e) {
-                    Gdx.app.error("ProjectileAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
-                    continue;
-                }
-
-                // گرفتن کلیپ پرواز — نام کلیپ در PAM ممکن است «idle» نباشد؛ چند نام رایج امتحان می‌شود
-                ClipRef flyClip = tryGetClipAny(pamPath, CLIP_FLY, "fly", "move", "flight", "main", "animation");
-                if (flyClip != null) clips.put(CLIP_FLY, flyClip);
-
-                // گرفتن کلیپ برخورد
-                ClipRef impactClip = tryGetClipAny(pamPath, CLIP_IMPACT, "hit", "explode", "splash", "pop");
-                if (impactClip != null) clips.put(CLIP_IMPACT, impactClip);
-
-                plantProjAnimations.put(type, clips);
+            LoadedProjectileVisual loaded = loadVisual(getVisualConfig(type), "plant projectile " + type);
+            if (loaded.idleClip != null || loaded.impactClip != null) {
+                plantProjAnimations.put(type, loaded);
             }
         }
+
+        for (ZombieProjectileType type : ZombieProjectileType.values()) {
+            LoadedProjectileVisual loaded = loadVisual(getVisualConfigForZombieProjectile(type), "zombie projectile " + type);
+            if (loaded.idleClip != null || loaded.impactClip != null) {
+                zombieProjAnimations.put(type, loaded);
+            }
+        }
+    }
+
+    /**
+     * طبقِ یک ProjectileVisualConfig (چه برای پرتابه‌ی گیاه، چه زامبی)، کلیپ‌های idle/impact را
+     * لود می‌کند. اگر impactPamPath از اول null باشد (پرتابه‌ای بدونِ پمِ برخورد)، loaded.impactClip
+     * همچنان null می‌ماند و hasOwnImpactClip هم false — یعنی موقعِ برخورد باید از idleClip
+     * به‌صورتِ چشمک‌زن استفاده شود (به drawProjectileInternal نگاه کنید).
+     */
+    private LoadedProjectileVisual loadVisual(ProjectileVisualConfig config, String debugLabel) {
+        LoadedProjectileVisual loaded = new LoadedProjectileVisual();
+
+        // --- حالتِ عادی/پرواز (idle) ---
+        if (config.idlePamPath != null) {
+            try {
+                // لود کردن همگام (Sync). استفاده از try/catch ضروری است تا اگر
+                // فایلی در مسیر وجود نداشت، کل بازی کرش نکند و فقط همان پرتابه رد شود.
+                pamPlayer.loadSync(config.idlePamPath);
+                loaded.idleClip = tryGetClip(config.idlePamPath, config.idleClipName);
+            } catch (Exception e) {
+                Gdx.app.error("ProjectileAnimator", "Could not load idle PAM for " + debugLabel + ": " + config.idlePamPath, e);
+            }
+        }
+
+        // --- حالتِ برخورد (impact) — کاملاً اختیاری، فایل/کلیپ جدا از idle ---
+        if (config.impactPamPath != null) {
+            try {
+                pamPlayer.loadSync(config.impactPamPath);
+                loaded.impactClip = tryGetClip(config.impactPamPath, config.impactClipName);
+                loaded.hasOwnImpactClip = loaded.impactClip != null;
+            } catch (Exception e) {
+                Gdx.app.error("ProjectileAnimator", "Could not load impact PAM for " + debugLabel + ": " + config.impactPamPath, e);
+            }
+        }
+
+        return loaded;
     }
 
     /**
@@ -81,6 +138,7 @@ public class ProjectileAnimator {
      * اگر کلیپ در فایل PAM نباشد، به جای پرتاب Exception، مقدار null برمی‌گرداند.
      */
     private ClipRef tryGetClip(String pamPath, String clipName) {
+        if (clipName == null) return null;
         try {
             return pamPlayer.getClip(pamPath, clipName);
         } catch (IllegalArgumentException e) {
@@ -88,69 +146,67 @@ public class ProjectileAnimator {
         }
     }
 
-    // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند
-    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
-        for (String name : clipNames) {
-            ClipRef clip = tryGetClip(pamPath, name);
-            if (clip != null) return clip;
-        }
-        return null;
-    }
-
     /**
      * متد اصلی رسم که توسط GameView یا کنترلر رندر در هر فریم صدا زده می‌شود.
      */
     public void drawProjectile(Batch batch, Projectile projectile, float stateTime, float x, float y) {
-        // پرتابه‌هایی که از بین رفته‌اند نباید رسم شوند[cite: 7]
+        // پرتابه‌هایی که از بین رفته‌اند نباید رسم شوند
         if (projectile.isDestroyed()) return;
 
-        // تشخیص اینکه پرتابه در هواست یا در حال برخورد[cite: 7]
-        String state = resolveState(projectile);
+        boolean impacting = projectile.getProjectileState() == ProjectileState.IMPACT;
 
-        // تفکیک پرتابه گیاه از زامبی
+        // تفکیک پرتابه گیاه از زامبی — هر دو با همان منطقِ مشترکِ drawProjectileInternal رسم می‌شوند
         if (projectile instanceof PlantProjectile) {
             PlantProjectile plantProj = (PlantProjectile) projectile;
-            drawPlantProjectileInternal(batch, plantProj.getType(), state, stateTime, x, y);
-        }
-        else if (projectile instanceof ZombieProjectile) {
-            // TODO: پس از اضافه کردن ZombieProjectileType به کلاس مدل[cite: 8]،
-            // متدی مشابه drawPlantProjectileInternal برای رسم پرتابه زامبی‌ها اینجا بنویسید.
-            // ZombieProjectile zombieProj = (ZombieProjectile) projectile;
-            // drawZombieProjectileInternal(batch, zombieProj.getType(), state, stateTime, x, y);
+            LoadedProjectileVisual loaded = plantProjAnimations.get(plantProj.getType());
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y);
+        } else if (projectile instanceof ZombieProjectile) {
+            ZombieProjectile zombieProj = (ZombieProjectile) projectile;
+            LoadedProjectileVisual loaded = zombieProjAnimations.get(zombieProj.getType());
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y);
         }
     }
 
     /**
-     * نگاشت وضعیت منطقی پرتابه به نام کلیپ انیمیشن.
-     * اگر وضعیت پرتابه IMPACT باشد (یعنی در حال پخش انیمیشن 0.2 ثانیه‌ای برخورد است)[cite: 7]،
-     * کلیپ impact را برمی‌گرداند، در غیر این صورت کلیپ پرواز.
+     * رندر نهایی پرتابه (چه گیاه، چه زامبی) — هر دو نوع طبقِ یک منطقِ یکسان رسم می‌شوند:
+     *  - حالتِ برخورد: اگر پمِ برخورد مخصوص دارد همان پخش می‌شود؛ در غیرِ این صورت idle
+     *    به‌صورتِ چشمک‌زن (یکی‌درمیانِ فریم‌های واقعیِ نمایش) پخش می‌شود.
+     *  - حالتِ عادی (پرواز): همیشه کلیپِ idleِ همان نوع پخش می‌شود.
      */
-    private String resolveState(Projectile projectile) {
-        if (projectile.getProjectileState() == ProjectileState.IMPACT) {
-            return CLIP_IMPACT;
-        }
-        return CLIP_FLY;
-    }
-
-    /**
-     * رندر نهایی پرتابه گیاه.
-     */
-    private void drawPlantProjectileInternal(Batch batch, PlantProjectileType type, String state, float stateTime, float x, float y) {
-        Map<String, ClipRef> clips = plantProjAnimations.get(type);
-
-        // جستجوی کلیپ وضعیت فعلی؛ اگر پیدا نشد، کلیپ پرواز را به عنوان پیش‌فرض قرار می‌دهد
-        ClipRef clip = (clips != null) ? clips.getOrDefault(state, clips.get(CLIP_FLY)) : null;
-
-        if (clip == null) {
-            // فالبک دیداری: اگر PAM پرتابه به هر دلیلی (مسیر اشتباه/placeholder، نام کلیپ متفاوت)
-            // لود نشد، یک گلوله‌ی سبز ساده رسم می‌شود تا پرتابه هرگز نامرئی نماند — این‌طوری فوراً
-            // مشخص است که مشکل از منطق شلیک نیست، بلکه از مسیر/کلیپ فایل PAM است
+    private void drawProjectileInternal(Batch batch, LoadedProjectileVisual loaded, boolean impacting,
+                                         float stateTime, float x, float y) {
+        if (loaded == null || (loaded.idleClip == null && loaded.impactClip == null)) {
+            // فالبک دیداری: اگر PAM پرتابه به هر دلیلی (مسیر اشتباه/placeholder، نام کلیپ متفاوت،
+            // یا نوعِ زامبی/گیاهِ بدونِ پیکربندی) لود نشد، یک گلوله‌ی سبز ساده رسم می‌شود تا پرتابه
+            // هرگز نامرئی نماند
             drawFallbackProjectile(batch, x, y);
             return;
         }
 
-        // رسم پرتابه. پارامتر آخر (VisibilityMap) برای پرتابه‌ها نال است چون معمولاً تغییر زره یا قطعه ندارند.
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, null);
+        if (impacting) {
+            if (loaded.hasOwnImpactClip) {
+                // این پرتابه پمِ برخورد اختصاصیِ خودش را دارد
+                pamPlayer.draw(batch, loaded.impactClip, stateTime, x, y, true, null);
+                return;
+            }
+            if (loaded.idleClip != null) {
+                // پمِ برخورد ندارد → همان idle پخش می‌شود ولی چشمک‌زن: فقط یکی‌درمیانِ
+                // فریم‌های واقعیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
+                if (Gdx.graphics.getFrameId() % BLINK_EVERY_N_FRAMES == 0) {
+                    pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y, true, null);
+                }
+                return;
+            }
+            drawFallbackProjectile(batch, x, y);
+            return;
+        }
+
+        // حالتِ عادی/پرواز
+        if (loaded.idleClip != null) {
+            pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y, true, null);
+        } else {
+            drawFallbackProjectile(batch, x, y);
+        }
     }
 
     // بافت فالبک پرتابه (گلوله‌ی سبز) — فقط وقتی PAM پرتابه در دسترس نباشد ساخته و رسم می‌شود
@@ -170,67 +226,98 @@ public class ProjectileAnimator {
     }
 
     /**
-     * مسیر فایل‌های PAM پرتابه‌های مختلف.
+     * پیکربندیِ بصریِ هر نوع پرتابه‌ی گیاه.
      *
-     * TODO: این بخش ناقص گذاشته شده است زیرا نام فایل‌ها و فولدرهای PAM
-     * کاملاً به پوشه assets پروژه شما و فایل اکسلی که در اختیار دارید بستگی دارد.
-     * شما باید مسیر دقیق هر فایل PAM را پیدا کرده و در قالب String در اینجا قرار دهید.
-     * اگر انیمیشن پرتابه‌ای را ندارید، مقدار null برگردانید.
+     * TODO: این بخش را برحسب فایل‌های PAM واقعیِ خودتان کامل کنید:
+     *   - idlePamPath / idleClipName: فایل و نامِ کلیپِ حالتِ پرواز — نامِ کلیپ می‌تواند برای
+     *     هر پرتابه فرق داشته باشد (به‌جای DEFAULT_IDLE_CLIP_NAME مقدارِ دقیقِ خودش را بگذارید).
+     *   - impactPamPath / impactClipName: فایل و نامِ کلیپِ حالتِ برخورد. اگر پرتابه‌ای پمِ
+     *     برخورد ندارد، impactPamPath را null بگذارید — چشمک‌زنِ idle به‌جایش پخش می‌شود.
      */
-    private String getPamPathForPlantProjectile(PlantProjectileType type) {
-        if (type == null) return null;
+    private ProjectileVisualConfig getVisualConfig(PlantProjectileType type) {
+        if (type == null) {
+            return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+        }
 
         switch (type) {
             // --- پرتابه‌های مستقیم (Straight) ---
             case PEA:
-                return "768/INITIAL/EFFECTS/MEGAGATLING_PROJECTILE/MEGAGATLING_PROJECTILE.PAM";// fals path.
+                // TODO: این مسیر placeholder/اشتباه است (مالِ MEGAGATLING بود) — با پمِ واقعیِ
+                // نخود جایگزین کنید. فعلاً پمِ برخوردِ اختصاصی هم برایش تعریف نشده (چشمک‌زن می‌شود).
+                return new ProjectileVisualConfig(
+                        "768/INITIAL/EFFECTS/MEGAGATLING_PROJECTILE/MEGAGATLING_PROJECTILE.PAM", DEFAULT_IDLE_CLIP_NAME,
+                        null, DEFAULT_IMPACT_CLIP_NAME);
             case SNOW_PEA:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case FIRE_PEA:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case POISON_PEA:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case SPIKE:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case SPORE:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case FUME:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case PLASMA:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case BULB:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case SPLIT_PEA:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case THREE_PEA:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case STAR:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case DIAGONAL_PEA:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
 
             // --- پرتابه‌های منحنی (Lobbed) ---
             case CABBAGE:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case KERNEL:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case BUTTER:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case MELON:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case WINTER_MELON:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case PEPPER:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case MAGIC:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case LIGHTNING:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
             case HOMING_SPIKE:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
 
             default:
-                return null;
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+        }
+    }
+
+    /**
+     * پیکربندیِ بصریِ هر نوع پرتابه‌ی زامبی (ICE برای Hunter، OCTOPUS برای Wizard) — دقیقاً به همان
+     * روشِ پرتابه‌های گیاه (getVisualConfig بالا) کار می‌کند.
+     *
+     * TODO: این بخش را برحسب فایل‌های PAM واقعیِ خودتان کامل کنید (آدرسِ PAM و نامِ کلیپِ idle/impact
+     * برای هرکدام از ICE و OCTOPUS).
+     */
+    private ProjectileVisualConfig getVisualConfigForZombieProjectile(ZombieProjectileType type) {
+        if (type == null) {
+            return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+        }
+
+        switch (type) {
+            case ICE:
+                // TODO: پرتابه‌ی یخیِ زامبی Hunter — آدرسِ PAM و نامِ کلیپِ idle/impact واقعی را اینجا بگذارید
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+            case OCTOPUS:
+                // TODO: پرتابه‌ی اختاپوسیِ زامبی Wizard — آدرسِ PAM و نامِ کلیپِ idle/impact واقعی را اینجا بگذارید
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+            default:
+                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
         }
     }
 }
