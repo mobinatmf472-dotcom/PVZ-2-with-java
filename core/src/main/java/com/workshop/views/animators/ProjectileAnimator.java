@@ -38,8 +38,7 @@ public class ProjectileAnimator {
     // نام‌های پیش‌فرضِ کلیپ — فقط زمانی استفاده می‌شوند که در getVisualConfig برای آن پرتابه‌ی
     // خاص نامِ دیگری مشخص نکرده باشید. طبقِ گفته‌ی شما نامِ idle بینِ پرتابه‌های مختلف فرق دارد،‌
     // پس برای هرکدام در سوییچِ پایین نامِ دقیقِ خودش را بنویسید.
-    private static final String DEFAULT_IDLE_CLIP_NAME = "idle";
-    private static final String DEFAULT_IMPACT_CLIP_NAME = "impact";
+    private static final String DEFAULT_CLIP_NAME = "animation";
 
     // وقتی پرتابه‌ای پمِ برخورد ندارد و باید idle را چشمک‌زن پخش کند: هر چند فریمِ واقعیِ رندر
     // یک‌بار واقعاً رسم شود. مقدار ۲ یعنی «یکی در میان» طبق درخواست.
@@ -230,13 +229,13 @@ public class ProjectileAnimator {
      *
      * TODO: این بخش را برحسب فایل‌های PAM واقعیِ خودتان کامل کنید:
      *   - idlePamPath / idleClipName: فایل و نامِ کلیپِ حالتِ پرواز — نامِ کلیپ می‌تواند برای
-     *     هر پرتابه فرق داشته باشد (به‌جای DEFAULT_IDLE_CLIP_NAME مقدارِ دقیقِ خودش را بگذارید).
+     *     هر پرتابه فرق داشته باشد (به‌جای DEFAULT_CLIP_NAME مقدارِ دقیقِ خودش را بگذارید).
      *   - impactPamPath / impactClipName: فایل و نامِ کلیپِ حالتِ برخورد. اگر پرتابه‌ای پمِ
      *     برخورد ندارد، impactPamPath را null بگذارید — چشمک‌زنِ idle به‌جایش پخش می‌شود.
      */
     private ProjectileVisualConfig getVisualConfig(PlantProjectileType type) {
         if (type == null) {
-            return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+            return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
         }
 
         switch (type) {
@@ -244,56 +243,74 @@ public class ProjectileAnimator {
             case PEA:
                 // TODO: این مسیر placeholder/اشتباه است (مالِ MEGAGATLING بود) — با پمِ واقعیِ
                 // نخود جایگزین کنید. فعلاً پمِ برخوردِ اختصاصی هم برایش تعریف نشده (چشمک‌زن می‌شود).
-                return new ProjectileVisualConfig(
-                        "768/INITIAL/EFFECTS/MEGAGATLING_PROJECTILE/MEGAGATLING_PROJECTILE.PAM", DEFAULT_IDLE_CLIP_NAME,
-                        null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_PEA_PROJECTILE/T_PEA_PROJECTILE.PAM",DEFAULT_CLIP_NAME,
+                        "768/INITIAL/EFFECTS/T_SPLAT_PEA/T_SPLAT_PEA.PAM", DEFAULT_CLIP_NAME);
             case SNOW_PEA:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_SNOW_PEA/T_SNOW_PEA.PAM",
+                    DEFAULT_CLIP_NAME, "768/INITIAL/EFFECTS/T_SPLAT_SNOW_PEA/T_SPLAT_SNOW_PEA.PAM", DEFAULT_CLIP_NAME);
             case FIRE_PEA:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_FIRE_PEA/T_FIRE_PEA.PAM",
+                    "animation2", "768/INITIAL/EFFECTS/T_SPLAT_FIRE_PEA/T_SPLAT_FIRE_PEA.PAM", DEFAULT_CLIP_NAME);
             case POISON_PEA:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/SHADOWPEASHOOTER_PROJECTILE/SHADOWPEASHOOTER_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/SHADOWPEASHOOTER_PROJECTILE_HIT/SHADOWPEASHOOTER_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
             case SPIKE:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/T_SPORESHROOM_PROJECTILE/T_SPORESHROOM_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/SHADOWPEASHOOTER_PROJECTILE_HIT/SHADOWPEASHOOTER_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
             case SPORE:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_CACTUS_PROJECTILE/T_CACTUS_PROJECTILE.PAM", "idle",
+                    "768/INITIAL/EFFECTS/CACTUS_PROJECTILE_HIT/CACTUS_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
             case FUME:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/FUMESHROOM_BUBBLES/FUMESHROOM_BUBBLES.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/FUMESHROOM_BUBBLES_HIT/FUMESHROOM_BUBBLES_HIT.PAM", DEFAULT_CLIP_NAME);//not sure
             case PLASMA:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/CITRON_CITRUS_ORB/CITRON_CITRUS_ORB.PAM", DEFAULT_CLIP_NAME,
+                    "768/FULL/EFFECTS/CITRON_CITRUS_ORB_HIT/CITRON_CITRUS_ORB_HIT.PAM", DEFAULT_CLIP_NAME);
             case BULB:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/BOWLINGBULB_PROJECTILE1/BOWLINGBULB_PROJECTILE1.PAM", DEFAULT_CLIP_NAME,
+                    null, DEFAULT_CLIP_NAME);
             case SPLIT_PEA:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_PEA_PROJECTILE/T_PEA_PROJECTILE.PAM",DEFAULT_CLIP_NAME,
+                "768/INITIAL/EFFECTS/T_SPLAT_PEA/T_SPLAT_PEA.PAM", DEFAULT_CLIP_NAME);
             case THREE_PEA:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_PEA_PROJECTILE/T_PEA_PROJECTILE.PAM",DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/T_SPLAT_PEA/T_SPLAT_PEA.PAM", DEFAULT_CLIP_NAME);
             case STAR:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_STARFRUIT_PROJECTILE/T_STARFRUIT_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/T_STARFRUIT_PROJECTILE_HIT/T_STARFRUIT_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
             case DIAGONAL_PEA:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/ROTORUTABAGA_PROJECTILE2/ROTORUTABAGA_PROJECTILE2.PAM", DEFAULT_CLIP_NAME,
+                    "768/FULL/EFFECTS/T_ROTORUTABAGA_PROJECTILE_HIT/T_ROTORUTABAGA_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
 
             // --- پرتابه‌های منحنی (Lobbed) ---
             case CABBAGE:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_CABBAGEPULT_PROJECTILE/T_CABBAGEPULT_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/SPLAT_CABBAGEPULT/SPLAT_CABBAGEPULT.PAM", DEFAULT_CLIP_NAME);
             case KERNEL:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_KERNALPULT_PROJECTILE/T_KERNALPULT_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/SPLAT_KERNALPULT_BUTTER/SPLAT_KERNALPULT_BUTTER.PAM", DEFAULT_CLIP_NAME);
             case BUTTER:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);//LEFT
             case MELON:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_MELON_PROJECTILE/T_MELON_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/T_SPLAT_MELONPULT/T_SPLAT_MELONPULT.PAM", DEFAULT_CLIP_NAME);
             case WINTER_MELON:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/T_WINTERMELON_PROJECTILE/T_WINTERMELON_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/FULL/EFFECTS/T_SPLAT_WINTERMELON/T_SPLAT_WINTERMELON.PAM", DEFAULT_CLIP_NAME);
             case PEPPER:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/T_PEPPERPULT_PROJECTILE/T_PEPPERPULT_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/FULL/EFFECTS/T_PEPPERPULT_PROJECTILE_SPLAT/T_PEPPERPULT_PROJECTILE_SPLAT.PAM", DEFAULT_CLIP_NAME);
             case MAGIC:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);//LEFT
             case LIGHTNING:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/ELECTRIC_PEASHOOTER_ELECTROBALL_EFFECTS/ELECTRIC_PEASHOOTER_ELECTROBALL_EFFECTS.PAM", DEFAULT_CLIP_NAME,
+                    null, DEFAULT_CLIP_NAME);
             case HOMING_SPIKE:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_HOMING_THISTLE_PROJECTILE/T_HOMING_THISTLE_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/T_HOMING_THISTLE_PROJECTILE_HIT/T_HOMING_THISTLE_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);//come
 
             default:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
         }
     }
 
@@ -306,18 +323,18 @@ public class ProjectileAnimator {
      */
     private ProjectileVisualConfig getVisualConfigForZombieProjectile(ZombieProjectileType type) {
         if (type == null) {
-            return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+            return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
         }
 
         switch (type) {
             case ICE:
                 // TODO: پرتابه‌ی یخیِ زامبی Hunter — آدرسِ PAM و نامِ کلیپِ idle/impact واقعی را اینجا بگذارید
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
             case OCTOPUS:
                 // TODO: پرتابه‌ی اختاپوسیِ زامبی Wizard — آدرسِ PAM و نامِ کلیپِ idle/impact واقعی را اینجا بگذارید
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM", "animation", null, DEFAULT_CLIP_NAME);
             default:
-                return new ProjectileVisualConfig(null, DEFAULT_IDLE_CLIP_NAME, null, DEFAULT_IMPACT_CLIP_NAME);
+                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
         }
     }
 }
