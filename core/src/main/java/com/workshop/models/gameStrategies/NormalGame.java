@@ -29,6 +29,9 @@ public class NormalGame implements GameStrategy {
     private float lastSunSpawnSeconds = 0;
 
     private boolean firstWaveStarted = false;
+    // هر کدام از این دو پیامِ هشدار فقط یک‌بار در طولِ بازی نشان داده می‌شوند
+    private boolean firstWaveAnnounced = false;
+    private boolean finalWaveAnnounced = false;
 
     public NormalGame(Game game) {
         this.game = game;
@@ -67,9 +70,25 @@ public class NormalGame implements GameStrategy {
         return resultSpawn.toString();
     }
 
+    // چند ثانیه‌ی جلوتر از رسیدنِ واقعیِ موجِ اول، طبق درخواست کاربر یک‌بار پیامِ «موج اول/آخر
+    // داره میاد» نشان داده می‌شود؛ خودِ شروعِ واقعیِ موج هنوز طبق همان آستانه‌ی ۳۰ ثانیه‌ای اتفاق می‌افتد
+    private static final float FIRST_WAVE_ANNOUNCE_LEAD_SECONDS = 5.0f;
+
     private void maybeStartFirstWave(StringBuilder resultSpawn) {
         if (firstWaveStarted) return;
-        if (CurrentGameData.getCurrentGameData().getElapsedTime() < 30.0f) return;
+
+        float elapsedSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
+
+        if (!firstWaveAnnounced && elapsedSeconds >= 30.0f - FIRST_WAVE_ANNOUNCE_LEAD_SECONDS) {
+            firstWaveAnnounced = true;
+            if (waves != null && waves.size() == 1) {
+                resultSpawn.append(GameMechanismMessages.FINAL_WAVE_COMING.getFormatted());
+            } else {
+                resultSpawn.append(GameMechanismMessages.FIRST_WAVE_COMING.getFormatted());
+            }
+        }
+
+        if (elapsedSeconds < 30.0f) return;
 
         firstWaveStarted = true;
         CurrentGameData.getCurrentGameData().markFirstWaveStarted();
@@ -87,12 +106,24 @@ public class NormalGame implements GameStrategy {
     }
 
     // اگر موج فعلی تمام شده باشد به موج بعدی می‌رود
+    // آستانه‌ی هشدارِ موجِ آخر: بالاتر از آستانه‌ی واقعیِ عبور به موجِ بعد (۱/۴ جون) تا پیامِ
+    // «موج آخر داره میاد» کمی زودتر از خودِ عبورِ واقعی نشان داده شود
+    private static final float FINAL_WAVE_ANNOUNCE_HP_FACTOR = 0.35f;
+
     private void maybeAdvanceToNextWave(StringBuilder resultSpawn) {
         if (!currentWave.isAllSpwaned()) return;
 
         int allHp = 0;
         for (int index = 0; index < livingThings.size(); index++) {
             if (livingThings.get(index) instanceof Zombie) allHp += ((Zombie) livingThings.get(index)).getHp();
+        }
+
+        // هشدارِ کوتاه، کمی قبل از واقعاً عبور به موجِ آخر (طبق درخواست کاربر)
+        boolean nextWaveIsFinal = currentWave.getIndex() + 2 == waves.size();
+        if (!finalWaveAnnounced && nextWaveIsFinal
+                && allHp <= currentWave.getAllHp() * FINAL_WAVE_ANNOUNCE_HP_FACTOR) {
+            finalWaveAnnounced = true;
+            resultSpawn.append(GameMechanismMessages.FINAL_WAVE_COMING.getFormatted());
         }
 
         if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
