@@ -84,7 +84,7 @@ public class GameHud {
     // برای محاسبه‌ی وضعیت کول‌داون/خورشید پاکت‌ها (فقط خواندنی)
     private final GameMechanismServices service = new GameMechanismServices();
 
-    private final List<SeedPacketWidget> seedPacketWidgets = new ArrayList<>();
+    private final List<com.workshop.views.hud.SeedPacketWidget> seedPacketWidgets = new ArrayList<>();
     private List<PlantType> builtSeedBarTypes = new ArrayList<>();
 
     // نوار پاکت‌ها داخل یک ScrollPane است تا با زیادشدن تعداد گیاهان قابل‌اسکرول باشد

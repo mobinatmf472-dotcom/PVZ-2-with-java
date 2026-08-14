@@ -38,11 +38,11 @@ public class ObstacleAnimator {
     // بین فایل‌های PAM هر پاداش فرق داشت، این آرایه را به ازای هر GraveBonus جدا تعریف کنید.
     // =================================================================
     private static final String[] GRAVE_DAMAGE_PARTS = {
-            null, // مرحله ۰ — undamaged
-            null, // مرحله ۱ — damage1
-            null, // مرحله ۲ — damage2
-            null, // مرحله ۳ — damage3
-            null, // مرحله ۴ — damage4 (آخرین مرحله، درست قبل از نابودی کامل)
+           " undamaged", // مرحله ۰ — undamaged
+            "damage1", // مرحله ۱ — damage1
+            "damage2", // مرحله ۲ — damage2
+            "damage3", // مرحله ۳ — damage3
+            "damage4", // مرحله ۴ — damage4 (آخرین مرحله، درست قبل از نابودی کامل)
     };
 
     // TODO: نام لایه‌های ظاهری دبه (بشکه) در فایل PAM آن را اینجا وارد کنید
@@ -177,13 +177,13 @@ public class ObstacleAnimator {
         switch (bonus) {
             case NONE:
                 // TODO: مسیر دقیق فایل PAM قبر معمولی (بدون پاداش) را جایگزین null کنید
-                return null;
+                return"768/FULL/GRAVESTONES/DARK_NOOP/DARK_NOOP.PAM";
             case SUN_50:
                 // TODO: مسیر دقیق فایل PAM قبری که نشانِ خورشید (۵۰ امتیازی) روی آن است
-                return null;
+                return "768/INITIAL/EFFECTS/SUN/SUN.PAM";
             case PLANT_FOOD:
                 // TODO: مسیر دقیق فایل PAM قبری که نشانِ غذای گیاه (برگ) روی آن است
-                return null;
+                return "768/FULL/GRAVESTONES/DARK_PLANTFOOD/DARK_PLANTFOOD.PAM";
             default:
                 return null;
         }
@@ -194,6 +194,6 @@ public class ObstacleAnimator {
      */
     private String getPamPathForBarrel() {
         // TODO: مسیر دقیق فایل PAM دبه را جایگزین null کنید
-        return null;
+        return "768/FULL/ZOMBIE/ZOMBIE_PIRATE_BARREL_PUSHER_BARREL/ZOMBIE_PIRATE_BARREL_PUSHER_BARREL.PAM";
     }
 }

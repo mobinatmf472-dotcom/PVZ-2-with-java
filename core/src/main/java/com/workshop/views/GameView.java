@@ -28,6 +28,7 @@ import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.HandleMapServices;
 import com.workshop.views.animators.CollectibleAnimator;
+import com.workshop.views.animators.LawnMoverAnimator;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
@@ -63,6 +64,10 @@ public class GameView {
     // ------------------------------------------------------------------
     private static final float WORLD_WIDTH = 1600f;
     private static final float WORLD_HEIGHT = 900f;
+    // اندازه‌ی واقعیِ دنیای مجازی که در ساختِ دوربین/HUD استفاده می‌شود؛ برابرِ اندازه‌ی
+    // پیکسلیِ واقعیِ نقشه است (نه همیشه برابرِ WORLD_WIDTH/HEIGHT هاردکدشده)
+    private float effectiveWorldWidth = WORLD_WIDTH;
+    private float effectiveWorldHeight = WORLD_HEIGHT;
 
     // زامبی‌ها بلندتر از یک تایل‌اند و لنگر انیمیشن PAM تقریباً وسط اسپرایت است؛ با لنگرِ دقیقاً
     // وسط تایل، پاها وارد ردیف پایین می‌شد و زامبی «روی خط‌ها» راه می‌رفت. این آفست (به واحد
@@ -107,6 +112,9 @@ public class GameView {
     private final ZombieAnimator zombieAnimator;
     private final CollectibleAnimator collectibleAnimator; // خورشیدها (و غذای گیاه)
     private final ProjectileAnimator projectileAnimator;   // تیرها (پرتابه‌ها)
+    // قبلاً هیچ‌جا ساخته نمی‌شد؛ به همین دلیل با اینکه موجودیتِ LawnMover در
+    // CurrentGameData ثبت و آپدیت می‌شد، هیچ‌وقت روی صفحه دیده نمی‌شد
+    private final LawnMoverAnimator lawnMoverAnimator;
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
@@ -135,9 +143,20 @@ public class GameView {
         whitePixel = new Texture(pixmap);
         pixmap.dispose();
 
+        // نقشه را قبل از ساختِ دوربین لود می‌کنیم تا اندازه‌ی واقعیِ پیکسلیِ خودِ نقشه
+        // (mapServices.getMapPixelWidth/Height) در دسترس باشد؛ قبلاً یک دنیای مجازیِ ثابتِ
+        // ۱۶۰۰×۹۰۰ برای دوربین استفاده می‌شد که با اندازه‌ی واقعیِ نقشه یکی نبود، برای همین
+        // FitViewport به‌جای چسباندنِ دقیقِ لبه‌ها به لبه‌های نقشه، فضای سبزِ اضافه‌ای دورِ
+        // نقشه نشان می‌داد و دوربین گوشه‌های نقشه را درست تنظیم نمی‌کرد
+        loadMap(resolveMapPathForCurrentChapter());
+
+        effectiveWorldWidth = mapServices.getMapPixelWidth() > 0 ? mapServices.getMapPixelWidth() : WORLD_WIDTH;
+        effectiveWorldHeight = mapServices.getMapPixelHeight() > 0 ? mapServices.getMapPixelHeight() : WORLD_HEIGHT;
+
         camera = new OrthographicCamera();
-        // FitViewport: نسبت ابعاد حفظ می‌شود و کل جدول همیشه داخل کادر دید است
-        viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
+        // FitViewport: نسبت ابعاد حفظ می‌شود و کل جدول همیشه داخل کادر دید است؛ اندازه‌ی
+        // دنیای مجازی حالا دقیقاً برابرِ اندازه‌ی پیکسلیِ خودِ نقشه است (نه یک عددِ هاردکدشده)
+        viewport = new FitViewport(effectiveWorldWidth, effectiveWorldHeight, camera);
         viewport.apply(true);
 
         // --- راه‌اندازی libPVZ طبق README ---
@@ -163,15 +182,16 @@ public class GameView {
         // نمی‌شدند — باگ منطقیِ ناپدیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
         collectibleAnimator = new CollectibleAnimator(pamPlayer);
         projectileAnimator = new ProjectileAnimator(pamPlayer);
+        lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
 
-        loadMap(resolveMapPathForCurrentChapter());
-
-        // HUD روی همان viewport/batch دنیای مجازی سوار می‌شود تا مختصاتش با رندر زمین هم‌مقیاس باشد
+        // HUD روی همان viewport/batch دنیای مجازی سوار می‌شود تا مختصاتش با رندر زمین هم‌مقیاس باشد؛
+        // اندازه‌ی دنیای مجازیِ واقعی (effectiveWorldWidth/Height) به آن پاس داده می‌شود تا با
+        // دوربینِ بالا هماهنگ بماند، نه عددِ ثابتِ قدیمی
         // plantAnimator پاس داده می‌شود تا آیکون پاکت‌ها همان انیمیشن idle گیاه از فایل PAM باشد
-        hud = new GameHud(viewport, batch, WORLD_WIDTH, WORLD_HEIGHT, plantAnimator);
+        hud = new GameHud(viewport, batch, effectiveWorldWidth, effectiveWorldHeight, plantAnimator);
     }
 
     public void setInputHandler(GameInputHandler inputHandler) {
@@ -184,7 +204,7 @@ public class GameView {
         return hud.getStage();
     }
 
-    // جایی برای گذاشتن نقشه‌ی بازی (بک‌گراند + مستطیل type="game play")؛ با عوض‌کردن فصل این متد
+    // جایی برای گذاشتن نقشه‌ی بازی (بک‌گرا��د + مستطیل type="game play")؛ با عوض‌کردن فصل این متد
     // را با مسیر نقشه‌ی همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
     // مستطیل داخل نقشه) دوباره محاسبه می‌شوند — دیگر هیچ عدد هاردکدی برای آن‌ها نیست.
     public void loadMap(String internalPath) {
@@ -205,6 +225,12 @@ public class GameView {
     // اگر لازم بود در طول اجرا (مثلاً هنگام ورود به فصلِ بعدی) نقشه دوباره بر اساس فصلِ جاری عوض شود
     public void reloadMapForCurrentChapter() {
         loadMap(resolveMapPathForCurrentChapter());
+        // اگر نقشه‌ی فصلِ جدید اندازه‌ی پیکسلیِ متفاوتی داشته باشد، دوربین هم باید دوباره
+        // با همان اندازه‌ی جدید تنظیم شود تا دوباره فضای اضافه دورِ نقشه دیده نشود
+        effectiveWorldWidth = mapServices.getMapPixelWidth() > 0 ? mapServices.getMapPixelWidth() : WORLD_WIDTH;
+        effectiveWorldHeight = mapServices.getMapPixelHeight() > 0 ? mapServices.getMapPixelHeight() : WORLD_HEIGHT;
+        viewport.setWorldSize(effectiveWorldWidth, effectiveWorldHeight);
+        viewport.apply(true);
     }
 
     // لود امن تکسچر: اگر فایل نبود null برمی‌گردد تا فالبک رسم شود (کرش نمی‌کند)
@@ -273,6 +299,8 @@ public class GameView {
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
             renderRowZombies(gameData, row, delta);
+            // ۲.۵) چمن‌زنِ این ردیف (روی زامبی‌ها رسم می‌شود، مثل بازیِ اصلی)
+            renderRowLawnMower(gameData, row, delta);
             // ۳) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
             renderRowProjectiles(gameData, row, delta);
             renderRowSuns(gameData, row, delta);
@@ -342,6 +370,22 @@ public class GameView {
         }
     }
 
+    // چمن‌زنِ این ردیف — قبلاً LawnMoverAnimator اصلاً در GameView ساخته و صدا زده نمی‌شد،
+    // برای همین با اینکه موجودیتِ LawnMover در CurrentGameData ثبت/آپدیت می‌شد هیچ‌وقت رسم نمی‌شد
+    private void renderRowLawnMower(CurrentGameData gameData, int row, float delta) {
+        for (LawnMover lawnMover : gameData.getLawnMovers()) {
+            if (lawnMover == null || lawnMover.getLine() != row) continue;
+            Vec2 position = lawnMover.getPosition();
+            if (position == null) continue;
+
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(row) + mapServices.getTileHeight() / 2f;
+
+            float stateTime = nextStateTime(lawnMover, lawnMover.getState().name(), delta);
+            lawnMoverAnimator.drawLawnMower(batch, lawnMover, stateTime, x, y);
+        }
+    }
+
     // تیرهای (پرتابه‌های) این ردیف — موقعیت مدل با همان مقیاس تایل به دنیای رسم تبدیل می‌شود
     // (همان قرارداد رندر زامبی‌ها). قبلاً هیچ‌جا صدا زده نمی‌شد و تیرها نامرئی بودند
     private void renderRowProjectiles(CurrentGameData gameData, int row, float delta) {
@@ -386,6 +430,10 @@ public class GameView {
 
         int row = hover[0];
         int col = hover[1];
+        // ستونِ فرضیِ اسپاون (ستون دهم، اندیس Game.PLAYABLE_COLS) اصلاً قابل‌کاشت نیست؛
+        // worldToTile فقط تا Game.TOTAL_COLS محدودیت دارد (چون برای منطق حرکت/اسپاونِ زامبی به
+        // آن ستون هم نیاز هست)، پس اینجا جداگانه آن را از هایلایتِ روی صفحه خارج می‌کنیم
+        if (col >= Game.PLAYABLE_COLS) return;
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);

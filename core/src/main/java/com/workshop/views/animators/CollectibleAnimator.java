@@ -2,6 +2,8 @@ package com.workshop.views.animators;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Matrix4;
 import com.workshop.models.gameModels.entities.PlantFoodDrop;
@@ -71,10 +73,11 @@ public class CollectibleAnimator {
             try {
                 pamPlayer.loadSync(sunPamPath);
 
-                ClipRef fallClip = tryGetClip(sunPamPath, CLIP_FALL);
+                // نام کلیپ در PAM خورشید ممکن است «spawn»/«idle» نباشد — چند نام رایج امتحان می‌شود
+                ClipRef fallClip = tryGetClipAny(sunPamPath, CLIP_FALL, "fall", "falling", "drop", "idle");
                 if (fallClip != null) sunAnimations.put(CLIP_FALL, fallClip);
 
-                ClipRef idleClip = tryGetClip(sunPamPath, CLIP_IDLE);
+                ClipRef idleClip = tryGetClipAny(sunPamPath, CLIP_IDLE, "main", "animation", "spawn");
                 if (idleClip != null) sunAnimations.put(CLIP_IDLE, idleClip);
             } catch (Exception e) {
                 Gdx.app.error("CollectibleAnimator", "Could not load PAM for SUN", e);
@@ -87,10 +90,10 @@ public class CollectibleAnimator {
             try {
                 pamPlayer.loadSync(foodPamPath);
 
-                ClipRef fallClip = tryGetClip(foodPamPath, CLIP_FALL);
+                ClipRef fallClip = tryGetClipAny(foodPamPath, CLIP_FALL, "fall", "falling", "drop", "idle");
                 if (fallClip != null) plantFoodAnimations.put(CLIP_FALL, fallClip);
 
-                ClipRef idleClip = tryGetClip(foodPamPath, CLIP_IDLE);
+                ClipRef idleClip = tryGetClipAny(foodPamPath, CLIP_IDLE, "main", "animation", "spawn");
                 if (idleClip != null) plantFoodAnimations.put(CLIP_IDLE, idleClip);
             } catch (Exception e) {
                 Gdx.app.error("CollectibleAnimator", "Could not load PAM for PLANT_FOOD", e);
@@ -106,6 +109,16 @@ public class CollectibleAnimator {
         }
     }
 
+    // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند — برای فایل‌های
+    // PAM که نام کلیپشان با قرارداد ما فرق دارد (ریشه‌ی «خورشید رندر نمی‌شود» همین بود)
+    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
+        for (String name : clipNames) {
+            ClipRef clip = tryGetClip(pamPath, name);
+            if (clip != null) return clip;
+        }
+        return null;
+    }
+
     /**
      * رسم موجودیتِ خورشید در هر فریم.
      *
@@ -119,13 +132,20 @@ public class CollectibleAnimator {
         // تشخیصِ انیمیشن بر اساسِ وضعیتِ روی‌زمین‌بودن یا در‌حالِ‌سقوط‌بودن
         String clipKey = (sun.getSunState() == SunState.ON_GROUND) ? CLIP_IDLE : CLIP_FALL;
         ClipRef clip = sunAnimations.getOrDefault(clipKey, sunAnimations.get(CLIP_IDLE));
-        if (clip == null) return;
 
         // ۰ = تازه فرود آمده (قرمز/بزرگ) ... ۱ = گذار کامل شده (زرد/عادی)
         float fadeProgress = updateLandingFade(sun, delta);
 
         Color tint = resolveSunTint(sun, fadeProgress);
         float scale = resolveSunScale(sun, fadeProgress);
+
+        if (clip == null) {
+            // فالبک دیداری: اگر PAM خورشید به هر دلیلی (مسیر اشتباه، نام کلیپ متفاوت) لود نشد،
+            // یک دایره‌ی زرد رسم می‌شود تا خورشید هرگز نامرئی نماند — این‌طوری فوراً مشخص است که
+            // مشکل از منطق تولید نیست، بلکه از مسیر/کلیپ فایل PAM است
+            drawFallbackSun(batch, x, y, tint, scale);
+            return;
+        }
 
         drawTintedAndScaled(batch, clip, stateTime, x, y, tint, scale);
     }
@@ -198,6 +218,25 @@ public class CollectibleAnimator {
 
         landingFadeElapsed.put(sun, elapsed);
         return elapsed / RADIOACTIVE_LANDING_FADE_SECONDS;
+    }
+
+    // بافت فالبک خورشید (دایره‌ی زرد) — فقط وقتی PAM خورشید در دسترس نباشد ساخته و رسم می‌شود
+    private Texture fallbackSunTexture = null;
+
+    private void drawFallbackSun(Batch batch, float x, float y, Color tint, float scale) {
+        if (fallbackSunTexture == null) {
+            int size = 48;
+            Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
+            pixmap.setColor(1f, 0.85f, 0.1f, 1f);
+            pixmap.fillCircle(size / 2, size / 2, size / 2 - 2);
+            fallbackSunTexture = new Texture(pixmap);
+            pixmap.dispose();
+        }
+        float drawSize = 48f * scale;
+        Color oldColor = new Color(batch.getColor());
+        batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
+        batch.draw(fallbackSunTexture, x - drawSize / 2f, y - drawSize / 2f, drawSize, drawSize);
+        batch.setColor(oldColor);
     }
 
     // رسم با تینتِ رنگِ موقت و مقیاس (بزرگ/کوچک‌نماییِ دورِ نقطه‌ی لنگرِ x,y)؛ هر دو بعد از رسم به حالتِ قبل برمی‌گردند

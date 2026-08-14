@@ -20,6 +20,7 @@ public class PlantAnimator {
     private static final String CLIP_SHOOT = "shoot";           // زیبایی: انیمیشن شلیک
     private static final String CLIP_ATTACK = "attack";         // زیبایی: انیمیشن ضربه برای گیاهان تن‌به‌تن
     private static final String CLIP_EXPLODE = "explode";       // زیبایی: جلوه انفجار برای گیاهان انفجاری
+    private static final String CLIP_SPECIAL = "special";       // انیمیشن ویژه — مثل تولید خورشید در گل آفتابگردان
     private static final String CLIP_PLANT_FOOD = "plantfood";  // اجباری: انیمیشن غذای گیاه که خود گیاه اجرا می‌کند
 
 
@@ -88,6 +89,10 @@ public class PlantAnimator {
 
                 ClipRef explodeClip = tryGetClip(pamPath, CLIP_EXPLODE);
                 if (explodeClip != null) clips.put(CLIP_EXPLODE, explodeClip);
+
+                // کلیپ «special»: انیمیشن تولید خورشیدِ گل‌های آفتابگردان و کارهای ویژه‌ی مشابه
+                ClipRef specialClip = tryGetClip(pamPath, CLIP_SPECIAL);
+                if (specialClip != null) clips.put(CLIP_SPECIAL, specialClip);
 
                 plantAnimations.put(type, clips);
             }
@@ -198,6 +203,10 @@ public class PlantAnimator {
                     if (clips.containsKey(CLIP_SHOOT)) return CLIP_SHOOT;
                     if (clips.containsKey(CLIP_ATTACK)) return CLIP_ATTACK;
                     if (clips.containsKey(CLIP_EXPLODE)) return CLIP_EXPLODE;
+                    // تولیدکننده‌های خورشید کلیپ اکشن ندارند؛ انیمیشن «special» همان انیمیشن
+                    // تولید خورشید است — قبلاً لود نمی‌شد و گیاه همیشه idle دیده می‌شد، برای همین
+                    // به‌نظر می‌رسید گیاه هرگز وارد حالت تولید نمی‌شود
+                    if (clips.containsKey(CLIP_SPECIAL)) return CLIP_SPECIAL;
                 }
                 return CLIP_IDLE;
             case HIT:

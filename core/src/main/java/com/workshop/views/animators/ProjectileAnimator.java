@@ -1,6 +1,8 @@
 package com.workshop.views.animators;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
@@ -61,12 +63,12 @@ public class ProjectileAnimator {
                     continue;
                 }
 
-                // گرفتن کلیپ پرواز
-                ClipRef flyClip = tryGetClip(pamPath, CLIP_FLY);
+                // گرفتن کلیپ پرواز — نام کلیپ در PAM ممکن است «idle» نباشد؛ چند نام رایج امتحان می‌شود
+                ClipRef flyClip = tryGetClipAny(pamPath, CLIP_FLY, "fly", "move", "flight", "main", "animation");
                 if (flyClip != null) clips.put(CLIP_FLY, flyClip);
 
                 // گرفتن کلیپ برخورد
-                ClipRef impactClip = tryGetClip(pamPath, CLIP_IMPACT);
+                ClipRef impactClip = tryGetClipAny(pamPath, CLIP_IMPACT, "hit", "explode", "splash", "pop");
                 if (impactClip != null) clips.put(CLIP_IMPACT, impactClip);
 
                 plantProjAnimations.put(type, clips);
@@ -84,6 +86,15 @@ public class ProjectileAnimator {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند
+    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
+        for (String name : clipNames) {
+            ClipRef clip = tryGetClip(pamPath, name);
+            if (clip != null) return clip;
+        }
+        return null;
     }
 
     /**
@@ -126,14 +137,36 @@ public class ProjectileAnimator {
      */
     private void drawPlantProjectileInternal(Batch batch, PlantProjectileType type, String state, float stateTime, float x, float y) {
         Map<String, ClipRef> clips = plantProjAnimations.get(type);
-        if (clips == null) return;
 
         // جستجوی کلیپ وضعیت فعلی؛ اگر پیدا نشد، کلیپ پرواز را به عنوان پیش‌فرض قرار می‌دهد
-        ClipRef clip = clips.getOrDefault(state, clips.get(CLIP_FLY));
-        if (clip == null) return;
+        ClipRef clip = (clips != null) ? clips.getOrDefault(state, clips.get(CLIP_FLY)) : null;
+
+        if (clip == null) {
+            // فالبک دیداری: اگر PAM پرتابه به هر دلیلی (مسیر اشتباه/placeholder، نام کلیپ متفاوت)
+            // لود نشد، یک گلوله‌ی سبز ساده رسم می‌شود تا پرتابه هرگز نامرئی نماند — این‌طوری فوراً
+            // مشخص است که مشکل از منطق شلیک نیست، بلکه از مسیر/کلیپ فایل PAM است
+            drawFallbackProjectile(batch, x, y);
+            return;
+        }
 
         // رسم پرتابه. پارامتر آخر (VisibilityMap) برای پرتابه‌ها نال است چون معمولاً تغییر زره یا قطعه ندارند.
         pamPlayer.draw(batch, clip, stateTime, x, y, true, null);
+    }
+
+    // بافت فالبک پرتابه (گلوله‌ی سبز) — فقط وقتی PAM پرتابه در دسترس نباشد ساخته و رسم می‌شود
+    private Texture fallbackProjectileTexture = null;
+
+    private void drawFallbackProjectile(Batch batch, float x, float y) {
+        if (fallbackProjectileTexture == null) {
+            int w = 32;
+            int h = 20;
+            Pixmap pixmap = new Pixmap(w, h, Pixmap.Format.RGBA8888);
+            pixmap.setColor(0.35f, 0.9f, 0.35f, 1f);
+            pixmap.fillCircle(w / 2, h / 2, h / 2 - 1);
+            fallbackProjectileTexture = new Texture(pixmap);
+            pixmap.dispose();
+        }
+        batch.draw(fallbackProjectileTexture, x - 16f, y - 10f, 32f, 20f);
     }
 
     /**
@@ -150,7 +183,7 @@ public class ProjectileAnimator {
         switch (type) {
             // --- پرتابه‌های مستقیم (Straight) ---
             case PEA:
-                return null;
+                return "768/INITIAL/EFFECTS/MEGAGATLING_PROJECTILE/MEGAGATLING_PROJECTILE.PAM";// fals path.
             case SNOW_PEA:
                 return null;
             case FIRE_PEA:

@@ -28,7 +28,7 @@ import java.util.Map;
 public class LawnMoverAnimator {
 
     private static final String CLIP_IDLE = "idle";       // ثابت، آخر (ابتدای) زمین
-    private static final String CLIP_RUNNING = "running"; // در حال حرکت توی ستون خودش
+    private static final String CLIP_RUNNING = "transition"; // در حال حرکت توی ستون خودش
 
     // یک فایل PAM مشترک برای همه‌ی چمن‌زن‌ها کافی‌ست (فقط یک نوع چمن‌زن در بازی داریم)
     private final Map<String, ClipRef> lawnMoverAnimations = new HashMap<>();
@@ -97,7 +97,6 @@ public class LawnMoverAnimator {
     // باید حداقل دو کلیپ به نام‌های "idle" و "running" داشته باشد.
     // =================================================================
     private String getPamPathForLawnMover() {
-        //to do: آدرس فایل PAM چمن‌زن را اینجا بگذارید
-        return null;
+        return "768/FULL/MOWERS/MOWER_MODERN/MOWER_MODERN.PAM";
     }
 }
