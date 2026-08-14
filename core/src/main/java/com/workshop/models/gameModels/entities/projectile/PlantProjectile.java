@@ -19,7 +19,10 @@ public class PlantProjectile extends Projectile {
 
     public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vec2 customSpeed) {
         super(startTile.getRow(),
-                new Vec2(startTile.getCol() * TILE_SIZE, startTile.getRow() * TILE_SIZE),
+                // قرارداد مرکز تایل (+50) هم‌راستا با گیاه و زامبی: تیر از مرکز تایلِ گیاه
+                // خارج می‌شود، نه از گوشه‌ی پایین-چپ آن
+                new Vec2(startTile.getCol() * TILE_SIZE + TILE_SIZE / 2f,
+                        startTile.getRow() * TILE_SIZE + TILE_SIZE / 2f),
                 damage,
                 type.isLobbed());
         this.type = type;

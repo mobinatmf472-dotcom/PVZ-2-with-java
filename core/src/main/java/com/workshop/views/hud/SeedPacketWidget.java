@@ -1,11 +1,10 @@
 package com.workshop.views.hud;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -13,15 +12,16 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.inputHandlers.GameInputHandler;
 
 /**
  * ویجت پاکت گیاه — چون اسکین pvz-skin استایل مخصوص پاکت ندارد، یک Button سفارشی است:
  *  - پس‌زمینه: درا‌ویبل TenPatch اسکین (PACKET_BG_DRAWABLE)؛ اگر در اطلس نبود -> فالبک تیره
- *  - آیکون: تکسچر مخصوص هر گیاه به‌عنوان Image فرزند (ButtonStyle معمولی imageUp ندارد؛
- *    imageUp فقط مال ImageButton.ImageButtonStyle است)؛ فالبک: نام گیاه با Label اسکین
+ *  - آیکون: انیمیشن idle خودِ گیاه که مستقیم از فایل PAM (نه PNG) در draw() رسم می‌شود؛
+ *    اگر PAM گیاه لود نشده باشد فالبک = نام گیاه با Label اسکین
  *  - هزینه‌ی خورشید: Label اسکین پایین پاکت | کول‌داون: Label اسکین وسط پاکت | بوست: نشان "B"
- *  - تیره‌وکدر وقتی غیرقابل‌کاشت است، زرد وقتی انتخاب شده — هر فریم در draw() به‌روز می‌شود
+ *  - زرد وقتی انتخاب شده؛ در کول‌داون دیگر تیره نمی‌شود — عدد تایمر کول‌داون روی پاکت خوانده می‌شود
  */
 public class SeedPacketWidget extends Button {
 
@@ -33,8 +33,14 @@ public class SeedPacketWidget extends Button {
     private static final float COST_LABEL_HEIGHT = 24f;
     private static final float BOOST_LABEL_SIZE = 24f;
 
+    //to do: اگر آیکون PAM روی پاکت کوچک/بزرگ به نظر رسید، همین عدد را کم/زیاد کنید
+    private static final float PACKET_ICON_SCALE = 0.55f;
+
     private final PlantType type;
     private final GameHud hud;
+    private final PlantAnimator plantAnimator;
+    private final boolean usePamIcon;   // آیا PAM این گیاه لود شده و آیکون متحرک رسم شود؟
+    private float iconAnimTime = 0f;    // زمان انیمیشن idle آیکون، جدا برای هر پاکت
     private final Label costLabel;
     private final Label cooldownLabel;
     private final Label boostLabel;
@@ -48,12 +54,15 @@ public class SeedPacketWidget extends Button {
         float size = GameHud.SEED_PACKET_SIZE;
         Skin skin = hud.getSkin();
 
-        // آیکون گیاه به‌عنوان Image فرزند؛ تا وقتی فایل آیکون گذاشته نشده، نام گیاه نمایش داده می‌شود
-        Texture icon = hud.packetIconFor(type);
-        if (icon != null) {
-            Image iconImage = new Image(icon);
-            iconImage.setBounds(PADDING, PADDING, size - 2 * PADDING, size - 2 * PADDING);
-            addActor(iconImage);
+        // آیکون پاکت = انیمیشن idle خودِ گیاه از فایل PAM (نه PNG)؛ به‌صورت Actor فرزند و
+        // قبل از لیبل‌ها اضافه می‌شود تا زیر متن هزینه و عدد تایمر کول‌داون بماند
+        // (ترتیب رسم فرزندها = ترتیب افزودن)؛ اگر PAM گیاه لود نشده باشد، نام گیاه فالبک است
+        plantAnimator = hud.getPlantAnimator();
+        usePamIcon = plantAnimator != null && plantAnimator.hasAnimationFor(type);
+        if (usePamIcon) {
+            PamIconActor iconActor = new PamIconActor();
+            iconActor.setBounds(0, 0, size, size);
+            addActor(iconActor);
         } else {
             Label nameLabel = new Label(type.getPlantName(), skin, "secondary");
             nameLabel.setAlignment(Align.center);
@@ -100,27 +109,38 @@ public class SeedPacketWidget extends Button {
         return style;
     }
 
-    // رنگ پاکت هر فریم: زرد=انتخاب‌شده، تیره‌وکدر=غیرقابل‌کاشت (کول‌داون یا کمبود خورشید)
+    // رنگ پاکت هر فریم: فقط زرد=انتخاب‌شده؛ دیگر تیره‌کردن در کول‌داون/کمبود خورشید نیست —
+    // وضعیت کول‌داون با عدد تایمرِ روی پاکت خوانده می‌شود (به درخواست کاربر)
     @Override
     public void draw(Batch batch, float parentAlpha) {
-        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         GameInputHandler inputHandler = hud.getInputHandler();
         boolean selected = inputHandler != null
                 && inputHandler.getMode() == GameInputHandler.Mode.PLANT
                 && inputHandler.getSelectedPlantType() == type;
-        boolean plantable = gameData != null && hud.isPlantableNow(type, gameData);
 
-        if (selected) setColor(GameHud.SELECTED_TINT);
-        else if (!plantable) setColor(GameHud.DISABLED_TINT);
-        else setColor(Color.WHITE);
+        setColor(selected ? GameHud.SELECTED_TINT : Color.WHITE);
 
         super.draw(batch, parentAlpha);
+    }
+
+    // آیکون متحرک PAM گیاه — چون یک Actor فرزند است، در مختصات محلی خودِ پاکت رسم می‌شود
+    // و چون قبل از لیبل‌ها افزوده شده، زیر متن هزینه و عدد تایمر کول‌داون می‌ماند
+    private class PamIconActor extends Actor {
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            Color c = SeedPacketWidget.this.getColor();
+            batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
+            plantAnimator.drawPlant(batch, type, "idle", iconAnimTime,
+                    getX() + getWidth() / 2f, getY() + getHeight() * 0.58f, PACKET_ICON_SCALE);
+            batch.setColor(Color.WHITE);
+        }
     }
 
     // متن کول‌داون و نشان بوست هر فریم زنده به‌روز می‌شوند
     @Override
     public void act(float delta) {
         super.act(delta);
+        iconAnimTime += delta; // جلو بردن انیمیشن idle آیکون PAM
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null) return;
 

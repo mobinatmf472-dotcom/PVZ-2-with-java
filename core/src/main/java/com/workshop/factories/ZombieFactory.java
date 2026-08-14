@@ -12,7 +12,10 @@ public class ZombieFactory {
      // متد پیش‌فرض : ساخت زامبی در مرکز یک تایل مشخص در بازی عادی.
 
     public static Zombie createNewZombie(ZombieType zombieType, Tile tile) {
-        return new Zombie(zombieType, tile.getCol() * 100f, tile.getRow() * 100f);
+        // قرارداد مرکز تایل (هم‌راستا با Wave.placeZombieAtSpawn و موقعیت‌دهی گیاه): زامبی
+        // دقیقاً وسط تایل/ستون فرضی اسپاون می‌شود، نه گوشه‌ی آن. تقسیم صحیح بر ۱۰۰ در
+        // getRow/getColumn همچنان همان سطر/ستون را برمی‌گرداند، پس منطق بازی دست‌نخورده می‌ماند.
+        return new Zombie(zombieType, tile.getCol() * 100f + 50f, tile.getRow() * 100f + 50f);
     }
 
 

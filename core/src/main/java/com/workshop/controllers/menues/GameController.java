@@ -12,6 +12,7 @@ import com.workshop.models.enums.messages.GameMechanismErrors;
 import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.enums.messages.MenuMessages;
 import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.PlantFoodDrop;
 import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -25,6 +26,7 @@ import com.workshop.models.Player;
 import com.workshop.models.enums.MenuMode;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import com.workshop.models.enums.messages.GameMenuMessages;
@@ -342,7 +344,7 @@ public class GameController {
     // and driven by libGDX calling GameEngine.update(delta) once per frame.
 
     // ------------------------------------------------------------------
-    // نسخه‌های گرافیکی دستورات کاشت / برداشت / غذای گیاه
+    // نسخه‌های گرافیکی دستورات کاشت / برداشت / ��ذای گیاه
     // (ورودی مستقیم به‌جای رشته‌ی ترمینال — منطق همان متدهای قبلی است)
     // قرارداد: در صورت موفقیت رشته‌ی خالی و در صورت خطا پیام خطا برمی‌گردد
     // تا GameInputHandler بتواند آن را روی صفحه نشان دهد.
@@ -386,6 +388,41 @@ public class GameController {
         if (tile.getPlant() == null) return GameMechanismErrors.NO_PLANT.getString();
         service.removePlant(tile.getPlant(), tile, currentGameData);
         return "";
+    }
+
+    // نسخه‌ی گرافیکی جمع‌کردن خورشید: با کلیک روی خانه‌ای که خورشید روی آن افتاده،
+    // آن خورشید از روی صفحه حذف و به میزان مقدارش به sunAmount اضافه می‌شود
+    // (منطق واقعی داخل Sun.collect()/CurrentGameData است؛ این متد فقط پل ورودی -> مدل است)
+    public boolean collectSunAt(int row, int col) {
+        if (!ensureActiveGame()) return false;
+        ArrayList<Sun> suns = currentGameData.getSunsOnFloor();
+        if (suns == null) return false;
+        for (Sun sun : new ArrayList<>(suns)) {
+            boolean matchesTargetTile = sun.getTile() != null
+                    && sun.getTile().getCol() == col && sun.getTile().getRow() == row;
+            if (matchesTargetTile || (sun.getColumn() == col && sun.getRow() == row)) {
+                sun.collect();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // نسخه‌ی گرافیکی جمع‌کردن غذای گیاه: با کلیک روی خانه‌ای که غذای گیاه روی آن افتاده،
+    // آن غذا از روی صفحه حذف و به میزان یک واحد به plantFoodCount اضافه می‌شود
+    // (منطق واقعی داخل PlantFoodDrop.collect()/CurrentGameData است)
+    public boolean collectPlantFoodAt(int row, int col) {
+        if (!ensureActiveGame()) return false;
+        List<PlantFoodDrop> drops = currentGameData.getPlantFoodDrops();
+        if (drops == null) return false;
+        for (PlantFoodDrop drop : new ArrayList<>(drops)) {
+            Tile dropTile = drop.getTile();
+            if (dropTile != null && dropTile.getRow() == row && dropTile.getCol() == col) {
+                drop.collect();
+                return true;
+            }
+        }
+        return false;
     }
 
     public String feedPlant(int row, int col) {

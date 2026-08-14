@@ -315,7 +315,10 @@ public class Plant extends CombatLivings implements GridObject {
     public void setTile(Tile tile) {
         this.tile = tile;
         if (tile != null) {
-            this.position = new com.workshop.models.gameModels.Vec2(tile.getCol() * 100, tile.getRow() * 100);
+            // قرارداد موقعیت مدل = مرکز تایل (۱۰۰ واحد به‌ازای هر تایل)، هم‌راستا با زامبی‌ها
+            // و نت‌های بولینگ که با col*100 + 50 ساخته می‌شوند. تقسیم صحیح بر ۱۰۰ در
+            // getRow/getColumn همچنان همان سطر/ستون را برمی‌گرداند، پس منطق بازی دست‌نخورده می‌ماند.
+            this.position = new com.workshop.models.gameModels.Vec2(tile.getCol() * 100 + 50, tile.getRow() * 100 + 50);
         }
     }
 
