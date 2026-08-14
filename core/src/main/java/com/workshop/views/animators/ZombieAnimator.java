@@ -114,8 +114,9 @@ public class ZombieAnimator {
                 ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
                 if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
 
-                // کلیپ مرگ
-                ClipRef deathClip = tryGetClip(pamPath, CLIP_DEATH);
+                // کلیپ مرگ — نامش در بعضی PAMها «death» نیست؛ چند نام رایج به‌ترتیب امتحان می‌شود
+                // (قبلاً اگر «death» نبود، بی‌صدا به کلیپ walk برمی‌گشتیم و انیمیشن مرگ هرگز دیده نمی‌شد)
+                ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "normal_death", "death_normal", "dying");
                 if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
                 zombieAnimations.put(type, clips);
@@ -132,6 +133,15 @@ public class ZombieAnimator {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند
+    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
+        for (String name : clipNames) {
+            ClipRef clip = tryGetClip(pamPath, name);
+            if (clip != null) return clip;
+        }
+        return null;
     }
 
     //   کلیات سمپل

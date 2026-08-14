@@ -18,6 +18,8 @@ import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.LawnMover;
+import com.workshop.models.gameModels.entities.Barrel;
+import com.workshop.models.gameModels.entities.Grave;
 import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
@@ -29,6 +31,7 @@ import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.HandleMapServices;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.LawnMoverAnimator;
+import com.workshop.views.animators.ObstacleAnimator;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
@@ -115,6 +118,7 @@ public class GameView {
     // قبلاً هیچ‌جا ساخته نمی‌شد؛ به همین دلیل با اینکه موجودیتِ LawnMover در
     // CurrentGameData ثبت و آپدیت می‌شد، هیچ‌وقت روی صفحه دیده نمی‌شد
     private final LawnMoverAnimator lawnMoverAnimator;
+    private final ObstacleAnimator obstacleAnimator;       // قبرها و بشکه‌ها (بعد از مرج برگردانده شد)
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
@@ -183,6 +187,7 @@ public class GameView {
         collectibleAnimator = new CollectibleAnimator(pamPlayer);
         projectileAnimator = new ProjectileAnimator(pamPlayer);
         lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
+        obstacleAnimator = new ObstacleAnimator(pamPlayer);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
@@ -191,7 +196,7 @@ public class GameView {
         // اندازه‌ی دنیای مجازیِ واقعی (effectiveWorldWidth/Height) به آن پاس داده می‌شود تا با
         // دوربینِ بالا هماهنگ بماند، نه عددِ ثابتِ قدیمی
         // plantAnimator پاس داده می‌شود تا آیکون پاکت‌ها همان انیمیشن idle گیاه از فایل PAM باشد
-        hud = new GameHud(viewport, batch, effectiveWorldWidth, effectiveWorldHeight, plantAnimator);
+        hud = new GameHud(viewport, batch, effectiveWorldWidth, effectiveWorldHeight, plantAnimator, collectibleAnimator);
     }
 
     public void setInputHandler(GameInputHandler inputHandler) {
@@ -295,6 +300,7 @@ public class GameView {
             for (int col = 0; col < Game.TOTAL_COLS; col++) {
                 Tile tile = board[row][col];
                 if (tile == null) continue;
+                renderTileObstacles(tile, delta); // قبر و بشکه زیر گیاهان رسم می‌شوند
                 renderTilePlants(tile, delta);
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
@@ -304,6 +310,42 @@ public class GameView {
             // ۳) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
             renderRowProjectiles(gameData, row, delta);
             renderRowSuns(gameData, row, delta);
+        }
+    }
+
+    // موانع ثابت تایل (قبر و بشکه) — روی مرکز تایل و با همان سینک اندازه با تایل (مثل گیاهان)
+    private void renderTileObstacles(Tile tile, float delta) {
+        if (!tile.hasGrave() && !tile.hasBarrel()) return;
+
+        float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
+        float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
+
+        float scaleX = mapServices.getTileWidth() / HandleMapServices.MODEL_UNITS_PER_TILE;
+        float scaleY = mapServices.getTileHeight() / HandleMapServices.MODEL_UNITS_PER_TILE;
+        boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
+
+        Matrix4 oldTransform = null;
+        if (needsScale) {
+            oldTransform = batch.getTransformMatrix().cpy();
+            batch.setTransformMatrix(oldTransform.cpy()
+                    .translate(x, y, 0)
+                    .scale(scaleX, scaleY, 1f)
+                    .translate(-x, -y, 0));
+        }
+
+        Grave grave = tile.getGrave();
+        if (grave != null) {
+            float stateTime = nextStateTime(grave, "idle", delta);
+            obstacleAnimator.drawGrave(batch, grave, "idle", stateTime, x, y);
+        }
+        Barrel barrel = tile.getBarrel();
+        if (barrel != null) {
+            float stateTime = nextStateTime(barrel, "idle", delta);
+            obstacleAnimator.drawBarrel(batch, barrel, "idle", stateTime, x, y);
+        }
+
+        if (needsScale) {
+            batch.setTransformMatrix(oldTransform);
         }
     }
 

@@ -61,7 +61,8 @@ public class Zombie extends CombatLivings implements Moveable {
     // --- death visuals ---
     private boolean killedByExplosion = false;
     private float deathAnimSecondsLeft = 0f;
-    private static final float DEATH_ANIM_SECONDS = 1.0f;
+    //to do: مدت ماندگاری بدن برای پخش انیمیشن مرگ — به درخواست کاربر از ۱ به ۲ ثانیه افزایش یافت
+    private static final float DEATH_ANIM_SECONDS = 1.6f;
     private static final float POWDER_ANIM_SECONDS = 1.5f;
 
     // zombies closer than this (pixels) to the house are "near the finish line"

@@ -220,6 +220,11 @@ public class Plant extends CombatLivings implements GridObject {
 
     // وضعیت و اکشن جاری گیاه را به‌روز می‌کند
     private void updateStateAction(StringBuilder stringBuilder, float delta) {
+        // تور ایمنی: گیاهی که افکت غذایی ندارد (createFoodEffect=null) نباید در این حالت گیر کند؛
+        // قبلاً چنین گیاهی برای همیشه در FOOD_EFFECTING می‌ماند چون هیچ‌کس حالت را برنگرداند
+        if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect == null) {
+            this.state = PlantState.IDLE;
+        }
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect != null) {
             String effectOutput=plantFoodEffect.update(this, delta);
             if (effectOutput != null)

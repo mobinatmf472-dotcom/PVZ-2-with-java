@@ -21,10 +21,15 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
         this.totalProjectilesToShoot += Math.max(1, (int) (seconds / Math.max(0.1f, secondsBetweenShots)));
     }
 
+    // مثل بقیه‌ی اکشن‌ها (ShootAction, ProduceSunAction) مقدار «فاصله بین شلیک‌ها» از
+    // PlantFoodEffectType بر واحد قدیمی تیک (هر ۱۰ تیک = ۱ ثانیه) می‌رسد، نه ثانیه‌ی واقعی؛
+    // قبلاً این تبدیل انجام نمی‌شد و برای همین نخودتیرانداز به‌جای هر ۰٫۲ ثانیه، هر ۲ ثانیه
+    // تیر می‌زد (کندتر از حالت عادی!) و کل افکت ۶۰×۲=۱۲۰ ثانیه طول می‌کشید (یعنی هم «تیر تندتر
+    // پرت نمی‌شد» هم «همیشه توی فود افکت می‌ماند» — هر دو باگ یک ریشه داشتند)
     public GatlingShootFoodEffect(int totalProjectilesToShoot, float secondsBetweenShots, PlantProjectileType type,
             int damage, Vec2 customSpeed) {
         this.totalProjectilesToShoot = totalProjectilesToShoot;
-        this.secondsBetweenShots = secondsBetweenShots;
+        this.secondsBetweenShots = secondsBetweenShots / 10f;
         this.projectileType = type;
         this.damage = damage;
         this.customSpeed = customSpeed;

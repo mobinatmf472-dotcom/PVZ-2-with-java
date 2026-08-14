@@ -79,6 +79,15 @@ public class CollisionService {
                 if (currentTile.hasGrave()) {
                     currentTile.getGrave().decreaseHP(plantProj.getDamage());
                     plantProj.onHit();
+                    // قبلاً قبر با جونِ صفر فقط از رندر حذف می‌شد ولی روی تایل می‌ماند (تایل برای
+                    // همیشه غیرقابل‌کاشت!) و پاداشش هم آزاد نمی‌شد، چون Tile.update هرگز صدا زده
+                    // نمی‌شود؛ حالا نابودی قبر همین‌جا کامل انجام می‌شود — مثل بشکه در ادامه
+                    if (currentTile.getGrave().getHp() <= 0) {
+                        String released = currentTile.destroyGraveAndReleaseBonus();
+                        com.workshop.models.gameModels.CurrentGameData.postMessage(
+                                "The grave at (" + currentTile.getCol() + ", " + currentTile.getRow()
+                                        + ") was destroyed!" + released);
+                    }
                 }
 
                 if (!plantProj.isDestroyed() && game.getCurrentGameData() != null) {
