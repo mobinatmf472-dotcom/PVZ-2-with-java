@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.GreenHouseController;
+import com.workshop.models.GeneralApp;
 import com.workshop.models.Pot;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.views.pam.CreatureAssets;
@@ -29,7 +30,7 @@ public class GreenHouseMenuView implements Screen {
     public GreenHouseMenuView() {
         this.skin = Uimanager.getSkin();
         this.stage = new Stage(new ScreenViewport());
-        if (GreenHouseController.pots.isEmpty()) {
+        if (GeneralApp.getCurrentPlayer().getPots() == 0) {
             new GreenHouseController();
         }
     }

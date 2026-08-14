@@ -15,7 +15,7 @@ public class GreenHouseController extends Menu {
     public GreenHouseController() {
         for (int index = 0; index < 20; index++) {
             pots.add(new Pot());
-            if (GeneralApp.getInstance() != null && index < GeneralApp.getInstance().getCurrentPlayer().getPots())
+            if (GeneralApp.getInstance() != null && index < GeneralApp.getCurrentPlayer().getPots())
                 pots.getLast().setActive(true);
         }
     }
