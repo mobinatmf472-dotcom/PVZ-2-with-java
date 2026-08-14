@@ -112,6 +112,13 @@ public class GameInputHandler extends InputAdapter {
         // کلیک روی خانه‌های زمین
         int[] tile = gameView.worldToTile(world.x, world.y);
         if (tile != null) {
+            // جمع‌کردن خورشید/غذای گیاهِ روی زمین همیشه اول بررسی می‌شود (مستقل از
+            // حالت فعلی کاشت/بیل/غذا)، دقیقاً مثل بازی اصلی: کلیک روی خورشید یا
+            // غذای گیاه، آن را از صفحه حذف و به شمارنده‌ی مربوطه اضافه می‌کند.
+            // در صورت جمع‌شدن موفق، کلیک همینجا مصرف می‌شود و حالت فعلی دست‌نخورده می‌ماند
+            if (gameController.collectSunAt(tile[0], tile[1])) return true;
+            if (gameController.collectPlantFoodAt(tile[0], tile[1])) return true;
+
             onBoardTileClicked(tile[0], tile[1]);
             return true;
         }

@@ -17,6 +17,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.Vec2;
+import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
@@ -60,8 +61,8 @@ public class GameView {
     // ------------------------------------------------------------------
     // دنیای مجازی و چیدمان زمین
     // ------------------------------------------------------------------
-    private static final float WORLD_WIDTH = 1024f;
-    private static final float WORLD_HEIGHT = 768f;
+    private static final float WORLD_WIDTH = 1600f;
+    private static final float WORLD_HEIGHT = 900f;
 
     // زامبی‌ها بلندتر از یک تایل‌اند و لنگر انیمیشن PAM تقریباً وسط اسپرایت است؛ با لنگرِ دقیقاً
     // وسط تایل، پاها وارد ردیف پایین می‌شد و زامبی «روی خط‌ها» راه می‌رفت. این آفست (به واحد
