@@ -30,9 +30,7 @@ public class GreenHouseMenuView implements Screen {
     public GreenHouseMenuView() {
         this.skin = Uimanager.getSkin();
         this.stage = new Stage(new ScreenViewport());
-        if (GeneralApp.getCurrentPlayer().getPots() == 0) {
-            new GreenHouseController();
-        }
+        new GreenHouseController();
     }
 
     @Override
