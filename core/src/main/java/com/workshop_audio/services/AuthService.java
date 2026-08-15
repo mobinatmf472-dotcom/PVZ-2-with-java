@@ -1,0 +1,94 @@
+package com.workshop.services;
+
+import com.workshop.models.Player;
+
+public class AuthService {
+
+    private enum ValidationPattern {
+        USERNAME("^[A-Za-z0-9-]+$"),
+        LOWERCASE(".*[a-z].*"),
+        UPPERCASE(".*[A-Z].*"),
+        DIGIT(".*[0-9].*"),
+        SPECIAL_CHAR(".*[!#\\$%\\^&\\*\\)\\(=+\\{\\}\\]\\[\\|/\\\\:\\;'\",<>\\?].*"),
+        FORBIDDEN_EMAIL_CHARS("[!#\\$%\\^&\\*\\)\\(=+\\{\\}\\]\\[\\|/\\\\:\\;'\",<>\\?]"),
+        EMAIL_LOCAL_ALLOWED("^[A-Za-z0-9._-]+$"),
+        EMAIL_START_END("^[A-Za-z0-9].*[A-Za-z0-9]$"),
+        EMAIL_SINGLE_CHAR("^[A-Za-z0-9]$"),
+        DOMAIN_ALLOWED("^[A-Za-z0-9.-]+$"),
+        DOMAIN_EXTENSION("^[A-Za-z0-9-]+$");
+
+        private final String regex;
+        ValidationPattern(String regex) { this.regex = regex; }
+        public boolean matches(String input) { return input != null && input.matches(this.regex); }
+        public String getRegex() { return regex; }
+    }
+
+    public boolean isUsernameValid(String username) {
+        return ValidationPattern.USERNAME.matches(username);
+    }
+
+    public boolean isUsernameTaken(String username) {
+        return new com.workshop.dataBase.UserLoader().playerExists(username);
+    }
+
+    public boolean isPasswordLengthValid(String password) {
+        return password != null && password.length() >= 8;
+    }
+
+    public boolean hasPasswordLowercase(String password) {
+        return ValidationPattern.LOWERCASE.matches(password);
+    }
+
+    public boolean hasPasswordUppercase(String password) {
+        return ValidationPattern.UPPERCASE.matches(password);
+    }
+
+    public boolean hasPasswordDigit(String password) {
+        return ValidationPattern.DIGIT.matches(password);
+    }
+
+    public boolean hasPasswordSpecialChar(String password) {
+        return ValidationPattern.SPECIAL_CHAR.matches(password);
+    }
+
+    public boolean isNicknameValid(String nickname) {
+        return nickname != null && nickname.length() >= 3 && nickname.length() <= 30;
+    }
+
+    public boolean isEmailValid(String email) {
+        if (email == null) return false;
+        String[] parts = email.split("@");
+        if (parts.length != 2) return false;
+
+        String localPart = parts[0];
+        String domainPart = parts[1];
+
+        if (email.matches(".*" + ValidationPattern.FORBIDDEN_EMAIL_CHARS.getRegex() + ".*")) return false;
+        if (!ValidationPattern.EMAIL_LOCAL_ALLOWED.matches(localPart)) return false;
+        if (localPart.contains("..")) return false;
+
+        if (localPart.length() == 1) {
+            if (!ValidationPattern.EMAIL_SINGLE_CHAR.matches(localPart)) return false;
+        } else {
+            if (!ValidationPattern.EMAIL_START_END.matches(localPart)) return false;
+        }
+
+        if (!ValidationPattern.DOMAIN_ALLOWED.matches(domainPart)) return false;
+        if (!domainPart.contains(".")) return false;
+        if (domainPart.contains("..")) return false;
+
+        if (domainPart.length() == 1) {
+            if (!ValidationPattern.EMAIL_SINGLE_CHAR.matches(domainPart)) return false;
+        } else {
+            if (!ValidationPattern.EMAIL_START_END.matches(domainPart)) return false;
+        }
+
+        String[] domainParts = domainPart.split("\\.");
+        String extension = domainParts[domainParts.length - 1];
+        return extension.length() >= 2 && ValidationPattern.DOMAIN_EXTENSION.matches(extension);
+    }
+
+    public void saveUserToRepository(Player player) {
+        new PlayerSessionService().createNewPlayer(player);
+    }
+}

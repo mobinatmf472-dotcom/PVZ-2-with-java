@@ -1,0 +1,174 @@
+package com.workshop.models.gameModels.entities.plants.actions;
+import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
+
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.SunType;
+import com.workshop.services.TiledService;
+
+import java.util.List;
+
+public class WallNutAction implements PlantAction {
+
+    public enum ReactionType {
+        REFLECT_DAMAGE,
+        SHIFT_LANE,
+        DROP_SUN,
+        EXPLODE_ON_DEATH,
+        ATTRACT_ZOMBIES
+    }
+
+    private ReactionType type;
+    private int effectValue;
+
+    private float reactionDurationSeconds;
+    private float currentSeconds = 0f; // was currentTick (int)
+
+    private float attractSeconds = 0f; // was attractTick (int)
+
+    private Object lastAttacker;
+
+    // reactionDurationTicks arrives in legacy ticks; stored as seconds
+    public WallNutAction(ReactionType type, int effectValue, int reactionDurationTicks) {
+        this.type = type;
+        this.effectValue = effectValue;
+        this.reactionDurationSeconds = reactionDurationTicks / 10f;
+    }
+
+    @Override
+    // هر فریم (بر اساس delta) وضعیت دفاعی گردو را بر اساس سلامتی‌اش به‌روز می‌کند
+    public String update(Plant plant, float delta) {
+        if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
+            return "";
+        }
+
+        if (type == ReactionType.ATTRACT_ZOMBIES) {
+            attractSeconds += delta;
+            if (attractSeconds >= reactionDurationSeconds) {
+                attractSeconds = 0f;
+                attractZombies(plant);
+            }
+            return "";
+        }
+
+        if (type == ReactionType.SHIFT_LANE && plant.getState() == PlantState.IDLE) {
+            Zombie eater = findEater(plant);
+             if (eater != null) {
+                this.lastAttacker = eater;
+                plant.setState(PlantState.ACTIONING);
+                this.currentSeconds = 0f;
+            }
+        }
+
+        switch (plant.getState()) {
+            case ACTIONING:
+                currentSeconds += delta;
+                if (currentSeconds >= reactionDurationSeconds) {
+                    executeAction(plant);
+
+                    currentSeconds = 0f;
+                    plant.setState(PlantState.IDLE);
+                    lastAttacker = null;
+                }
+                break;
+
+            default:
+                break;
+        }
+        return "";
+    }
+
+    @Override
+    // منطق دفاعی گردو هنگام درگیری با زامبی را اجرا می‌کند
+    public void executeAction(Plant plant) {
+        boolean isEnemyZombie = (lastAttacker instanceof Zombie) && !((Zombie) lastAttacker).isHypnotized();
+
+        switch (type) {
+            case REFLECT_DAMAGE:
+                if (isEnemyZombie) {
+                    com.workshop.models.gameModels.CurrentGameData
+                            .postMessage("Endurian reflected " + effectValue + " damage back!");
+                    ((Zombie) lastAttacker).takeDamage(effectValue);
+                }
+                break;
+
+            case SHIFT_LANE:
+                if (isEnemyZombie) {
+                    com.workshop.models.gameModels.CurrentGameData.postMessage("Garlic forced zombie to change lane!");
+                    ((Zombie) lastAttacker).shiftLane();
+                }
+                break;
+
+            case DROP_SUN:
+                com.workshop.models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " suns!");
+                for (int index = 0; index < 5; index++) {
+                    new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
+                }
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    private Zombie findEater(Plant plant) {
+        if (plant.getTile() == null) return null;
+        for (Zombie zombie : plant.getTile().getZombies()) {
+            if (zombie.isHypnotized()) continue;
+            if (zombie.isDeadOrDying()) continue;
+            if (zombie.getTarget() == plant) return zombie;
+        }
+        return null;
+    }
+
+    private void attractZombies(Plant plant) {
+        if (plant.getTile() == null) return;
+        int myRow = plant.getTile().getRow();
+        for (Tile tile : TiledService.getInstance().getTilesInRadius(plant.getTile(), Math.max(1, effectValue))) {
+            if (tile.getRow() == myRow) continue;
+            for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
+                if (zombie.isHypnotized()) continue;
+                if (zombie.isDeadOrDying()) continue;
+                zombie.moveToRow(myRow);
+                com.workshop.models.gameModels.CurrentGameData.postMessage("Sweet Potato pulled a zombie into its lane!");
+            }
+        }
+    }
+
+    @Override
+    public void onPlantDeath(Plant plant) {
+        onDeath(plant);
+    }
+
+    public void onDeath(Plant plant) {
+        plant.setState(PlantState.DEAD);
+
+        if (type == ReactionType.EXPLODE_ON_DEATH) {
+            com.workshop.models.gameModels.CurrentGameData
+                    .postMessage("Explode-o-nut died! Exploding for " + effectValue + " damage!");
+
+            List<Tile> affectedTiles = TiledService.getInstance().getTilesIn3x3Area(plant.getTile());
+
+            for (Tile tile : affectedTiles) {
+                for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
+
+                    if (!zombie.isHypnotized()) {
+                        zombie.takeDamage(effectValue);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
+        this.effectValue += upgrade.dmgChg;
+
+        if ("Sun Drop +5".equals(upgrade.specialModifier)) {
+            this.effectValue += 5;
+        }
+    }
+}

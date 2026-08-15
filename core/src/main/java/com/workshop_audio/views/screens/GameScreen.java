@@ -1,0 +1,290 @@
+package com.workshop.views.screens;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
+import com.workshop.Main;
+import com.workshop.controllers.GameEngine;
+import com.workshop.controllers.menues.GameChaptersMenuController;
+import com.workshop.controllers.menues.GameController;
+import com.workshop.models.Game;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.views.GameChapterMenuView;
+import com.workshop.views.GameView;
+import com.workshop.views.Uimanager;
+import com.workshop.views.inputHandlers.GameInputHandler;
+
+/**
+ * اسکرین اصلی بازی — مسئول ساختن و بهم‌وصل‌کردن مدل، کنترلر، ویو و هندلر ورودی.
+ * تقسیم وظایف (مثل ساختار پروژه‌ی قبلی):
+ *   GameScreen:       مدیریت چرخه‌ی حیات اسکرین + جلو بردن منطق بازی فریم‌به‌فریم
+ *   GameView:         فقط رسم و رندر (دوربین، پس‌زمینه، موجودیت‌ها، UI اسکین‌دار روی Stage)
+ *   GameInputHandler: نگه‌داشتن حالت تعامل + تبدیل کلیک روی خانه‌های زمین به دستورات کنترلر
+ *   GameController:   اجرای عملیات‌های بازی (کاشت، برداشت، غذای گیاه و...)
+ *
+ * اضافه‌شده (روی همین فایل، بدون دست‌زدن به GameView/GameHud/HandleMapServices تیمی تا کمترین
+ * برخورد موقع سینک بعدی پیش بیاد): منوی شروع مرحله (اهداف)، منوی توقف (Pause) و منوی برد/باخت.
+ */
+public class GameScreen implements Screen {
+
+    private final Main mainGame;
+
+    private CurrentGameData gameData;
+    private GameController gameController;
+    private GameEngine gameEngine;
+    private GameView gameView;
+    private GameInputHandler inputHandler;
+
+    private boolean paused = true;   // تا وقتی کاربر «Continue» رو نزنه، شبیه‌سازی شروع نمی‌شه
+    private boolean levelEnded = false;
+
+    public GameScreen(Main main) {
+        mainGame = main;
+    }
+
+    @Override
+    public void show() {
+        // داده‌ی بازی جاری قبلاً هنگام شروع مرحله ساخته شده است
+        gameData = CurrentGameData.getCurrentGameData();
+        gameView = new GameView();
+        gameController = new GameController();
+
+        // سیم‌کشی ورودی: هندلر هم به کنترلر (برای اجرای دستورات) وصل است
+        // هم به ویو (برای تبدیل مختصات و نمایش پیام)، و ویو هم حالت تعامل
+        // را از هندلر می‌خواند تا نشانگر موس و هایلایت را رسم کند
+        inputHandler = new GameInputHandler(gameController, gameView);
+        gameView.setInputHandler(inputHandler);
+
+        // ساخت موتور بازی — نکته‌ی مهم: اسپاون زامبی‌ها، ساخت خورشید، برخوردها و
+        // بررسی برد/باخت فقط در GameEngine.update اتفاق می‌افتد؛ بدون این بخش
+        // هیچ‌وقت زامبی‌ای وارد زمین نمی‌شود
+        if (gameData != null && gameData.getCurrGame() != null) {
+            gameEngine = new GameEngine(gameData.getCurrGame());
+            gameController.setGameEngine(gameEngine);
+        }
+
+        // اول Stage ویو می‌آید تا کلیک روی ویجت‌های اسکین‌دار (پاکت‌ها، بیل، غذای گیاه)
+        // توسط ClickListener های خودشان مصرف شود؛ کلیک‌های باقی‌مانده (روی زمین یا
+        // کلیک راست برای لغو حالت) به GameInputHandler می‌رسد
+        InputMultiplexer multiplexer = new InputMultiplexer();
+        multiplexer.addProcessor(gameView.getStage());
+        multiplexer.addProcessor(inputHandler);
+        Gdx.input.setInputProcessor(multiplexer);
+
+        addPauseButton();
+        showLevelStartOverlay();
+    }
+
+    // ---------------- دکمه‌ی توقف (بالا-چپ صفحه) ----------------
+    private void addPauseButton() {
+        Skin skin = Uimanager.getSkin();
+        Table wrapper = new Table();
+        wrapper.setFillParent(true);
+        wrapper.top().left();
+        ImageButton pauseButton = new ImageButton(skin, "ingame_pause");
+        pauseButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                showPauseOverlay();
+            }
+        });
+        wrapper.add(pauseButton).size(56).pad(16);
+        gameView.getStage().addActor(wrapper);
+    }
+
+    // ---------------- منوی شروع مرحله (اهداف) ----------------
+    private void showLevelStartOverlay() {
+        paused = true;
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        Game currGame = gameData != null ? gameData.getCurrGame() : null;
+
+        String title = (chapter != null)
+                ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
+                : "Score Game";
+
+        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, (content, close) -> {
+            Label titleLabel = new Label(title, skin(), "medium");
+            titleLabel.setAlignment(Align.center);
+            content.add(titleLabel).padBottom(14).row();
+
+            // متن هدف دقیق هر مرحله تو مدل بازی ذخیره نشده؛ یه هدف عمومی و تعداد موج‌های واقعی همین مرحله رو نشون می‌دیم
+            String objective = (currGame != null && !currGame.getWaves().isEmpty())
+                    ? "Defeat all zombies across " + currGame.getWaves().size() + " waves before they reach your house!"
+                    : "Defeat all the zombies before they reach your house!";
+            Label objectiveLabel = new Label(objective, skin(), "default");
+            objectiveLabel.setWrap(true);
+            objectiveLabel.setAlignment(Align.center);
+            content.add(objectiveLabel).width(380).padBottom(20).row();
+
+            TextButton continueBtn = new TextButton("CONTINUE", skin(), "green");
+            continueBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    paused = false;
+                }
+            });
+            content.add(continueBtn).width(220).height(50);
+        });
+    }
+
+    // ---------------- منوی توقف (Pause) ----------------
+    private void showPauseOverlay() {
+        if (levelEnded) return;
+        paused = true;
+        Uimanager.showOverlay(gameView.getStage(), "GAME PAUSED", 420, (content, close) -> {
+            TextButton resumeBtn = new TextButton("RESUME", skin(), "green");
+            resumeBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    paused = false;
+                }
+            });
+            TextButton restartBtn = new TextButton("RESTART", skin(), "brown");
+            restartBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    restartLevel();
+                }
+            });
+            TextButton saveExitBtn = new TextButton("SAVE AND EXIT", skin(), "purple");
+            saveExitBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    saveAndExit();
+                }
+            });
+
+            content.add(resumeBtn).width(260).height(48).padBottom(10).row();
+            content.add(restartBtn).width(260).height(48).padBottom(10).row();
+            content.add(saveExitBtn).width(260).height(48);
+        });
+    }
+
+    private void restartLevel() {
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        Game currGame = gameData != null ? gameData.getCurrGame() : null;
+        if (chapter == null || currGame == null) {
+            Uimanager.setScreen(new GameChapterMenuView());
+            return;
+        }
+        String command = "menu enter chapter -c " + chapter.getChapterName() + " -l " + currGame.getChapterLevel();
+        String result = new GameChaptersMenuController().enterChapter(command);
+        System.out.println(result);
+        Uimanager.setScreen(new GameScreen(mainGame));
+    }
+
+    /**
+     * دکمه‌ی «SAVE AND EXIT» در منوی پاز.
+     * 🌟 باگ‌فیکس سیو: فقط پیشرفتِ بازیکن سیو می‌شود؛ وضعیتِ خودِ مرحله سیو نمی‌شود
+     * و دفعه‌ی بعد مرحله از اول شروع می‌شود.
+     */
+    private void saveAndExit() {
+        String result = gameController.saveGame();
+        System.out.println(result);
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        Uimanager.setScreen(chapter != null
+                ? new com.workshop.views.ChapterLevelMapView(chapter)
+                : new GameChapterMenuView());
+    }
+
+    // ---------------- منوی برد/باخت ----------------
+    private void showEndOfLevelOverlay(boolean won) {
+        levelEnded = true;
+        paused = true;
+
+        String title = won ? "LEVEL COMPLETE!" : "GAME OVER";
+        String bodyText = won
+                ? "You defended your lawn and cleared this level!"
+                : "The zombies made it to your house...";
+
+        Uimanager.showOverlay(gameView.getStage(), title, 440, (content, close) -> {
+            Label bodyLabel = new Label(bodyText, skin(), "default");
+            bodyLabel.setWrap(true);
+            bodyLabel.setAlignment(Align.center);
+            content.add(bodyLabel).width(380).padBottom(20).row();
+
+            TextButton continueBtn = new TextButton(won ? "CONTINUE" : "BACK TO MAP", skin(), "green");
+            continueBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+                    Uimanager.setScreen(chapter != null
+                            ? new com.workshop.views.ChapterLevelMapView(chapter)
+                            : new GameChapterMenuView());
+                }
+            });
+            content.add(continueBtn).width(240).height(50).row();
+
+            if (!won) {
+                TextButton retryBtn = new TextButton("RETRY", skin(), "brown");
+                retryBtn.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        close.run();
+                        restartLevel();
+                    }
+                });
+                content.add(retryBtn).width(240).height(46).padTop(10);
+            }
+        });
+    }
+
+    private Skin skin() {
+        return Uimanager.getSkin();
+    }
+
+    @Override
+    public void render(float delta) {
+        float clampedDelta = Math.min(delta, 1 / 30f);
+
+        if (gameEngine != null && !paused && !levelEnded) {
+            String frameMessages = gameEngine.update(clampedDelta);
+            if (frameMessages != null && !frameMessages.isEmpty()) {
+                gameView.showMessage(frameMessages.trim());
+                String lower = frameMessages.toLowerCase();
+                if (lower.contains("you won")) {
+                    showEndOfLevelOverlay(true);
+                } else if (lower.contains("you lose")) {
+                    showEndOfLevelOverlay(false);
+                }
+            }
+        }
+        // نکته (طبق کامنت خودتون): پیش‌بردن elapsedTime و پاک‌سازی موجودیت‌های مرده فقط داخل
+        // GameEngine.update انجام می‌شود؛ اینجا دوباره انجامش ندید وگرنه بازی دو برابر سرعت می‌گیره.
+
+        gameView.render(gameData, clampedDelta);
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        if (gameView != null) {
+            gameView.resize(width, height);
+        }
+    }
+
+    @Override public void pause() {}
+    @Override public void resume() {}
+
+    @Override
+    public void hide() {
+        Gdx.input.setInputProcessor(null);
+    }
+
+    @Override
+    public void dispose() {
+        if (gameView != null) {
+            gameView.dispose();
+        }
+    }
+}

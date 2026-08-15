@@ -1,0 +1,368 @@
+package com.workshop.views.animators;
+
+import com.workshop.models.gameModels.effects.Butter;
+import com.workshop.models.gameModels.effects.Chilled;
+import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import pvz.libpvz.pam.ClipRef;
+import pvz.libpvz.pam.PamPlayer;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class ZombieAnimator {
+
+    private static final String CLIP_WALK = "walk";
+    private static final String CLIP_EAT = "eat";
+    private static final String CLIP_IDLE = "idle";
+    private static final String CLIP_DEATH = "death";
+
+
+    private static final float ARM_LOSS_HEALTH_PERCENT = 0.5f;
+    private static final float DAMAGED_ARMOR_PERCENT = 2f / 3f;
+    private static final float CRITICAL_ARMOR_PERCENT = 1f / 3f;
+
+   //to do
+    private static final String ARM_PART = "zombie_arm_outer_lower";
+    private static final String HEAD_PART = "zombie_head";
+    private static final String BUTTER_PART = "zombie_butter";
+
+
+    private static final Map<ArmorType, String[]> ARMOR_PARTS = new EnumMap<>(ArmorType.class);
+    //to do
+    static {
+        ARMOR_PARTS.put(ArmorType.CONE,
+                new String[]{"zombie_armor_cone_norm", "zombie_armor_cone_dmg1", "zombie_armor_cone_dmg2"});
+        ARMOR_PARTS.put(ArmorType.BUCKET,
+                new String[]{"zombie_armor_bucket_norm", "zombie_armor_bucket_dmg1", "zombie_armor_bucket_dmg2"});
+        ARMOR_PARTS.put(ArmorType.BLOCK,
+                new String[]{"zombie_armor_block_norm", "zombie_armor_block_dmg1", "zombie_armor_block_dmg2"});
+        ARMOR_PARTS.put(ArmorType.HELMET,
+                new String[]{"zombie_armor_helmet_norm", "zombie_armor_helmet_dmg1", "zombie_armor_helmet_dmg2"});
+        ARMOR_PARTS.put(ArmorType.CHAIN_MAIL,
+                new String[]{"zombie_armor_chainmail_norm", "zombie_armor_chainmail_dmg1", "zombie_armor_chainmail_dmg2"});
+        ARMOR_PARTS.put(ArmorType.NEWSPAPER,
+                new String[]{"zombie_armor_newspaper_norm", "zombie_armor_newspaper_dmg1", "zombie_armor_newspaper_dmg2"});
+        ARMOR_PARTS.put(ArmorType.BARREL,
+                new String[]{"zombie_armor_barrel_norm", "zombie_armor_barrel_dmg1", "zombie_armor_barrel_dmg2"});
+        ARMOR_PARTS.put(ArmorType.ARCADE_MACHINE,
+                new String[]{"zombie_armor_arcade_norm", "zombie_armor_arcade_dmg1", "zombie_armor_arcade_dmg2"});
+        ARMOR_PARTS.put(ArmorType.ICE_BLOCK,
+                new String[]{"zombie_armor_iceblock_norm", "zombie_armor_iceblock_dmg1", "zombie_armor_iceblock_dmg2"});
+    }
+
+
+    private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
+    private static final Color CHILLED_TINT = new Color(0.7f, 0.85f, 1f, 1f);      // کندشده: آبی ملایم
+    private static final Color HIT_FLASH_TINT = new Color(1.6f, 1.6f, 1.6f, 1f);   // لحظه‌ی آسیب: روشن‌تر شدن
+    private static final Color NEAR_FINISH_TINT = new Color(1f, 0.65f, 0.65f, 1f); // نزدیک خط پایان: قرمز
+    private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
+
+    private final Map<ZombieType, Map<String, ClipRef>> zombieAnimations = new HashMap<>();
+
+    // فالبک نهایی: اولین انیمیشنی که با موفقیت لود شود این‌جا نگه داشته می‌شود تا اگر نوعی
+    // مسیر PAM نداشت (یا فایلش روی دیسک نبود)، زامبی به‌جای نامرئی‌ماندن با بدنه‌ی یک
+    // زامبیِ دیگر رسم شود — ریشه‌ی باگ «گاهی رندر می‌شود، گاهی نه» همین null‌بودن بود
+    private Map<String, ClipRef> fallbackClips = null;
+
+    private final PamPlayer pamPlayer;
+
+    public ZombieAnimator(PamPlayer pamPlayer) {
+        this.pamPlayer = pamPlayer;
+        loadAllZombieAnimations();
+    }
+
+
+    private void loadAllZombieAnimations() {
+        for (ZombieType type : ZombieType.values()) {
+
+            // همه‌ی نوع‌هایی که مسیر PAM دارند لود می‌شوند — حتی زره‌دارها؛ قبلاً زره‌دارها
+            // (CONE_HEAD/BUCKET_HEAD/BRICK_HEAD/NEWS_PAPER) با بهانه‌ی نگاشت به بدنه‌ی پایه رد
+            // می‌شدند و چون DEFAULT هم مسیر ندارد، عملاً هیچ‌کدامشان هرگز رندر نمی‌شدند
+            Map<String, ClipRef> clips = new HashMap<>();
+            String pamPath = getPamPathForZombie(type);
+
+            if (pamPath != null) {
+                // loadSync هم ممکن است exception بیندازد (مسیر خراب، فایل پوشه باشد و...)؛
+                // در آن صورت فقط همین زامبی رد می‌شود تا کل بازی کرش نکند
+                try {
+                    pamPlayer.loadSync(pamPath);
+                } catch (Exception e) {
+                    Gdx.app.error("ZombieAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
+                    continue;
+                }
+
+                // مهم: getClip برای کلیپ‌هایی که در PAM نیستند exception می‌اندازد (نه null)؛
+                // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد
+
+                //  حالت پیش‌فرض زامبی
+                ClipRef walkClip = tryGetClip(pamPath, CLIP_WALK);
+                if (walkClip != null) clips.put(CLIP_WALK, walkClip);
+
+                // کلیپ خوردن گیاه
+                ClipRef eatClip = tryGetClip(pamPath, CLIP_EAT);
+                if (eatClip != null) clips.put(CLIP_EAT, eatClip);
+
+                // کلیپ بیکار
+                ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
+                if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
+
+                // کلیپ مرگ — نامش در بعضی PAMها «death» نیست؛ چند نام رایج به‌ترتیب امتحان می‌شود
+                // (قبلاً اگر «death» نبود، بی‌صدا به کلیپ walk برمی‌گشتیم و انیمیشن مرگ هرگز دیده نمی‌شد)
+                ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "normal_death", "death_normal", "dying");
+                if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
+
+                zombieAnimations.put(type, clips);
+
+                if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
+            }
+        }
+    }
+
+    // گرفتن امن کلیپ: اگر PAM آن کلیپ را نداشته باشد null برمی‌گردد (بدون کرش)
+    private ClipRef tryGetClip(String pamPath, String clipName) {
+        try {
+            return pamPlayer.getClip(pamPath, clipName);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند
+    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
+        for (String name : clipNames) {
+            ClipRef clip = tryGetClip(pamPath, name);
+            if (clip != null) return clip;
+        }
+        return null;
+    }
+
+    //   کلیات سمپل
+    public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
+        paintZombieInternal(batch, type, state, stateTime, x, y,
+                1f, null, null, false, false, null);
+    }
+
+    //  نسخه‌ی کامل
+    //  (زره و شکل آن بر اساس جون، افتادن دست/سر، تغییر رنگ وضعیت‌ها)
+    public void drawZombie(Batch batch, Zombie zombie, float stateTime, float x, float y) {
+         paintZombie(batch, zombie, resolveState(zombie), stateTime, x, y);
+    }
+
+    // نسخه‌ی کامل با حالت دلخواه: اگر خواستید حالت انیمیشن را دستی بدهید
+    // جزئیات بصری (زره، اعضا، رنگ) همچنان خودکار از روی موجودیت حساب شود
+    public void paintZombie(Batch batch, Zombie zombie, String state, float stateTime, float x, float y) {
+        float healthPercent = zombie.getFirstHp() > 0
+                ? Math.max(0f, (float) zombie.getHp() / zombie.getFirstHp())
+                : 1f;
+
+        boolean dead = zombie.isDeadOrDying();
+        boolean buttered = false;
+        boolean chilled = false;
+        boolean frozen = zombie.isFrozenSolid();
+
+        for (com.workshop.models.gameModels.effects.Effect effect : zombie.getEffects()) {
+            if (effect instanceof Butter) buttered = true;
+            else if (effect instanceof Chilled) chilled = true;
+            else if (effect instanceof ZombieFrozen) frozen = true;
+        }
+
+        Color tint = resolveTint(zombie, frozen, chilled);
+
+        paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
+                healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
+                dead, buttered, tint);
+    }
+
+    // نگاشت وضعیت منطقی زامبی به نام کلیپ انیمیشن
+    private String resolveState(Zombie zombie) {
+        switch (zombie.getZombieState()) {
+            case ATTACKING:
+                return CLIP_EAT;
+            case IDLE:
+                return CLIP_IDLE;
+            case DEAD:
+            case POWDERED:
+                //to do
+                return CLIP_DEATH;
+            case MOVING:
+            case USING_ABILITY:
+            case HIT:
+            case FLYING:
+            default:
+                return CLIP_WALK;
+        }
+    }
+
+    // انتخاب رنگ جلوه بر اساس وضعیت زامبی (اولویت: یخ‌زده > کندشده > آسیب > نزدیک پایان > هیپنوتیزم)
+    private Color resolveTint(Zombie zombie, boolean frozen, boolean chilled) {
+        if (frozen) return FROZEN_TINT;
+        if (chilled) return CHILLED_TINT;
+        switch (zombie.getZombieState()) {
+            case HIT:
+                return HIT_FLASH_TINT;
+            default:
+                break;
+        }
+        if (zombie.isNearFinishLine()) return NEAR_FINISH_TINT;
+        if (zombie.isHypnotized()) return HYPNOTIZED_TINT;
+        return null;
+    }
+
+
+    //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند
+    private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
+                                    float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
+                                    boolean dead, boolean buttered, Color tint) {
+        // زامبی‌های زره‌دارِ صرف، کلیپ‌های بدنه‌ی زامبی پایه را می‌گیرند
+        Map<String, ClipRef> clips = zombieAnimations.get(getBaseZombieType(type));
+
+        // اگر بدنه‌ی پایه لود نشده بود (مثلاً DEFAULT مسیر PAM ندارد)، اول PAM خودِ نوع و در
+        // بدترین حالت فالبکِ اولین زامبیِ لودشده استفاده می‌شود تا هیچ زامبی‌ای نامرئی نماند؛
+        // قبلاً همین‌جا بی‌صدا return می‌شد و زامبی با وجود زنده‌بودن در منطق بازی دیده نمی‌شد
+        if (clips == null) clips = zombieAnimations.get(type);
+        if (clips == null) clips = fallbackClips;
+
+        if (clips == null) return;
+
+        // اول به دنبال حالت درخواستی (مثلا "eat") می‌گردد، اگر نبود به "walk" سوئیچ می‌کند
+        ClipRef clip = clips.getOrDefault(state, clips.get(CLIP_WALK));
+        if (clip == null) return;
+
+        Map<String, Boolean> visibilityMap =
+                buildVisibilityMap(healthPercent, armors, armorsHp, dead, buttered);
+
+        // تغییر رنگ موقت بچ برای جلوه‌های وضعیت و برگرداندن آن بعد از رسم
+        Color oldColor = null;
+        if (tint != null) {
+            oldColor = new Color(batch.getColor());
+            batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
+        }
+
+        pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+
+        if (oldColor != null) {
+            batch.setColor(oldColor);
+        }
+    }
+
+
+    // ساخت هش‌مپ visibility بر اساس جون بدن و زره‌ها (طبق README کتابخانه):
+    //  - هر زره با سه شکل (سالم/ترک‌خورده/درحال‌فروپاشی) و با نسبت جونش انتخاب می‌شود
+    //  - زره‌ای که از بین رفته در لیست زره‌ها نیست، پس اصلاً true نمی‌شود و نمایش داده نمی‌شود
+    //  - دست زامبی زیر آستانه‌ی جون پنهان می‌شود (می‌افتد)
+    //  - سر زامبی هنگام مرگ پنهان می‌شود (می‌افتد)
+    //  - کره روی سر زامبی‌ای که کره خورده نمایش داده می‌شود
+    //  نکته: خودِ پرتاب‌شدن عضو جداافتاده یک افکت جداست که ویو بازی می‌تواند
+    //  لحظه‌ی عبور از آستانه، یک انیمیشن سقوط برایش پخش کند؛ اینجا فقط نمایش/پنهان‌شدگی مدیریت می‌شود.
+    private Map<String, Boolean> buildVisibilityMap(float healthPercent, List<ArmorType> armors,
+                                                    List<Integer> armorsHp, boolean dead, boolean buttered) {
+        Map<String, Boolean> visibilityMap = new HashMap<>();
+
+        // زره‌ها: شکل زره بر اساس نسبت جون فعلی به جون اولیه‌ی خودش
+        if (armors != null) {
+            for (int i = 0; i < armors.size(); i++) {
+                ArmorType armor = armors.get(i);
+                String[] parts = ARMOR_PARTS.get(armor);
+                if (parts == null) continue;
+
+                int maxHp = armor.getHp();
+                int currentHp = (armorsHp != null && i < armorsHp.size()) ? armorsHp.get(i) : maxHp;
+                float armorRatio = maxHp > 0 ? (float) currentHp / maxHp : 0f;
+
+                String armorPart;
+                if (armorRatio > DAMAGED_ARMOR_PERCENT) {
+                    armorPart = parts[0]; // سالم
+                } else if (armorRatio > CRITICAL_ARMOR_PERCENT) {
+                    armorPart = parts[1]; // ترک‌خورده
+                } else {
+                    armorPart = parts[2]; // درحال‌فروپاشی
+                }
+                visibilityMap.put(armorPart, true);
+            }
+        }
+
+        // افتادن دست با کمتر شدن جون از آستانه (برای بعضی زامبی‌ها طبق PDF)
+        if (dead || healthPercent <= ARM_LOSS_HEALTH_PERCENT) {
+            visibilityMap.put(ARM_PART, false);
+        }
+
+        // افتادن سر هنگام مرگ
+        if (dead) {
+            visibilityMap.put(HEAD_PART, false);
+        }
+
+        // کره روی سر زامبی
+        if (buttered) {
+            visibilityMap.put(BUTTER_PART, true);
+        }
+
+        return visibilityMap;
+    }
+
+    // زامبی‌هایی که ظاهرشان = زامبی پایه + زره هستند، به زامبی پایه نگاشت می‌شوند
+    private ZombieType getBaseZombieType(ZombieType type) {
+        switch (type) {
+            case CONE_HEAD:
+            case BUCKET_HEAD:
+            case BRICK_HEAD:
+            case NEWS_PAPER:
+                return ZombieType.DEFAULT;
+            default:
+                return type;
+        }
+    }
+
+    private String getPamPathForZombie(ZombieType type) {
+        switch (type) {
+            case DEFAULT: return null;
+            case CONE_HEAD: return "768/FULL/ZOMBIE/LNY_CONEHEAD_ZOMBIE/LNY_CONEHEAD_ZOMBIE.PAM";
+            case BUCKET_HEAD: return "768/FULL/ZOMBIE/LNY_BUCKETHEAD_ZOMBIE/LNY_BUCKETHEAD_ZOMBIE.PAM";
+            case BRICK_HEAD: return null;
+            case KNIGHT: return null;
+
+            case GARGANTUAR: return null;//we have 4 item of this name!
+            case IMP: return null;
+
+            case RA: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM";
+            case EXPLORER: return "768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM";
+            case TOMB_RAISER: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_TOMBRAISER/ZOMBIE_EGYPT_TOMBRAISER.PAM";
+
+            case DODO: return "768/FULL/ZOMBIE/ZOMBIE_STPATRICKS_DODORIDER/ZOMBIE_STPATRICKS_DODORIDER.PAM";
+            case HUNTER: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_RELICHUNTER/ZOMBIE_LOSTCITY_RELICHUNTER.PAM";// relichunter not ice age hunter!
+            case TROGLOBITE: return "768/FULL/ZOMBIE/ZOMBIE_DINO_TROGLOBITE/ZOMBIE_DINO_TROGLOBITE.PAM";
+
+            case FISHERMAN: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_FISHERMAN/ZOMBIE_BEACH_FISHERMAN.PAM";
+            case OCTOPUS: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_OCTOPUS/ZOMBIE_BEACH_OCTOPUS.PAM";
+            case SNORKEL: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_SNORKELER/ZOMBIE_BEACH_SNORKELER.PAM";
+
+            case JUGGLER: return "768/FULL/ZOMBIE/ZOMBIE_DARK_JESTER/ZOMBIE_DARK_JESTER.PAM";
+            case WIZARD: return "768/FULL/ZOMBIE/ZOMBIE_DARK_WIZARD/ZOMBIE_DARK_WIZARD.PAM";
+            case KING: return "768/FULL/ZOMBIE/ZOMBIE_DARK_KING/ZOMBIE_DARK_KING.PAM";
+            case IMP_DRAGON: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_DRAGON/ZOMBIE_DARK_IMP_DRAGON.PAM";
+
+            case ALLSTAR: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_ALLSTAR/ZOMBIE_MODERN_ALLSTAR.PAM";
+            case ARCADE: return "768/FULL/ZOMBIE/ZOMBIE_80S_ARCADE/ZOMBIE_80S_ARCADE.PAM";
+            case PARASOL: return null;//dos not exist in excell file !
+            case TURQUOISE: return null;
+            case PROSPECTOR: return "768/FULL/ZOMBIE/ZOMBIE_PROSPECTOR/ZOMBIE_PROSPECTOR.PAM";
+            case PIANO: return "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM";
+            case NEWS_PAPER: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_NEWSPAPER/ZOMBIE_MODERN_NEWSPAPER.PAM";
+            case BARREL_ROLLER: return "768/FULL/ZOMBIE/ZOMBIE_PIRATE_BARREL_PUSHER/ZOMBIE_PIRATE_BARREL_PUSHER.PAM";
+
+            case PEASHOOTER_ZOMBIE: return null;
+            case WALLNUT_ZOMBIE: return null;
+            case JALAPENO_ZOMBIE: return null;
+            case SQUASH_ZOMBIE: return null;
+
+            default: return null;
+        }
+    }
+}
