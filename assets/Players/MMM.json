@@ -7,7 +7,7 @@
   "securityQuestionNumber": 3,
   "securityAnswer": "save",
   "coins": 1200,
-  "diamonds": 101,
+  "diamonds": 99,
   "pots": 5,
   "foodEffectsHave": 0,
   "gamesPlayed": 11,
@@ -158,15 +158,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 1,
-      "targetAmount": 50,
+      "targetAmount": 30,
       "completed": false,
       "rewardApplied": false
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 325,
-      "targetAmount": 3000,
+      "progress": 450,
+      "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
     },

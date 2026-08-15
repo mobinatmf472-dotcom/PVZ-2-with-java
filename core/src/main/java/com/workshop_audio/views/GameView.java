@@ -255,7 +255,7 @@ public class GameView {
     }
 
     public void render(CurrentGameData gameData, float delta) {
-        Gdx.gl.glClearColor(0.15f, 0.35f, 0.15f, 1f);
+        Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         // دفاعی: batch بین این کلاس و Stage کلاس GameHud مشترک است؛ اگر فریم قبل رنگ آن
