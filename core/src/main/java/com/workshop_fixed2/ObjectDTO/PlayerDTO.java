@@ -32,4 +32,12 @@ public class PlayerDTO {
     public List<GameSaveDTO> activeGameSaves = new ArrayList<>();
     public Map<String, ChapterProgressDTO> chapterProgress = new HashMap<>();
     public Map<String, Integer> miniGameProgress = new HashMap<>();
+
+    // 🌟 باگ‌فیکس سیو: تنظیمات بازیکن و پیشرفتِ کوئست‌ها هم داخل فایل سیو ذخیره می‌شوند.
+    // (activeGameSaves فقط برای سازگاری با فایل‌های سیوِ قدیمی مانده و دیگر پر نمی‌شود)
+    public int gameSpeed = 1;
+    public boolean showGrid = false;
+    public boolean debugMode = false;
+    public List<QuestProgressDTO> questProgress = new ArrayList<>();
+    public String questDailyDate;
 }

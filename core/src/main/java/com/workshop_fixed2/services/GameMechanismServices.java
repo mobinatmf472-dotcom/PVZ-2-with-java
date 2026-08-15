@@ -120,6 +120,8 @@ public class GameMechanismServices {
     }
 
     public String tryLoadSavedGame(String chapterName, int level, GameController gameController) {
+        // 🌟 باگ‌فیکس سیو: منطقِ «ادامه دادنِ اسنپ‌شاتِ مرحله» غیرفعال است
+        if (!PlayerSessionService.SNAPSHOT_GAME_SAVES_ENABLED) return "";
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null) return "";
         PlayerSessionService sessionService = new PlayerSessionService();

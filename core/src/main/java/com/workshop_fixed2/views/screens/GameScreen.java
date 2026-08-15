@@ -183,6 +183,11 @@ public class GameScreen implements Screen {
         Uimanager.setScreen(new GameScreen(mainGame));
     }
 
+    /**
+     * دکمه‌ی «SAVE AND EXIT» در منوی پاز.
+     * 🌟 باگ‌فیکس سیو: فقط پیشرفتِ بازیکن سیو می‌شود؛ وضعیتِ خودِ مرحله سیو نمی‌شود
+     * و دفعه‌ی بعد مرحله از اول شروع می‌شود.
+     */
     private void saveAndExit() {
         String result = gameController.saveGame();
         System.out.println(result);

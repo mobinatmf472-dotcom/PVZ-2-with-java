@@ -25,6 +25,11 @@ public class AdventureProgressService {
 
     public void loadAdventureProgressFromPlayer() {
         Player player = GeneralApp.getCurrentPlayer();
+
+        // 🌟 باگ‌فیکس سیو: AdventureManager سینگلتون است؛ اگر قبل از لود ریست نشود،
+        // چپترهای بازشده‌ی بازیکنِ قبلی به حساب بازیکنِ بعدی سیو می‌شود.
+        resetAdventureProgress();
+
         if (player == null || player.getChapterProgress() == null || player.getChapterProgress().isEmpty()) return;
 
         AdventureManager manager = AdventureManager.getInstance();
@@ -36,6 +41,17 @@ public class AdventureProgressService {
             chapter.setUnlocked(dto.unlocked);
             chapter.setKilledZombies(dto.killedZombies);
             chapter.setCurrentLevel(Math.min(Chapter.IMPLEMENTED_LEVELS, dto.completedLevels + 1));
+        }
+    }
+
+    /** برگرداندن چپترها به حالت پیش‌فرض (فقط چپتر اول باز است). */
+    public void resetAdventureProgress() {
+        AdventureManager manager = AdventureManager.getInstance();
+        for (Chapter chapter : manager.getChapters()) {
+            chapter.setCompletedLevels(0);
+            chapter.setCurrentLevel(1);
+            chapter.setKilledZombies(0);
+            chapter.setUnlocked(chapter.getChapterNumber() <= 1);
         }
     }
 }

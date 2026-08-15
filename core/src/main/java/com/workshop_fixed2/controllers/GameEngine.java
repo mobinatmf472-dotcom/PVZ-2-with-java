@@ -101,12 +101,9 @@ public class GameEngine {
                         new com.workshop.services.AdventureProgressService().saveAdventureProgressToPlayer();
                     }
                 }
-
-                new com.workshop.services.PlayerSessionService().clearSavedGame(player, chapter.getChapterName(),
-                        game.getChapterLevel());
-                player.increaseGamesPlayed();
-                new com.workshop.services.PlayerSessionService().persistCurrentPlayer();
             }
+            // 🌟 باگ‌فیکس سیو: بلوکِ تکراری حذف شد؛ قبلا gamesPlayed دو برابر می‌شد
+            // و پیشرفت دو بار نوشته می‌شد. این یک فراخوانی، پیشرفتِ کاملِ بازیکن را سیو می‌کند.
             new PlayerSessionService().persistCurrentPlayer();
         } catch (Exception exception) {
             System.err.println("[Warning] Failed to persist player after level finished: " + exception.getMessage());

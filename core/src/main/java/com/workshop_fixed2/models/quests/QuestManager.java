@@ -142,6 +142,19 @@ public class QuestManager {
                 new Currency(0, 25), 1));
     }
 
+    public LocalDate getLastDailyDate() { return lastDailyDate; }
+
+    public void setLastDailyDate(LocalDate lastDailyDate) { this.lastDailyDate = lastDailyDate; }
+
+    /** پیدا کردن کوئست با نام، برای برگرداندنِ پیشرفتِ سیوشده. */
+    public Quest findQuest(String questName) {
+        if (questName == null) return null;
+        for (Quest quest : quests) {
+            if (questName.equalsIgnoreCase(quest.getQuestName())) return quest;
+        }
+        return null;
+    }
+
     public List<Quest> getQuests() {
         checkAndUpdateDaily();
         return quests;

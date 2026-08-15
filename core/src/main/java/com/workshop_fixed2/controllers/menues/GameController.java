@@ -440,11 +440,14 @@ public class GameController {
         return "";
     }
 
+    /**
+     * دکمه‌ی Save در منوی پاز و دستور «save game».
+     * 🌟 باگ‌فیکس سیو: فقط «پیشرفت بازیکن» ذخیره می‌شود (کوئست، کلکشن، سکه، چپتر/لول،
+     * مینی‌گیم، میوپوینت و تنظیمات)، نه اسنپ‌شاتِ وضعیتِ مرحله. به همین دلیل در بازیِ
+     * امتیازی (Score Game) هم مجاز است و دیگر پیامِ خطا نمی‌دهد.
+     */
     public String saveGame() {
-        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        if (currentGameData.getCurrGame() != null && currentGameData.getCurrGame().isScoreGame())
-            return GameMenuMessages.SCORE_GAME_NOT_SAVABLE.getFormatted();
-        return new PlayerSessionService().saveCurrentGame();
+        return new PlayerSessionService().savePlayerProgress();
     }
 
     public String exitGameMenu() {

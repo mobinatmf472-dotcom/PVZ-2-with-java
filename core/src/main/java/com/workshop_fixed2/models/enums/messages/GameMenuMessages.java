@@ -21,6 +21,7 @@ public enum GameMenuMessages {
     NO_LOGGED_IN_PLAYER("No logged in player."),
     NO_RUNNING_GAME_TO_SAVE("No running game to save."),
     GAME_SAVED_FOR("Game saved for %s level %s."),
+    PROGRESS_SAVED("Player progress saved successfully."),
     SCORE_GAME_ENTERED("Entered Score Game! MioPoint is your score.\n"
             + "The zombie waves are always the same for every player, so scores stay comparable.\n"
             + "Scoring patterns:\n"

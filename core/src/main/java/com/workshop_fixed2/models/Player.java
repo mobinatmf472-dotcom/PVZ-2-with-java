@@ -61,6 +61,20 @@ public class Player {
     private int dailyQuestsDone = 0;
     private int otherQuestsDone = 0;
 
+    // 🌟 باگ‌فیکس سیو: پیشرفتِ کوئست‌ها هم جزء «پیشرفت بازیکن» است و باید ذخیره/بازیابی شود
+    private java.util.List<com.workshop.ObjectDTO.QuestProgressDTO> questProgress = new ArrayList<>();
+    private String questDailyDate;
+
+    public java.util.List<com.workshop.ObjectDTO.QuestProgressDTO> getQuestProgress() { return questProgress; }
+
+    public void setQuestProgress(java.util.List<com.workshop.ObjectDTO.QuestProgressDTO> questProgress) {
+        this.questProgress = (questProgress != null) ? new ArrayList<>(questProgress) : new ArrayList<>();
+    }
+
+    public String getQuestDailyDate() { return questDailyDate; }
+
+    public void setQuestDailyDate(String questDailyDate) { this.questDailyDate = questDailyDate; }
+
     public RamApp getRamApp() { return ramApp; }
     public void setRamApp(RamApp ramApp) { this.ramApp = ramApp; }
 

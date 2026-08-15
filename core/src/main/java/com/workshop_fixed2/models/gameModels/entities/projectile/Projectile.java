@@ -57,6 +57,49 @@ public abstract class Projectile extends Entity implements Moveable {
         }
     }
 
+    // ==========================================================================================
+    //  مرزهای «آبجکت مستطیلیٔ زمین بازی» بر حسب واحدِ مدل
+    //  قراردادِ نقشه در HandleMapServices: روی نقشهٔ Tiled دقیقاً یک آبجکتِ
+    //  مستطیلی با پراپرتیِ type="game play" وجود دارد و همان مستطیل، زمینِ بازی
+    //  به اندازهٔ Game.PLAYABLE_COLS × Game.ROWS تایل است؛ مبدأِ مختصاتِ مدل (x=0,y=0)
+    //  روی گوشهٔ همان مستطیل می‌افتد و هر تایل در واحدِ مدل TILE_SIZE است؛ پس انتهای
+    //  آن آبجکت دقیقاً به‌صورتِ زیر حساب می‌شود و هیچ عددِ پیکسلی هاردکد نمی‌شود؛
+    //  اگر مستطیلِ نقشه بزرگ/کوچک شود، HandleMapServices اندازهٔ تایل را متناسب حساب
+    //  می‌کند و این مرز همچنان درست می‌ماند.
+    //  توجه: ستونِ دهم (ستونِ اسپاونِ زامبی) بیرون از این مستطیل است، پس تیر
+    //  درست روی لبهٔ پایانیِ زمین منفجر می‌شود — دقیقاً مانندِ خودِ PvZ.
+    // ==========================================================================================
+    public static final float BOARD_MODEL_START_X = 0f;
+    public static final float BOARD_MODEL_START_Y = 0f;
+
+    public static float boardModelEndX() {
+        return (float) com.workshop.models.Game.PLAYABLE_COLS * TILE_SIZE;
+    }
+
+    public static float boardModelEndY() {
+        return (float) com.workshop.models.Game.ROWS * TILE_SIZE;
+    }
+
+    // آیا تیر به انتهایِ آبجکتِ مستطیلیِ زمین رسیده است؟ تیرِ گیاهان به راست می‌رود
+    // (لبهٔ راستِ مستطیل) و تیرِ زامبی‌ها به چپ (لبهٔ چپِ مستطیل)
+    protected boolean hasReachedBoardEnd() {
+        if (position == null) return false;
+        boolean movingLeft = speed != null && speed.x < 0;
+        if (movingLeft) return position.x <= BOARD_MODEL_START_X;
+        return position.x >= boardModelEndX();
+    }
+
+    // تیر ممکن است در یک فریم کمی از لبه رد شود؛ برای اینکه انیمیشنِ برخورد
+    // دقیقاً روی لبهٔ آبجکت پخش شود، موقعیت را به لبه می‌چسبانیم
+    protected void clampInsideBoardEdge() {
+        if (position == null) return;
+        if (position.x > boardModelEndX()) position.x = boardModelEndX();
+        if (position.x < BOARD_MODEL_START_X) position.x = BOARD_MODEL_START_X;
+        float maxY = boardModelEndY() - 1f;
+        if (position.y > maxY) position.y = maxY;
+        if (position.y < BOARD_MODEL_START_Y) position.y = BOARD_MODEL_START_Y;
+    }
+
     // هر فریم حرکت فیزیکی گلوله و برخوردش را بر اساس delta محاسبه می‌کند.
     // `speed`/`GRAVITY`/`speedZ` نگه‌دارنده‌ی معنای "به‌ازای هر تیک" قدیمی هستند؛
     // با ضرب در delta * TICKS_PER_SECOND به حرکتی پیوسته و هماهنگ با فریم‌ریت تبدیل می‌شوند.
@@ -73,8 +116,11 @@ public abstract class Projectile extends Entity implements Moveable {
         changePosition(new Vec2(speed.x * ticksElapsed, speed.y * ticksElapsed));
 
         if (speed.y != 0) {
-            if (position.y < 0 || position.y >= (float) com.workshop.models.Game.ROWS * TILE_SIZE) {
-                destroy();
+            // 🌟 باگ‌فیکس: لبهٔ بالا/پایینِ همان آبجکتِ مستطیلی هم «انتهای زمین»
+            // است؛ پس اینجا هم به‌جای نابودیِ خشکِ قبلی، از مسیرِ برخورد (onHit) رد می‌شود
+            if (position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY()) {
+                clampInsideBoardEdge();
+                onHit();
                 return "";
             }
             this.row = (int) (position.y / TILE_SIZE);
@@ -94,6 +140,19 @@ public abstract class Projectile extends Entity implements Moveable {
             }
         }
 
+        // 🌟 باگ‌فیکس: تیر وقتی به «انتهای آبجکتِ مستطیلیِ زمین بازی» می‌رسد باید نابود
+        // شود و نابودی‌اش دقیقاً مثلِ برخورد به زامبی/قبر باشد؛ یعنی همان onHit() که
+        // CollisionService صدا می‌زند: اول یک ثانیه انیمیشنِ IMPACT پخش می‌شود و بعد
+        // destroy() و حذف از CurrentGameData. قبلاً تیر از زمین بیرون می‌زد، تا x=2000
+        // ادامه می‌داد و بی‌هیچ انیمیشنی ناپدید می‌شد.
+        if (hasReachedBoardEnd()) {
+            clampInsideBoardEdge();
+            onHit();
+            return "";
+        }
+
+        // تورِ ایمنی: اگر پرتابه‌ای (مانندِ پرتابهٔ بازیابی‌شده از سیو با مختصاتِ
+        // نامعتبر) خیلی بیرون از زمین بود، بدون انیمیشن حذف می‌شود
         if (position.x > 2000 || position.x < -100 || position.y > 1500 || position.y < -100) {
             destroy();
         }

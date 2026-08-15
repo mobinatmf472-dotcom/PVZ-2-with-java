@@ -27,16 +27,27 @@ public class PlayerSaveMapper {
         dto.gamesPlayed = player.getGamesPlayed();
         dto.levelsPassed = player.getLevelsPassed();
         dto.highestMewpoint = player.getHighestMewpoint();
-        dto.hardness = player.getRamApp() != null ? player.getRamApp().getHardness() : 3;
+        // 🌟 باگ‌فیکس سیو: تنظیمات بازیکن (سختی، سرعت بازی، گرید، دیباگ) هم ذخیره می‌شود
+        if (player.getRamApp() != null) {
+            dto.hardness = player.getRamApp().getHardness();
+            dto.gameSpeed = player.getRamApp().getGameSpeed();
+            dto.showGrid = player.getRamApp().isShowGrid();
+            dto.debugMode = player.getRamApp().isDebugMode();
+        }
         dto.openedPlants.addAll(player.getOpenedPlants());
         dto.openedZombies.addAll(player.getOpenedZombies());
         dto.seedPackets.addAll(player.getSeedPackets());
         dto.plantLevels.putAll(player.getPlantLevels());
-        if (player.getRamApp() != null) dto.activeGameSaves.addAll(player.getRamApp().getActiveGameSaves());
+        // 🌟 باگ‌فیکس سیو (درخواست کاربر): هیچ اسنپ‌شاتی از وضعیتِ زنده‌ی بازی داخل فایل سیو
+        // نوشته نمی‌شود. فقط «پیشرفت بازیکن» ذخیره می‌شود، پس dto.activeGameSaves عمدا خالی می‌ماند.
         if (player.getChapterProgress() != null) dto.chapterProgress.putAll(player.getChapterProgress());
 
         // 🌟 باگ‌فیکس سیو: پیشرفت مینی‌گیم‌ها هم باید داخل فایل سیو برود
         if (player.getMiniGameProgress() != null) dto.miniGameProgress.putAll(player.getMiniGameProgress());
+
+        // 🌟 باگ‌فیکس سیو: پیشرفت کوئست‌ها (درصد، کامل‌شدن، پاداشِ گرفته‌شده) + تاریخِ کوئست‌های روزانه
+        if (player.getQuestProgress() != null) dto.questProgress.addAll(player.getQuestProgress());
+        dto.questDailyDate = player.getQuestDailyDate();
         return dto;
     }
 
@@ -64,9 +75,16 @@ public class PlayerSaveMapper {
 
         // 🌟 باگ‌فیکس سیو: برگرداندن پیشرفت مینی‌گیم‌ها هنگام لود سشن بعدی
         if (dto.miniGameProgress != null) player.getMiniGameProgress().putAll(dto.miniGameProgress);
+        // 🌟 باگ‌فیکس سیو: برگرداندن پیشرفتِ کوئست‌ها
+        if (dto.questProgress != null) player.setQuestProgress(dto.questProgress);
+        player.setQuestDailyDate(dto.questDailyDate);
         if (player.getRamApp() != null) {
             player.getRamApp().setHardness(dto.hardness);
-            if (dto.activeGameSaves != null) player.getRamApp().getActiveGameSaves().addAll(dto.activeGameSaves);
+            player.getRamApp().setGameSpeed(dto.gameSpeed <= 0 ? 1 : dto.gameSpeed);
+            player.getRamApp().setShowGrid(dto.showGrid);
+            player.getRamApp().setDebugMode(dto.debugMode);
+            // اسنپ‌شات‌های باقی‌مانده در فایل‌های سیوِ قدیمی نادیده گرفته می‌شوند تا مرحله از اول شروع شود
+            player.getRamApp().getActiveGameSaves().clear();
         }
         return player;
     }
