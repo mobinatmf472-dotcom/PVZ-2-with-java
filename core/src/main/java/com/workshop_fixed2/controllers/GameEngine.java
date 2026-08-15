@@ -1,0 +1,199 @@
+package com.workshop.controllers;
+
+import com.workshop.models.Game;
+import com.workshop.models.GeneralApp;
+import com.workshop.models.Player;
+import com.workshop.models.enums.MenuMode;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
+import com.workshop.models.gameChapters.miniGameChapters.MiniGameManager;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameStrategies.GameStrategy;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
+import com.workshop.models.gameStrategies.miniGames.IZombie;
+import com.workshop.services.*;
+
+
+public class GameEngine {
+    private Game game;
+    private CollisionService collisionService;
+
+    public GameEngine(Game game) {
+        this.game = game;
+    }
+
+    public void setUpSurround() {
+        // set up surround before the game once
+        if (game != null && !game.isSurroundingSetUp()) {
+            if (game.getGameStrategy() != null) {
+                game.getGameStrategy().setUpSurrounding();
+            }
+            game.setSurroundingSetUp(true);
+        }
+    }
+
+    /**
+     * The single game-loop entry point. Call this once per frame from the
+     * libGDX screen (e.g. GameScreen.render) with Gdx.graphics.getDeltaTime().
+     * Time is continuous: every entity, strategy, cooldown and collision is
+     * advanced by the real elapsed `delta` seconds, and win/lose checks run here.
+     */
+    public String update(float delta) {
+        setUpSurround();
+        GameStrategy gameStrategy = game.getGameStrategy();
+
+        if (gameStrategy != null && gameStrategy.checkWining()) {
+            String result = "you won\n" + QuestService.onLevelWon(game) + MioPointService.finalizeRun();
+            finishLevelWithoutSavingGame();
+            return result;
+        }
+        if (gameStrategy != null && !(gameStrategy instanceof IZombie)) {
+            String loseReason = gameStrategy.checkLosing();
+            if (loseReason != null) {
+                String result = loseReason + "\nyou lose\n";
+                com.workshop.services.QuestService.onLevelLost();
+                result += MioPointService.finalizeRun();
+                finishLevelWithoutSavingGame();
+                return result;
+            }
+        }
+
+        StringBuilder result = new StringBuilder();
+        if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
+            result.append(getTimedWarStatus());
+        }
+        if (gameStrategy instanceof IZombie) {
+            String zombieResult = checkIZombieResult((IZombie) gameStrategy, result);
+            if (zombieResult != null) return zombieResult;
+        }
+
+        String stepResult = stepFrame(gameStrategy, delta);
+        if (stepResult != null) {
+            result.append(stepResult);
+        }
+        return result.toString();
+    }
+
+    public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
+
+    private void finishLevelWithoutSavingGame() {
+        try {
+            Player player = GeneralApp.getCurrentPlayer();
+            Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+            // Score game: no adventure progress - only games-played and the MioPoint record are persisted
+            if (game != null && game.isScoreGame()) {
+                if (player != null) player.increaseGamesPlayed();
+            }
+            else if (player != null && chapter != null && game != null) {
+                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
+                player.increaseGamesPlayed();
+                if (!game.isGameOver()) {
+                    player.increaseLevelsPassed();
+
+                    // if over 100 -> minigame
+                    if (game.getChapter() > 100) {
+                        com.workshop.models.gameChapters.miniGameChapters.MiniGameManager.getInstance()
+                                .completeCurrentMiniGameLevel();
+                    } else {
+                        // update the progress in main game
+                        player.recordLevelCompletion(chapter.getChapterNumber(), game.getChapterLevel());
+                        com.workshop.models.gameChapters.AdventureManager.getInstance().completeCurrentLevel();
+                        new com.workshop.services.AdventureProgressService().saveAdventureProgressToPlayer();
+                    }
+                }
+            }
+            // 🌟 باگ‌فیکس سیو: بلوکِ تکراری حذف شد؛ قبلا gamesPlayed دو برابر می‌شد
+            // و پیشرفت دو بار نوشته می‌شد. این یک فراخوانی، پیشرفتِ کاملِ بازیکن را سیو می‌کند.
+            new PlayerSessionService().persistCurrentPlayer();
+        } catch (Exception exception) {
+            System.err.println("[Warning] Failed to persist player after level finished: " + exception.getMessage());
+        }
+
+        if (GeneralApp.getInstance() != null) {
+            GeneralApp.getInstance().setCurrentGameData(null);
+            // get back to its upper menu
+//            if (game != null && game.getChapter() > 100) {
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.MINI_GAME_MENU);
+//            } else {
+//                GeneralApp.getInstance().setCurrentMenu(MenuMode.GAME_CHAPTER_MENU);
+//            }
+        }
+    }
+
+    private String checkIZombieResult(IZombie iZombie, StringBuilder result) {
+        if (((GameStrategy) iZombie).checkWining()) {
+            result.append("you won\n");
+            result.append(QuestService.onLevelWon(game));
+            finishLevelWithoutSavingGame();
+            return result.toString();
+        }
+        if (GeneralApp.getCurrentGameData().getSunAmount() == 0 &&
+                GeneralApp.getCurrentGameData().getZombies().isEmpty()) {
+            result.append("you lose\n");
+            com.workshop.services.QuestService.onLevelLost();
+            finishLevelWithoutSavingGame();
+            return result.toString();
+        }
+        return null;
+    }
+    private void advanceElapsedTime(float delta) {
+        CurrentGameData.getCurrentGameData().cleanupDeadEntities();
+        CurrentGameData.getCurrentGameData().setElapsedTime(CurrentGameData.getCurrentGameData().getElapsedTime() + delta);
+    }
+
+    private int lastReportedWholeSecond = -1;
+
+    private String getTimedWarStatus() {
+        CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
+        if (timedData == null) return "";
+        int wholeSecond = (int) timedData.getElapsedTime();
+        if (wholeSecond == lastReportedWholeSecond) return "";
+        lastReportedWholeSecond = wholeSecond;
+        float remainingSeconds = Math.max(0f, game.getTimedWarDurationSeconds() - timedData.getElapsedTime());
+        return "[Timed War] killed: " + timedData.getKilledZombies()
+                + "/" + game.getTimedWarTargetKills()
+                + " | time left: " + (int) remainingSeconds + "s\n";
+    }
+
+    /**
+     * Advances the whole simulation by `delta` seconds: strategy hooks, entity
+     * updates, collisions, and lawn mowers. Used by the per-frame `update(delta)`.
+     */
+    private String stepFrame(GameStrategy gameStrategy, float delta) {
+        StringBuilder frameSb = new StringBuilder();
+        String waveAnnouncement = null;
+        if (gameStrategy != null) {
+            String sunResult = gameStrategy.sunMaking();
+            if (sunResult != null) frameSb.append(sunResult);
+            gameStrategy.onTick(delta);
+            gameStrategy.handleSurroundingEffect(delta);
+            String spawnResult = gameStrategy.spawnZombies();
+            if (spawnResult != null) frameSb.append(spawnResult);
+            // تنها پیامِ «موج اول/آخر داره میاد» مجاز است روی صفحه‌ی گرافیکی نشان داده
+            // شود؛ بقیه‌ی پیام‌های ریزِ هر فریم (شوت شدن، افتادن خورشید، اسپاون زامبی و ...) که
+            // میراثِ نسخه‌ی ترمینالی بازی بودند دیگر به صفحه نمی‌رسند.
+            waveAnnouncement = gameStrategy.consumeWaveAnnouncement();
+        }
+        frameSb.append(CurrentGameData.drainMessages());
+        frameSb.append(game.update(delta));
+        frameSb.append(CurrentGameData.drainMessages());
+        if (collisionService == null) collisionService = new CollisionService(game);
+        collisionService.updateCollisions();
+        frameSb.append(collisionService.updateLawnMowers());
+        frameSb.append(CurrentGameData.drainMessages());
+        if (game.isGameOver()) {
+            frameSb.append("you lose\n");
+            com.workshop.services.QuestService.onLevelLost();
+            frameSb.append(MioPointService.finalizeRun());
+            finishLevelWithoutSavingGame();
+            return frameSb.toString();
+        }
+        advanceElapsedTime(delta);
+        // طبقِ درخواست کاربر: در حالتِ عادیِ بازی (غیر از پایانِ بازی) فقط پیامِ
+        // «موج اول/آخر داره میاد» روی صفحه نشان داده می‌شود.
+        if (waveAnnouncement != null && !waveAnnouncement.isEmpty()) {
+            return waveAnnouncement;
+        }
+        return null;
+    }
+}
