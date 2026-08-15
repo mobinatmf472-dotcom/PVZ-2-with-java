@@ -4,10 +4,12 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
 import com.workshop.controllers.menues.GameController;
+import com.workshop.controllers.menues.miniGamesController.IZombieController;
 import com.workshop.models.enums.messages.GameMechanismErrors;
 import com.workshop.models.enums.messages.GameMenuMessages;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.views.GameView;
 
 /**
@@ -24,7 +26,7 @@ import com.workshop.views.GameView;
  */
 public class GameInputHandler extends InputAdapter {
 
-    public enum Mode { NONE, PLANT, SHOVEL, PLANT_FOOD }
+    public enum Mode { NONE, PLANT, SHOVEL, PLANT_FOOD, VASE_HAND, ZOMBIE_HAND }
 
     private final GameController gameController;
     private final GameView gameView;
@@ -68,6 +70,16 @@ public class GameInputHandler extends InputAdapter {
 
         selectedPlantType = type;
         mode = Mode.PLANT;
+    }
+
+    // توسط ClickListener ردیف «دست کوزه» (Vase Breaker) صدا زده می‌شود
+    public void selectVaseHandPlant(PlantType type) {
+        if (mode == Mode.VASE_HAND && selectedPlantType == type) {
+            clearMode();
+            return;
+        }
+        selectedPlantType = type;
+        mode = Mode.VASE_HAND;
     }
 
     // توسط ClickListener دکمه‌ی بیل در GameView صدا زده می‌شود
@@ -119,6 +131,14 @@ public class GameInputHandler extends InputAdapter {
             if (gameController.collectSunAt(tile[0], tile[1])) return true;
             if (gameController.collectPlantFoodAt(tile[0], tile[1])) return true;
 
+            // خانه‌ی کوزه‌دار (Vase Breaker): همیشه اول کوزه شکسته می‌شه، فارغ از حالت فعلی
+            if (gameData.findTile(tile[0], tile[1]) != null
+                    && gameData.findTile(tile[0], tile[1]).getVase() != null) {
+                String error = gameController.breakVase(tile[0], tile[1]);
+                if (error != null && !error.isEmpty()) gameView.showMessage(error);
+                return true;
+            }
+
             onBoardTileClicked(tile[0], tile[1]);
             return true;
         }
@@ -126,6 +146,21 @@ public class GameInputHandler extends InputAdapter {
         // کلیک روی جای خالی: لغو حالت فعلی
         clearMode();
         return true;
+    }
+
+    private ZombieType selectedZombieType = null;
+
+    public ZombieType getSelectedZombieType() {
+        return selectedZombieType;
+    }
+
+    public void selectZombieHandZombie(ZombieType type) {
+        if (mode == Mode.ZOMBIE_HAND && selectedZombieType == type) {
+            clearMode();
+            return;
+        }
+        selectedZombieType = type;
+        mode = Mode.ZOMBIE_HAND;
     }
 
     private void onBoardTileClicked(int row, int col) {
@@ -148,6 +183,19 @@ public class GameInputHandler extends InputAdapter {
                 else gameView.showMessage(error);
                 break;
             }
+            case VASE_HAND: {
+                String error = gameController.plantFromVaseHand(selectedPlantType, row, col);
+                if (error == null || error.isEmpty()) clearMode();
+                else gameView.showMessage(error);
+                break;
+            }
+            case ZOMBIE_HAND: {
+                String error = (new IZombieController()).plantFromZombieHand(selectedZombieType, row, col); // متدِ بک‌اند
+                if (error == null || error.isEmpty()) clearMode();
+                else gameView.showMessage(error);
+                break;
+            }
+
             case NONE:
             default:
                 break;

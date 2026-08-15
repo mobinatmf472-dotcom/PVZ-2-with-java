@@ -381,6 +381,77 @@ public class GameController {
         return "";
     }
 
+    /**
+     * ‫کاشتن از «دست کوزه» (Vase Breaker): بر خلاف plantPlant معمولی، نه هزینه‌ی خورشید داره‬
+     * ‫نه کول‌داون - چون از شکستن کوزه به‌دست اومده، نه از پاکت‌های همیشگی.‬
+     */
+    public String plantFromVaseHand(PlantType type, int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        if (type == null || !currentGameData.getVaseHand().remove(type)) {
+            return GameMechanismErrors.NOT_CHOSEN.getString();
+        }
+        Tile tile = currentGameData.findTile(row, col);
+        if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
+        Plant newPlant = plantFactory.createNewPlant(type);
+        if (!service.checkCanPlant(newPlant, tile)) {
+            currentGameData.getVaseHand().add(type); // برش گردون چون کاشته نشد
+            return GameMechanismErrors.TILE_IS_FULL.getString();
+        }
+        service.addPlant(newPlant, tile, currentGameData);
+        newPlant.onPlanted();
+        return "";
+    }
+
+    /**
+     * ‫شکستن یک کوزه با کلیک روی خانه‌اش (برای مینی‌گیم Vase Breaker، طبق همون منطق‬
+     * ‫VaseBreakerController.breakVase؛ اینجا هم آورده شده تا صفحه‌ی گرافیکی مشترک گیم اصلی‬
+     * ‫(GameView/GameHud/GameInputHandler) بدون نیاز به تغییر معماریش برای این مینی‌گیم هم کار کنه).‬
+     */
+    public String breakVase(int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        Tile tile = currentGameData.findTile(row, col);
+        if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
+        com.workshop.models.Vase vase = tile.getVase();
+        if (vase == null) return "";
+        tile.setVase(null);
+        currentGameData.getCurrentLivingThings().remove(vase);
+
+        switch (vase.getType()) {
+            case GARGANTUAR_VASE: {
+                ZombieType gargType = ZombieType.fromString("gargantuar");
+                if (gargType == null) gargType = ZombieType.DEFAULT;
+                Zombie gargantuar = ZombieFactory.createNewZombie(gargType, tile);
+                if (gargantuar.getPosition() != null) {
+                    gargantuar.getPosition().x = col * 100 + 50;
+                    gargantuar.getPosition().y = row * 100 + 50;
+                }
+                gargantuar.setRow(row);
+                currentGameData.spawnZombie(gargantuar);
+                return "A Gargantuar smashed out of the vase!";
+            }
+            case PLANT_VASE: {
+                java.util.List<PlantType> allowed = currentGameData.getChosenPlants();
+                if (allowed == null || allowed.isEmpty()) {
+                    allowed = java.util.Arrays.asList(PlantType.PEASHOOTER, PlantType.WALL_NUT, PlantType.REPEATER);
+                }
+                PlantType wonPlant = allowed.get((int) (Math.random() * allowed.size()));
+                currentGameData.getVaseHand().add(wonPlant);
+                return "You found a " + wonPlant.getPlantName() + "! Pick it from your hand to plant it.";
+            }
+            case NORMAL:
+            default: {
+                Zombie zombie = ZombieFactory.createNewZombie(ZombieType.DEFAULT, tile);
+                if (zombie.getPosition() != null) {
+                    zombie.getPosition().x = col * 100 + 50;
+                    zombie.getPosition().y = row * 100 + 50;
+                }
+                zombie.setRow(row);
+                currentGameData.spawnZombie(zombie);
+                return "A zombie was hiding in the vase!";
+            }
+        }
+    }
+
     public String pluckPlant(int row, int col) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         Tile tile = currentGameData.findTile(row, col);

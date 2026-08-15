@@ -234,7 +234,7 @@ public class IZombieView implements Screen {
                     return;
                 }
 
-                String result = controller.spawnZombie(selectedZombieType.name(), row, col);
+                String result = controller.plantFromZombieHand(selectedZombieType, row, col);
                 boolean isError = result.toLowerCase().contains("error")
                     || result.toLowerCase().contains("limit")
                     || result.toLowerCase().contains("not enough");

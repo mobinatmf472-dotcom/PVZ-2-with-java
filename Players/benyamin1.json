@@ -1,0 +1,98 @@
+{
+  "username": "benyamin1",
+  "passwordHash": "77515d4843bd77b279bf1aafd01681a7c1c76d43675291cb087417d868a9b226",
+  "nickname": "benyamin",
+  "email": "ffff@gmail.com",
+  "gender": "Male",
+  "securityQuestionNumber": 1,
+  "securityAnswer": "hamid",
+  "coins": 2690,
+  "diamonds": 860,
+  "pots": 4,
+  "foodEffectsHave": 0,
+  "gamesPlayed": 1466,
+  "levelsPassed": 733,
+  "highestMewpoint": 0,
+  "passedMinigames": 409,
+  "lastCompletedChapter": 1,
+  "lastCompletedLevel": 1,
+  "dailyQuestsDone": 15,
+  "otherQuestsDone": 5,
+  "hardness": 3,
+  "openedPlants": [
+    "SUNFLOWER",
+    "PEASHOOTER"
+  ],
+  "openedZombies": [
+    "DEFAULT",
+    "RA",
+    "CONE_HEAD",
+    "GARGANTUAR",
+    "IMP",
+    "BUCKET_HEAD",
+    "ALLSTAR",
+    "DODO"
+  ],
+  "seedPackets": [
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "SUNFLOWER"
+  ],
+  "plantLevels": {
+    "SUNFLOWER": 2
+  },
+  "activeGameSaves": [],
+  "chapterProgress": {
+    "Dark Ages": {
+      "chapterName": "Dark Ages",
+      "completedLevels": 3,
+      "unlocked": true,
+      "killedZombies": 3
+    },
+    "Frozen Caves": {
+      "chapterName": "Frozen Caves",
+      "completedLevels": 3,
+      "unlocked": true,
+      "killedZombies": 10
+    },
+    "Ancient Egypt": {
+      "chapterName": "Ancient Egypt",
+      "completedLevels": 3,
+      "unlocked": true,
+      "killedZombies": 21
+    },
+    "Big Wave Beach": {
+      "chapterName": "Big Wave Beach",
+      "completedLevels": 3,
+      "unlocked": true,
+      "killedZombies": 7
+    }
+  },
+  "miniGameProgress": {
+    "Vase Breaker": 2,
+    "I, Zombie": 2
+  }
+}

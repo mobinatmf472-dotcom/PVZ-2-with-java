@@ -4,6 +4,7 @@ import com.workshop.controllers.GameEngine;
 import com.workshop.factories.ZombieFactory;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
+import com.workshop.models.enums.messages.GameMechanismErrors;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
@@ -17,37 +18,47 @@ public class IZombieController {
     private GameEngine gameEngine;
     private final int zombieSpawnLine = 5;
 
-    public String spawnZombie(String zombieName, int row, int col) {
-        if (!ensureActiveGame()) return IZombieMessages.NO_ACTIVE_GAME.getFormatted();
+    public String plantFromZombieHand(ZombieType type, int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        if (type == null) return "No zombie selected.";
 
-        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof IZombie)) {
-            return IZombieMessages.NOT_IZOMBIE_MODE.getFormatted();
+        // ۱. بررسی اینکه آیا واقعاً در مود I, Zombie هستیم
+        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof com.workshop.models.gameStrategies.miniGames.IZombie)) {
+            return "This action is only available in I, Zombie mode!";
         }
 
+        // ۲. محدودیت خط قرمز (زامبی‌ها فقط در ستون‌های ۵ به بعد قرار می‌گیرند)
+        int zombieSpawnLine = 5;
         if (col < zombieSpawnLine) {
-            return IZombieMessages.RED_LINE_LIMIT.getFormatted(zombieSpawnLine);
+            return "Zombies must be placed on or behind column " + zombieSpawnLine + "!";
         }
 
-        Tile targetTile = currentGameData.findTile(row, col);
-        if (targetTile == null) {
-            return IZombieMessages.INVALID_LOCATION.getFormatted();
+        // ۳. بررسی معتبر بودن کاشی (Tile)
+        Tile tile = currentGameData.findTile(row, col);
+        if (tile == null) {
+            return GameMechanismErrors.INVALID_LOCATION.getString();
         }
 
-        ZombieType type = ZombieType.fromString(zombieName);
-        if (type == null) {
-            return IZombieMessages.UNKNOWN_ZOMBIE_TYPE.getFormatted(zombieName);
-        }
-
-        int cost = IZombie.getZombiePrice(type);
+        // ۴. بررسی هزینه خورشید
+        int cost = com.workshop.models.gameStrategies.miniGames.IZombie.getZombiePrice(type);
         if (currentGameData.getSunAmount() < cost) {
-            return IZombieMessages.NOT_ENOUGH_SUN.getFormatted(cost, currentGameData.getSunAmount());
+            return "Not enough sun! Requires " + cost;
         }
 
+        // ۵. کسر خورشید و اسپاون زامبی
         currentGameData.decreaseSun(cost);
-        Zombie zombieToSpawn = ZombieFactory.createNewZombie(type, targetTile);
-        currentGameData.spawnZombie(zombieToSpawn);
+        Zombie newZombie = ZombieFactory.createNewZombie(type, tile);
 
-        return IZombieMessages.ZOMBIE_SPAWNED.getFormatted(zombieName, row, col, currentGameData.getSunAmount());
+        // تنظیم مختصات گرافیکی زامبی (برای رندر درست در View)
+        if (newZombie.getPosition() != null) {
+            newZombie.getPosition().x = col * 100 + 50;
+            newZombie.getPosition().y = row * 100 + 50;
+        }
+        newZombie.setRow(row);
+
+        currentGameData.spawnZombie(newZombie);
+
+        return ""; // بازگرداندن استرینگ خالی به معنای موفقیت‌آمیز بودن کاشت است
     }
 
     public String showMap() {

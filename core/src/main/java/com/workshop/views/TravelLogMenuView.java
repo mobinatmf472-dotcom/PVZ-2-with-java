@@ -22,6 +22,7 @@ import com.workshop.models.quests.QuestManager;
 import com.workshop.views.minigameViews.BeghouledView;
 import com.workshop.views.minigameViews.IZombieView;
 import com.workshop.views.minigameViews.WallNutBowlingView;
+import com.workshop.views.screens.IZombieScreen;
 
 import java.util.List;
 
@@ -254,7 +255,7 @@ public class TravelLogMenuView implements Screen {
                 String result = new MiniGamePageController().startVaseBreakerMiniGame(1);
                 System.out.println(result);
                 close.run();
-                Uimanager.setScreen(new com.workshop.views.minigameViews.VaseBreakerView());
+                Uimanager.setScreen(new com.workshop.views.screens.VaseBreakerScreen(Uimanager.getMain()));
             }));
             content.add(vaseBreakerBtn).width(280).height(45).padBottom(10).row();
             TextButton IZombieBtn = new TextButton("I, Zombie", skin, "green");
@@ -262,7 +263,7 @@ public class TravelLogMenuView implements Screen {
                 String result = new MiniGamePageController().startIZombieGame(1);
                 System.out.println(result);
                 close.run();
-                Uimanager.setScreen(new IZombieView());
+                Uimanager.setScreen(new IZombieScreen(Uimanager.getMain()));
             }));
             content.add(IZombieBtn).width(280).height(45).padBottom(10).row();
             TextButton wallnutBowlingBtn = new TextButton("Wall-nut Bowling", skin, "green");

@@ -10,6 +10,7 @@ import com.workshop.models.gameModels.entities.tiles.*;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.TileType;
+import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.*;
 
@@ -35,6 +36,10 @@ public class CurrentGameData {
     private Tile[][] gamePlay = new Tile[5][10];
     private Game currGame;
     private List<PlantType> chosenPlants;
+    // پلنت‌های موقتی که با شکستن کوزه‌ی سبز تو مینی‌گیم Vase Breaker به‌دست میان (رایگان، بدون
+    // کول‌داون/هزینه‌ی خورشید - برخلاف chosenPlants که پاکت‌های همیشگی نوار پایین هستن)
+    private final List<PlantType> vaseHand = new ArrayList<>();
+    private final List<ZombieType> zombieHand = new ArrayList<>();
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
     private final Map<String, Float> lastPlantingTimes = new HashMap<>(); // was lastPlantingTicks (seconds now)
     private PlantType imitaterCopiedType = null;
@@ -355,6 +360,15 @@ public class CurrentGameData {
 
     public List<PlantType> getChosenPlants() {
         return chosenPlants;
+    }
+
+    /** لیست گیاهان موقتی حاصل از شکستن کوزه (مینی‌گیم Vase Breaker). */
+    public List<PlantType> getVaseHand() {
+        return vaseHand;
+    }
+
+    public List<ZombieType> getZombieHand() {
+        return zombieHand;
     }
 
     public List<PlantType> getBoostedPlantTypes() {
