@@ -44,6 +44,14 @@ public class BoardAnimator {
     private static final String COASTLINE_CLIP_NAME = "idle";
 
     // =================================================================
+    // TODO: خطِ ساحلی ذاتاً بزرگ‌تر از یک تایل طراحی شده (تقریباً کلِ عرضِ نقشه را می‌گیرد)؛ این
+    // ضریب، علاوه بر کشیده‌شدنِ اولیه به‌اندازه‌ی هدف (یک تایل عرض × ارتفاعِ صفحه)، یک بارِ دیگر
+    // به‌صورتِ یکنواخت (هم‌زمان روی طول و عرض) رویش ضرب می‌شود. فعلاً روی اسکیلِ ۱ (یعنی بدونِ
+    // کوچک‌کردنِ اضافه) گذاشته شده؛ خودتان با تست کردن کم‌کم پایینش بیاورید تا طولش دقیقاً
+    // به‌اندازه‌ی عرضِ کلِ صفحه‌ی شطرنجی بشود.
+    // =================================================================
+    private static final float COASTLINE_ANIMATION_SCALE = 0.25f;
+    // =================================================================
     // TODO: مسیر فایل PAM و نام کلیپِ آبِ رویِ زمین (تکه‌زمینی که آب رویش هست) را اینجا وارد کنید.
     // =================================================================
     private static final String WATER_ON_LAND_PAM_PATH = "768/FULL/BACKGROUNDS/WATER_UNDERLAYER/WATER_UNDERLAYER.PAM";
@@ -233,21 +241,25 @@ public class BoardAnimator {
         if (coastlineClip == null) return;
         if (!isBigWaveBeachChapterActive()) return;
 
-        // برخلافِ آبِ رویِ زمین (که اندازه‌اش واقعاً بسته به سطحِ فعلیِ آب عوض می‌شود)، خطِ ساحلی یک
-        // گرافیکِ ثابت است که فقط باید «همه‌ی قسمت‌هایش با هم» (یعنی با یک ضریبِ یکسان، نه با
-        // کشیده‌شدنِ جداگانه‌ی طول و عرض) آن‌قدر کوچک شود که طولش دقیقاً به‌اندازه‌ی عرضِ کلِ صفحه‌ی
-        // شطرنجی (۹ تایل) شود. برای همین اینجا برخلافِ drawWaterOnLand از یک اسکیلِ یکنواخت
-        // (drawUniformScaledClip) استفاده می‌شود، نه drawStretchedClip. چون اندازه‌ی نهایی حالا
-        // دقیقاً به‌اندازه‌ی عرضِ کلِ صفحه است (نه فقط یک ستون)، برای اینکه از هیچ‌طرف با Scissor
-        // بریده نشود آن را دقیقاً وسطِ صفحه (هم از نظرِ افقی و هم عمودی) قرار می‌دهیم.
-        float boardWidth = mapServices.getBoardWidth();
-        float boardHeight = Game.ROWS * mapServices.getTileHeight();
+        // BigWaveBeachChapter.MAX_WATER_COLUMNS «تعداد ستون‌هایی که آب از آخرِ زمین می‌تواند جلو
+        // بیاید» است، نه شماره‌ی ستون؛ پس دورترین ستونی که آب ممکن است به آن برسد این است:
+        int furthestReachableWaterColumn = Game.PLAYABLE_COLS - BigWaveBeachChapter.MAX_WATER_COLUMNS;
+        if (furthestReachableWaterColumn < 0 || furthestReachableWaterColumn >= Game.PLAYABLE_COLS) return;
 
-        float x = mapServices.getBoardOriginX() + boardWidth / 2f;
-        float y = mapServices.getBoardOriginY() + boardHeight / 2f;
+        // مرز دقیقاً روی لبه‌ی بینِ آن ستون (دورترین جایی که آب ممکن است برسد) و ستونِ قبل از آن
+        // (ستونی که آب هرگز به آن نمی‌رسد) قرار می‌گیرد. اندازه‌ی هدف فقط یک تایل عرض است؛ چون
+        // خودِ تصویر ذاتیً از این بزرگ‌تر است (تقریباً هم‌اندازه‌ی عرضِ کلِ نقشه)، کوچک‌کردنِ نهایی
+        // با ضریبِ COASTLINE_ANIMATION_SCALE انجام می‌شود (دقیقاً مثل LOW_BEACH_ANIMATION_SCALE در
+        // TileAnimator) و شما با تست کردنِ آن را کم می‌کنید تا طولش دقیقاً به‌اندازه‌ی عرضِ صفحه‌ی
+        // شطرنجی بشود.
+        float heightWorld = Game.ROWS * mapServices.getTileHeight();
+        float widthWorld = mapServices.getTileWidth();
+
+        float x = mapServices.xForCol(furthestReachableWaterColumn)+15.0f;
+        float y = mapServices.getBoardOriginY() + heightWorld / 2f;
 
         coastlineStateTime += delta;
-        drawUniformScaledClip(batch, coastlineClip, coastlineStateTime, x, y, boardWidth);
+        drawStretchedClip(batch, coastlineClip, coastlineStateTime, x, y, widthWorld, heightWorld, COASTLINE_ANIMATION_SCALE);
     }
 
     private boolean isBigWaveBeachChapterActive() {
@@ -262,8 +274,16 @@ public class BoardAnimator {
     // ------------------------------------------------------------------
     private void drawStretchedClip(Batch batch, ClipRef clip, float stateTime, float x, float y,
                                     float widthWorld, float heightWorld) {
-        float scaleX = widthWorld / HandleMapServices.MODEL_UNITS_PER_TILE;
-        float scaleY = heightWorld / HandleMapServices.MODEL_UNITS_PER_TILE;
+        drawStretchedClip(batch, clip, stateTime, x, y, widthWorld, heightWorld, 1f);
+    }
+
+    // همانِ drawStretchedClip بالا، با یک ضریبِ یکسانِ اضافه (extraScale) که بعد از کشیده‌شدنِ
+    // اولیه به اندازه‌ی هدف (widthWorld x heightWorld) روی هر دو محور ضرب می‌شود؛ برای
+    // کلیپ‌هایی مثل خطِ ساحلی که ذاتاً بزرگ‌تر از اندازه‌ی هدف طراحی شده‌اند و باید دستی کوچک‌تر شوند.
+    private void drawStretchedClip(Batch batch, ClipRef clip, float stateTime, float x, float y,
+                                    float widthWorld, float heightWorld, float extraScale) {
+        float scaleX = (widthWorld / HandleMapServices.MODEL_UNITS_PER_TILE) * extraScale;
+        float scaleY = (heightWorld / HandleMapServices.MODEL_UNITS_PER_TILE) * extraScale;
         boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
 
         Matrix4 oldTransform = null;
@@ -272,32 +292,6 @@ public class BoardAnimator {
             batch.setTransformMatrix(oldTransform.cpy()
                     .translate(x, y, 0)
                     .scale(scaleX, scaleY, 1f)
-                    .translate(-x, -y, 0));
-        }
-
-        pamPlayer.draw(batch, clip, stateTime, x, y, true);
-
-        if (needsScale) {
-            batch.setTransformMatrix(oldTransform);
-        }
-    }
-
-    // برخلافِ drawStretchedClip (که طول و عرض را جداگانه و مستقل از هم به اندازه‌ی موردنظر
-    // می‌کشد و ممکن است باعثِ کج‌وکوله‌شدنِ تصویر شود)، این متد کلیپ را با یک ضریبِ یکسان
-    // (uniform) برای هر دو محور کوچک/بزرگ می‌کند تا نسبت‌های اصلیِ تصویر خراب نشود؛ فقط
-    // «طولِ» نهایی (عرضِ رسم‌شده) دقیقاً برابرِ targetWidthWorld می‌شود و ارتفاع هرچه باشد،
-    // با همان یک ضریب به‌دست می‌آید (کوچک یا بزرگ شدنِ هماهنگِ همه‌ی قسمت‌ها با هم)
-    private void drawUniformScaledClip(Batch batch, ClipRef clip, float stateTime, float x, float y,
-                                        float targetWidthWorld) {
-        float scale = targetWidthWorld / HandleMapServices.MODEL_UNITS_PER_TILE;
-        boolean needsScale = Math.abs(scale - 1f) > 0.001f;
-
-        Matrix4 oldTransform = null;
-        if (needsScale) {
-            oldTransform = batch.getTransformMatrix().cpy();
-            batch.setTransformMatrix(oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(scale, scale, 1f)
                     .translate(-x, -y, 0));
         }
 

@@ -177,6 +177,7 @@ public class TileAnimator {
     private void drawClipForKind(Batch batch, SpecialTileKind kind, ClipRef clip, float stateTime, float x, float y) {
         float extraScale = getExtraScaleFor(kind);
         boolean needsExtraScale = Math.abs(extraScale - 1f) > 0.001f;
+
         Matrix4 oldTransform = null;
         if (needsExtraScale) {
             oldTransform = batch.getTransformMatrix().cpy();
