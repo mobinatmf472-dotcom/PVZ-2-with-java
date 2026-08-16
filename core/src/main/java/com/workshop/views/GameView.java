@@ -292,7 +292,7 @@ public class GameView {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         if (gameData != null) {
-            boardAnimator.drawBoard(batch, gameData, mapServices, delta);
+            boardAnimator.drawBoard(batch, gameData, mapServices, viewport, delta);
             renderBoard(gameData, delta);
             renderCursorAttachment(delta);
         }
