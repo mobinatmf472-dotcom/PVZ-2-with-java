@@ -128,24 +128,40 @@ public class GameInputHandler extends InputAdapter {
         return true;
     }
 
+    // خطای «تایل وجود ندارد» یعنی کلیک روی محدوده‌ی خارج از بازی (مثلاً ستون فرضی
+    // اسپاون زامبی یا هر نقطه‌ی خارج از صفحه‌ی ۹×۵) بوده؛ در این حالت، علاوه بر نمایش خطا،
+    // باید از حالت فعلی (کاشت/بیل) هم خارج شویم، دقیقاً همان رفتاری که برای کاشت گیاه وجود دارد.
+    private boolean isInvalidLocationError(String error) {
+        return GameMechanismErrors.INVALID_LOCATION.getString().equals(error);
+    }
+
     private void onBoardTileClicked(int row, int col) {
         switch (mode) {
             case PLANT: {
                 String error = gameController.plantPlant(selectedPlantType, row, col);
                 if (error == null || error.isEmpty()) clearMode();
-                else gameView.showMessage(error);
+                else {
+                    gameView.showMessage(error);
+                    if (isInvalidLocationError(error)) clearMode();
+                }
                 break;
             }
             case SHOVEL: {
                 String error = gameController.pluckPlant(row, col);
                 if (error == null || error.isEmpty()) clearMode();
-                else gameView.showMessage(error);
+                else {
+                    gameView.showMessage(error);
+                    if (isInvalidLocationError(error)) clearMode();
+                }
                 break;
             }
             case PLANT_FOOD: {
                 String error = gameController.feedPlant(row, col);
                 if (error == null || error.isEmpty()) clearMode();
-                else gameView.showMessage(error);
+                else {
+                    gameView.showMessage(error);
+                    if (isInvalidLocationError(error)) clearMode();
+                }
                 break;
             }
             case NONE:

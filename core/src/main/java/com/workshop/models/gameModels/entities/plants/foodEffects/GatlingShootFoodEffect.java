@@ -49,7 +49,8 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
 
     @Override
     public void executeEffect(Plant plant) {
-        Vector2 mouthOffset = new Vector2(0f, 0f);
+        // برای سفارشی‌کردن نقطه‌ی شلیک این پرتاب خاص، به‌جای DEFAULT_MOUTH_OFFSET یک Vector2 دلخواه بدهید
+        Vector2 mouthOffset = PlantProjectile.DEFAULT_MOUTH_OFFSET;
         PlantProjectile newProjectile = new PlantProjectile(plant.getTile(), projectileType, damage, customSpeed, mouthOffset);
     }
 

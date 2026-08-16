@@ -62,7 +62,8 @@ public class MagnetFoodEffect implements PlantFoodEffect {
                 if (targets.isEmpty()) break;
                 Zombie target = targets.get(index % targets.size());
                 Vector2 homingSpeed = calculateHomingSpeed(startTile, target);
-                Vector2 mouthOffset = new Vector2(0f, 0f);
+                // برای سفارشی‌کردن نقطه‌ی شلیک این پرتاب خاص، به‌جای DEFAULT_MOUTH_OFFSET یک Vector2 دلخواه بدهید
+                Vector2 mouthOffset = PlantProjectile.DEFAULT_MOUTH_OFFSET;
 
                 PlantProjectile projectile = new PlantProjectile(startTile, PlantProjectileType.CABBAGE, damagePerMetal,
                         homingSpeed, mouthOffset);

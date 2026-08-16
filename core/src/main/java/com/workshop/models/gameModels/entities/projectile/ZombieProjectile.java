@@ -18,6 +18,10 @@ public class ZombieProjectile extends Projectile {
     // برای نوع null از رسمِ فالبک استفاده می‌کند.
     private ZombieProjectileType type;
 
+    // مقدار پیش‌فرض آفست پرتاب: هر جا که به‌طور جداگانه یک Vector2 دیگر برای یک پرتاب خاص
+    // مشخص نشود، همین مقدار استفاده می‌شود
+    public static final Vector2 DEFAULT_THROW_OFFSET = new Vector2(0f, 0f);
+
     // throwOffset: نقطه‌ی دقیق پرتاب (مثلاً فاصله‌ی دهن زامبی از مرکزش)؛ مشابه‌ی mouthOffset گیاه، روی زامبی
     // ذخیره نمی‌شود و فقط همین‌جا، دقیقاً لحظه‌ی ساختن پروچکتایل، ساخته می‌شود
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type, Vector2 throwOffset) {

@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -31,6 +32,7 @@ import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.LawnMoverAnimator;
 import com.workshop.views.animators.ObstacleAnimator;
 import com.workshop.views.animators.PlantAnimator;
+import com.workshop.views.animators.BoardAnimator;
 import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
 import com.workshop.views.hud.GameHud;
@@ -89,7 +91,7 @@ public class GameView {
     // (طبق فرضِ داده‌شده نیازی به نوشتنِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
     // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
     // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
-    // داشته باشند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
+    // داشته ب��شند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
     private static final String MAPS_FOLDER = "maps/";
     private static final String MAPS_FILE_EXTENSION = ".tmx";
     // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
@@ -99,7 +101,7 @@ public class GameView {
     // مسیر اسیت‌های نماد کنار موس (اسکین این بخش را پوشش نمی‌دهد)
     //to do: آدرس فایل‌ها را با اسیت‌های خودتان پر کنید
     // ------------------------------------------------------------------
-    private static final String SHOVEL_CURSOR_PATH = "Exports/shove.png";       //to do — نماد بیلچه کنار موس
+    private static final String SHOVEL_CURSOR_PATH = "Exports/shovel.png";       //to do — نماد بیلچه کنار موس
     private static final String PLANT_FOOD_CURSOR_PATH = "Exports/plantfood.png";   //to do — نماد برگ کنار موس
 
     private final SpriteBatch batch;
@@ -121,6 +123,9 @@ public class GameView {
     // CurrentGameData ثبت و آپدیت می‌شد، هیچ‌وقت روی صفحه دیده نمی‌شد
     private final LawnMoverAnimator lawnMoverAnimator;
     private final ObstacleAnimator obstacleAnimator;       // قبرها و بشکه‌ها (بعد از مرج برگردانده شد)
+    // کلیاتِ صفحه (آبِ روی زمین/خطِ ساحلی در Big Wave Beach + انیمیشنِ تایل‌های خاص): GameView دیگر
+    // مستقیماً با TileAnimator کاری ندارد — سیم‌کشی‌اش داخلِ BoardAnimator است
+    private final BoardAnimator boardAnimator;
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
@@ -167,7 +172,7 @@ public class GameView {
 
         // --- راه‌اندازی libPVZ طبق README ---
         // بسته به کانفیگ اجرای پروژه، ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
-        // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحان می‌کنیم و اگر
+        // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحا�� می‌کنیم و اگر
         // RESOURCES.json آنجا نبود، ریشه‌ی internal و سپس مسیر local را امتحان می‌کنیم
         // تا خطای File not found: assets/RESOURCES.json رخ ندهد
         FileHandle assetsFolder = Gdx.files.internal("assets");
@@ -190,6 +195,7 @@ public class GameView {
         projectileAnimator = new ProjectileAnimator(pamPlayer);
         lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
         obstacleAnimator = new ObstacleAnimator(pamPlayer);
+        boardAnimator = new BoardAnimator(pamPlayer);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
@@ -286,6 +292,7 @@ public class GameView {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         if (gameData != null) {
+            boardAnimator.drawBoard(batch, gameData, mapServices, delta);
             renderBoard(gameData, delta);
             renderCursorAttachment(delta);
         }
@@ -520,7 +527,7 @@ public class GameView {
             case PLANT: {
                 PlantType selected = inputHandler.getSelectedPlantType();
                 if (selected != null) {
-                    // پیش‌نمایش گیاه دقیقاً روی نشانگر با همان لنگرِ مرکزیِ رسم روی تایل؛
+                    // پی��‌نمایش گیاه دقیقاً روی نشانگر با همان لنگرِ مرکزیِ رسم روی تایل؛
                     // آفست‌های هاردکدِ -50/-30 مربوط به تایلِ فرضیِ ۱۰۰ واحدی بودند و با
                     // اندازه‌ی واقعی تایل (خوانده‌شده از نقشه) سازگار نبودند
                     plantAnimator.drawPlant(batch, selected, "idle", cursorAnimTime,
@@ -561,9 +568,17 @@ public class GameView {
     }
 
     // مختصات دنیای مجازی -> {row, col} یا null اگر بیرون جدول باشد
+    //
+    // نکته‌ی مهم: قبلاً اینجا از کست مستقیم (int) استفاده می‌شد که برای مقادیر منفی به‌جای
+    // گرد کردن به سمت پایین (floor)، به سمت صفر رند می‌کند (مثلاً (int)(-0.3) == 0، نه -1).
+    // همین باعث می‌شد کلیک‌های کمی پایین‌تر/چپ‌تر از لبه‌ی صفحه (یک tile کامل کمتر از عرض/
+    // ارتفاع هر خانه) به‌اشتباه به آخرین ردیف/ستونِ معتبر نگاشت شوند و «بیرون از جدول»
+    // تشخیص داده نشوند؛ چون کلیک‌بالای صفحه هیچ‌وقت مقدار منفی برای rowFromBottom نمی‌سازد،
+    // این باگ فقط پایین/چپِ صفحه را نشان می‌داد، نه بالا را. MathUtils.floor همیشه به سمت
+    // پایین گرد می‌کند و این عدم‌تقارن را برطرف می‌کند.
     public int[] worldToTile(float worldX, float worldY) {
-        int col = (int) ((worldX - mapServices.getBoardOriginX()) / mapServices.getTileWidth());
-        int rowFromBottom = (int) ((worldY - mapServices.getBoardOriginY()) / mapServices.getTileHeight());
+        int col = MathUtils.floor((worldX - mapServices.getBoardOriginX()) / mapServices.getTileWidth());
+        int rowFromBottom = MathUtils.floor((worldY - mapServices.getBoardOriginY()) / mapServices.getTileHeight());
         int row = Game.ROWS - 1 - rowFromBottom; // ردیف ۰ بالای صفحه است
         if (row < 0 || row >= Game.ROWS || col < 0 || col >= Game.TOTAL_COLS) return null;
         return new int[]{row, col};

@@ -384,7 +384,10 @@ public class GameController {
     public String pluckPlant(int row, int col) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         Tile tile = currentGameData.findTile(row, col);
-        if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
+        // ستون فرضیِ اسپاونِ زامبی (اندیسِ Game.PLAYABLE_COLS) قابل‌کاشت/برداشت نیست؛ درست مثل
+        // plantPlant، این‌جا هم باید با پیام «تایل وجود ندارد» رد شود، نه این‌که چون findTile برایش
+        // یک Tile غیر-null برمی‌گرداند، به‌اشتباه بگوید «گیاهی روی این خانه نیست»
+        if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
         if (tile.getPlant() == null) return GameMechanismErrors.NO_PLANT.getString();
         service.removePlant(tile.getPlant(), tile, currentGameData);
         return "";

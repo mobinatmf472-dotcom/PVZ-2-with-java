@@ -6,7 +6,7 @@
   "gender": "Male",
   "securityQuestionNumber": 3,
   "securityAnswer": "save",
-  "coins": 1200,
+  "coins": 1250,
   "diamonds": 97,
   "pots": 6,
   "foodEffectsHave": 0,
@@ -94,13 +94,13 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 0,
       "unlocked": true,
-      "killedZombies": 9
+      "killedZombies": 11
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 90
+      "killedZombies": 93
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -117,7 +117,7 @@
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 0,
+      "progress": 2,
       "targetAmount": 50,
       "completed": false,
       "rewardApplied": false
@@ -141,7 +141,7 @@
     {
       "questName": "Quick Action",
       "category": "MAIN",
-      "progress": 1,
+      "progress": 2,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -157,15 +157,15 @@
     {
       "questName": "Mowing Time",
       "category": "EPIC",
-      "progress": 11,
-      "targetAmount": 40,
-      "completed": false,
-      "rewardApplied": false
+      "progress": 10,
+      "targetAmount": 50,
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 950,
+      "progress": 450,
       "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
@@ -173,7 +173,7 @@
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 2,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -275,5 +275,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-15"
+  "questDailyDate": "2026-08-16"
 }

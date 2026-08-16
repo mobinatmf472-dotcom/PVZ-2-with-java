@@ -10,6 +10,10 @@ import com.badlogic.gdx.math.Vector2;
 
 public class PlantProjectile extends Projectile {
 
+    // مقدار پیش‌فرض آفست دهن: هر جا که به‌طور جداگانه یک Vector2 دیگر برای یک پرتاب خاص
+    // مشخص نشود (مثلاً هنوز آن را سفارشی نکرده‌اید)، همین مقدار استفاده می‌شود
+    public static final Vector2 DEFAULT_MOUTH_OFFSET = new Vector2(0f, 0f);
+
     private PlantProjectileType type;
 
     private int pierceRemaining = 0;
