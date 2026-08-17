@@ -266,7 +266,7 @@ public class ChoosePlantController extends Menu {
         }
 
         GeneralApp.getInstance().setCurrentGameData(gameData);
-        gameData.setSunAmount(200);
+        gameData.setSunAmount(50);
 
         if (imitaterPendingCopy) {
             return ChoosePlantMenuMessages.IMITATER_NOT_PENDING.getFormatted();

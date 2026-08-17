@@ -19,16 +19,13 @@ public class AncientEgyptStrategy extends NormalGame {
     }
 
     @Override
-    protected String onZombieEntering(Zombie zombie) {
-        if (!isLastWave()) return "";
-        if (zombie == null || zombie.getPosition() == null) return "";
+    protected void onZombieEntering(Zombie zombie) {
+        if (!isLastWave()) return;
+        if (zombie == null || zombie.getPosition() == null) return;
 
-        if (ThreadLocalRandom.current().nextInt(100) >= tornadoChancePercent) return "";
+        if (ThreadLocalRandom.current().nextInt(100) >= tornadoChancePercent) return;
 
         int tilesAhead = ThreadLocalRandom.current().nextInt(TORNADO_MIN_TILES, TORNADO_MAX_TILES + 1);
         zombie.getPosition().x -= tilesAhead * 100;
-
-        return String.format("A tornado carried a %s zombie %d tiles ahead in row %d!%n",
-                zombie.getType().getZombieName(), tilesAhead, zombie.getRow());
     }
 }

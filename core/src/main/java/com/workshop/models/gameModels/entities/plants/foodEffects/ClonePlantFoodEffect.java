@@ -24,21 +24,18 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
     }
 
     @Override
-    public String update(Plant plant, float delta) {
-        if (finished) return "";
+    public void update(Plant plant, float delta) {
+        if (finished) return;
 
-        String message = "";
         if (!effectApplied) {
             executeEffect(plant);
             effectApplied = true;
-            message = plant.getPlantType().getPlantName() + " cloned";
         }
 
         currentSeconds += delta;
         if (currentSeconds >= animationDurationSeconds) {
             finished = true;
         }
-        return message;
     }
 
     @Override

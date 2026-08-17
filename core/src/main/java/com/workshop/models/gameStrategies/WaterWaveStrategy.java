@@ -41,19 +41,15 @@ public class WaterWaveStrategy extends NormalGame {
     }
 
     @Override
-    protected String onWaveStart() {
-        StringBuilder result = new StringBuilder();
-
+    protected void onWaveStart() {
         int newLevel = ThreadLocalRandom.current().nextInt(1, BigWaveBeachChapter.MAX_WATER_COLUMNS + 1);
         if (newLevel != waterColumns) {
             waterColumns = newLevel;
-            result.append(String.format("The water level changed: %d rightmost columns are now sea!%n", waterColumns));
             applyWaterLevel();
-            result.append(drownInvalidPlants());
+            drownInvalidPlants();
         }
 
-        result.append(spawnLowBeachZombies());
-        return result.toString();
+        spawnLowBeachZombies();
     }
 
     private void applyWaterLevel() {
@@ -74,10 +70,9 @@ public class WaterWaveStrategy extends NormalGame {
     }
 
     // گیاه‌های کاشته‌شده در جای نامعتبر آبی را غرق می‌کند
-    private String drownInvalidPlants() {
+    private void drownInvalidPlants() {
         CurrentGameData gameData = game.getCurrentGameData();
-        if (gameData == null) return "";
-        StringBuilder result = new StringBuilder();
+        if (gameData == null) return;
 
         for (int row = 0; row < Game.ROWS; row++) {
             for (int col = 0; col < Game.PLAYABLE_COLS; col++) {
@@ -93,22 +88,18 @@ public class WaterWaveStrategy extends NormalGame {
                 for (Plant plant : new ArrayList<>(tile.getPlants())) {
                     if (plant.hasTag(PlantTag.WATER)) continue;
                     plant.dying();
-                    result.append(String.format("%s at (%d,%d) drowned in the rising water!%n",
-                            plant.getPlantType().getPlantName(), col, row));
                 }
             }
         }
-        return result.toString();
     }
 
     // زامبی‌های بخش کم‌عمق ساحل را اسپاون می‌کند
-    private String spawnLowBeachZombies() {
+    private void spawnLowBeachZombies() {
         CurrentGameData gameData = game.getCurrentGameData();
-        if (gameData == null) return "";
+        if (gameData == null) return;
         List<ZombieType> allowed = game.getAllowedZombies();
-        if (allowed == null || allowed.isEmpty()) return "";
+        if (allowed == null || allowed.isEmpty()) return;
 
-        StringBuilder result = new StringBuilder();
         int firstWaterCol = Game.PLAYABLE_COLS - waterColumns;
 
         int[][] lowBeachPositions = BigWaveBeachChapter.getLowBeachPositions(game.getChapterLevel());
@@ -123,9 +114,6 @@ public class WaterWaveStrategy extends NormalGame {
             ZombieType type = allowed.get(ThreadLocalRandom.current().nextInt(allowed.size()));
             Zombie zombie = ZombieFactory.createNewZombie(type, tile);
             gameData.spawnZombie(zombie);
-            result.append(String.format("A %s zombie emerged from the low beach at (%d,%d)!%n",
-                    type.getZombieName(), pos[1], pos[0]));
         }
-        return result.toString();
     }
 }

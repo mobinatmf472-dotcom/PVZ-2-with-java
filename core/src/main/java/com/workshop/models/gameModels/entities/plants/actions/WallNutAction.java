@@ -40,9 +40,9 @@ public class WallNutAction implements PlantAction {
 
     @Override
     // هر فریم (بر اساس delta) وضعیت دفاعی گردو را بر اساس سلامتی‌اش به‌روز می‌کند
-    public String update(Plant plant, float delta) {
+    public void update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
-            return "";
+            return;
         }
 
         if (type == ReactionType.ATTRACT_ZOMBIES) {
@@ -51,7 +51,7 @@ public class WallNutAction implements PlantAction {
                 attractSeconds = 0f;
                 attractZombies(plant);
             }
-            return "";
+            return;
         }
 
         if (type == ReactionType.SHIFT_LANE && plant.getState() == PlantState.IDLE) {
@@ -78,7 +78,6 @@ public class WallNutAction implements PlantAction {
             default:
                 break;
         }
-        return "";
     }
 
     @Override

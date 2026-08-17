@@ -16,7 +16,7 @@ public class BowlingWallNut extends Entity {
 
     @Override
     // هر فریم حرکت و برخورد گردوی بولینگ را بر اساس delta به‌روز می‌کند
-    public String update(float delta) {
+    public void update(float delta) {
         float ticksElapsed = delta * com.workshop.models.Game.TICKS_PER_SECOND;
         this.getPosition().x += velocityX * ticksElapsed;
         this.getPosition().y += velocityY * ticksElapsed;
@@ -26,7 +26,7 @@ public class BowlingWallNut extends Entity {
         if (this.getColumn() > 10) {
             removeFromCurrentTile();
             CurrentGameData.getCurrentGameData().unregisterEntity(this);
-            return "it is got out of the field.";
+            return;
         }
 
         if (this.getPosition().y <= 50 || this.getPosition().y >= 450) {
@@ -36,10 +36,10 @@ public class BowlingWallNut extends Entity {
         ArrayList<Zombie> zombies = CurrentGameData.getCurrentGameData().getZombies();
         for (Zombie zombie : zombies) {
             if (isColliding(zombie)) {
-                return onHitZombie(zombie);
+                onHitZombie(zombie);
+                return;
             }
         }
-        return "";
     }
 
     public int getColumn() {
@@ -89,8 +89,7 @@ public class BowlingWallNut extends Entity {
         } else {
             velocityY = -velocityY;
         }
-
-        return "Bowling WallNut hit a zombie and bounced!";
+        return "";
     }
 
     protected boolean isColliding(Entity other) {

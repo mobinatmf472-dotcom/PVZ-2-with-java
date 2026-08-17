@@ -21,23 +21,19 @@ public class DarkAgeStrategy extends NormalGame {
     }
 
     @Override
-    public String sunMaking() {
-        return "";
+    public void sunMaking() {
     }
 
     @Override
-    protected String onWaveStart() {
-        StringBuilder result = new StringBuilder();
-        result.append(spawnRandomGraves());
-        result.append(spawnNecromancyZombies());
-        return result.toString();
+    protected void onWaveStart() {
+        spawnRandomGraves();
+        spawnNecromancyZombies();
     }
 
     // قبرهای تصادفی روی زمین می‌سازد
-    private String spawnRandomGraves() {
+    private void spawnRandomGraves() {
         CurrentGameData gameData = game.getCurrentGameData();
-        if (gameData == null) return "";
-        StringBuilder result = new StringBuilder();
+        if (gameData == null) return;
 
         int count = ThreadLocalRandom.current().nextInt(
                 DarkAgesChapter.MIN_GRAVES_PER_WAVE, DarkAgesChapter.MAX_GRAVES_PER_WAVE + 1);
@@ -49,12 +45,7 @@ public class DarkAgeStrategy extends NormalGame {
             Grave.GraveBonus bonus = rollGraveBonus();
             tile.setGrave(new Grave(bonus));
             game.getGameplay()[tile.getRow()][tile.getCol()].setGrave(new Grave());
-
-            String bonusName = (bonus == Grave.GraveBonus.SUN_50) ? "sun (50)"
-                    : (bonus == Grave.GraveBonus.PLANT_FOOD) ? "plant food" : "normal";
-            result.append(String.format("A %s grave rose at (%d,%d)!%n", bonusName, tile.getCol(), tile.getRow()));
         }
-        return result.toString();
     }
 
     private Tile pickRandomFreeTile(CurrentGameData gameData) {
@@ -76,13 +67,12 @@ public class DarkAgeStrategy extends NormalGame {
     }
 
     // از قبرهای روی زمین زامبی احضار می‌کند
-    private String spawnNecromancyZombies() {
+    private void spawnNecromancyZombies() {
         CurrentGameData gameData = game.getCurrentGameData();
-        if (gameData == null) return "";
+        if (gameData == null) return;
         List<ZombieType> allowed = game.getAllowedZombies();
-        if (allowed == null || allowed.isEmpty()) return "";
+        if (allowed == null || allowed.isEmpty()) return;
 
-        StringBuilder result = new StringBuilder();
         for (int row = 0; row < Game.ROWS; row++) {
             for (int col = 0; col < Game.PLAYABLE_COLS; col++) {
                 Tile tile = gameData.findTile(row, col);
@@ -91,10 +81,7 @@ public class DarkAgeStrategy extends NormalGame {
                 ZombieType type = allowed.get(ThreadLocalRandom.current().nextInt(allowed.size()));
                 Zombie zombie = ZombieFactory.createNewZombie(type, tile);
                 gameData.spawnZombie(zombie);
-                result.append(String.format("A %s zombie rose from the grave at (%d,%d)!%n",
-                        type.getZombieName(), col, row));
             }
         }
-        return result.toString();
     }
 }

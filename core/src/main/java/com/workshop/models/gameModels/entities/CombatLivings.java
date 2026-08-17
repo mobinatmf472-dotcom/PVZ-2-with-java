@@ -13,8 +13,7 @@ public class CombatLivings extends Living{
     }
 
     @Override
-    public String update(float delta) {
-        return "";
+    public void update(float delta) {
     }
 
     public List<Effect> getEffects() {

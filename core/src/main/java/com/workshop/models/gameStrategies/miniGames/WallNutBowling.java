@@ -48,33 +48,27 @@ public class WallNutBowling implements GameStrategy {
     }
 
     @Override
-    public String spawnZombies() {
+    public void spawnZombies() {
         ensureInitialized();
-        if (currentWave == null || livingThings == null) return "";
+        if (currentWave == null || livingThings == null) return;
 
-        StringBuilder resultSpawn = new StringBuilder();
+        maybeStartFirstWave();
+        if (!firstWaveStarted) return;
 
-        maybeStartFirstWave(resultSpawn);
-        if (!firstWaveStarted) return resultSpawn.toString();
-
-        maybeAdvanceToNextWave(resultSpawn);
-        maybeSpawnNextZombie(resultSpawn);
-
-        return resultSpawn.toString();
+        maybeAdvanceToNextWave();
+        maybeSpawnNextZombie();
     }
 
-    private void maybeStartFirstWave(StringBuilder resultSpawn) {
+    private void maybeStartFirstWave() {
         if (firstWaveStarted) return;
         if (CurrentGameData.getCurrentGameData().getElapsedTime() < 30.0f) return;
 
         firstWaveStarted = true;
         CurrentGameData.getCurrentGameData().markFirstWaveStarted();
         lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
-
-        resultSpawn.append("Wave 1 is coming\n");
     }
 
-    private void maybeAdvanceToNextWave(StringBuilder resultSpawn) {
+    private void maybeAdvanceToNextWave() {
         if (!currentWave.isAllSpwaned()) return;
 
         int allHp = 0;
@@ -84,12 +78,11 @@ public class WallNutBowling implements GameStrategy {
 
         if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
             currentWave = waves.get(currentWave.getIndex() + 1);
-            resultSpawn.append("Wave " + (currentWave.getIndex() + 1) + " is coming\n");
         }
     }
 
     // اگر زمانش رسیده باشد زامبی بعدی بولینگ را اسپاون می‌کند
-    private void maybeSpawnNextZombie(StringBuilder resultSpawn) {
+    private void maybeSpawnNextZombie() {
         if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = (int) (60 + Math.random() * 50);
 
         if (GeneralApp.getCurrentGameData().getElapsedTime() - lastZombieSpawnSeconds < zombieSpawnCooldown / 10.0f) return;
@@ -106,7 +99,6 @@ public class WallNutBowling implements GameStrategy {
 
         Zombie zombie = currentWave.getZombies().get(index);
         currentWave.getZombies().remove(zombie);
-        resultSpawn.append(zombie.getType().getZombieName()).append("\n");
 
         this.game.getCurrentGameData().spawnZombie(zombie);
     }
@@ -130,8 +122,7 @@ public class WallNutBowling implements GameStrategy {
     }
 
     @Override
-    public String sunMaking() {
-        return "";
+    public void sunMaking() {
     }
 
     @Override

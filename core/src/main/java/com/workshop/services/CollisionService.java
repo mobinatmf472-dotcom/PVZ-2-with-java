@@ -205,13 +205,12 @@ public class CollisionService {
         return row >= 0 && row < tiles.length && column >= 0 && column < tiles[0].length;
     }
 
-    private String checkZombieReachedEndAndTriggerLawnMover() {
+    private void checkZombieReachedEndAndTriggerLawnMover() {
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
         List<LawnMover> mowers = game.getCurrentGameData().getLawnMovers();
 
-        if (zombies == null) return "";
+        if (zombies == null) return;
 
-        StringBuilder sb = new StringBuilder();
         for (Zombie zombie : new ArrayList<>(zombies)) {
             if (zombie == null) continue;
             if (zombie.isHypnotized()) continue;
@@ -224,9 +223,8 @@ public class CollisionService {
             LawnMover mower = findLawnMoverByRow(row, mowers);
 
             if (mower == null || mower.isDestroyed()) {
-                sb.append(GameMechanismMessages.GAME_OVER_LOSER.getFormatted());
                 game.setGameOver(true);
-                return sb.toString();
+                return;
             }
 
             if (!mower.isActive()) {
@@ -234,7 +232,6 @@ public class CollisionService {
                 mowZombiesInRow(mower);
             }
         }
-        return sb.toString();
     }
 
     private boolean hasZombieReachedEnd(Zombie zombie) {
@@ -252,13 +249,12 @@ public class CollisionService {
         return null;
     }
 
-    private String checkLawnMoverWithZombie() {
+    private void checkLawnMoverWithZombie() {
         List<LawnMover> mowers = game.getCurrentGameData().getLawnMovers();
         List<Zombie> zombies = game.getCurrentGameData().getZombies();
 
-        if (mowers == null || zombies == null) return "";
+        if (mowers == null || zombies == null) return;
 
-        StringBuilder sb = new StringBuilder();
         for (LawnMover mower : new ArrayList<>(mowers)) {
             if (mower == null || !mower.isActive() || mower.isDestroyed()) continue;
 
@@ -281,7 +277,6 @@ public class CollisionService {
                 }
             }
         }
-        return sb.toString();
     }
 
     private void checkProjectilesWithPlantsCollisions() {
@@ -326,11 +321,9 @@ public class CollisionService {
         return zombie.getClass().getSimpleName().toLowerCase().contains("boss");
     }
 
-    public String updateLawnMowers() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(checkZombieReachedEndAndTriggerLawnMover());
-        sb.append(checkLawnMoverWithZombie());
-        return sb.toString();
+    public void updateLawnMowers() {
+        checkZombieReachedEndAndTriggerLawnMover();
+        checkLawnMoverWithZombie();
     }
 
     private void mowZombiesInRow(LawnMover mower) {

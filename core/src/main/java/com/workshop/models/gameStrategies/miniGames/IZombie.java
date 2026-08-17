@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.badlogic.gdx.math.Vector2;
 
 public class IZombie implements GameStrategy {
     private final Game game;
@@ -64,7 +65,7 @@ public class IZombie implements GameStrategy {
 
                     plant.setTile(tile);
                     if (plant.getPosition() == null) {
-                             plant.setPosition(new com.workshop.models.gameModels.Vec2(colIndex * 100 + 50, rowIndex * 100 + 50));
+                             plant.setPosition(new Vector2(colIndex * 100 + 50, rowIndex * 100 + 50));
                     }
 
                     gameData.spawnPlant(plant);
@@ -81,8 +82,7 @@ public class IZombie implements GameStrategy {
     }
 
     @Override
-    public String spawnZombies() {
-        return "";
+    public void spawnZombies() {
     }
 
     @Override
@@ -94,8 +94,7 @@ public class IZombie implements GameStrategy {
     }
 
     @Override
-    public String sunMaking() {
-        return "";
+    public void sunMaking() {
     }
 
     @Override

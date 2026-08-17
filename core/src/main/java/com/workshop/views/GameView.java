@@ -9,14 +9,13 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
@@ -34,6 +33,7 @@ import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.LawnMoverAnimator;
 import com.workshop.views.animators.ObstacleAnimator;
 import com.workshop.views.animators.PlantAnimator;
+import com.workshop.views.animators.BoardAnimator;
 import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
 import com.workshop.views.hud.GameHud;
@@ -46,6 +46,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.badlogic.gdx.math.Vector2;
 
 /**
  * ویوی گرافیکی بازی — فقط مسئول رسم است (جایگزین گرافیکی ویوی ترمینالی).
@@ -78,6 +79,9 @@ public class GameView {
     // ارتفاع تایل) لنگر را بالا می‌برد تا زامبی داخل ردیف بنشیند — اگر روی نقشه‌ی شما هنوز کمی
     // بالا/پایین بود، فقط همین عدد را کم/زیاد کنید
     private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.35f;
+    // قبر: تصویر PAM قبر طوری لنگر می‌شود که لبه‌ی پایینِ آن روی خط پایین تایل می‌افتد،
+    // نه وسط تایل؛ برای همین مثل زامبی، لنگرِ y کمی بالا برده می‌شود تا قبر داخل تایل بنشیند
+    private static final float GRAVE_ANCHOR_LIFT_TILES = 0.15f;
 
     // اندازه‌ی هر tile (طول/عرض) و نقطه‌ی شروع صفحه‌ی شطرنجی دیگر هاردکد نیستند؛ این‌ها هر بار با
     // بار کردن نقشه از روی مستطیل type="game play" محاسبه می‌شوند (نگاه کنید به HandleMapServices):
@@ -88,7 +92,7 @@ public class GameView {
     // (طبق فرضِ داده‌شده نیازی به نوشتنِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
     // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
     // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
-    // داشته باشند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
+    // داشته ب��شند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
     private static final String MAPS_FOLDER = "maps/";
     private static final String MAPS_FILE_EXTENSION = ".tmx";
     // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
@@ -98,7 +102,7 @@ public class GameView {
     // مسیر اسیت‌های نماد کنار موس (اسکین این بخش را پوشش نمی‌دهد)
     //to do: آدرس فایل‌ها را با اسیت‌های خودتان پر کنید
     // ------------------------------------------------------------------
-    private static final String SHOVEL_CURSOR_PATH = "Exports/shove.png";       //to do — نماد بیلچه کنار موس
+    private static final String SHOVEL_CURSOR_PATH = "Exports/shovel.png";       //to do — نماد بیلچه کنار موس
     private static final String PLANT_FOOD_CURSOR_PATH = "Exports/plantfood.png";   //to do — نماد برگ کنار موس
 
     private final SpriteBatch batch;
@@ -120,6 +124,9 @@ public class GameView {
     // CurrentGameData ثبت و آپدیت می‌شد، هیچ‌وقت روی صفحه دیده نمی‌شد
     private final LawnMoverAnimator lawnMoverAnimator;
     private final ObstacleAnimator obstacleAnimator;       // قبرها و بشکه‌ها (بعد از مرج برگردانده شد)
+    // کلیاتِ صفحه (آبِ روی زمین/خطِ ساحلی در Big Wave Beach + انیمیشنِ تایل‌های خاص): GameView دیگر
+    // مستقیماً با TileAnimator کاری ندارد — سیم‌کشی‌اش داخلِ BoardAnimator است
+    private final BoardAnimator boardAnimator;
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
@@ -166,7 +173,7 @@ public class GameView {
 
         // --- راه‌اندازی libPVZ طبق README ---
         // بسته به کانفیگ اجرای پروژه، ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
-        // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحان می‌کنیم و اگر
+        // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحا�� می‌کنیم و اگر
         // RESOURCES.json آنجا نبود، ریشه‌ی internal و سپس مسیر local را امتحان می‌کنیم
         // تا خطای File not found: assets/RESOURCES.json رخ ندهد
         FileHandle assetsFolder = Gdx.files.internal("assets");
@@ -189,6 +196,7 @@ public class GameView {
         projectileAnimator = new ProjectileAnimator(pamPlayer);
         lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
         obstacleAnimator = new ObstacleAnimator(pamPlayer);
+        boardAnimator = new BoardAnimator(pamPlayer);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
@@ -203,6 +211,11 @@ public class GameView {
     public void setInputHandler(GameInputHandler inputHandler) {
         this.inputHandler = inputHandler;
         hud.setInputHandler(inputHandler);
+    }
+
+    // GameScreen از اینجا کلیک دکمه‌ی توقف (داخل GameHud) را به منطق خودش وصل می‌کند
+    public void setPauseClickListener(Runnable onPauseClicked) {
+        hud.setPauseClickListener(onPauseClicked);
     }
 
     // GameScreen این Stage را همراه GameInputHandler در InputMultiplexer ثبت می‌کند
@@ -232,7 +245,7 @@ public class GameView {
     public void reloadMapForCurrentChapter() {
         loadMap(resolveMapPathForCurrentChapter());
         // اگر نقشه‌ی فصلِ جدید اندازه‌ی پیکسلیِ متفاوتی داشته باشد، دوربین هم باید دوباره
-        // با همان اندازه‌ی جدید تنظیم شود تا دوباره فضای اضافه دورِ نقشه دیده نشود
+        // با همان اندازه‌ی جدید تنظیم شو�� تا دوباره فضای اضافه دورِ نقشه دیده نشود
         effectiveWorldWidth = mapServices.getMapPixelWidth() > 0 ? mapServices.getMapPixelWidth() : WORLD_WIDTH;
         effectiveWorldHeight = mapServices.getMapPixelHeight() > 0 ? mapServices.getMapPixelHeight() : WORLD_HEIGHT;
         viewport.setWorldSize(effectiveWorldWidth, effectiveWorldHeight);
@@ -295,6 +308,7 @@ public class GameView {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         if (gameData != null) {
+            boardAnimator.drawBoard(batch, gameData, mapServices, viewport, delta);
             renderBoard(gameData, delta);
             renderCursorAttachment(delta);
         }
@@ -353,7 +367,8 @@ public class GameView {
         Grave grave = tile.getGrave();
         if (grave != null) {
             float stateTime = nextStateTime(grave, "idle", delta);
-            obstacleAnimator.drawGrave(batch, grave, "idle", stateTime, x, y);
+            float graveY = y + mapServices.getTileHeight() * GRAVE_ANCHOR_LIFT_TILES;
+            obstacleAnimator.drawGrave(batch, grave, "idle", stateTime, x, graveY);
         }
         Barrel barrel = tile.getBarrel();
         if (barrel != null) {
@@ -416,7 +431,7 @@ public class GameView {
 
     private void renderRowZombies(CurrentGameData gameData, int row, float delta) {
         for (Zombie zombie : gameData.getZombies()) {
-            Vec2 position = zombie.getPosition();
+            Vector2 position = zombie.getPosition();
             if (position == null || zombie.getRow() != row) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
@@ -434,7 +449,7 @@ public class GameView {
     private void renderRowLawnMower(CurrentGameData gameData, int row, float delta) {
         for (LawnMover lawnMover : gameData.getLawnMovers()) {
             if (lawnMover == null || lawnMover.getLine() != row) continue;
-            Vec2 position = lawnMover.getPosition();
+            Vector2 position = lawnMover.getPosition();
             if (position == null) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
@@ -449,7 +464,7 @@ public class GameView {
     // (همان قرارداد رندر زامبی‌ها). قبلاً هیچ‌جا صدا زده نمی‌شد و تیرها نامرئی بودند
     private void renderRowProjectiles(CurrentGameData gameData, int row, float delta) {
         for (Projectile projectile : gameData.getProjectiles()) {
-            Vec2 position = projectile.getPosition();
+            Vector2 position = projectile.getPosition();
             if (position == null || projectile.getRow() != row) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
@@ -467,7 +482,7 @@ public class GameView {
     private void renderRowSuns(CurrentGameData gameData, int row, float delta) {
         for (Sun sun : gameData.getSunsOnFloor()) {
             Tile tile = sun.getTile();
-            Vec2 position = sun.getPosition();
+            Vector2 position = sun.getPosition();
             if (tile == null || position == null || tile.getRow() != row) continue;
 
             float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
@@ -529,7 +544,7 @@ public class GameView {
             case PLANT: {
                 PlantType selected = inputHandler.getSelectedPlantType();
                 if (selected != null) {
-                    // پیش‌نمایش گیاه دقیقاً روی نشانگر با همان لنگرِ مرکزیِ رسم روی تایل؛
+                    // پی��‌نمایش گیاه دقیقاً روی نشانگر با همان لنگرِ مرکزیِ رسم روی تایل؛
                     // آفست‌های هاردکدِ -50/-30 مربوط به تایلِ فرضیِ ۱۰۰ واحدی بودند و با
                     // اندازه‌ی واقعی تایل (خوانده‌شده از نقشه) سازگار نبودند
                     plantAnimator.drawPlant(batch, selected, "idle", cursorAnimTime,
@@ -570,9 +585,17 @@ public class GameView {
     }
 
     // مختصات دنیای مجازی -> {row, col} یا null اگر بیرون جدول باشد
+    //
+    // نکته‌ی مهم: قبلاً اینجا از کست مستقیم (int) استفاده می‌شد که برای مقادیر منفی به‌جای
+    // گرد کردن به سمت پایین (floor)، به سمت صفر رند می‌کند (مثلاً (int)(-0.3) == 0، نه -1).
+    // همین باعث می‌شد کلیک‌های کمی پایین‌تر/چپ‌تر از لبه‌ی صفحه (یک tile کامل کمتر از عرض/
+    // ارتفاع هر خانه) به‌اشتباه به آخرین ردیف/ستونِ معتبر نگاشت شوند و «بیرون از جدول»
+    // تشخیص داده نشوند؛ چون کلیک‌بالای صفحه هیچ‌وقت مقدار منفی برای rowFromBottom نمی‌سازد،
+    // این باگ فقط پایین/چپِ صفحه را نشان می‌داد، نه بالا را. MathUtils.floor همیشه به سمت
+    // پایین گرد می‌کند و این عدم‌تقارن را برطرف می‌کند.
     public int[] worldToTile(float worldX, float worldY) {
-        int col = (int) ((worldX - mapServices.getBoardOriginX()) / mapServices.getTileWidth());
-        int rowFromBottom = (int) ((worldY - mapServices.getBoardOriginY()) / mapServices.getTileHeight());
+        int col = MathUtils.floor((worldX - mapServices.getBoardOriginX()) / mapServices.getTileWidth());
+        int rowFromBottom = MathUtils.floor((worldY - mapServices.getBoardOriginY()) / mapServices.getTileHeight());
         int row = Game.ROWS - 1 - rowFromBottom; // ردیف ۰ بالای صفحه است
         if (row < 0 || row >= Game.ROWS || col < 0 || col >= Game.TOTAL_COLS) return null;
         return new int[]{row, col};

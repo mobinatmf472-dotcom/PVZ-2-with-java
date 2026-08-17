@@ -3,11 +3,11 @@ package com.workshop.models.gameModels.entities;
 import com.workshop.ObjectDTO.SunDTO;
 import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.SunType;
+import com.badlogic.gdx.math.Vector2;
 
 public class Sun extends Entity implements Moveable, GridObject {
     // Falling from the sky takes 5 seconds (was 50 ticks); afterwards the sun
@@ -57,9 +57,9 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     private void initPosition() {
         if (tile != null) {
-            this.position = new Vec2(tile.getCol() * 100, isOnGround ? tile.getRow() * 100 : 0);
+            this.position = new Vector2(tile.getCol() * 100, isOnGround ? tile.getRow() * 100 : 0);
         } else {
-            this.position = new Vec2(0, 0);
+            this.position = new Vector2(0, 0);
         }
     }
 
@@ -75,10 +75,10 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     @Override
     // هر فریم (بر اساس delta) افتادن و طول عمر خورشید را به‌روز می‌کند
-    public String update(float delta) {
-        if (collected) return "";
+    public void update(float delta) {
+        if (collected) return;
         if (position == null) initPosition();
-        if (tile == null || position == null) return "";
+        if (tile == null || position == null) return;
 
         if (!isOnGround) {
             expiresOnGround = true;
@@ -95,7 +95,6 @@ public class Sun extends Entity implements Moveable, GridObject {
                     sunType = SunType.NORMAL;
                     value = 25;
                 }
-                return GameMechanismMessages.SUN_REACHED_GROUND.getFormatted(tile.getCol(), tile.getRow());
             }
         } else if (expiresOnGround) {
             remainingLifeTime -= delta;
@@ -103,7 +102,6 @@ public class Sun extends Entity implements Moveable, GridObject {
                 expire();
             }
         }
-        return "";
     }
 
     public String collect() {
@@ -153,7 +151,7 @@ public class Sun extends Entity implements Moveable, GridObject {
     }
 
     @Override
-    public void changePosition(Vec2 distance) {
+    public void changePosition(Vector2 distance) {
     }
 
     @Override

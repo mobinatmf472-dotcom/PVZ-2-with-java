@@ -1,12 +1,12 @@
 package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
 
 
 import static com.workshop.models.gameModels.CurrentGameData.getCurrentGameData;
+import com.badlogic.gdx.math.Vector2;
 
 public class KnightZombies implements ZombieAbility {
     private float coolDownSeconds;
@@ -23,14 +23,14 @@ public class KnightZombies implements ZombieAbility {
         this.lastTimeOfDoingIt = -10.0f;
     }
 
-    private void knighting(int range, Vec2 position) {
+    private void knighting(int range, Vector2 position) {
         if (position == null) return;
         for (Zombie zombie : CurrentGameData.getCurrentGameData().getZombies()) {
             if (zombie != self &&
                 zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.DEFAULT &&
                 zombie.getArmors().isEmpty() &&
                 zombie.getPosition() != null &&
-                (position.distanceTo(zombie.getPosition()) < range * 100)) {
+                (position.dst(zombie.getPosition()) < range * 100)) {
                 zombie.getArmors().add(ArmorType.CHAIN_MAIL);
                 zombie.getArmors().add(ArmorType.HELMET);
                 break;

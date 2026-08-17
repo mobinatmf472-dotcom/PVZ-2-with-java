@@ -49,9 +49,9 @@ public class InstantExplodeAction implements PlantAction {
 
     @Override
     // هر فریم (بر اساس delta) زمان انفجار گیاه را بررسی می‌کند
-    public String update(Plant plant, float delta) {
+    public void update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
-            return"";
+            return;
         }
 
         switch (plant.getState()) {
@@ -70,7 +70,6 @@ public class InstantExplodeAction implements PlantAction {
             default:
                 break;
         }
-        return "";
     }
 
     @Override

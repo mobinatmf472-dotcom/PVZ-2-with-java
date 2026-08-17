@@ -23,18 +23,15 @@ public class BurstSunFoodEffect implements PlantFoodEffect {
     }
 
     @Override
-    public String update(Plant plant, float delta) {
-        if (finished) return "";
+    public void update(Plant plant, float delta) {
+        if (finished) return;
         currentSeconds += delta;
         if (currentSeconds >= secondsBetweenSuns) {
             executeEffect(plant);
             currentSeconds = 0;
             sunsProduced++;
             if (sunsProduced >= totalSunsToProduce) finished = true;
-            return GameMechanismMessages.PLANT_PRODUCED_SUN.getFormatted
-                    (plant.getPlantType().getPlantName(),1, plant.getColumn(),plant.getRow());
         }
-        return "";
     }
 
     @Override

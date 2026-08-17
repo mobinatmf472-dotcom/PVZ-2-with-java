@@ -7,7 +7,7 @@ public interface PlantAction {
 
     void executeAction(Plant plant);
     // delta: seconds elapsed since the previous frame (replaces the old per-tick call).
-    String update(Plant plant, float delta);
+    void update(Plant plant, float delta);
 
     default void applyBuff(String buffType) {
     }

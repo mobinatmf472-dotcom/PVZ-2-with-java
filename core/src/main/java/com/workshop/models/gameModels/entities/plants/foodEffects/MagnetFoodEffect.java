@@ -1,6 +1,5 @@
 package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -12,6 +11,7 @@ import com.workshop.services.TiledService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import com.badlogic.gdx.math.Vector2;
 
 public class MagnetFoodEffect implements PlantFoodEffect {
     private int damagePerMetal;
@@ -26,17 +26,14 @@ public class MagnetFoodEffect implements PlantFoodEffect {
     }
 
     @Override
-    public String update(Plant plant, float delta) {
-        if (finished) return "";
-        String message = "";
+    public void update(Plant plant, float delta) {
+        if (finished) return;
         if (!effectApplied) {
             executeEffect(plant);
             effectApplied = true;
-            message = plant.getPlantType().getPlantName() + " collected metal";
         }
         currentSeconds += delta;
         if (currentSeconds >= animationDurationSeconds) finished = true;
-        return message;
     }
 
     @Override
@@ -64,15 +61,17 @@ public class MagnetFoodEffect implements PlantFoodEffect {
             for (int index = 0; index < metalObjectsCollected; index++) {
                 if (targets.isEmpty()) break;
                 Zombie target = targets.get(index % targets.size());
-                Vec2 homingSpeed = calculateHomingSpeed(startTile, target);
+                Vector2 homingSpeed = calculateHomingSpeed(startTile, target);
+                // برای سفارشی‌کردن نقطه‌ی شلیک این پرتاب خاص، به‌جای DEFAULT_MOUTH_OFFSET یک Vector2 دلخواه بدهید
+                Vector2 mouthOffset = PlantProjectile.DEFAULT_MOUTH_OFFSET;
 
                 PlantProjectile projectile = new PlantProjectile(startTile, PlantProjectileType.CABBAGE, damagePerMetal,
-                        homingSpeed);
+                        homingSpeed, mouthOffset);
             }
         }
     }
 
-    private Vec2 calculateHomingSpeed(Tile startTile, Zombie target) {
+    private Vector2 calculateHomingSpeed(Tile startTile, Zombie target) {
         float dx = 0, dy = 0;
         if (target.getTile() != null && target.getTile().getPosition() != null && startTile.getPosition() != null) {
             dx = target.getTile().getPosition().x - startTile.getPosition().x;
@@ -80,8 +79,8 @@ public class MagnetFoodEffect implements PlantFoodEffect {
         }
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
         float baseSpeed = 15f;
-        if (distance > 0) return new Vec2((dx / distance) * baseSpeed, (dy / distance) * baseSpeed);
-        return new Vec2(baseSpeed, 0f);
+        if (distance > 0) return new Vector2((dx / distance) * baseSpeed, (dy / distance) * baseSpeed);
+        return new Vector2(baseSpeed, 0f);
     }
 
     private List<Zombie> getValidEnemies() {

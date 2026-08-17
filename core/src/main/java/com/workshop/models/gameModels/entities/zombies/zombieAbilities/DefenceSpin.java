@@ -1,7 +1,6 @@
 
 package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.GeneralApp;
@@ -12,6 +11,7 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.services.CollisionService;
 
 import java.util.ArrayList;
+import com.badlogic.gdx.math.Vector2;
 
 public class DefenceSpin implements ZombieAbility {
 
@@ -25,7 +25,7 @@ public class DefenceSpin implements ZombieAbility {
     private float spinStartSeconds = -1;
     private float lastSpinSeconds = -9999;
 
-    private Vec2 originalSpeed;
+    private Vector2 originalSpeed;
     private final ArrayList<Projectile> comingProjectiles;
 
     public DefenceSpin(Zombie self) {
@@ -55,9 +55,9 @@ public class DefenceSpin implements ZombieAbility {
         isSpinning = true;
         spinStartSeconds = currentSeconds;
 
-        originalSpeed = new Vec2(self.getSpeed().x, self.getSpeed().y);
+        originalSpeed = new Vector2(self.getSpeed().x, self.getSpeed().y);
 
-        self.setSpeed(new Vec2(self.getSpeed().x * 2, self.getSpeed().y));
+        self.setSpeed(new Vector2(self.getSpeed().x * 2, self.getSpeed().y));
         com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("juggler is spinning."));
     }
 
@@ -66,7 +66,7 @@ public class DefenceSpin implements ZombieAbility {
             if (CollisionService.checkZombieCollisionWithProjectile(projectile, self)) {
 
                 if (projectile.getSpeed().x > 0) {
-                    projectile.setSpeed(new Vec2(projectile.getSpeed().x * -1, projectile.getSpeed().y));
+                    projectile.setSpeed(new Vector2(projectile.getSpeed().x * -1, projectile.getSpeed().y));
                 }
             }
         }

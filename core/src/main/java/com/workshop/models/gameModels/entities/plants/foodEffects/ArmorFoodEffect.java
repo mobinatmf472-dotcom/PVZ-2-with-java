@@ -15,17 +15,14 @@ public class ArmorFoodEffect implements PlantFoodEffect {
     }
 
     @Override
-    public String update(Plant plant, float delta) {
-        if (finished) return "";
-        String message = "";
+    public void update(Plant plant, float delta) {
+        if (finished) return;
         if (!effectApplied) {
             executeEffect(plant);
             effectApplied = true;
-            message = plant.getPlantType().getPlantName() + " armored up";
         }
         currentSeconds += delta;
         if (currentSeconds >= animationDurationSeconds) finished = true;
-        return message;
     }
 
     @Override

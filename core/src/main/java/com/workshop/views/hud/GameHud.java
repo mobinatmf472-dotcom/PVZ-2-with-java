@@ -67,6 +67,10 @@ public class GameHud {
     private static final float PLANT_FOOD_X = 25f;           // دکمه‌ی غذای گیاه: پایین سمت چپ
     private static final float PLANT_FOOD_Y = 25f;
     private static final float PLANT_FOOD_SIZE = 110f;
+    // دکمه‌ی توقف (Pause): قبلاً داخل GameScreen ساخته می‌شد و بالا-چپ بود؛ طبق درخواست کاربر
+    // حالا داخل HUD ساخته می‌شود (اصل تک‌مسئولیتی) و به بالا-راست منتقل شده؛ اندازه/پدینگ همان قبلی ماند
+    private static final float PAUSE_SIZE = 56f;
+    private static final float PAUSE_PAD = 16f;
     private static final float MESSAGE_WIDTH = 600f;
     private static final float MESSAGE_HEIGHT = 60f;
     private static final float MESSAGE_Y = 140f;
@@ -79,7 +83,7 @@ public class GameHud {
     private static final float SUN_ICON_Y_FROM_TOP = 112f;
     private static final float SUN_COUNT_Y_FROM_TOP = 136f;
     //to do: اگر آیکون خورشید روی HUD کوچک/بزرگ بود، همین عدد را کم/زیاد کنید
-    private static final float SUN_ICON_SCALE = 1.2f;
+    private static final float SUN_ICON_SCALE = 0.6f;
 
     // چیت‌های تست (به درخواست کاربر): دکمه‌های «+» بدون پس‌زمینه
     private static final int SUN_CHEAT_AMOUNT = 25;   //to do: هر کلیک روی چیت خورشید، این مقدار اضافه می‌شود
@@ -110,6 +114,8 @@ public class GameHud {
 
     private ImageButton shovelButton;
     private ImageButton plantFoodButton;
+    private ImageButton pauseButton;
+    private Runnable onPauseClicked; // GameScreen اینجا showPauseOverlay خودرا وصل می‌کند
     private Label plantFoodCountLabel;
     private Label messageLabel;
     private Label sunCountLabel;          // تعداد خورشید، زیر آیکون خورشید
@@ -148,6 +154,7 @@ public class GameHud {
         stage = new Stage(viewport, batch);
         buildShovelButton();
         buildPlantFoodButton();
+        buildPauseButton();
         buildMessageLabel();
         buildSeedBar();
         buildSunCounter();
@@ -222,7 +229,7 @@ public class GameHud {
 
         sunCheatButton = new TextButton("+", sunStyle);
         sunCheatButton.getLabel().setFontScale(1.8f);
-        sunCheatButton.setBounds(SEED_BAR_X + SUN_ICON_SIZE + 16f,
+        sunCheatButton.setBounds(SEED_BAR_X + SUN_ICON_SIZE + 5.0f,
                 worldHeight - SUN_ICON_Y_FROM_TOP + 14f, CHEAT_BUTTON_SIZE, CHEAT_BUTTON_SIZE);
         sunCheatButton.addListener(new ClickListener() {
             @Override
@@ -292,6 +299,23 @@ public class GameHud {
         plantFoodCountLabel = new Label("x0", skin, "medium_outline");
         plantFoodCountLabel.setPosition(PLANT_FOOD_X + PLANT_FOOD_SIZE - 42f, PLANT_FOOD_Y + 4f);
         stage.addActor(plantFoodCountLabel);
+    }
+
+    // دکمه‌ی توقف (بالا سمت راست) — قبلاً داخل GameScreen.addPauseButton() با همین اندازه/پدینگ
+    // ولی بالا سمت چپ ساخته می‌شد؛ فقط طرفش (چپ -> راست) عوض شده و بقیه بدون تغییر
+    private void buildPauseButton() {
+        Table wrapper = new Table();
+        wrapper.setFillParent(true);
+        wrapper.top().right();
+        pauseButton = new ImageButton(skin, "ingame_pause");
+        pauseButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (onPauseClicked != null) onPauseClicked.run();
+            }
+        });
+        wrapper.add(pauseButton).size(PAUSE_SIZE).pad(PAUSE_PAD);
+        stage.addActor(wrapper);
     }
 
     // برچسب پیام خطا/توست — استایل "big_outline" اسکین تا روی زمین بازی خوانا باشد
@@ -391,6 +415,11 @@ public class GameHud {
 
     public void setInputHandler(GameInputHandler inputHandler) {
         this.inputHandler = inputHandler;
+    }
+
+    // GameScreen اینجا منطقش خودش (showPauseOverlay) را وصل می‌کند؛ دکمه خودش همچنان داخل HUD می‌ماند
+    public void setPauseClickListener(Runnable onPauseClicked) {
+        this.onPauseClicked = onPauseClicked;
     }
 
     // توسط ClickListener ویجت پاکت صدا زده می‌شود

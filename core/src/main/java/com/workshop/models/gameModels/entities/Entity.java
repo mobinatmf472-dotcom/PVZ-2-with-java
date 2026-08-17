@@ -1,21 +1,21 @@
 package com.workshop.models.gameModels.entities;
 
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
+import com.badlogic.gdx.math.Vector2;
 
 public abstract class Entity {
-    protected Vec2 position;
+    protected Vector2 position;
 
     protected Entity() {
     }
 
-    public  void changePosition(Vec2 distance) {
+    public  void changePosition(Vector2 distance) {
         if (position == null || distance == null) return;
         position.x+= distance.x;
         position.y += distance.y;
     }
 
-    public Vec2 getPosition() {
+    public Vector2 getPosition() {
         return position;
     }
 
@@ -33,7 +33,7 @@ public abstract class Entity {
      * (ultimately libGDX's ApplicationListener#render(float)) passes the real
      * elapsed time since the previous frame.
      */
-    public abstract String update(float delta);
+    public abstract void update(float delta);
 
     public void removeFromGame() {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
@@ -42,7 +42,7 @@ public abstract class Entity {
         }
     }
 
-    public void setPosition(Vec2 position) {
+    public void setPosition(Vector2 position) {
         this.position = position;
     }
 }

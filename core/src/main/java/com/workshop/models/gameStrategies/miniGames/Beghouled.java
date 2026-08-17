@@ -100,8 +100,7 @@ public class Beghouled extends NormalGame {
     }
 
     @Override
-    public String sunMaking() {
-        return "";
+    public void sunMaking() {
     }
 
     @Override

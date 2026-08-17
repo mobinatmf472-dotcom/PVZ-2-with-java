@@ -2,12 +2,12 @@ package com.workshop.models;
 
 import com.workshop.factories.ZombieFactory;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.Entity;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.badlogic.gdx.math.Vector2;
 
 public class Vase extends Entity {
     public enum Type { NORMAL, PLANT_VASE, GARGANTUAR_VASE }
@@ -20,7 +20,7 @@ public class Vase extends Entity {
     // کوزه را با نوع و محتوای مشخص در جایگاهش می‌سازد
     public Vase(Type type, int row, int col) {
         this.type = type;
-        this.setPosition(new Vec2(0, 0));
+        this.setPosition(new Vector2(0, 0));
         this.getPosition().x = col * 100 + 50;
         this.getPosition().y = row * 100 + 50;
 
@@ -87,8 +87,7 @@ public class Vase extends Entity {
     }
 
     @Override
-    public String update(float delta) {
-        return "";
+    public void update(float delta) {
     }
 
     public Type getType() { return type; }
@@ -111,13 +110,11 @@ public class Vase extends Entity {
         }
 
         @Override
-        public String update(float delta) {
+        public void update(float delta) {
             aliveSeconds += delta;
             if (aliveSeconds >= maxLifetimeSeconds) {
                 CurrentGameData.getCurrentGameData().unregisterEntity(this);
-                return "A Seed Packet disappeared from tile (" + getRow() + "," + getColumn() + ")!\n";
             }
-            return "";
         }
     }
 }

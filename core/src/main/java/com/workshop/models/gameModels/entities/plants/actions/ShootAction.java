@@ -1,7 +1,6 @@
 package com.workshop.models.gameModels.entities.plants.actions;
 import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -9,14 +8,56 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import com.badlogic.gdx.math.Vector2;
 
 public class ShootAction implements PlantAction {
+    //بعضیاش موندن
+
+    // برای هر گیاهی که اکشن شلیکش از بلوک default در executeAction رد می‌شود (یعنی گیاهانی که فقط
+    // یک پروجکتایل در هر شلیک می‌فرستند — هر گیاه شوتِ غیر SPLIT_PEA/THREE_PEA/STAR/DIAGONAL_PEA/
+    // LIGHTNING/MAGIC، مثلاً Peashooter, Repeater, Snow Pea, Cactus, Melon-pult و...)، می‌توان اینجا
+    // بر حسب PlantType همان گیاه یک آفست دهن مختص تعریف کرد؛ گیاهانی که چند پروجکتایل هم‌زمان
+    // می‌فرستند همچنان مقدار هر پروجکتایل را جداگانه در executeAction ست می‌کنند (تغییر نکرده).
+    // هر PlantType که اینجا مقدار خاصی نداشته باشد، همچنان از PlantProjectile.DEFAULT_MOUTH_OFFSET
+    // استفاده می‌کند. فعلاً همه‌ی مقادیر (0,0) هستند؛ بعداً برحسب نیاز مقداردهی می‌شوند.
+    private static final Map<PlantType, Vector2> DEFAULT_CASE_MOUTH_OFFSETS = new HashMap<>();
+    static {
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEASHOOTER, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.REPEATER, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.THREEPEATER, new Vector2(0f, 0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SNOW_PEA, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ROTOBAGA, new Vector2(0f, 0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEA_POD, new Vector2(27.0f, 26.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SPLIT_PEA, new Vector2(0f, 0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CITRON, new Vector2(0f, 0f));// خودش 0 و 0 عه
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CAULIPOWER, new Vector2(-22.0f, 115.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ELECTRIC_BLUEBERRY, new Vector2(20.0f, 35.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.BOWLING_BULB, new Vector2(0f, 0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CACTUS, new Vector2(40.0f, 53.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FIRE_PEASHOOTER, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.STARFRUIT, new Vector2(0f, 0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.GOO_PEASHOOTER, new Vector2(76.0f, 23.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MEGA_GATLING_PEA, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SEA_SHROOM, new Vector2(39.0f, 14.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(-25.0f, 19.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FUME_SHROOM, new Vector2(73.0f, 37.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CABBAGE_PULT, new Vector2(75.0f, 107.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.KERNEL_PULT, new Vector2(53.0f, 143.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MELON_PULT, new Vector2(54.0f, 93.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.WINTER_MELON, new Vector2(54.0f, 93.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEPPER_PULT, new Vector2(69.0f, 92.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MAGNET_SHROOM, new Vector2(0f, 0f));//چرا این شکلیه
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CAT_TAIL, new Vector2(0f, 0f));// انیمیشن گیاهش نیست
+    }
 
     private float coolDownSeconds;
     private float animationDurationSeconds;
@@ -124,8 +165,8 @@ public class ShootAction implements PlantAction {
 
     @Override
     // هر فریم آماده‌بودن شلیک گیاه را بررسی می‌کند و در صورت وجود هدف شلیک می‌کند
-    public String update(Plant plant, float delta) {
-        if (plant.getState() != null && plant.getState() == PlantState.DEAD) return "";
+    public void update(Plant plant, float delta) {
+        if (plant.getState() != null && plant.getState() == PlantState.DEAD) return;
 
         initPlantLinkedState(plant);
 
@@ -174,21 +215,19 @@ public class ShootAction implements PlantAction {
                         currentSeconds = 0;
                         burstSecondsTimer = 0;
                         plant.setState(PlantState.ACTIONING);
-                        return plant.getPlantType().getPlantName() + " has shooted";
                     }
                 } else if (currentSeconds < coolDownSeconds) {
                     currentSeconds += delta;
                 }
                 break;
         }
-        return "";
     }
 
     @Override
     // بر اساس نوع گیاه، نوع شلیک مناسب را اجرا می‌کند
     public void executeAction(Plant plant) {
         Tile startTile = plant.getTile();
-        float baseSpeed = 9f;
+        float baseSpeed = 50f;
 
         switch (plantProjectileType) {
             case SPLIT_PEA:
@@ -196,24 +235,27 @@ public class ShootAction implements PlantAction {
                 break;
 
             case THREE_PEA:
-                spawnProj(startTile, new Vec2(baseSpeed, 0f));
-                spawnProj(startTile, new Vec2(baseSpeed, 3f));
-                spawnProj(startTile, new Vec2(baseSpeed, -3f));
+                // هر یک از این سه پرتاب، آفست دهن مخصوص به خودش را دارد؛ برای اینکه یکی از آن‌ها
+                // از نقطه‌ای دیگر شلیک شود، کافی است به‌جای PlantProjectile.DEFAULT_MOUTH_OFFSET
+                // یک Vector2 دلخواه (مثلاً new Vector2(5f, 10f)) بدهید
+                spawnProj(startTile, new Vector2(baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(baseSpeed, 3f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(baseSpeed, -3f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
                 break;
 
             case STAR:
-                spawnProj(startTile, new Vec2(0f, baseSpeed));
-                spawnProj(startTile, new Vec2(0f, -baseSpeed));
-                spawnProj(startTile, new Vec2(-baseSpeed, 0f));
-                spawnProj(startTile, new Vec2(baseSpeed, 4f));
-                spawnProj(startTile, new Vec2(baseSpeed, -4f));
+                spawnProj(startTile, new Vector2(0f, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(0f, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(-baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(baseSpeed, 4f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(baseSpeed, -4f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
                 break;
 
             case DIAGONAL_PEA:
-                spawnProj(startTile, new Vec2(baseSpeed, baseSpeed));
-                spawnProj(startTile, new Vec2(baseSpeed, -baseSpeed));
-                spawnProj(startTile, new Vec2(-baseSpeed, baseSpeed));
-                spawnProj(startTile, new Vec2(-baseSpeed, -baseSpeed));
+                spawnProj(startTile, new Vector2(baseSpeed, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(baseSpeed, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(-baseSpeed, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(-baseSpeed, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
                 break;
 
             case LIGHTNING:
@@ -225,7 +267,13 @@ public class ShootAction implements PlantAction {
                 break;
 
             default:
-                spawnProj(startTile, null);
+                // گیاهی که اکشنش از همین بلوک رد می‌شود (یعنی هر شات تک‌پروجکتایلی، مثلاً Peashooter,
+                // Cactus, Melon-pult) آفست دهن خودش را بر اساس PlantType همان گیاه از
+                // DEFAULT_CASE_MOUTH_OFFSETS می‌گیرد؛ اگر برای آن PlantType چیزی تنظیم نشده باشد، از
+                // PlantProjectile.DEFAULT_MOUTH_OFFSET (مقدار مشترک کلی) استفاده می‌شود
+                Vector2 defaultCaseOffset = DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plant.getPlantType(),
+                        PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, null, defaultCaseOffset);
                 break;
         }
     }
@@ -234,11 +282,12 @@ public class ShootAction implements PlantAction {
         boolean zombieAhead = hasEnemyInTiles(TiledService.getInstance().getTilesAheadInRow(startTile));
         boolean zombieBehind = hasEnemyInTiles(TiledService.getInstance().getTilesBehindInRow(startTile));
 
+        // هر جهت (جلو/عقب) آفست دهن مستقل خودش را دارد؛ برای سفارشی‌کردن هرکدام همین مقدار را عوض کنید
         if (zombieAhead && shotsFired == 0) {
-            spawnProj(startTile, new Vec2(baseSpeed, 0f));
+            spawnProj(startTile, new Vector2(baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
         }
         if (zombieBehind) {
-            spawnProj(startTile, new Vec2(-baseSpeed, 0f));
+            spawnProj(startTile, new Vector2(-baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
         }
     }
 
@@ -268,20 +317,20 @@ public class ShootAction implements PlantAction {
             }
             if (hypnoTarget != null) {
                 hypnoTarget.setHypnotized(true);
-                com.workshop.models.gameModels.CurrentGameData
-                        .postMessage("Caulipower hypnotized a " + hypnoTarget.getType().getZombieName() + "!");
             }
             return;
         }
         Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
         if (armoredTarget != null) {
             removeOneMetalArmor(armoredTarget);
-            com.workshop.models.gameModels.CurrentGameData.postMessage("Magnet-shroom disarmed a zombie (metal armor removed)!");
         }
     }
 
     // گلوله‌ی جدید می‌سازد و به سمت هدف پرتاب می‌کند
-    private void spawnProj(Tile startTile, Vec2 customSpeed) {
+    // mouthOffset را فراخواننده مشخص می‌کند (معمولاً PlantProjectile.DEFAULT_MOUTH_OFFSET)؛ این مقدار
+    // روی خود گیاه یا در این متد ذخیره نمی‌شود؛ فقط همین‌جا، دقیقاً لحظهٌ ساختن
+    // پروچکتایل، به‌کار می‌رود؛ به همین دلیل هر فراخوانی می‌تواند مقدار مختصصی به خودش بدهد
+    private void spawnProj(Tile startTile, Vector2 customSpeed, Vector2 mouthOffset) {
         PlantProjectileType typeToShoot = this.plantProjectileType;
         int damageToDeal = this.damage;
 
@@ -293,7 +342,9 @@ public class ShootAction implements PlantAction {
             }
         }
 
-        PlantProjectile newProjectile = new PlantProjectile(startTile, typeToShoot, damageToDeal, customSpeed);
+        Vector2 offsetToUse = mouthOffset != null ? mouthOffset : PlantProjectile.DEFAULT_MOUTH_OFFSET;
+
+        PlantProjectile newProjectile = new PlantProjectile(startTile, typeToShoot, damageToDeal, customSpeed, offsetToUse);
 
         if (pierceCount > 0) newProjectile.setPierceRemaining(pierceCount);
         if (splashDamage > 0) newProjectile.setSplashDamage(splashDamage);
@@ -303,7 +354,7 @@ public class ShootAction implements PlantAction {
         }
     }
 
-    // بررسی می‌کند گیاه، هدف را در مسیر شلیکش می‌بیند یا نه
+    // بررسی می‌کند گیاه، هدف را در ��سیر شلیکش می‌بیند یا نه
     private boolean canSeeTarget(Plant plant) {
         Tile centerTile = plant.getTile();
         TiledService service = TiledService.getInstance();
@@ -411,9 +462,6 @@ public class ShootAction implements PlantAction {
             for (Plant plant2 : tile.getPlants()) {
                 com.workshop.models.gameModels.effects.PlantFrozen frozenEffect = plant2.getFrozenEffect();
                 if (frozenEffect != null) {
-                    com.workshop.models.gameModels.CurrentGameData.postMessage("Pepper-pult's warmth is melting the ice on "
-                            + plant2.getPlantType()
-                                    .getPlantName() + " at (" + plant2.getColumn() + ", " + plant2.getRow() + ")!");
                     frozenEffect.melt(plant2);
                 }
             }

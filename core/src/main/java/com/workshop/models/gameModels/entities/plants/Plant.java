@@ -14,8 +14,10 @@ import com.workshop.models.gameModels.enums.PlantState;
 import com.workshop.models.gameModels.enums.PlantTag;
 import com.workshop.models.gameModels.enums.PlantType;
 
+
 import java.util.ArrayList;
 import java.util.List;
+import com.badlogic.gdx.math.Vector2;
 
 public class Plant extends CombatLivings implements GridObject {
 
@@ -178,40 +180,27 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     // هر فریم وضعیت کلی گیاه مثل افکت‌ها و اکشنش را بر اساس delta به‌روز می‌کند
-    public String update(float delta) {
+    public void update(float delta) {
         ageSeconds += delta;
         if (lifespanSeconds > 0 && ageSeconds >= lifespanSeconds && state != PlantState.DEAD) {
             dying();
-            return "";
+            return;
         }
 
-        StringBuilder stringBuilder= new StringBuilder();
-        if (state != null && state == PlantState.DEAD) return null;
+        if (state != null && state == PlantState.DEAD) return;
 
         updateHit(delta);
         updateEffects(delta);
-        PlantState stateBeforeAction = state;
 
         if (hp <= 0) {
             dying();
         }
 
         if (isActionBlocked()) {
-            if (stateBeforeAction != PlantState.DEAD && state == PlantState.DEAD && tile != null && plantType != null) {
-                stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
-                        getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
-            }
-            return stringBuilder.toString();
+            return;
         }
 
-        updateStateAction(stringBuilder, delta);
-
-        if (stateBeforeAction != PlantState.DEAD && state == PlantState.DEAD && tile != null && plantType != null) {
-            stringBuilder.append(GameMechanismMessages.PLANT_DESTROYED.
-                    getFormatted(plantType.getPlantName(), tile.getCol(), tile.getRow()));
-        }
-
-        return stringBuilder.toString();
+        updateStateAction(delta);
     }
 
     private boolean isActionBlocked() {
@@ -219,16 +208,14 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     // وضعیت و اکشن جاری گیاه را به‌روز می‌کند
-    private void updateStateAction(StringBuilder stringBuilder, float delta) {
+    private void updateStateAction(float delta) {
         // تور ایمنی: گیاهی که افکت غذایی ندارد (createFoodEffect=null) نباید در این حالت گیر کند؛
         // قبلاً چنین گیاهی برای همیشه در FOOD_EFFECTING می‌ماند چون هیچ‌کس حالت را برنگرداند
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect == null) {
             this.state = PlantState.IDLE;
         }
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect != null) {
-            String effectOutput=plantFoodEffect.update(this, delta);
-            if (effectOutput != null)
-                stringBuilder.append(effectOutput);
+            plantFoodEffect.update(this, delta);
 
             if (plantFoodEffect.isFinished()) {
                 this.state = PlantState.IDLE;
@@ -238,14 +225,11 @@ public class Plant extends CombatLivings implements GridObject {
         else if (this.state == PlantState.HIT) {
             if (action instanceof com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction
                     || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
-                String actionOutput = action.update(this, delta);
-                if (actionOutput != null) stringBuilder.append(actionOutput);
+                action.update(this, delta);
             }
         }
         else if (action != null) {
-            String actionOutput=action.update(this, delta);
-            if (actionOutput != null)
-                stringBuilder.append(actionOutput);
+            action.update(this, delta);
         }
     }
 
@@ -323,7 +307,7 @@ public class Plant extends CombatLivings implements GridObject {
             // قرارداد موقعیت مدل = مرکز تایل (۱۰۰ واحد به‌ازای هر تایل)، هم‌راستا با زامبی‌ها
             // و نت‌های بولینگ که با col*100 + 50 ساخته می‌شوند. تقسیم صحیح بر ۱۰۰ در
             // getRow/getColumn همچنان همان سطر/ستون را برمی‌گرداند، پس منطق بازی دست‌نخورده می‌ماند.
-            this.position = new com.workshop.models.gameModels.Vec2(tile.getCol() * 100 + 50, tile.getRow() * 100 + 50);
+            this.position = new Vector2(tile.getCol() * 100 + 50, tile.getRow() * 100 + 50);
         }
     }
 

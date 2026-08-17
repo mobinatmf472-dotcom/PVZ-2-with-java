@@ -2,10 +2,10 @@ package com.workshop.models.gameModels.entities;
 
 import com.workshop.ObjectDTO.LawnMoverDTO;
 import com.workshop.models.enums.messages.GameMechanismMessages;
-import com.workshop.models.gameModels.Vec2;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.badlogic.gdx.math.Vector2;
 
 public class LawnMover extends Entity implements Moveable {
 
@@ -18,13 +18,13 @@ public class LawnMover extends Entity implements Moveable {
     public LawnMover(int line, double speed) {
         this.line = line;
         this.speed = speed;
-        this.position = new Vec2(-100f, line * 100f);
+        this.position = new Vector2(-100f, line * 100f);
     }
 
     @Override
-    public void changePosition(Vec2 distance) {
+    public void changePosition(Vector2 distance) {
         if (this.position != null && distance != null) {
-            this.position = new Vec2(
+            this.position = new Vector2(
                 this.position.x + distance.x,
                 this.position.y + distance.y
             );
@@ -59,23 +59,21 @@ public class LawnMover extends Entity implements Moveable {
     }
 
     @Override
-    public String update(float delta) {
+    public void update(float delta) {
         if (isDestroyed || !isActive || this.position == null) {
-            return "";
+            return;
         }
 
         // `speed` is expressed in the original per-tick units; scaling by
         // delta * TICKS_PER_SECOND turns it into a smooth, frame-rate independent
         // per-second motion without needing to touch every tuned speed value.
-        changePosition(new Vec2((float) (speed * com.workshop.models.Game.TICKS_PER_SECOND * delta), 0));
+        changePosition(new Vector2((float) (speed * com.workshop.models.Game.TICKS_PER_SECOND * delta), 0));
 
         if (this.position.x > 1000) {
             isDestroyed = true;
             isActive = false;
             postKilledZombiesMessage();
         }
-
-        return "";
     }
 
     // when the mower finishes its run, report every zombie it killed in one message
@@ -116,7 +114,7 @@ public class LawnMover extends Entity implements Moveable {
         this.isDestroyed = dto.isDestroyed;
 
         if (this.position == null) {
-            this.position = new Vec2(dto.x, dto.y);
+            this.position = new Vector2(dto.x, dto.y);
         } else {
             this.position.x = dto.x;
             this.position.y = dto.y;

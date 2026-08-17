@@ -5,9 +5,9 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 public interface GameStrategy {
 
     public void setUpSurrounding();
-    public String spawnZombies();
+    public void spawnZombies();
     public boolean checkWining();
-    public String sunMaking();
+    public void sunMaking();
     public void onTick(float delta);
     public void handleSurroundingEffect(float delta);
 

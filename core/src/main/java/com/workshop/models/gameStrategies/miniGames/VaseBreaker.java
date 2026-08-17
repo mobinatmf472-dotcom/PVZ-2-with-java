@@ -43,8 +43,7 @@ public class VaseBreaker implements GameStrategy {
     }
 
     @Override
-    public String spawnZombies() {
-        return "";
+    public void spawnZombies() {
     }
 
     @Override
@@ -74,8 +73,7 @@ public class VaseBreaker implements GameStrategy {
     }
 
     @Override
-    public String sunMaking() {
-        return "";
+    public void sunMaking() {
     }
 
     @Override

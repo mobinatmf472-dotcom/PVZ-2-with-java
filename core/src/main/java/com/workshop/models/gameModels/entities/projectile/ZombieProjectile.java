@@ -1,9 +1,9 @@
 package com.workshop.models.gameModels.entities.projectile;
 
 import com.workshop.ObjectDTO.ProjectileDTO;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ZombieProjectileType;
+import com.badlogic.gdx.math.Vector2;
 
 public class ZombieProjectile extends Projectile {
 
@@ -18,32 +18,56 @@ public class ZombieProjectile extends Projectile {
     // برای نوع null از رسمِ فالبک استفاده می‌کند.
     private ZombieProjectileType type;
 
-    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type) {
+    // مقدار پیش‌فرض آفست پرتاب: هر جا که به‌طور جداگانه یک Vector2 دیگر برای یک پرتاب خاص
+    // مشخص نشود، همین مقدار استفاده می‌شود
+    public static final Vector2 DEFAULT_THROW_OFFSET = new Vector2(0f, 0f);
+
+    // throwOffset: نقطه‌ی دقیق پرتاب (مثلاً فاصله‌ی دهن زامبی از مرکزش)؛ مشابه‌ی mouthOffset گیاه، روی زامبی
+    // ذخیره نمی‌شود و فقط همین‌جا، دقیقاً لحظه‌ی ساختن پروچکتایل، ساخته می‌شود
+    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type, Vector2 throwOffset) {
         super(thrower != null ? thrower.getRow() : 0,
-                thrower != null && thrower.getPosition() != null
-                        ? thrower.getPosition()
-                        : new Vec2(8 * TILE_SIZE, thrower != null ? thrower.getRow() * TILE_SIZE : 0),
+                applyThrowOffset(
+                        thrower != null && thrower.getPosition() != null
+                                ? thrower.getPosition()
+                                : new Vector2(8 * TILE_SIZE, thrower != null ? thrower.getRow() * TILE_SIZE : 0),
+                        throwOffset),
                 damage,
                 lobbed);
         this.thrower = thrower;
         this.type = type;
-        setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
+        setSpeed(new Vector2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 
-    // سازگاری با فراخوانی‌های قدیمی: بدون نوعِ مشخص (پرتابه‌ی عمومی، بدون انیمیشن اختصاصیی یخ/اختاپوس)
+    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type) {
+        this(thrower, damage, lobbed, type, null);
+    }
+
+    // سازگاری با فراخوانی‌های قدیمی: بدون نوعی مشخص (پرتابه‌ی عمومی، بدون انیمیشن اختصاصیی یخ/اختاپوس)
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed) {
-        this(thrower, damage, lobbed, null);
+        this(thrower, damage, lobbed, null, null);
     }
 
-    public ZombieProjectile(int row, Vec2 startPosition, int damage, boolean lobbed, ZombieProjectileType type) {
-        super(row, startPosition != null ? startPosition : new Vec2(8 * TILE_SIZE, row * TILE_SIZE), damage, lobbed);
+    public ZombieProjectile(int row, Vector2 startPosition, int damage, boolean lobbed, ZombieProjectileType type,
+            Vector2 throwOffset) {
+        super(row, applyThrowOffset(startPosition != null ? startPosition : new Vector2(8 * TILE_SIZE, row * TILE_SIZE),
+                throwOffset), damage, lobbed);
         this.thrower = null;
         this.type = type;
-        setSpeed(new Vec2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
+        setSpeed(new Vector2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 
-    public ZombieProjectile(int row, Vec2 startPosition, int damage, boolean lobbed) {
-        this(row, startPosition, damage, lobbed, null);
+    public ZombieProjectile(int row, Vector2 startPosition, int damage, boolean lobbed, ZombieProjectileType type) {
+        this(row, startPosition, damage, lobbed, type, null);
+    }
+
+    public ZombieProjectile(int row, Vector2 startPosition, int damage, boolean lobbed) {
+        this(row, startPosition, damage, lobbed, null, null);
+    }
+
+    // throwOffset را (اگر داده شده باشد) روی موقعیت پایه اعمال می‌کند؛ بدون تغییر دادن مقدار پایه
+    private static Vector2 applyThrowOffset(Vector2 basePosition, Vector2 throwOffset) {
+        if (throwOffset == null || basePosition == null) return basePosition;
+        return new Vector2(basePosition.x + throwOffset.x, basePosition.y + throwOffset.y);
     }
 
     public void setTargetX(float targetX) {
@@ -63,8 +87,8 @@ public class ZombieProjectile extends Projectile {
     }
 
     @Override
-    public String update(float delta) {
-        String output = updatePhysics(delta);
+    public void update(float delta) {
+        updatePhysics(delta);
 
         if (!isDestroyed() && isLobbed() && targetX >= 0
                 && getPosition() != null && getPosition().x <= targetX) {
@@ -72,7 +96,6 @@ public class ZombieProjectile extends Projectile {
             z = Z_GROUND;
             speedZ = 0f;
         }
-        return output;
     }
 
     public ProjectileDTO toDTO() {

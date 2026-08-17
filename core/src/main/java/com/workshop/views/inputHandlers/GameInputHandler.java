@@ -2,7 +2,6 @@ package com.workshop.views.inputHandlers;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
-import com.badlogic.gdx.math.Vector2;
 import com.workshop.controllers.menues.GameController;
 import com.workshop.controllers.menues.miniGamesController.IZombieController;
 import com.workshop.models.enums.messages.GameMechanismErrors;
@@ -11,6 +10,7 @@ import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.views.GameView;
+import com.badlogic.gdx.math.Vector2;
 
 /**
  * هندلر ورودی صفحه‌ی بازی.
@@ -178,24 +178,40 @@ public class GameInputHandler extends InputAdapter {
         return true;
     }
 
+    // خطای «تایل وجود ندارد» یعنی کلیک روی محدوده‌ی خارج از بازی (مثلاً ستون فرضی
+    // اسپاون زامبی یا هر نقطه‌ی خارج از صفحه‌ی ۹×۵) بوده؛ در این حالت، علاوه بر نمایش خطا،
+    // باید از حالت فعلی (کاشت/بیل) هم خارج شویم، دقیقاً همان رفتاری که برای کاشت گیاه وجود دارد.
+    private boolean isInvalidLocationError(String error) {
+        return GameMechanismErrors.INVALID_LOCATION.getString().equals(error);
+    }
+
     private void onBoardTileClicked(int row, int col) {
         switch (mode) {
             case PLANT: {
                 String error = gameController.plantPlant(selectedPlantType, row, col);
                 if (error == null || error.isEmpty()) clearMode();
-                else gameView.showMessage(error);
+                else {
+                    gameView.showMessage(error);
+                    if (isInvalidLocationError(error)) clearMode();
+                }
                 break;
             }
             case SHOVEL: {
                 String error = gameController.pluckPlant(row, col);
                 if (error == null || error.isEmpty()) clearMode();
-                else gameView.showMessage(error);
+                else {
+                    gameView.showMessage(error);
+                    if (isInvalidLocationError(error)) clearMode();
+                }
                 break;
             }
             case PLANT_FOOD: {
                 String error = gameController.feedPlant(row, col);
                 if (error == null || error.isEmpty()) clearMode();
-                else gameView.showMessage(error);
+                else {
+                    gameView.showMessage(error);
+                    if (isInvalidLocationError(error)) clearMode();
+                }
                 break;
             }
             case VASE_HAND: {

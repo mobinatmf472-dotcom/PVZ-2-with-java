@@ -1,14 +1,18 @@
 package com.workshop.models.gameModels.entities.projectile;
 
 import com.workshop.ObjectDTO.ProjectileDTO;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
 
 import java.util.HashSet;
 import java.util.Set;
+import com.badlogic.gdx.math.Vector2;
 
 public class PlantProjectile extends Projectile {
+
+    // مقدار پیش‌فرض آفست دهن: هر جا که به‌طور جداگانه یک Vector2 دیگر برای یک پرتاب خاص
+    // مشخص نشود (مثلاً هنوز آن را سفارشی نکرده‌اید)، همین مقدار استفاده می‌شود
+    public static final Vector2 DEFAULT_MOUTH_OFFSET = new Vector2(0f, 0f);
 
     private PlantProjectileType type;
 
@@ -17,29 +21,36 @@ public class PlantProjectile extends Projectile {
     private float effectDurationSeconds = 0;
     private final Set<Object> hitTargets = new HashSet<>();
 
-    public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vec2 customSpeed) {
+    // mouthOffset: فاصلهٔ دهن گیاه از وسط گیاه (بر حسب x و y)؛ این بردار روی خود گیاه ذخیره نمی‌شود
+    // و صرفاً همین‌جا، دقیقاً لحظهٔ ساختن پروچکتایل، ساخته می‌شود؛ به همین دلیل هر پرتاب (حتی چند پرتاب هم‌زمان از یک گیاه) می‌تواند مقدار متفاوتی داشته باشد.
+    public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vector2 customSpeed,
+            Vector2 mouthOffset) {
         super(startTile.getRow(),
-                // قرارداد مرکز تایل (+50) هم‌راستا با گیاه و زامبی: تیر از مرکز تایلِ گیاه
-                // خارج می‌شود، نه از گوشه‌ی پایین-چپ آن
-                new Vec2(startTile.getCol() * TILE_SIZE + TILE_SIZE / 2f,
-                        startTile.getRow() * TILE_SIZE + TILE_SIZE / 2f),
+                // قرارداد مرکز تایل (+50) هم‌راستا با گیاه و زامبی: تیر از مرکز تایلی گیاه
+                // خارج می‌شود، نه از گوشهٔ پایین-چپ آن؛ اگر mouthOffset داده شده باشد، روی همین مرکز اعمال می‌شود
+                new Vector2(startTile.getCol() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.x : 0f),
+                        startTile.getRow() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.y : 0f)),
                 damage,
                 type.isLobbed());
         this.type = type;
         if (customSpeed != null) {
             setSpeed(customSpeed);
         } else {
-            setSpeed(type.isLobbed() ? new Vec2(5f, 0f) : new Vec2(9f, 0f));
+            setSpeed(type.isLobbed() ? new Vector2(40f, 0f) : new Vector2(50f, 0f));
         }
     }
 
+    public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vector2 customSpeed) {
+        this(startTile, type, damage, customSpeed, null);
+    }
+
     public PlantProjectile(Tile startTile, PlantProjectileType type, int damage) {
-        this(startTile, type, damage, null);
+        this(startTile, type, damage, null, null);
     }
 
     @Override
-    public String update(float delta) {
-        return updatePhysics(delta);
+    public void update(float delta) {
+        updatePhysics(delta);
     }
 
     public PlantProjectileType getType() {

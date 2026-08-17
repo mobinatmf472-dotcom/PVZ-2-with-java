@@ -46,12 +46,11 @@ public class FrozenLandStrategy extends NormalGame {
 
     @Override
     // با شروع هر موج منطق ویژه‌ی سرزمین یخی را اجرا می‌کند
-    protected String onWaveStart() {
-        if (ThreadLocalRandom.current().nextInt(100) >= FrozenCavesChapter.ICY_WIND_CHANCE_PERCENT) return "";
+    protected void onWaveStart() {
+        if (ThreadLocalRandom.current().nextInt(100) >= FrozenCavesChapter.ICY_WIND_CHANCE_PERCENT) return;
 
-        StringBuilder result = new StringBuilder();
         CurrentGameData gameData = game.getCurrentGameData();
-        if (gameData == null) return "";
+        if (gameData == null) return;
 
         int rowCount = ThreadLocalRandom.current().nextInt(1, FrozenCavesChapter.ICY_WIND_MAX_ROWS + 1);
         Set<Integer> rows = new HashSet<>();
@@ -60,20 +59,14 @@ public class FrozenLandStrategy extends NormalGame {
         }
 
         for (int row : rows) {
-            result.append(String.format("An icy wind hit row %d!%n", row));
             for (int col = 0; col < Game.PLAYABLE_COLS; col++) {
                 Tile tile = gameData.findTile(row, col);
                 if (tile == null) continue;
                 for (Plant plant : new ArrayList<>(tile.getPlants())) {
                     plant.increaseFreezeLevel();
-                    if (plant.isFullyFrozen()) {
-                        result.append(String.format("%s at (%d,%d) is fully frozen!%n",
-                                plant.getPlantType().getPlantName(), row, col));
-                    }
                 }
             }
         }
-        return result.toString();
     }
 
     @Override

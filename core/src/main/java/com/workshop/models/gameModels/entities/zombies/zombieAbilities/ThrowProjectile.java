@@ -61,7 +61,8 @@ public class ThrowProjectile implements ZombieAbility {
         // Hunter یخ پرت می‌کند؛ هر زامبی‌ی دیگری که از همین توانایی (مثلاً Wizard) استفاده کند، اختاپوس پرتاب می‌کند
         ZombieProjectileType type = isHunter() ? ZombieProjectileType.ICE : ZombieProjectileType.OCTOPUS;
 
-        ZombieProjectile projectile = new ZombieProjectile(self, DAMAGE, lobbed, type);
+        // برای سفارشی‌کردن نقطه‌ی پرتاب این پرتاب خاص، به‌جای DEFAULT_THROW_OFFSET یک Vector2 دلخواه بدهید
+        ZombieProjectile projectile = new ZombieProjectile(self, DAMAGE, lobbed, type, ZombieProjectile.DEFAULT_THROW_OFFSET);
 
         if (lobbed && target.getPosition() != null) {
             projectile.setTargetX(target.getPosition().x);

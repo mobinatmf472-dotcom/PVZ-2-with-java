@@ -4,7 +4,6 @@ import com.workshop.controllers.GameEngine;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -14,6 +13,7 @@ import java.awt.*;
 import java.util.List;
 import com.workshop.models.enums.messages.WallNutBowlingMessages;
 import com.workshop.models.enums.messages.GameMenuMessages;
+import com.badlogic.gdx.math.Vector2;
 
 public class WallNutBowlingController {
     private CurrentGameData currentGameData;
@@ -83,7 +83,7 @@ public class WallNutBowlingController {
 
         // set position
         if (nutToPlant.getPosition() == null) {
-            nutToPlant.setPosition(new Vec2(col * 100 + 50, row * 100 + 50));
+            nutToPlant.setPosition(new Vector2(col * 100 + 50, row * 100 + 50));
         } else {
             nutToPlant.getPosition().x = col * 100 + 50;
             nutToPlant.getPosition().y = row * 100 + 50;

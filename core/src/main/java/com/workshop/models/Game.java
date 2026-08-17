@@ -116,9 +116,8 @@ public class Game {
         return gameSuns;
     }
 
-    public String update(float delta) {
+    public void update(float delta) {
         elapsedTime += delta;
-        StringBuilder stringBuilder = new StringBuilder();
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
 
         if (gameData != null && gameData.getCurrentLivingThings() != null) {
@@ -126,16 +125,11 @@ public class Game {
 
             for (Entity entity : livingThingsCopy) {
                 if (entity != null) {
-                    String updateResult = entity.update(delta);
-                    if (updateResult != null && !updateResult.isEmpty()) {
-                        stringBuilder.append(updateResult).append("\n");
-                    }
+                    entity.update(delta);
                 }
             }
         }
         if (gameData != null) syncZombieTiles(gameData);
-
-        return stringBuilder.toString();
     }
 
     private void syncZombieTiles(CurrentGameData gameData) {

@@ -163,23 +163,21 @@ public class GameEngine {
         StringBuilder frameSb = new StringBuilder();
         String waveAnnouncement = null;
         if (gameStrategy != null) {
-            String sunResult = gameStrategy.sunMaking();
-            if (sunResult != null) frameSb.append(sunResult);
+            gameStrategy.sunMaking();
             gameStrategy.onTick(delta);
             gameStrategy.handleSurroundingEffect(delta);
-            String spawnResult = gameStrategy.spawnZombies();
-            if (spawnResult != null) frameSb.append(spawnResult);
+            gameStrategy.spawnZombies();
             // تنها پیامِ «موج اول/آخر داره میاد» مجاز است روی صفحه‌ی گرافیکی نشان داده
             // شود؛ بقیه‌ی پیام‌های ریزِ هر فریم (شوت شدن، افتادن خورشید، اسپاون زامبی و ...) که
             // میراثِ نسخه‌ی ترمینالی بازی بودند دیگر به صفحه نمی‌رسند.
             waveAnnouncement = gameStrategy.consumeWaveAnnouncement();
         }
         frameSb.append(CurrentGameData.drainMessages());
-        frameSb.append(game.update(delta));
+        game.update(delta);
         frameSb.append(CurrentGameData.drainMessages());
         if (collisionService == null) collisionService = new CollisionService(game);
         collisionService.updateCollisions();
-        frameSb.append(collisionService.updateLawnMowers());
+        collisionService.updateLawnMowers();
         frameSb.append(CurrentGameData.drainMessages());
         if (game.isGameOver()) {
             frameSb.append("you lose\n");

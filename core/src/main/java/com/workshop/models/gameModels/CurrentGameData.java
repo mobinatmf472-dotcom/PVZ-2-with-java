@@ -192,15 +192,12 @@ public class CurrentGameData {
     }
 
     // یک فریم بازی را به اندازهی delta ثانیه جلو می‌برد (جایگزین قدیمی tick())
-    public String advance(float delta) {
+    public void advance(float delta) {
         elapsedTime += delta;
-        StringBuilder output = new StringBuilder();
         for (Entity entity : new ArrayList<>(currentLivingThings)) {
-            String result = entity.update(delta);
-            if (result != null && !result.isEmpty()) output.append(result);
+            entity.update(delta);
         }
         cleanupDeadEntities();
-        return output.toString();
     }
 
     public Tile[][] getGamePlay() {

@@ -32,10 +32,10 @@ public class ProduceSunAction implements PlantAction {
 
     @Override
     // هر فریم (بر اساس delta) زمان تولید خورشید گیاه را بررسی و در صورت رسیدن، خورشید می‌سازد
-    public String update(Plant plant, float delta) {
+    public void update(Plant plant, float delta) {
 
         if (plant.getState() != null && plant.getState().toString().equals("DEAD")) {
-            return "";
+            return;
         }
 
         switch (plant.getState()) {
@@ -45,16 +45,12 @@ public class ProduceSunAction implements PlantAction {
 
                 if (currentSeconds >= animationSeconds) {
                     executeAction(plant);
-                    String msg = GameMechanismMessages.PLANT_PRODUCED_SUN.getFormatted
-                            (plant.getPlantType().getPlantName(),currentSunCount/25,
-                                    plant.getColumn(),plant.getRow());
                     if (cooldownSeconds <= 0f) {
                         plant.dying();
                     } else {
                         currentSeconds = 0f;
                         plant.setState(PlantState.IDLE);
                     }
-                    return msg;
                 }
                 break;
 
@@ -71,7 +67,6 @@ public class ProduceSunAction implements PlantAction {
                 break;
 
         }
-        return  "";
     }
 
     @Override

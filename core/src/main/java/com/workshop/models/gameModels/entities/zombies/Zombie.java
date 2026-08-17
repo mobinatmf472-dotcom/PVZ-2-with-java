@@ -5,7 +5,6 @@ import com.workshop.models.Game;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.effects.Effect;
 import com.workshop.models.gameModels.effects.Hypnotized;
 import com.workshop.models.gameModels.effects.ZombieFrozen;
@@ -20,11 +19,12 @@ import com.workshop.models.gameModels.enums.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.badlogic.gdx.math.Vector2;
 
 public class Zombie extends CombatLivings implements Moveable {
 
     private final ZombieType type;
-    private Vec2 speed;
+    private Vector2 speed;
     private ZombieState zombieState;
     private final List<ZombieAbility> abilities = new ArrayList<>();
     private List<ZombieTagType> tags;
@@ -97,8 +97,8 @@ public class Zombie extends CombatLivings implements Moveable {
         this.zombieState = ZombieState.MOVING;
         this.movementStrategy= new NormalMovement();
 
-        this.position = new Vec2(xPosition, yPosition);
-        this.speed = new Vec2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
+        this.position = new Vector2(xPosition, yPosition);
+        this.speed = new Vector2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
         this.isHypnotized = false;
     }
 
@@ -284,25 +284,25 @@ public class Zombie extends CombatLivings implements Moveable {
     public float getSpawnTime() { return spawnTime; }
 
     // هر فریم حرکت، حمله و توانایی‌های زامبی را بر اساس delta به‌روز می‌کند
-    public String update(float delta) {
-        StringBuilder output= new StringBuilder();
+    public void update(float delta) {
         if (zombieState == ZombieState.DEAD || zombieState == ZombieState.POWDERED) {
             // let the death/powder animation play out, then remove the body
             deathAnimSecondsLeft -= delta;
             if (deathAnimSecondsLeft <= 0f) {
                 die(); // unregisters the entity from the game
             }
-            return "";
+            return;
         }
         if (airborne) {
             updateThrownPhysics(delta);
-            return "";
+            return;
         }
         if (spawnTime < 0 && CurrentGameData.getCurrentGameData() != null) {
             spawnTime = CurrentGameData.getCurrentGameData().getElapsedTime();
         }
         if (this.hp <= 0) {
-            return buildDeathOutput(output);
+            handleDeath();
+            return;
         }
 
         if (movementStrategy != null) {
@@ -324,17 +324,11 @@ public class Zombie extends CombatLivings implements Moveable {
         releaseFinishedTarget();
         attackTarget(frozenSolid, delta);
         moveWhenNoTarget(delta);
-        return output.toString();
     }
 
-    private String buildDeathOutput(StringBuilder output) {
-        String dropMessage = dying();
+    private void handleDeath() {
+        dying();
         com.workshop.services.MioPointService.onZombieKilled(this);
-        output.append(GameMechanismMessages.ZOMBIE_DEAD.getFormatted(type.getZombieName(), getColumn(), getRow()));
-        if (dropMessage != null && !dropMessage.isEmpty()) {
-            output.append(dropMessage);
-        }
-        return output.toString();
     }
 
     private void releaseFinishedTarget() {
@@ -369,7 +363,7 @@ public class Zombie extends CombatLivings implements Moveable {
             // `speed` keeps its old per-tick meaning; scale by delta * TICKS_PER_SECOND
             // so continuous movement matches the previous per-tick pace.
             float ticksElapsed = delta * Game.TICKS_PER_SECOND;
-            changePosition(new Vec2(speed.x * ticksElapsed, speed.y * ticksElapsed));
+            changePosition(new Vector2(speed.x * ticksElapsed, speed.y * ticksElapsed));
         }
     }
 
@@ -405,19 +399,19 @@ public class Zombie extends CombatLivings implements Moveable {
         // flight lasts until z returns to the ground: t = -2*speedZ/gravity = 40 ticks
         float flightTicks = -2f * THROW_INITIAL_SPEED_Z / THROW_GRAVITY;
         float distance = targetX - position.x;
-        speed = new Vec2(distance / flightTicks, 0);
+        speed = new Vector2(distance / flightTicks, 0);
     }
 
     private void updateThrownPhysics(float delta) {
         float ticksElapsed = delta * Game.TICKS_PER_SECOND;
-        changePosition(new Vec2(speed.x * ticksElapsed, speed.y * ticksElapsed));
+        changePosition(new Vector2(speed.x * ticksElapsed, speed.y * ticksElapsed));
         speedZ += THROW_GRAVITY * ticksElapsed;
         z += speedZ * ticksElapsed;
         if (z >= Z_GROUND) {
             z = Z_GROUND;
             speedZ = 0f;
             airborne = false;
-            speed = new Vec2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
+            speed = new Vector2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
             zombieState = ZombieState.MOVING;
             CurrentGameData.postMessage(type + " landed!");
         }
@@ -442,8 +436,8 @@ public class Zombie extends CombatLivings implements Moveable {
     public boolean isHasEatenPlant() { return hasEatenPlant; }
     public void setHasEatenPlant(boolean hasEatenPlant) { this.hasEatenPlant = hasEatenPlant; }
 
-    public Vec2 getSpeed() { return speed; }
-    public void setSpeed(Vec2 speed) { this.speed = speed; }
+    public Vector2 getSpeed() { return speed; }
+    public void setSpeed(Vector2 speed) { this.speed = speed; }
 
     public ZombieState getZombieState() { return zombieState; }
     public void setZombieState(ZombieState zombieState) { this.zombieState = zombieState; }

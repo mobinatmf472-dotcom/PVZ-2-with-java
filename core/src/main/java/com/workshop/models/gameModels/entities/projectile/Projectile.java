@@ -1,10 +1,10 @@
 package com.workshop.models.gameModels.entities.projectile;
 
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.Entity;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.enums.ProjectileState;
+import com.badlogic.gdx.math.Vector2;
 
 public abstract class Projectile extends Entity implements Moveable {
 
@@ -13,7 +13,7 @@ public abstract class Projectile extends Entity implements Moveable {
     protected static final float GRAVITY = 0.6f;
 
     protected int damage;
-    protected Vec2 speed = new Vec2(0, 0);
+    protected Vector2 speed = new Vector2(0, 0);
     protected int row;
     protected boolean isDestroyed = false;
     protected boolean lobbed = false;
@@ -26,17 +26,17 @@ public abstract class Projectile extends Entity implements Moveable {
     protected ProjectileState projectileState = ProjectileState.FLYING;
     private float impactSecondsLeft = 0f;
     // وقتی پرتابه برخورد می‌کند، حدود یک ثانیه در حالتِ IMPACT می‌ماند و انیمیشنِ برخورد پخش می‌شود
-    private static final float IMPACT_ANIM_SECONDS = 1.0f;
+    private static final float IMPACT_ANIM_SECONDS = 0.5f;
 
     protected int maxTravelTiles = -1;
     protected float startX;
 
-    protected Projectile(int row, Vec2 startPosition, int damage, boolean lobbed) {
+    protected Projectile(int row, Vector2 startPosition, int damage, boolean lobbed) {
         super();
         this.row = row;
         this.damage = damage;
         this.lobbed = lobbed;
-        this.position = new Vec2(startPosition != null ? startPosition.x : 0,
+        this.position = new Vector2(startPosition != null ? startPosition.x : 0,
                 startPosition != null ? startPosition.y : 0);
         this.startX = this.position.x;
         initHeight();
@@ -103,17 +103,17 @@ public abstract class Projectile extends Entity implements Moveable {
     // هر فریم حرکت فیزیکی گلوله و برخوردش را بر اساس delta محاسبه می‌کند.
     // `speed`/`GRAVITY`/`speedZ` نگه‌دارنده‌ی معنای "به‌ازای هر تیک" قدیمی هستند؛
     // با ضرب در delta * TICKS_PER_SECOND به حرکتی پیوسته و هماهنگ با فریم‌ریت تبدیل می‌شوند.
-    protected String updatePhysics(float delta) {
-        if (isDestroyed) return "";
+    protected void updatePhysics(float delta) {
+        if (isDestroyed) return;
         if (projectileState == ProjectileState.IMPACT) {
             impactSecondsLeft -= delta;
             if (impactSecondsLeft <= 0f) destroy();
-            return "";
+            return;
         }
 
         float ticksElapsed = delta * com.workshop.models.Game.TICKS_PER_SECOND;
 
-        changePosition(new Vec2(speed.x * ticksElapsed, speed.y * ticksElapsed));
+        changePosition(new Vector2(speed.x * ticksElapsed, speed.y * ticksElapsed));
 
         if (speed.y != 0) {
             // 🌟 باگ‌فیکس: لبهٔ بالا/پایینِ همان آبجکتِ مستطیلی هم «انتهای زمین»
@@ -121,14 +121,14 @@ public abstract class Projectile extends Entity implements Moveable {
             if (position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY()) {
                 clampInsideBoardEdge();
                 onHit();
-                return "";
+                return;
             }
             this.row = (int) (position.y / TILE_SIZE);
         }
 
         if (maxTravelTiles > 0 && Math.abs(position.x - startX) > (float) maxTravelTiles * TILE_SIZE) {
             destroy();
-            return "";
+            return;
         }
 
         if (lobbed) {
@@ -148,7 +148,7 @@ public abstract class Projectile extends Entity implements Moveable {
         if (hasReachedBoardEnd()) {
             clampInsideBoardEdge();
             onHit();
-            return "";
+            return;
         }
 
         // تورِ ایمنی: اگر پرتابه‌ای (مانندِ پرتابهٔ بازیابی‌شده از سیو با مختصاتِ
@@ -156,7 +156,6 @@ public abstract class Projectile extends Entity implements Moveable {
         if (position.x > 2000 || position.x < -100 || position.y > 1500 || position.y < -100) {
             destroy();
         }
-        return "";
     }
 
     public boolean hasLanded() {
@@ -177,7 +176,7 @@ public abstract class Projectile extends Entity implements Moveable {
         if (isDestroyed || projectileState == ProjectileState.IMPACT) return;
         projectileState = ProjectileState.IMPACT;
         impactSecondsLeft = IMPACT_ANIM_SECONDS;
-        speed = new Vec2(0, 0);
+        speed = new Vector2(0, 0);
         speedZ = 0f;
     }
 
@@ -190,7 +189,7 @@ public abstract class Projectile extends Entity implements Moveable {
     }
 
     @Override
-    public void changePosition(Vec2 velocity) {
+    public void changePosition(Vector2 velocity) {
         if (position != null && velocity != null) {
             position.x += velocity.x;
             position.y += velocity.y;
@@ -213,11 +212,11 @@ public abstract class Projectile extends Entity implements Moveable {
         this.damage = damage;
     }
 
-    public Vec2 getSpeed() {
+    public Vector2 getSpeed() {
         return speed;
     }
 
-    public void setSpeed(Vec2 speed) {
+    public void setSpeed(Vector2 speed) {
         this.speed = speed;
     }
 

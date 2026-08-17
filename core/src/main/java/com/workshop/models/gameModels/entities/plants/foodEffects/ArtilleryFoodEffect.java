@@ -1,6 +1,5 @@
 package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -11,6 +10,7 @@ import com.workshop.services.TiledService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import com.badlogic.gdx.math.Vector2;
 
 public class ArtilleryFoodEffect implements PlantFoodEffect {
     private int targetsCount;
@@ -28,15 +28,13 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
     }
 
     @Override
-    public String update(Plant plant, float delta) {
-        if (finished) return "";
+    public void update(Plant plant, float delta) {
+        if (finished) return;
         currentSeconds += delta;
         if (currentSeconds >= delaySeconds) {
             executeEffect(plant);
             finished = true;
-            return plant.getPlantType().getPlantName() + " has shooted";
         }
-        return "";
     }
 
     @Override
@@ -48,12 +46,14 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
 
         for (int index = 0; index < targetsToHit; index++) {
             Zombie target = validTargets.get(index);
-            Vec2 homingSpeed = calculateHomingSpeed(startTile, target);
-            PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, homingSpeed);
+            Vector2 homingSpeed = calculateHomingSpeed(startTile, target);
+            // برای سفارشی‌کردن نقطه‌ی شلیک این پرتاب خاص، به‌جای DEFAULT_MOUTH_OFFSET یک Vector2 دلخواه بدهید
+            Vector2 mouthOffset = PlantProjectile.DEFAULT_MOUTH_OFFSET;
+            PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, homingSpeed, mouthOffset);
         }
     }
 
-    private Vec2 calculateHomingSpeed(Tile startTile, Zombie target) {
+    private Vector2 calculateHomingSpeed(Tile startTile, Zombie target) {
         float dx = 0, dy = 0;
         if (target.getTile() != null && target.getTile().getPosition() != null && startTile.getPosition() != null) {
             dx = target.getTile().getPosition().x - startTile.getPosition().x;
@@ -61,8 +61,8 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
         }
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
         float baseSpeed = 12f;
-        if (distance > 0) return new Vec2((dx / distance) * baseSpeed, (dy / distance) * baseSpeed);
-        return new Vec2(baseSpeed, 0f);
+        if (distance > 0) return new Vector2((dx / distance) * baseSpeed, (dy / distance) * baseSpeed);
+        return new Vector2(baseSpeed, 0f);
     }
 
     private List<Zombie> getValidEnemies() {

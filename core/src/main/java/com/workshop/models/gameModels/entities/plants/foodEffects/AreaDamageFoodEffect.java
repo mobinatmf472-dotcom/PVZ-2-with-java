@@ -21,15 +21,13 @@ public class AreaDamageFoodEffect implements PlantFoodEffect {
     }
 
     @Override
-    public String update(Plant plant, float delta) {
-        if (finished) return "";
+    public void update(Plant plant, float delta) {
+        if (finished) return;
         currentSeconds += delta;
         if (currentSeconds >= animationSeconds) {
             executeEffect(plant);
             finished = true;
-            return plant.getPlantType().getPlantName() + " area attacked";
         }
-        return  null;
     }
 
     @Override

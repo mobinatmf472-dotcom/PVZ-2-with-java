@@ -2,9 +2,9 @@ package com.workshop.models.gameModels.entities;
 
 import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.enums.PlantFoodDropState;
+import com.badlogic.gdx.math.Vector2;
 
 public class PlantFoodDrop extends Entity implements GridObject {
 
@@ -22,9 +22,9 @@ public class PlantFoodDrop extends Entity implements GridObject {
         super();
         this.tile = tile;
         if (tile != null) {
-            this.position = new Vec2(tile.getCol() * 100f, tile.getRow() * 100f - DROP_HEIGHT);
+            this.position = new Vector2(tile.getCol() * 100f, tile.getRow() * 100f - DROP_HEIGHT);
         } else {
-            this.position = new Vec2(0, 0);
+            this.position = new Vector2(0, 0);
         }
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData != null) {
@@ -34,8 +34,8 @@ public class PlantFoodDrop extends Entity implements GridObject {
 
     @Override
     // هر فریم (بر اساس delta) افتادن و طول عمر غذای گیاه روی زمین را به‌روز می‌کند
-    public String update(float delta) {
-        if (collected || tile == null || position == null) return "";
+    public void update(float delta) {
+        if (collected || tile == null || position == null) return;
 
         if (state == PlantFoodDropState.DROPPING) {
             dropSecondsElapsed += delta;
@@ -52,7 +52,6 @@ public class PlantFoodDrop extends Entity implements GridObject {
                 removeFromGame();
             }
         }
-        return "";
     }
 
     // غذای گیاه را از روی زمین جمع می‌کند (وقتی بازیکن روی آن کلیک/هاور می‌کند)

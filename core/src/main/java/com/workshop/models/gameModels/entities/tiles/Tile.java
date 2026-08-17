@@ -228,12 +228,9 @@ public class Tile extends Entity {
 
     @Override
     // هر فریم موجودیت‌های داخل تایل را به‌روز می‌کند
-    public String update(float delta) {
-        StringBuilder graveMsg = new StringBuilder();
+    public void update(float delta) {
         if (grave != null && grave.getHp() <= 0) {
-            String released = destroyGraveAndReleaseBonus();
-            graveMsg.append("The grave at (").append(col).append(", ").append(row).append(") was destroyed!")
-                    .append(released);
+            destroyGraveAndReleaseBonus();
         }
 
         CurrentGameData currentGameData = CurrentGameData.getCurrentGameData();
@@ -263,7 +260,6 @@ public class Tile extends Entity {
             }
         }
 
-        return graveMsg.toString();
     }
 
     @Override

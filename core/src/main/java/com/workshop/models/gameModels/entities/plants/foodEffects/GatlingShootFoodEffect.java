@@ -1,9 +1,9 @@
 package com.workshop.models.gameModels.entities.plants.foodEffects;
 
-import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.badlogic.gdx.math.Vector2;
 
 public class GatlingShootFoodEffect implements PlantFoodEffect {
     private int totalProjectilesToShoot;
@@ -13,7 +13,7 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
 
     private PlantProjectileType projectileType;
     private int damage;
-    private Vec2 customSpeed;
+    private Vector2 customSpeed;
     private boolean finished = false;
 
     @Override
@@ -27,7 +27,7 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
     // تیر می‌زد (کندتر از حالت عادی!) و کل افکت ۶۰×۲=۱۲۰ ثانیه طول می‌کشید (یعنی هم «تیر تندتر
     // پرت نمی‌شد» هم «همیشه توی فود افکت می‌ماند» — هر دو باگ یک ریشه داشتند)
     public GatlingShootFoodEffect(int totalProjectilesToShoot, float secondsBetweenShots, PlantProjectileType type,
-            int damage, Vec2 customSpeed) {
+            int damage, Vector2 customSpeed) {
         this.totalProjectilesToShoot = totalProjectilesToShoot;
         this.secondsBetweenShots = secondsBetweenShots / 10f;
         this.projectileType = type;
@@ -36,22 +36,22 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
     }
 
     @Override
-    public String update(Plant plant, float delta) {
-        if (finished) return "";
+    public void update(Plant plant, float delta) {
+        if (finished) return;
         currentSeconds += delta;
         if (currentSeconds >= secondsBetweenShots) {
             executeEffect(plant);
             currentSeconds = 0;
             projectilesShot++;
             if (projectilesShot >= totalProjectilesToShoot) finished = true;
-            return plant.getPlantType().getPlantName() + " has shooted";
         }
-        return "";
     }
 
     @Override
     public void executeEffect(Plant plant) {
-        PlantProjectile newProjectile = new PlantProjectile(plant.getTile(), projectileType, damage, customSpeed);
+        // برای سفارشی‌کردن نقطه‌ی شلیک این پرتاب خاص، به‌جای DEFAULT_MOUTH_OFFSET یک Vector2 دلخواه بدهید
+        Vector2 mouthOffset = PlantProjectile.DEFAULT_MOUTH_OFFSET;
+        PlantProjectile newProjectile = new PlantProjectile(plant.getTile(), projectileType, damage, customSpeed, mouthOffset);
     }
 
     @Override

@@ -21,8 +21,7 @@ public class Barrel extends Living implements GridObject {
     }
 
     @Override
-    public String update(float delta) {
-        return "";
+    public void update(float delta) {
     }
 
     // با کاهش جان، ظاهر بشکه تغییر می‌کند؛ ویو بر اساس این استیت اسپرایت را عوض می‌کند

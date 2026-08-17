@@ -23,13 +23,13 @@ public class TorchwoodAction implements PlantAction {
 
     @Override
     // هر فریم گلوله‌های عبوری از مشعل‌چوب را آتشین می‌کند
-    public String update(Plant plant, float delta) {
-        if (plant.getState() != null && plant.getState() == PlantState.DEAD) return "";
-        if (plant.getTile() == null) return "";
-        if (CurrentGameData.getCurrentGameData() == null) return "";
+    public void update(Plant plant, float delta) {
+        if (plant.getState() != null && plant.getState() == PlantState.DEAD) return;
+        if (plant.getTile() == null) return;
+        if (CurrentGameData.getCurrentGameData() == null) return;
 
         List<Projectile> projectiles = CurrentGameData.getCurrentGameData().getProjectiles();
-        if (projectiles == null) return "";
+        if (projectiles == null) return;
 
         int torchRow = plant.getTile().getRow();
         int torchCol = plant.getTile().getColumn();
@@ -48,7 +48,6 @@ public class TorchwoodAction implements PlantAction {
                         .postMessage("Torchwood ignited a pea! (x" + damageMultiplier + " damage)");
             }
         }
-        return "";
     }
 
     private boolean isPeaProjectile(PlantProjectileType type) {

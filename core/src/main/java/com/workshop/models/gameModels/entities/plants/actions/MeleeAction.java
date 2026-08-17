@@ -59,9 +59,9 @@ public class MeleeAction implements PlantAction {
 
     @Override
     // هر فریم (بر اساس delta) بررسی می‌کند زامبی در برد حمله‌ی نزدیک هست یا نه و حمله می‌کند
-    public String update(Plant plant, float delta) {
+    public void update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState().toString().equals("DEAD")) {
-            return "";
+            return;
         }
 
         aliveSeconds += delta;
@@ -98,7 +98,6 @@ public class MeleeAction implements PlantAction {
                 }
                 break;
         }
-        return "";
     }
 
     @Override

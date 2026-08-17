@@ -37,8 +37,7 @@ public class Grave extends Living implements GridObject {
     }
 
     @Override
-    public String update(float delta) {
-        return "";
+    public void update(float delta) {
     }
 
     // با کاهش جان، ظاهر قبر تغییر می‌کند (مثل زره زامبی)؛ ویو بر اساس این استیت اسپرایت را عوض می‌کند

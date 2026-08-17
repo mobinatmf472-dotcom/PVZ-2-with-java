@@ -77,25 +77,10 @@ public class GameScreen implements Screen {
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
 
-        addPauseButton();
+        // دکمه‌ی توقف دیگر اینجا ساخته نمی‌شود (اصل تک‌مسئولیتی) — داخل GameHud ساخته
+        // می‌شود و فقط رویداد کلیکش اینجا به showPauseOverlay وصل می‌شود
+        gameView.setPauseClickListener(this::showPauseOverlay);
         showLevelStartOverlay();
-    }
-
-    // ---------------- دکمه‌ی توقف (بالا-چپ صفحه) ----------------
-    private void addPauseButton() {
-        Skin skin = Uimanager.getSkin();
-        Table wrapper = new Table();
-        wrapper.setFillParent(true);
-        wrapper.top().left();
-        ImageButton pauseButton = new ImageButton(skin, "ingame_pause");
-        pauseButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                showPauseOverlay();
-            }
-        });
-        wrapper.add(pauseButton).size(56).pad(16);
-        gameView.getStage().addActor(wrapper);
     }
 
     // ---------------- منوی شروع مرحله (اهداف) ----------------

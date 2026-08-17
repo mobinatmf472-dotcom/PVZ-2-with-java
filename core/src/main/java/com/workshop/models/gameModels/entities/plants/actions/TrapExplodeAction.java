@@ -62,9 +62,9 @@ public class TrapExplodeAction implements PlantAction {
 
     @Override
     // هر فریم (بر اساس delta) آماده‌سازی و فعال‌شدن تله را بررسی می‌کند
-    public String update(Plant plant, float delta) {
+    public void update(Plant plant, float delta) {
         if (plant.getState() != null && plant.getState() == PlantState.DEAD) {
-            return "";
+            return;
         }
 
         PlantState effectiveState = plant.getState();
@@ -83,7 +83,6 @@ public class TrapExplodeAction implements PlantAction {
             default:
                 break;
         }
-        return "";
     }
 
     private void updateIdlePhase(Plant plant, float delta) {
