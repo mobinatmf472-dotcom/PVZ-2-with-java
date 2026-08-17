@@ -452,6 +452,61 @@ public class GameController {
         }
     }
 
+    /**
+     * نسخه‌ی گرافیکی: پرتاب گردوی بولینگ از نوار نقاله (Conveyor Belt) به داخل زمین
+     * بر اساس منطق WallNutBowlingController هماهنگ با سیستم GameInputHandler
+     */
+    public String plantBowlingWallNut(int row, int col, int conveyorIndex) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+
+        // ۱. بررسی اینکه آیا واقعاً در مود Wall-nut Bowling هستیم
+        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof com.workshop.models.gameStrategies.miniGames.WallNutBowling)) {
+            return "This action is only available in Wall-nut Bowling mode!";
+        }
+
+        // ۲. محدودیت خط قرمز (گردوها فقط در ستون‌های ۰ تا ۲ قرار می‌گیرند)
+        int redLineColumnLimit = 2;
+        if (col > redLineColumnLimit) {
+            return "You can only plant behind the red line (columns 0 to " + redLineColumnLimit + ")!";
+        }
+
+        // ۳. بررسی وضعیت نوار نقاله و معتبر بودن ایندکس انتخاب شده
+        com.workshop.models.gameStrategies.miniGames.WallNutBowling strategy =
+            (com.workshop.models.gameStrategies.miniGames.WallNutBowling) currentGameData.getCurrGame().getGameStrategy();
+        java.util.List<com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
+
+        if (conveyorIndex < 0 || conveyorIndex >= conveyorBelt.size()) {
+            return "Invalid conveyor belt item!";
+        }
+
+        // ۴. بررسی معتبر بودن کاشی (Tile)
+        Tile targetTile = currentGameData.findTile(row, col);
+        if (targetTile == null || service.tileIsOutOfWorld(targetTile)) {
+            return GameMechanismErrors.INVALID_LOCATION.getString();
+        }
+
+        // ۵. دریافت گردو، تنظیم مختصات گرافیکی برای رندر درست در صفحه و استقرار آن در زمین
+        com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut nutToPlant = conveyorBelt.get(conveyorIndex);
+
+        if (nutToPlant.getPosition() == null) {
+            nutToPlant.setPosition(new com.workshop.models.gameModels.Vec2(col * 100 + 50, row * 100 + 50));
+        } else {
+            nutToPlant.getPosition().x = col * 100 + 50;
+            nutToPlant.getPosition().y = row * 100 + 50;
+        }
+
+        if (targetTile.getBowlingWallNuts() != null) {
+            targetTile.getBowlingWallNuts().add(nutToPlant);
+            nutToPlant.setCurrentTile(targetTile);
+        }
+
+        // ۶. ثبت گردو در دیتای بازی و حذف آن از نوار نقاله
+        currentGameData.registerEntity(nutToPlant);
+        conveyorBelt.remove(conveyorIndex);
+
+        return ""; // بازگرداندن استرینگ خالی به معنای موفقیت‌آمیز بودن پرتاب است
+    }
+
     public String pluckPlant(int row, int col) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
         Tile tile = currentGameData.findTile(row, col);

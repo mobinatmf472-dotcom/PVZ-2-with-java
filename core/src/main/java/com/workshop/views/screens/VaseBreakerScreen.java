@@ -117,12 +117,12 @@ public class VaseBreakerScreen implements Screen {
         }
     }
 
-    // ---------------- دکمه‌ی خروج ----------------
+    // ---------------- دکمه‌ی خروج + عنوان بازی ----------------
     private void addExitButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
         wrapper.setFillParent(true);
-        wrapper.top().left();
+        wrapper.top();
         ImageButton exitButton = new ImageButton(skin, "previous");
         exitButton.addListener(new ClickListener() {
             @Override
@@ -131,7 +131,11 @@ public class VaseBreakerScreen implements Screen {
                 Uimanager.setScreen(new com.workshop.views.GameChapterMenuView());
             }
         });
-        wrapper.add(exitButton).size(56).pad(16);
+        Table headerRow = new Table();
+        headerRow.add(exitButton).size(56).left().pad(16);
+        headerRow.add(new Label("VASE BREAKER", skin, "big_outline")).expandX().center();
+        headerRow.add().width(56 + 32); // برای بالانس عنوان وسط، هم‌عرض دکمه‌ی خروج
+        wrapper.add(headerRow).fillX();
         gameView.getStage().addActor(wrapper);
     }
 

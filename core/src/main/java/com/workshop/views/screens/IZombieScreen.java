@@ -18,8 +18,6 @@ import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 
-import java.util.List;
-
 /**
  * نسخه‌ی «I, Zombie» از صفحه‌ی گیم‌پلی اصلی.
  * در این مینی‌گیم، بازیکن به‌جای گیاهان، زامبی‌ها را با استفاده از خورشید در زمین قرار می‌دهد.
@@ -82,38 +80,36 @@ public class IZombieScreen implements Screen {
         zombieHandRow.clearChildren();
         Skin skin = Uimanager.getSkin();
 
-        // دریافت لیست زامبی‌های مجاز از بک‌اند
-        List<ZombieType> hand = gameData.getZombieHand();
+        // نکته‌ی مهم: قبلاً اینجا از gameData.getZombieHand() خونده می‌شد که هیچ‌جای کد پر نمی‌شه
+        // (نه GameController نه IZombieController چیزی بهش اضافه می‌کنن) پس همیشه خالی بود و
+        // بازی غیرقابل‌بازی می‌موند. منطق واقعی IZombieController.plantFromZombieHand در واقع بر پایه‌ی
+        // قیمت/خورشیده (شبیه فروشگاه)، نه یک «دست» که پر بشه؛ پس همیشه ۵ نوع زامبیِ مجاز رو با
+        // قیمتشون نشون می‌دیم (خاکستری اگه خورشید کافی نباشه).
+        ZombieType[] availableZombies = {
+                ZombieType.DEFAULT, ZombieType.BUCKET_HEAD, ZombieType.ALLSTAR, ZombieType.KING, ZombieType.DODO
+        };
 
-        if (hand == null || hand.isEmpty()) {
-            Label emptyLabel = new Label("No zombies available to place!", skin, "secondary");
-            zombieHandRow.add(emptyLabel);
-            return;
-        }
-
-        for (ZombieType zombie : hand) {
-            // بررسی انتخاب شدن این زامبی توسط کاربر
+        for (ZombieType zombie : availableZombies) {
+            int price = com.workshop.models.gameStrategies.miniGames.IZombie.getZombiePrice(zombie);
             boolean selected = inputHandler.getMode() == GameInputHandler.Mode.ZOMBIE_HAND
                 && inputHandler.getSelectedZombieType() == zombie;
+            boolean affordable = gameData.getSunAmount() >= price;
 
             Table card = new Table();
-            // تغییر بک‌گراند در صورت انتخاب شدن
-            String bgDrawable = selected ? "image_ui_dialog_asset_inner_bkgd_10_selected" : "image_ui_dialog_asset_inner_bkgd_10";
-            if (skin.has(bgDrawable, com.badlogic.gdx.scenes.scene2d.utils.Drawable.class)) {
-                card.setBackground(skin.getDrawable(bgDrawable));
-            } else {
-                card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-            }
+            card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+            if (!affordable) card.setColor(new com.badlogic.gdx.graphics.Color(0.5f, 0.5f, 0.5f, 1f));
 
             // رندر انیمیشن زامبی یا نمایش اسم آن
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref.path, ref.clip)).size(48, 48);
+                card.add(new PamActor(ref.path, ref.clip)).size(48, 48).row();
             } else {
                 Label l = new Label(zombie.name(), skin, "default");
                 l.setFontScale(0.55f);
-                card.add(l).width(60);
+                card.add(l).width(60).row();
             }
+            Label priceLabel = new Label(String.valueOf(price), skin, "secondary");
+            card.add(priceLabel);
 
             card.addListener(new ClickListener() {
                 @Override
@@ -121,16 +117,16 @@ public class IZombieScreen implements Screen {
                     inputHandler.selectZombieHandZombie(zombie);
                 }
             });
-            zombieHandRow.add(card).size(60, 60).pad(4);
+            zombieHandRow.add(card).size(64, 76).pad(4);
         }
     }
 
-    // ---------------- دکمه‌ی خروج ----------------
+    // ---------------- دکمه‌ی خروج + عنوان بازی ----------------
     private void addExitButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
         wrapper.setFillParent(true);
-        wrapper.top().left();
+        wrapper.top();
         ImageButton exitButton = new ImageButton(skin, "previous");
         exitButton.addListener(new ClickListener() {
             @Override
@@ -139,7 +135,11 @@ public class IZombieScreen implements Screen {
                 Uimanager.setScreen(new com.workshop.views.GameChapterMenuView());
             }
         });
-        wrapper.add(exitButton).size(56).pad(16);
+        Table headerRow = new Table();
+        headerRow.add(exitButton).size(56).left().pad(16);
+        headerRow.add(new Label("I, ZOMBIE", skin, "big_outline")).expandX().center();
+        headerRow.add().width(56 + 32);
+        wrapper.add(headerRow).fillX();
         gameView.getStage().addActor(wrapper);
     }
 

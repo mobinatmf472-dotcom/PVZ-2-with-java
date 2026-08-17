@@ -21,6 +21,7 @@ import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
 import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -250,6 +251,21 @@ public class GameView {
         return null;
     }
 
+    private void renderTileBowlingWallNuts(Tile tile, float delta) {
+        if (tile.getBowlingWallNuts() == null) return;
+
+        for (BowlingWallNut walnut : tile.getBowlingWallNuts()) {
+            // محاسبه موقعیت X و Y بر اساس موقعیت گردو
+            // فرض بر این است که گردو متدهای getPosition() یا getX()/getY() دارد
+            // اگر موقعیتش پیوسته است (چون قل می‌خورد):
+            float x = walnut.getPosition().x;
+            float y = boardYForRow(tile.getRow());
+
+             Texture bowlingTex = new Texture("Exports/plantfood.png");
+             batch.draw(bowlingTex, x, y, 100, 100);
+        }
+    }
+
     public void showMessage(String text) {
         hud.showMessage(text);
     }
@@ -302,6 +318,7 @@ public class GameView {
                 if (tile == null) continue;
                 renderTileObstacles(tile, delta); // قبر و بشکه زیر گیاهان رسم می‌شوند
                 renderTilePlants(tile, delta);
+                renderTileBowlingWallNuts(tile, delta);
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
             renderRowZombies(gameData, row, delta);

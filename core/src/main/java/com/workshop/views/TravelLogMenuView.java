@@ -22,7 +22,9 @@ import com.workshop.models.quests.QuestManager;
 import com.workshop.views.minigameViews.BeghouledView;
 import com.workshop.views.minigameViews.IZombieView;
 import com.workshop.views.minigameViews.WallNutBowlingView;
+import com.workshop.views.screens.BeghouledScreen;
 import com.workshop.views.screens.IZombieScreen;
+import com.workshop.views.screens.WallNutBowlingScreen;
 
 import java.util.List;
 
@@ -271,7 +273,7 @@ public class TravelLogMenuView implements Screen {
                 String result = new MiniGamePageController().startWallNutBowlingGame(1);
                 System.out.println(result);
                 close.run();
-                Uimanager.setScreen(new WallNutBowlingView());
+                Uimanager.setScreen(new WallNutBowlingScreen());
             }));
             content.add(wallnutBowlingBtn).width(280).height(45).padBottom(10).row();
             TextButton beghouledBtn = new TextButton("Beghouled", skin, "green");
@@ -279,7 +281,7 @@ public class TravelLogMenuView implements Screen {
                 String result = new MiniGamePageController().startBeghouled(1);
                 System.out.println(result);
                 close.run();
-                Uimanager.setScreen(new BeghouledView());
+                Uimanager.setScreen(new BeghouledScreen(Uimanager.getMain()));
             }));
             content.add(beghouledBtn).width(280).height(45).padBottom(10).row();
 

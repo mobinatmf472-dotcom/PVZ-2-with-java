@@ -6,14 +6,14 @@
   "gender": "Male",
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
-  "coins": 4140,
+  "coins": 4190,
   "diamonds": 1225,
-  "pots": 5,
+  "pots": 6,
   "foodEffectsHave": 0,
-  "gamesPlayed": 1934,
-  "levelsPassed": 1201,
+  "gamesPlayed": 6464,
+  "levelsPassed": 5727,
   "highestMewpoint": 0,
-  "passedMinigames": 875,
+  "passedMinigames": 1142,
   "lastCompletedChapter": 1,
   "lastCompletedLevel": 2,
   "dailyQuestsDone": 23,
@@ -39,7 +39,29 @@
     "LILY_PAD",
     "HYPNO_SHROOM",
     "TANGLE_KELP",
-    "REPEATER"
+    "REPEATER",
+    "MAGNET_SHROOM",
+    "MEGA_GATLING_PEA",
+    "ROTOBAGA",
+    "CABBAGE_PULT",
+    "WALL_NUT",
+    "TORCHWOOD",
+    "WINTER_MELON",
+    "BOWLING_BULB",
+    "MELON_PULT",
+    "PHAT_BEET",
+    "SNOW_PEA",
+    "ENDURIAN",
+    "FUME_SHROOM",
+    "THREEPEATER",
+    "POTATO_MINE",
+    "SQUASH",
+    "WASABI_WHIP",
+    "EXPLODE_O_NUT",
+    "KIWIBEAST",
+    "PEPPER_PULT",
+    "GARLIC",
+    "PUMPKIN"
   ],
   "openedZombies": [
     "DEFAULT",
@@ -123,7 +145,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 90
+      "killedZombies": 125
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -134,7 +156,8 @@
   },
   "miniGameProgress": {
     "Vase Breaker": 2,
-    "I, Zombie": 2
+    "I, Zombie": 2,
+    "Beghouled": 2
   },
   "gameSpeed": 1,
   "showGrid": false,
@@ -143,7 +166,7 @@
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 0,
+      "progress": 8,
       "targetAmount": 50,
       "completed": false,
       "rewardApplied": false
@@ -167,7 +190,7 @@
     {
       "questName": "Quick Action",
       "category": "MAIN",
-      "progress": 0,
+      "progress": 4,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -183,15 +206,15 @@
     {
       "questName": "Mowing Time",
       "category": "EPIC",
-      "progress": 26,
-      "targetAmount": 30,
-      "completed": false,
-      "rewardApplied": false
+      "progress": 10,
+      "targetAmount": 20,
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 2425,
+      "progress": 0,
       "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
@@ -215,18 +238,18 @@
     {
       "questName": "Pro Demolisher",
       "category": "DAILY",
-      "progress": 3,
+      "progress": 0,
       "targetAmount": 3,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Symmetry",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Family Massacre",
@@ -239,10 +262,10 @@
     {
       "questName": "Blooming in Limits",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Win after Win",
@@ -263,43 +286,43 @@
     {
       "questName": "No OCD",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Cloudy Day",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "One Column Less",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Row",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Cross",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-15"
+  "questDailyDate": "2026-08-17"
 }
