@@ -40,14 +40,44 @@ public class PlantAnimator {
     };
     private static final Color HIT_FLASH_TINT = new Color(1.6f, 1.6f, 1.6f, 1f); // زیبایی: روشن‌شدن لحظه‌ی آسیب
 
+    // =================================================================
+    // TODO: مسیر فایل PAM و نام کلیپِ افکتِ یخِ اضافه‌ای که روی گیاهانِ یخ‌زده (frozenLevel > 0)
+    // نمایش داده می‌شود را اینجا وارد کنید (علاوه بر تینتِ آبی و اجزای یخِ خودِ گیاه که از قبل هست).
+    // =================================================================
+    private static final String ICE_EFFECT_PAM_PATH = null; // to do
+    private static final String ICE_EFFECT_CLIP_NAME = null; // to do
+
     // مپ اصلی
     private final Map<PlantType, Map<String, ClipRef>> plantAnimations = new HashMap<>();
 
     private final PamPlayer pamPlayer;
 
+    private ClipRef iceEffectClip;
+
     public PlantAnimator(PamPlayer pamPlayer) {
         this.pamPlayer = pamPlayer;
         loadAllPlantAnimations();
+        loadIceEffectClip();
+    }
+
+    // لود امنِ کلیپِ افکتِ یخِ اضافه؛ تا وقتی TODO بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
+    // drawIceEffect بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadIceEffectClip() {
+        if (ICE_EFFECT_PAM_PATH == null || ICE_EFFECT_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(ICE_EFFECT_PAM_PATH);
+            iceEffectClip = pamPlayer.getClip(ICE_EFFECT_PAM_PATH, ICE_EFFECT_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("PlantAnimator", "Could not load ice effect PAM: " + ICE_EFFECT_PAM_PATH, e);
+        }
+    }
+
+    // رسمِ افکتِ یخِ اضافه دقیقاً با همان stateTimeِ گیاه (که وقتی گیاه کاملاً یخ‌زده باشد، طبق
+    // فیکسِ GameView.nextStateTime دیگر جلو نمی‌رود)؛ یعنی این افکت هم مثلِ بقیه‌ی گیاه کاملاً
+    // ثابت/pause می‌ماند، نه اینکه جدا و پیوسته در حالِ پخش باشد
+    private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
+        if (iceEffectClip == null) return;
+        pamPlayer.draw(batch, iceEffectClip, stateTime, x, y, true);
     }
 
     // بارگذاری اولیه تمام انیمیشن‌ها در ابتدای بازی (ایده‌آل برای جلوگیری از افت فریم در حین بازی)
@@ -185,6 +215,11 @@ public class PlantAnimator {
             tint = HIT_FLASH_TINT;
         }
 
+        // یخ باید اول (زیرِ گیاه) کشیده شود و بعد خودِ گیاهِ آبی‌شده‌ و ثابت/pause‌شده رویش کشیده شود
+        if (frozenLevel > 0) {
+            drawIceEffect(batch, stateTime, x, y);
+        }
+
         drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y,
                 frozenLevel, plant.isOctopused(), tint);
     }
@@ -204,7 +239,7 @@ public class PlantAnimator {
                     if (clips.containsKey(CLIP_ATTACK)) return CLIP_ATTACK;
                     if (clips.containsKey(CLIP_EXPLODE)) return CLIP_EXPLODE;
                     // تولیدکننده‌های خورشید کلیپ اکشن ندارند؛ انیمیشن «special» همان انیمیشن
-                    // تولید خورشید است — قبلاً لود نمی‌شد و گیاه همیشه idle دیده می‌شد، برای همین
+                    // تولید خورشید است — قبلاً لود ��می‌شد و گیاه همیشه idle دیده می‌شد، برای همین
                     // به‌نظر می‌رسید گیاه هرگز وارد حالت تولید نمی‌شود
                     if (clips.containsKey(CLIP_SPECIAL)) return CLIP_SPECIAL;
                 }

@@ -12,6 +12,7 @@ import com.workshop.models.gameModels.enums.Direction;
 import com.workshop.models.gameModels.enums.PlantTag;
 import com.workshop.models.gameModels.enums.TileType;
 import com.workshop.models.gameModels.enums.ZombieType;
+import com.badlogic.gdx.math.Vector2;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,6 +24,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public class FrozenLandStrategy extends NormalGame {
 
     private final Map<Zombie, String> lastSlipTile = new HashMap<>();
+    // آخرین x ذخیره‌شده‌ی هر زامبی روی تایلِ لیز — برای تشخیصِ لحظه‌ی دقیقی که از وسطِ تایل رد شده (نه صرفاً ورود به مرزِ تایل)
+    private final Map<Zombie, Float> lastSlipCheckX = new HashMap<>();
 
     public FrozenLandStrategy(Game game) {
         super(game);
@@ -84,11 +87,28 @@ public class FrozenLandStrategy extends NormalGame {
 
             if (tile.getType() != TileType.SLIPPERY) {
                 lastSlipTile.remove(zombie);
+                lastSlipCheckX.remove(zombie);
                 continue;
             }
 
             String key = tile.getRow() + ":" + tile.getCol();
             if (key.equals(lastSlipTile.get(zombie))) continue;
+
+            Vector2 position = zombie.getPosition();
+            if (position == null) continue;
+
+            // سرخوردن باید دقیقاً وقتی اتفاق بیفتد که زامبی به وسطِ تایلِ لیز رسیده باشد
+            // (col*100+50)، نه همین که واردِ مرزِ تایل شده باشد؛ برای همین به‌جای واکنشِ فوری به ورودِ
+            // تایل، حرکتِ زامبی نسبت به این نقطه‌ی وسط دنبال می‌شود و فقط وقتی که بینِ این فریم و فریمِ
+            // قبلی از آن نقطه رد شده (یا دقیقاً رویش افتاده) عملِ سرخوردن اجرا می‌شود
+            float tileCenterX = tile.getCol() * 100f + 50f;
+            float previousX = lastSlipCheckX.containsKey(zombie) ? lastSlipCheckX.get(zombie) : position.x;
+            lastSlipCheckX.put(zombie, position.x);
+
+            boolean reachedCenter = (previousX - tileCenterX) == 0f
+                    || Math.signum(previousX - tileCenterX) != Math.signum(position.x - tileCenterX);
+            if (!reachedCenter) continue;
+
             lastSlipTile.put(zombie, key);
 
             int newRow = zombie.getRow() + (tile.getSlipDirection() == Direction.DOWN ? 1 : -1);

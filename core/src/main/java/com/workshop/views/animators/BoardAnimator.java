@@ -57,6 +57,15 @@ public class BoardAnimator {
     private static final String WATER_ON_LAND_PAM_PATH = "768/FULL/BACKGROUNDS/WATER_UNDERLAYER/WATER_UNDERLAYER.PAM";
     private static final String WATER_ON_LAND_CLIP_NAME = "Water";
 
+    // =================================================================
+    // برخلافِ خطِ ساحلی، اینجا نیازی به یک ضریبِ دستی نیست: چون گرافیکِ WATER_UNDERLAYER ذاتاً
+    // بزرگ‌تر از پنجره‌ی چندتاییِ موردنیاز است، به‌جایِ «کوچک‌کردن» با یک عددِ حدسی، دقیقاً همان
+    // عرضی که باید دیده شود (waterColumnCount × عرضِ یک تایل) را با Scissor از رویِ خودِ گرافیک
+    // می‌بریم و می‌چسبانیم به لبه‌ی راستِ صفحه — یعنی همان‌جایی که ستون‌های آبیِ واقعی هم هستند.
+    // این‌طوری نه کشیده/تحریف می‌شود و نه نیاز به تنظیمِ دستی دارد؛ اندازه‌اش همیشه خودکار و دقیقاً
+    // هماهنگ با تعدادِ ستونِ واقعاً آبی می‌ماند (پیاده‌سازی در drawWaterOnLand پایین‌تر).
+    // =================================================================
+
     private final PamPlayer pamPlayer;
 
     // سیم‌کشیِ TileAnimator از GameView به اینجا منتقل شده؛ خودِ کلاسِ TileAnimator عوض نشده
@@ -124,12 +133,13 @@ public class BoardAnimator {
                            Viewport viewport, float delta) {
         Tile[][] board = gameData.getGamePlay();
 
-        // آبِ رویِ زمین و خطِ ساحلی هر دو با Scissor به مرزِ دقیقِ صفحه‌ی شطرنجی (ROWS در PLAYABLE_COLS)
-        // بریده می‌شوند؛ چون این دو انیمیشن پس‌زمینه‌ای (BACKGROUNDS) هستند و اندازه‌ی ذاتی‌شان لزوماً
-        // دقیقاً هم‌اندازه‌ی تعداد تایلِ موردنظر نیست، بدونِ این برش ممکن است بیرونِ صفحه (بالا/پایین/
-        // چپ/راستِ آن) هم دیده شوند. تایل‌های خاص (مرحله‌ی ۲) نیازی به برش ندارند چون هرکدام
-        // به‌ازای دقیقاً همان یک تایل رسم می‌شوند.
-        runClippedToBoard(batch, mapServices, viewport, () -> drawWaterOnLand(batch, board, mapServices, delta));   // ۱) زیرِ همه چیز
+        // خطِ ساحلی با Scissor به مرزِ دقیقِ صفحه‌ی شطرنجی (ROWS در PLAYABLE_COLS) بریده می‌شود؛ چون
+        // این انیمیشنِ پس‌زمینه‌ای (BACKGROUND) است و اندازه‌ی ذاتی‌اش لزوماً دقیقاً هم‌اندازه‌ی تعدادِ
+        // تایلِ موردنظر نیست. آبِ رویِ زمین هم مشابهش با Scissor بریده می‌شود، ولی چون اندازه‌ی
+        // موردنیازش (تعدادِ ستونِ آبی) در هر فریم فرق می‌کند، خودش داخلِ drawWaterOnLand این کار را با
+        // یک ناحیه‌ی Scissor مخصوصِ خودش (نه کلِ صفحه) انجام می‌دهد. تایل‌های خاص (مرحله‌ی ۲) نیازی
+        // به برش ندارند چون هرکدام به‌ازای دقیقاً همان یک تایل رسم می‌شوند.
+        drawWaterOnLand(batch, board, mapServices, viewport, delta); // ۱) زیرِ همه چیز — خودش فقط همان چند ستونِ آبی را نشان می‌دهد
         drawTileAnimations(batch, board, mapServices, delta); // ۲) رویِ آب، زیرِ موانع/گیاهان/زامبی‌ها
         runClippedToBoard(batch, mapServices, viewport, () -> drawCoastline(batch, mapServices, delta));             // ۳) رویِ همه چیزِ بالا
     }
@@ -139,11 +149,16 @@ public class BoardAnimator {
     // معلوم می‌ماند). این کار مستقل از اندازه‌ی واقعیِ هنریِ کلیپِ PAM است، پس لازم نیست بدانیم
     // خودِ فایلِ PAM چه‌قدر بزرگ طراحی شده.
     private void runClippedToBoard(Batch batch, HandleMapServices mapServices, Viewport viewport, Runnable drawAction) {
-        Rectangle clipBounds = new Rectangle(
-                mapServices.getBoardOriginX(),
-                mapServices.getBoardOriginY(),
-                mapServices.getBoardWidth(),
-                mapServices.getBoardHeight());
+        runClippedToRegion(batch, viewport,
+                mapServices.getBoardOriginX(), mapServices.getBoardOriginY(),
+                mapServices.getBoardWidth(), mapServices.getBoardHeight(), drawAction);
+    }
+
+    // مثلِ runClippedToBoard بالا، ولی به‌جایِ مرزِ کلِ صفحه، یک مستطیلِ دلخواه (مثلاً فقط همان چند
+    // ستونی که این‌لحظه باید آبی دیده شوند) را به‌عنوانِ ناحیه‌ی Scissor می‌گیرد
+    private void runClippedToRegion(Batch batch, Viewport viewport, float x, float y, float width, float height,
+                                     Runnable drawAction) {
+        Rectangle clipBounds = new Rectangle(x, y, width, height);
         Rectangle scissors = new Rectangle();
         ScissorStack.calculateScissors(viewport.getCamera(), viewport.getScreenX(), viewport.getScreenY(),
                 viewport.getScreenWidth(), viewport.getScreenHeight(), batch.getTransformMatrix(), clipBounds, scissors);
@@ -158,21 +173,40 @@ public class BoardAnimator {
     // ------------------------------------------------------------------
     // ۱) آبِ رویِ زمین — یک انیمیشنِ یک‌تکه روی کلِ ناحیه‌ای که همین الان TileType.WATER است
     // ------------------------------------------------------------------
-    private void drawWaterOnLand(Batch batch, Tile[][] board, HandleMapServices mapServices, float delta) {
+    private void drawWaterOnLand(Batch batch, Tile[][] board, HandleMapServices mapServices, Viewport viewport,
+                                  float delta) {
         if (waterOnLandClip == null) return;
 
         int firstWaterCol = findFirstWaterColumn(board);
         if (firstWaterCol < 0) return; // این لحظه هیچ ستونی آبی نیست
 
+        float tileWidth = mapServices.getTileWidth(); // «عرضِ یک تایل»، یعنی همان x
         int waterColumnCount = Game.PLAYABLE_COLS - firstWaterCol;
-        float widthWorld = waterColumnCount * mapServices.getTileWidth();
+        float widthWorld = waterColumnCount * tileWidth; // دقیقاً waterColumnCount×x، مثلاً 3x
         float heightWorld = Game.ROWS * mapServices.getTileHeight();
 
-        float x = mapServices.xForCol(firstWaterCol) + widthWorld / 2f;
-        float y = mapServices.getBoardOriginY() + heightWorld / 2f;
+        // پنجره‌ای که باید دقیقاً همین‌قدر عرض داشته باشد، چسبیده به لبه‌ی راستِ صفحه‌ی شطرنجی —
+        // همان‌جایی که ستون‌های آبیِ واقعی هستند
+        float windowX = mapServices.getBoardOriginX() + mapServices.getBoardWidth() - widthWorld;
+        float windowY = mapServices.getBoardOriginY();
+
+        // نکته‌ی مهم: anchorX دیگر به مرکزِ پنجره (که با تغییرِ تعدادِ ستون‌های آبی جابه‌جا می‌شود)
+        // وابسته نیست؛ به‌جایش همیشه یک نقطه‌ی ثابت روی گرافیک را نشان می‌دهد: دقیقاً لبه‌ی راستِ
+        // صفحه (که با لبه‌ی راستِ پنجره هم یکی است، چون پنجره همیشه به همان‌جا چسبیده). با این‌کار،
+        // هرچه پنجره (با موجِ زامبی) بزرگ/کوچک شود، لبه‌ی راستِ گرافیک همیشه ثابت/یکسان می‌ماند و هرچه
+        // اضافه/کم می‌شود از سمتِ چپِ گرافیک است — یعنی برش همیشه سمتِ چپ اتفاق می‌افتد، نه راست.
+        float anchorX = mapServices.getBoardOriginX() + mapServices.getBoardWidth();
+        float anchorY = windowY + heightWorld / 2f;
+        float scaleY = heightWorld / HandleMapServices.MODEL_UNITS_PER_TILE;
 
         waterOnLandStateTime += delta;
-        drawStretchedClip(batch, waterOnLandClip, waterOnLandStateTime, x, y, widthWorld, heightWorld);
+
+        // فقط رویِ ارتفاع کشیده می‌شود تا دقیقاً هم‌اندازه‌ی ارتفاعِ صفحه شود؛ رویِ عرض هیچ کشیدگی‌ای
+        // اعمال نمی‌شود (scaleX=1f)، چون به‌جایِ کشیدن/کوچک‌کردنِ گرافیک، فقط یک بریدنِ (Scissor) دقیقاً
+        // به‌اندازه‌ی widthWorld از رویِ آن گرفته می‌شود؛ همین یعنی هیچ‌وقت تحریف نمی‌شود و اندازه‌اش
+        // خودکار با تعدادِ واقعیِ ستون‌های آبی هماهنگ می‌ماند
+        runClippedToRegion(batch, viewport, windowX, windowY, widthWorld, heightWorld, () ->
+                drawScaledClip(batch, waterOnLandClip, waterOnLandStateTime, anchorX, anchorY, 1f, scaleY));
     }
 
     // اولین ستونِ آبی (کمترین شماره‌ی ستون با TileType.WATER) را برمی‌گرداند، یا اگر هیچ‌کدام آبی
@@ -284,6 +318,15 @@ public class BoardAnimator {
                                     float widthWorld, float heightWorld, float extraScale) {
         float scaleX = (widthWorld / HandleMapServices.MODEL_UNITS_PER_TILE) * extraScale;
         float scaleY = (heightWorld / HandleMapServices.MODEL_UNITS_PER_TILE) * extraScale;
+        drawScaledClip(batch, clip, stateTime, x, y, scaleX, scaleY);
+    }
+
+    // ابزارِ سطحِ پایین‌تر: رسمِ یک کلیپ با scaleX/scaleY مجزا و دلخواه دورِ نقطه‌ی anchor — برخلافِ
+    // drawStretchedClip که هر دو محور را با یک هدفِ عرض/ارتفاعِ واحد می‌کشد، اینجا خودِ فراخوان
+    // مستقیماً scaleX/scaleY را می‌دهد (مثلاً برایِ آبِ رویِ زمین که فقط رویِ محورِ Y کشیده می‌شود و
+    // رویِ محورِ X دست‌نخورده می‌ماند، چون به‌جایش با Scissor بریده می‌شود)
+    private void drawScaledClip(Batch batch, ClipRef clip, float stateTime, float x, float y,
+                                 float scaleX, float scaleY) {
         boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
 
         Matrix4 oldTransform = null;

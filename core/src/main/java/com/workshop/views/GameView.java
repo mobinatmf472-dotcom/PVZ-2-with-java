@@ -396,7 +396,11 @@ public class GameView {
         }
 
         for (Plant plant : plants) {
-            float stateTime = nextStateTime(plant, plant.getState().name(), delta);
+            // وقتی گیاه کاملاً یخ‌زده است (isFullyFrozen)، delta صفر داده می‌شود تا stateTime دیگر
+            // جلو نرود — یعنی هر انیمیشنی که آن لحظه پخش می‌شد (idle/شلیک/...) دقیقاً روی همان
+            // فریم متوقف (pause) می‌ماند، نه اینکه فقط دیده نشود یا کندتر اجرا شود
+            float effectiveDelta = plant.isFullyFrozen() ? 0f : delta;
+            float stateTime = nextStateTime(plant, plant.getState().name(), effectiveDelta);
             plantAnimator.drawPlant(batch, plant, stateTime, x, y);
         }
 
@@ -422,7 +426,10 @@ public class GameView {
                     + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
                     + mapServices.getTileHeight() * ZOMBIE_ANCHOR_LIFT_TILES; // بالا بردن لنگر تا زامبی داخل ردیف بنشیند، نه روی خط
 
-            float stateTime = nextStateTime(zombie, zombie.getZombieState().name(), delta);
+            // زامبیِ یخ‌زده (isFrozenSolid) هم دقیقاً مثلِ گیاه: delta صفر می‌شود تا انیمیشنش
+            // (راه‌رفتن/idle/...) روی همان فریمِ فعلی pause بماند، نه فقط کندتر شود
+            float effectiveDelta = zombie.isFrozenSolid() ? 0f : delta;
+            float stateTime = nextStateTime(zombie, zombie.getZombieState().name(), effectiveDelta);
             zombieAnimator.drawZombie(batch, zombie, stateTime, x, y);
         }
     }

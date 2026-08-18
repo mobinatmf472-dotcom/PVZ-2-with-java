@@ -65,6 +65,15 @@ public class ZombieAnimator {
     private static final Color NEAR_FINISH_TINT = new Color(1f, 0.65f, 0.65f, 1f); // نزدیک خط پایان: قرمز
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
 
+    // =================================================================
+    // TODO: مسیر فایل PAM و نام کلیپِ افکتِ یخِ اضافه‌ای که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
+    // نمایش داده می‌شود را اینجا وارد کنید (علاوه بر تینتِ آبیِ FROZEN_TINT که از قبل هست).
+    // =================================================================
+    private static final String ICE_EFFECT_PAM_PATH = "768/INITIAL/EFFECTS/ICEBLOOM_ICE_BLOCK_ZOMBIE/ICEBLOOM_ICE_BLOCK_ZOMBIE.PAM"; // to do
+    private static final String ICE_EFFECT_CLIP_NAME = "idle"; // to do
+
+    private ClipRef iceEffectClip;
+
     private final Map<ZombieType, Map<String, ClipRef>> zombieAnimations = new HashMap<>();
 
     // فالبک نهایی: اولین انیمیشنی که با موفقیت لود شود این‌جا نگه داشته می‌شود تا اگر نوعی
@@ -77,6 +86,27 @@ public class ZombieAnimator {
     public ZombieAnimator(PamPlayer pamPlayer) {
         this.pamPlayer = pamPlayer;
         loadAllZombieAnimations();
+        loadIceEffectClip();
+    }
+
+    // لود امنِ کلیپِ افکتِ یخِ اضافه؛ تا وقتی TODO بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
+    // drawIceEffect بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadIceEffectClip() {
+        if (ICE_EFFECT_PAM_PATH == null || ICE_EFFECT_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(ICE_EFFECT_PAM_PATH);
+            iceEffectClip = pamPlayer.getClip(ICE_EFFECT_PAM_PATH, ICE_EFFECT_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load ice effect PAM: " + ICE_EFFECT_PAM_PATH, e);
+        }
+    }
+
+    // رسمِ افکتِ یخِ اضافه دقیقاً با همان stateTimeِ زامبی (که وقتی کاملاً یخ‌زده باشد، طبق فیکسِ
+    // GameView.nextStateTime دیگر جلو نمی‌رود)؛ یعنی این افکت هم مثلِ بقیه‌ی زامبی کاملاً
+    // ثابت/pause می‌ماند، نه اینکه جدا و پیوسته در حالِ پخش باشد
+    private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
+        if (iceEffectClip == null) return;
+        pamPlayer.draw(batch, iceEffectClip, stateTime, x, y, true);
     }
 
 
@@ -175,6 +205,11 @@ public class ZombieAnimator {
         }
 
         Color tint = resolveTint(zombie, frozen, chilled);
+
+        // یخ باید اول (زیرِ زامبی) کشیده شود و بعد خودِ زامبیِ آبی‌شدهِ و ثابت/pause‌شده رویش کشیده شود
+        if (frozen) {
+            drawIceEffect(batch, stateTime, x, y);
+        }
 
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
                 healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
