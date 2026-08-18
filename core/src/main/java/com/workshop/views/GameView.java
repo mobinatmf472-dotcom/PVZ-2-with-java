@@ -29,6 +29,7 @@ import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.HandleMapServices;
+import com.workshop.services.SettingsService;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.LawnMoverAnimator;
 import com.workshop.views.animators.ObstacleAnimator;
@@ -130,6 +131,7 @@ public class GameView {
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
+    private final SettingsService settingsService = new SettingsService();
 
     // هندلر ورودی — ویو فقط حالت تعامل را از آن می‌خواند (نشانگر موس و هایلایت)
     private GameInputHandler inputHandler;
@@ -318,6 +320,7 @@ public class GameView {
         if (gameData != null) {
             hud.update(gameData, delta);
         }
+        renderRedLine();
         hud.render(delta);
     }
 
@@ -342,6 +345,41 @@ public class GameView {
             renderRowProjectiles(gameData, row, delta);
             renderRowSuns(gameData, row, delta);
         }
+    }
+
+    private void renderRedLine() {
+        if (!settingsService.isShowGrid()) return;
+
+        int redLineColumn = 3; // The line appears at the start of column 3
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        // A semi-transparent red color
+        shapeRenderer.setColor(1f, 0f, 0f, 0.6f);
+
+        float lineX = redLineColumn * 100 + 200;
+        float lineWidth = 4f; // Thickness of the line in pixels
+        float boardHeight = 9 * 100 - 350;
+
+        // Draw a rectangle to represent the line
+//        shapeRenderer.rect(lineX - (lineWidth / 2f), 0, lineWidth, boardHeight);
+        float cutFromBottom = 60f;
+
+        // رسم مستطیل به عنوان خط عمودی
+        // مختصات Y را به اندازه cutFromBottom بالا می‌بریم
+        // و از ارتفاع کلی خط هم به همان اندازه کم می‌کنیم
+        shapeRenderer.rect(
+            lineX - (lineWidth / 2f),
+            20 + cutFromBottom,
+            lineWidth,
+            boardHeight - cutFromBottom
+        );
+
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     // موانع ثابت تایل (قبر و بشکه) — روی مرکز تایل و با همان سینک اندازه با تایل (مثل گیاهان)

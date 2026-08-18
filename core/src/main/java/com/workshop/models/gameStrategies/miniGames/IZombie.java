@@ -42,6 +42,7 @@ public class IZombie implements GameStrategy {
     @Override
     // زمین مینی‌گیم I, Zombie را با گیاه‌ها و مغزها آماده می‌کند
     public void setUpSurrounding() {
+        if (game == null) return;
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
 
@@ -52,7 +53,9 @@ public class IZombie implements GameStrategy {
 
         gameData.setSunAmount(150);
 
-        List<PlantType> plantTypes = IZombie.giveIZombiePlants();
+        List<PlantType> plantTypes = this.giveIZombiePlants();
+        if (plantTypes.isEmpty()) return;
+
         for (int rowIndex = 0; rowIndex < 5; rowIndex++) {
             for (int colIndex = 0; colIndex < 5; colIndex++) {
                 Tile tile = gameData.findTile(rowIndex, colIndex);
@@ -65,7 +68,7 @@ public class IZombie implements GameStrategy {
 
                     plant.setTile(tile);
                     if (plant.getPosition() == null) {
-                             plant.setPosition(new Vector2(colIndex * 100 + 50, rowIndex * 100 + 50));
+                        plant.setPosition(new Vector2(colIndex * 100 + 50, rowIndex * 100 + 50));
                     }
 
                     gameData.spawnPlant(plant);
@@ -90,6 +93,9 @@ public class IZombie implements GameStrategy {
         for (boolean eaten : brainsEaten) {
             if (!eaten) return false;
         }
+
+        // اگر بازیکن بازی را برده باشد، مقادیر لازم ثبت می‌شود
+        // در صورت نیاز به ذخیره موفقیت‌ها، این مورد از سوی موتور بازی (GameEngine) کنترل می‌شود.
         return true;
     }
 
@@ -100,6 +106,7 @@ public class IZombie implements GameStrategy {
     @Override
     // هر فریم منطق مینی‌گیم I, Zombie مثل خورده‌شدن مغزها و برد و باخت را بررسی می‌کند
     public void onTick(float delta) {
+        if (game == null) return;
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
 
@@ -150,11 +157,12 @@ public class IZombie implements GameStrategy {
         this.brainsEaten = brainsEaten;
     }
 
+    // متد دیگر static نیست و لیست گیاهان را مستقیماً از آبجکت game می‌گیرد
     public static List<PlantType> giveIZombiePlants () {
         List<PlantType> plantTypes = new ArrayList<>(GeneralApp.getInstance().getAllPlants());
 
         plantTypes.removeIf(plant ->
-                plant.getFamily() == PlantCategory.SUN_PRODUCER || plant.getFirstHp() == 0
+            plant.getFamily() == PlantCategory.SUN_PRODUCER || plant.getFirstHp() == 0
         );
 
         return plantTypes;

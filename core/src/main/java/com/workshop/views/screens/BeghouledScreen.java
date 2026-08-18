@@ -64,32 +64,83 @@ public class BeghouledScreen implements Screen {
     }
 
     // ---------------- کلیک روی زمین: انتخاب/جابه‌جایی خونه‌ها (تپ-تپ) ----------------
+    // ---------------- کنترل ورودی بازی: کلیک-کلیک (Tap) و کشیدن-رها کردن (Drag & Drop) ----------------
     private class BoardTapHandler extends InputAdapter {
+        private int startRow = -1;
+        private int startCol = -1;
+
         @Override
         public boolean touchDown(int screenX, int screenY, int pointer, int button) {
             Vector2 world = gameView.screenToWorld(screenX, screenY);
             int[] tile = gameView.worldToTile(world.x, world.y);
-            if (tile == null) return false;
-            int row = tile[0], col = tile[1];
-            // ستون‌های >= PLAYABLE_COLS بخشی از تخته‌ی پازل نیستن (ستون اسپاون زامبی‌ست)
-            if (col >= com.workshop.models.Game.PLAYABLE_COLS) return false;
 
-            if (selectedTile == null) {
-                selectedTile = new int[]{row, col};
+            // اگر کلیک بیرون از نقشه یا در ستون اسپاون زامبی‌ها بود
+            if (tile == null || tile[1] >= com.workshop.models.Game.PLAYABLE_COLS) {
+                selectedTile = null;
+                return false;
+            }
+
+            int row = tile[0], col = tile[1];
+
+            // ۱. حالت Tap-Tap: اگر از قبل گیاهی انتخاب شده بود و الان روی گیاه مجاور کلیک کرد
+            if (selectedTile != null && (selectedTile[0] != row || selectedTile[1] != col)) {
+                boolean ok = controller.performUIGuiSwap(selectedTile[0], selectedTile[1], row, col);
+                if (!ok) {
+                    gameView.showMessage("Can't swap those tiles.");
+                }
+                selectedTile = null; // ریست انتخاب
+                startRow = -1;       // جلوگیری از اجرای Drag در touchUp
                 return true;
             }
-            if (selectedTile[0] == row && selectedTile[1] == col) {
-                selectedTile = null; // کلیک دوباره روی همون خونه = لغو انتخاب
+
+            // ۲. لغو انتخاب: اگر روی همان گیاه قبلی دوباره کلیک کرد
+            if (selectedTile != null && selectedTile[0] == row && selectedTile[1] == col) {
+                selectedTile = null;
+                startRow = -1;
                 return true;
             }
-            boolean ok = controller.performUIGuiSwap(selectedTile[0], selectedTile[1], row, col);
-            if (!ok) {
-                gameView.showMessage("Can't swap those tiles.");
+
+            // ۳. شروع انتخاب / شروع Drag: مشخصات گیاه مبدا را ذخیره می‌کنیم
+            selectedTile = new int[]{row, col};
+            startRow = row;
+            startCol = col;
+            return true;
+        }
+
+        @Override
+        public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+            // اگر تاچ با Tap-Tap خنثی شده بود یا از جای نامعتبری شروع شده بود
+            if (startRow == -1) return false;
+
+            Vector2 world = gameView.screenToWorld(screenX, screenY);
+            int[] tile = gameView.worldToTile(world.x, world.y);
+
+            if (tile != null && tile[1] < com.workshop.models.Game.PLAYABLE_COLS) {
+                int endRow = tile[0], endCol = tile[1];
+
+                // حالت Drag & Drop: اگر گیاه را گرفت و روی یک خانه دیگر رها کرد
+                if (endRow != startRow || endCol != startCol) {
+                    boolean ok = controller.performUIGuiSwap(startRow, startCol, endRow, endCol);
+                    if (!ok) {
+                        gameView.showMessage("Can't swap those tiles.");
+                    }
+                    // درگ تمام شد، انتخاب را برمی‌داریم
+                    selectedTile = null;
+                }
+                // اگر روی همان خانه رها کرد، selectedTile دست‌نخورده می‌ماند
+                // تا اگر خواست بعداً روی خانه دوم کلیک کند (حالت Tap-Tap کار کند)
+            } else {
+                // اگر انگشت را بیرون از صفحه یا منطقه غیرمجاز رها کرد
+                selectedTile = null;
             }
-            selectedTile = null;
+
+            // پاک کردن اطلاعات مبدا Drag برای کلیک‌های بعدی
+            startRow = -1;
+            startCol = -1;
             return true;
         }
     }
+
 
     // ---------------- نوار بالا: عنوان + پیشرفت مسابقه ----------------
     private void addTopBar() {

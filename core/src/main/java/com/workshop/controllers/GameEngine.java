@@ -127,18 +127,28 @@ public class GameEngine {
             finishLevelWithoutSavingGame();
             return result.toString();
         }
-        if (GeneralApp.getCurrentGameData().getSunAmount() == 0 &&
-                GeneralApp.getCurrentGameData().getZombies().isEmpty()) {
-            result.append("you lose\n");
-            com.workshop.services.QuestService.onLevelLost();
-            finishLevelWithoutSavingGame();
-            return result.toString();
+
+        // جایگزینی دسترسی گلوبال به دسترسی محلی از طریق آبجکت game به همراه Null Check
+        CurrentGameData gameData = (game != null) ? game.getCurrentGameData() : null;
+
+        if (gameData != null) {
+            if (gameData.getSunAmount() < 50 && gameData.getZombies().isEmpty()) {
+                result.append("you lose\n");
+                com.workshop.services.QuestService.onLevelLost();
+                finishLevelWithoutSavingGame();
+                return result.toString();
+            }
         }
         return null;
     }
+
     private void advanceElapsedTime(float delta) {
-        CurrentGameData.getCurrentGameData().cleanupDeadEntities();
-        CurrentGameData.getCurrentGameData().setElapsedTime(CurrentGameData.getCurrentGameData().getElapsedTime() + delta);
+        // جلوگیری از کرش کردن در زمان پاکسازی دیتای بازی (Null Check)
+        if (game == null || game.getCurrentGameData() == null) return;
+
+        CurrentGameData gameData = game.getCurrentGameData();
+        gameData.cleanupDeadEntities();
+        gameData.setElapsedTime(gameData.getElapsedTime() + delta);
     }
 
     private int lastReportedWholeSecond = -1;

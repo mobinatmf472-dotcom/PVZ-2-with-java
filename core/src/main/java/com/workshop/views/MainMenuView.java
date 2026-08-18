@@ -146,10 +146,70 @@ public class MainMenuView implements Screen {
         leaderboardBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                Uimanager.showOverlay(stage, "Leaderboard", 460, (content, close) -> {
-                    Label label = new Label(controller.showLeaderboard(), skin, "default");
-                    label.setWrap(true);
-                    content.add(label).width(400).pad(10);
+                // عرض اورلی را از 460 به 720 افزایش دادیم تا جدول 96 کاراکتری به خوبی جا شود
+                Uimanager.showOverlay(stage, "Leaderboard", 720, (content, close) -> {
+
+                    // متغیرهای وضعیت برای سورت
+                    final String[] fields = {"level", "score", "minigames", "daily-quests", "quests"};
+                    final String[] displayNames = {"Level", "Score", "Minigames", "Daily Quests", "Other Quests"};
+                    final int[] currentFieldIndex = {0};
+                    final boolean[] isAscending = {false};
+
+                    // لیبل نمایش دهنده جدول
+                    Label boardLabel = new Label("", skin, "default");
+                    // برای حفظ فرمت ستون‌ها، wrap را خاموش می‌کنیم
+                    boardLabel.setWrap(false);
+                    boardLabel.setAlignment(Align.topLeft);
+
+                    // تابعی برای به‌روزرسانی محتوای جدول از سرور/کنترلر
+                    Runnable updateBoard = () -> {
+                        String f = fields[currentFieldIndex[0]];
+                        String order = isAscending[0] ? "asc" : "desc";
+                        String text = controller.sortLeaderboard(f, order);
+                        boardLabel.setText(text);
+                    };
+
+                    // ردیف دکمه‌های کنترل سورت
+                    Table controlsRow = new Table();
+
+                    // دکمه تغییر فیلد (چرخشی)
+                    TextButton fieldBtn = new TextButton("Sort: " + displayNames[0], skin, "brown");
+                    fieldBtn.getLabel().setFontScale(0.9f);
+                    fieldBtn.addListener(new ClickListener() {
+                        @Override
+                        public void clicked(InputEvent event, float x, float y) {
+                            currentFieldIndex[0] = (currentFieldIndex[0] + 1) % fields.length;
+                            fieldBtn.setText("Sort: " + displayNames[currentFieldIndex[0]]);
+                            updateBoard.run();
+                        }
+                    });
+
+                    // دکمه تغییر ترتیب (صعودی/نزولی)
+                    TextButton orderBtn = new TextButton("Order: Desc", skin, "brown");
+                    orderBtn.getLabel().setFontScale(0.9f);
+                    orderBtn.addListener(new ClickListener() {
+                        @Override
+                        public void clicked(InputEvent event, float x, float y) {
+                            isAscending[0] = !isAscending[0];
+                            orderBtn.setText(isAscending[0] ? "Order: Asc" : "Order: Desc");
+                            updateBoard.run();
+                        }
+                    });
+
+                    controlsRow.add(fieldBtn).width(180).height(45).padRight(10);
+                    controlsRow.add(orderBtn).width(140).height(45);
+
+                    // فراخوانی اولیه برای لود کردن دیتا
+                    updateBoard.run();
+
+                    // اضافه کردن دکمه‌ها به بالای منو
+                    content.add(controlsRow).padBottom(15).row();
+
+                    // قرار دادن جدول در یک اسکرول پن (در صورتی که تعداد بازیکنان زیاد شد)
+                    ScrollPane scrollPane = new ScrollPane(boardLabel, skin);
+                    scrollPane.setFadeScrollBars(false);
+                    // اضافه کردن اسکرول‌پن به کانتنت
+                    content.add(scrollPane).width(680).height(350).pad(10);
                 });
             }
         });

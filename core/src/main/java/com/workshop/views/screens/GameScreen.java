@@ -211,17 +211,15 @@ public class GameScreen implements Screen {
             });
             content.add(continueBtn).width(240).height(50).row();
 
-            if (!won) {
-                TextButton retryBtn = new TextButton("RETRY", skin(), "brown");
-                retryBtn.addListener(new ClickListener() {
+            TextButton retryBtn = new TextButton("RETRY", skin(), "brown");
+            retryBtn.addListener(new ClickListener() {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
                         close.run();
                         restartLevel();
                     }
                 });
-                content.add(retryBtn).width(240).height(46).padTop(10);
-            }
+            content.add(retryBtn).width(240).height(46).padTop(10);
         });
     }
 
@@ -245,11 +243,21 @@ public class GameScreen implements Screen {
                 }
             }
         }
-        // نکته (طبق کامنت خودتون): پیش‌بردن elapsedTime و پاک‌سازی موجودیت‌های مرده فقط داخل
-        // GameEngine.update انجام می‌شود؛ اینجا دوباره انجامش ندید وگرنه بازی دو برابر سرعت می‌گیره.
 
-        gameView.render(gameData, clampedDelta);
+        // ترفند توقف انیمیشن‌ها:
+        // اگر بازی پاز شده یا تمام شده است، زمان را برای اجزای داخل بازی (زامبی، گیاه، کول‌داون‌ها) متوقف می‌کنیم.
+        float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
+
+        // اما استیج (Stage) که شامل دکمه‌ها و منوهای پاز است باید آپدیت شود
+        // تا انیمیشن‌های باز شدن پنجره (مثل Fade-in) و افکت کلیک دکمه‌ها ثابت نمانند.
+        if (paused || levelEnded) {
+            gameView.getStage().act(clampedDelta);
+        }
+
+        // ارسال دلتای کنترل‌شده به ویو
+        gameView.render(gameData, gameDelta);
     }
+
 
     @Override
     public void resize(int width, int height) {

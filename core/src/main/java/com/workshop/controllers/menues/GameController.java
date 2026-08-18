@@ -1,5 +1,6 @@
 package com.workshop.controllers.menues;
 
+import com.badlogic.gdx.math.Vector2;
 import com.workshop.controllers.GameEngine;
 import com.workshop.factories.PlantFactory;
 import com.workshop.factories.ZombieFactory;
@@ -489,7 +490,7 @@ public class GameController {
         com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut nutToPlant = conveyorBelt.get(conveyorIndex);
 
         if (nutToPlant.getPosition() == null) {
-            nutToPlant.setPosition(new com.workshop.models.gameModels.Vec2(col * 100 + 50, row * 100 + 50));
+            nutToPlant.setPosition(new Vector2(col * 100 + 50, row * 100 + 50));
         } else {
             nutToPlant.getPosition().x = col * 100 + 50;
             nutToPlant.getPosition().y = row * 100 + 50;

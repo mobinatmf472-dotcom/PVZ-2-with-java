@@ -19,8 +19,7 @@ import com.workshop.models.gameModels.enums.PlantType;
 import java.util.List;
 
 /**
- * ‫منوی فروشگاه (فاز دو): طبق تصویر مرجع - فهرست افقی کالاها با نام، قیمت (سکه یا الماس) و‬
- * ‫دکمه خرید. برای «بذر انتخابی» یک SelectBox برای انتخاب گیاه از بین گیاهان بازشده اضافه شده.‬
+ * ‫منوی فروشگاه (فاز دو): همراه با لایه تایید خرید (Confirmation Dialog)
  */
 public class ShopMenuView implements Screen {
 
@@ -74,7 +73,6 @@ public class ShopMenuView implements Screen {
 
     private Table createProductCard(final Product product) {
         Table card = new Table();
-//        card.setBackground(skin.getDrawable("image_ui_almanac_plant_card_10"));
 
         Label nameLabel = new Label(capitalize(product.getType()), skin, "medium");
         nameLabel.setFontScale(0.9f);
@@ -94,7 +92,6 @@ public class ShopMenuView implements Screen {
         costLabel.setFontScale(0.8f);
         card.add(costLabel).padBottom(10).row();
 
-        // «بذر انتخابی» به یک گیاه هدف نیاز دارد؛ برای بقیه‌ی کالاها نیازی نیست
         SelectBox<String> plantSelect = null;
         if ("chosen seed".equals(product.getType())) {
             plantSelect = new SelectBox<>(skin, "default");
@@ -112,17 +109,86 @@ public class ShopMenuView implements Screen {
 
         final SelectBox<String> finalPlantSelect = plantSelect;
         TextButton buyButton = new TextButton("BUY", skin, "green");
+
+        // تغییر مهم: به جای خرید مستقیم، اول دیالوگ تایید را باز می‌کنیم
         buyButton.addListener(clickHandler(() -> {
             String targetPlant = finalPlantSelect != null ? finalPlantSelect.getSelected() : "";
-            String resultMessage = controller.buyProduct(product.getId(), 1, targetPlant);
-            Uimanager.showToast(stage, resultMessage, resultMessage.toLowerCase().contains("error")
-                    || resultMessage.toLowerCase().contains("not enough")
-                    || resultMessage.toLowerCase().contains("required"));
+            showPurchaseConfirmation(product, targetPlant);
         }));
+
         card.add(buyButton).width(120).height(40).expandY().bottom().padBottom(10);
 
         return card;
     }
+
+    /**
+     * متد جدید برای نمایش لایه تایید خرید
+     */
+    /**
+     * متد نمایش لایه تایید خرید (بدون استفاده از کلاس Dialog و فقط با Table)
+     */
+    private void showPurchaseConfirmation(Product product, String targetPlant) {
+        // ۱. ساخت لایه پس‌زمینه که کل صفحه را می‌پوشاند تا از کلیک روی فروشگاه جلوگیری کند
+        Table overlay = new Table();
+        overlay.setFillParent(true);
+        overlay.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled); // مسدود کردن کلیک‌ها
+
+        // ۲. ساخت پنجره‌ی اصلی دیالوگ
+        Table dialogBox = new Table();
+        // استفاده از همان بک‌گراندی که در منوی فروشگاه دارید
+        dialogBox.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        dialogBox.pad(30);
+
+        // آماده‌سازی متن‌های کالا و قیمت
+        String itemName = capitalize(product.getType());
+        if ("chosen seed".equals(product.getType()) && !targetPlant.isEmpty() && !targetPlant.contains("(no unlocked plants)")) {
+            itemName = targetPlant + " Seeds";
+        }
+
+        String costText = "";
+        if (product.getCoinCost() > 0) costText += product.getCoinCost() + " Coins";
+        if (product.getGemCost() > 0) costText += (costText.isEmpty() ? "" : " and ") + product.getGemCost() + " Gems";
+        if (costText.isEmpty()) costText = "Free";
+
+        // ۳. افزودن عنوان و متن سوال به دیالوگ
+        Label titleLabel = new Label("Confirm Purchase", skin);
+        titleLabel.setFontScale(1.2f);
+        titleLabel.setAlignment(Align.center);
+        dialogBox.add(titleLabel).padBottom(20).row();
+
+        Label questionLabel = new Label("Are you sure you want to buy\n" + itemName + " for " + costText + "?", skin);
+        questionLabel.setAlignment(Align.center);
+        dialogBox.add(questionLabel).padBottom(30).row();
+
+        // ۴. ساخت دکمه‌های Yes و No
+        Table buttonTable = new Table();
+        TextButton yesButton = new TextButton("Yes", skin, "green"); // اگر استایل green ندارید "default" بگذارید
+        TextButton noButton = new TextButton("No", skin);
+
+        // عملیات دکمه Yes
+        yesButton.addListener(clickHandler(() -> {
+            String resultMessage = controller.buyProduct(product.getId(), 1, targetPlant);
+            Uimanager.showToast(stage, resultMessage, resultMessage.toLowerCase().contains("error")
+                || resultMessage.toLowerCase().contains("not enough")
+                || resultMessage.toLowerCase().contains("required"));
+
+            overlay.remove(); // بستن دیالوگ پس از خرید
+            rebuild(); // رفرش کردن فروشگاه برای آپدیت شدن سکه‌ها
+        }));
+
+        // عملیات دکمه No
+        noButton.addListener(clickHandler(overlay::remove)); // فقط بستن دیالوگ
+
+        buttonTable.add(yesButton).width(120).height(40).pad(10);
+        buttonTable.add(noButton).width(120).height(40).pad(10);
+
+        dialogBox.add(buttonTable);
+
+        // ۵. قرار دادن پنجره دیالوگ وسط لایه و افزودن به استیج
+        overlay.add(dialogBox).minWidth(450).minHeight(250);
+        stage.addActor(overlay);
+    }
+
 
     private String capitalize(String text) {
         if (text == null || text.isEmpty()) return text;
