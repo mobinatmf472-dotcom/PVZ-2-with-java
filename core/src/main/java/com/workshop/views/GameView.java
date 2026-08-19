@@ -387,6 +387,10 @@ public class GameView {
 
         Grave grave = tile.getGrave();
         if (grave != null) {
+            // فلشِ روشنِ ضربه‌خوردنِ قبر خودش آپدیت نمی‌شود (قبر در حلقه‌ی اصلی آپدیت نمی‌شود)، پس
+            // همین‌جا هر فریم جلو برده می‌شود؛ کلیدِ stateTime هم همیشه ثابت "idle" است، بنابراین با
+            // روشن‌شدنِ رنگ حینِ ضربه، تایمرِ انیمیشن هرگز صفر نمی‌شود (انیمیشن از اول پخش نمی‌شود)
+            grave.updateHitFlash(delta);
             float stateTime = nextStateTime(grave, "idle", delta);
             float graveY = y + mapServices.getTileHeight() * GRAVE_ANCHOR_LIFT_TILES;
             obstacleAnimator.drawGrave(batch, grave, "idle", stateTime, x, graveY);
@@ -438,7 +442,10 @@ public class GameView {
             // جلو نرود — یعنی هر انیمیشنی که آن لحظه پخش می‌شد (idle/شلیک/...) دقیقاً روی همان
             // فریم متوقف (pause) می‌ماند، نه اینکه فقط دیده نشود یا کندتر اجرا شود
             float effectiveDelta = plant.isFullyFrozen() ? 0f : delta;
-            float stateTime = nextStateTime(plant, plant.getState().name(), effectiveDelta);
+            // کلیدِ stateTime از resolveAnimStateKey گرفته می‌شود (نه مستقیم plant.getState())، چون
+            // حینِ ضربه‌خوردن هم کلیپِ نمایشی idle است؛ اگر مستقیم "HIT" کلید می‌شد، تایمر با ورود/
+            // خروج به HIT صفر می‌شد و انیمیشنِ idle از اول پخش می‌شد (خلافِ درخواستِ کاربر)
+            float stateTime = nextStateTime(plant, plantAnimator.resolveAnimStateKey(plant), effectiveDelta);
             plantAnimator.drawPlant(batch, plant, stateTime, x, y);
         }
 
@@ -469,7 +476,10 @@ public class GameView {
             // زامبیِ داخلِ گردباد (isInTornado) هم انجام می‌شود چون آن هم موقتاً کاملاً بی‌حرکت
             // است — جلوه‌ی گردباد خودش جدا و پیوسته در renderTornadoEffects رسم/پخش می‌شود
             float effectiveDelta = (zombie.isFrozenSolid() || zombie.isInTornado()) ? 0f : delta;
-            float stateTime = nextStateTime(zombie, zombie.getZombieState().name(), effectiveDelta);
+            // کلیدِ stateTime از resolveAnimStateKey گرفته می‌شود (نه مستقیم zombie.getZombieState())،
+            // چون حینِ ضربه‌خوردن انیمیشنِ قبل از ضربه ادامه پیدا می‌کند؛ اگر مستقیم "HIT" کلید
+            // می‌شد، تایمر با ورود/خروج به HIT صفر می‌شد و انیمیشن از اول پخش می‌شد
+            float stateTime = nextStateTime(zombie, zombieAnimator.resolveAnimStateKey(zombie), effectiveDelta);
             zombieAnimator.drawZombie(batch, zombie, stateTime, x, y);
         }
     }
@@ -603,7 +613,7 @@ public class GameView {
 
         // کل سطر و ستون خانه‌ی هدف، سفیدِ کم‌رنگ
         shapeRenderer.setColor(1f, 1f, 1f, 0.15f);
-        // فقط داخل مستطیل اصلی ۹×۵ رسم می‌شود؛ ستون اسپاونِ فرضی جزو صفحه‌ی رسم‌شده نیست
+        // فقط داخل مستطیل اصلی ۹×۵ رسم می‌شود؛ ست��ن اسپاونِ فرضی جزو صفحه‌ی رسم‌شده نیست
         shapeRenderer.rect(mapServices.getBoardOriginX(), boardYForRow(row), mapServices.getBoardWidth(), mapServices.getTileHeight());        // سطر
         shapeRenderer.rect(mapServices.xForCol(col), mapServices.getBoardOriginY(), mapServices.getTileWidth(), mapServices.getBoardHeight());   // ستون
 

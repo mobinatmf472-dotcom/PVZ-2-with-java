@@ -38,7 +38,6 @@ public class PlantAnimator {
             new Color(0.6f, 0.75f, 1f, 1f),   // سطح ۲
             new Color(0.45f, 0.65f, 1f, 1f),  // سطح ۳ (یخ‌زدگی کامل)
     };
-    private static final Color HIT_FLASH_TINT = new Color(1.6f, 1.6f, 1.6f, 1f); // زیبایی: روشن‌شدن لحظه‌ی آسیب
 
     // =================================================================
     // TODO: مسیر فایل PAM و نام کلیپِ افکتِ یخِ اضافه‌ای که روی گیاهانِ یخ‌زده (frozenLevel > 0)
@@ -188,7 +187,7 @@ public class PlantAnimator {
 
     //  نسخه‌ی ساده (همان کلیات سمپل): بدون یخ‌زدگی، اختاپوس و جلوه آسیب
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y) {
-        drawPlantInternal(batch, type, state, stateTime, x, y, 0, false, null);
+        drawPlantInternal(batch, type, state, stateTime, x, y, 0, false, null, false);
     }
 
     //  نسخه‌ی کامل: همه‌ی جزئیات بصری از روی موجودیت گیاه استخراج می‌شود
@@ -198,21 +197,24 @@ public class PlantAnimator {
     }
 
     // نسخه‌ی کامل با حالت دلخواه: اگر خواستید حالت انیمیشن را دستی بدهید ولی
-    // جزئیات بصری (یخ‌زدگی، اختاپوس، رنگ) همچنان خودکار از روی موجودیت حساب شود
+    // جزئیات بصری (یخ‌زدگی، اختاپوس، رنگ) همچنان خودکار از روی موجودیت حسا�� شود
     public void drawPlant(Batch batch, Plant plant, String state, float stateTime, float x, float y) {
-        // اجباری: سطح یخ‌زدگی گیاه (۰ تا ۳ طبق فاز یک)
+        // اجباری: سطح یخ‌زدگی گیاه (۰ تا �� طبق فاز یک)
         int frozenLevel = 0;
         PlantFrozen frozenEffect = plant.getFrozenEffect();
         if (frozenEffect != null) {
             frozenLevel = frozenEffect.getLevel();
         }
 
-        // اولویت رنگ: یخ‌زدگی (وضعیت ماندگارِ اجباری) > فلش آسیب (جلوه‌ی لحظه‌ایِ زیبایی)
+        // اولویت رنگ: یخ‌زدگی (وضعیت ماندگارِ اجباری، با ضرب‌رنگِ معمولی) > فلش آسیب (جلوه‌ی لحظه‌ایِ
+        // زیبایی، با شیدرِ سفیدکننده — چون ضرب‌رنگِ معمولی نمی‌تواند از رنگِ اصلیِ گیاه روشن‌تر/
+        // سفیدتر شود
         Color tint = null;
+        boolean hitFlash = false;
         if (frozenLevel > 0) {
             tint = FROZEN_TINTS[Math.min(frozenLevel, FROZEN_TINTS.length) - 1];
         } else if (plant.getState() == PlantState.HIT) {
-            tint = HIT_FLASH_TINT;
+            hitFlash = true;
         }
 
         // یخ باید اول (زیرِ گیاه) کشیده شود و بعد خودِ گیاهِ آبی‌شده‌ و ثابت/pause‌شده رویش کشیده شود
@@ -221,7 +223,7 @@ public class PlantAnimator {
         }
 
         drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y,
-                frozenLevel, plant.isOctopused(), tint);
+                frozenLevel, plant.isOctopused(), tint, hitFlash);
     }
 
     // نگاشت وضعیت منطقی گیاه به نام کلیپ انیمیشن
@@ -253,9 +255,16 @@ public class PlantAnimator {
         }
     }
 
+    // برای GameView: کلیدِ استیت‌تایمی که با کلیپِ واقعاً رسم‌شده (idle حینِ ضربه) هم‌خوان است — طبق
+    // درخواست کاربر حینِ ضربه‌خوردن نباید تایمرِ انیمیشن صفر شود؛ چون در این حالت هم کلیپِ نمایشی
+    // idle است، اگر گیاه از قبل idle بوده شمارنده‌ی فریمش ادامه پیدا می‌کند و انیمیشن از اول پخش نمی‌شود
+    public String resolveAnimStateKey(Plant plant) {
+        return plant.getState() == PlantState.HIT ? PlantState.IDLE.name() : plant.getState().name();
+    }
+
     //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند
     private void drawPlantInternal(Batch batch, PlantType type, String state, float stateTime, float x, float y,
-                                   int frozenLevel, boolean octopused, Color tint) {
+                                   int frozenLevel, boolean octopused, Color tint, boolean hitFlash) {
         Map<String, ClipRef> clips = plantAnimations.get(type);
 
         if (clips == null) return;
@@ -266,14 +275,19 @@ public class PlantAnimator {
 
         Map<String, Boolean> visibilityMap = buildVisibilityMap(frozenLevel, octopused);
 
-        // تغییر رنگ موقت بچ برای جلوه‌ها و برگرداندن آن بعد از رسم
+        // تغییر ر��گ موقت بچ برای جلوه‌ها و برگرداندن آن بعد از رسم
         Color oldColor = null;
         if (tint != null) {
             oldColor = new Color(batch.getColor());
             batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
         }
 
+        // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
+        if (hitFlash) HitFlashShader.begin(batch);
+
         pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+
+        if (hitFlash) HitFlashShader.end(batch);
 
         if (oldColor != null) {
             batch.setColor(oldColor);
@@ -281,7 +295,7 @@ public class PlantAnimator {
     }
 
     // ساخت هش‌مپ visibility (طبق README کتابخانه):
-    //  - اجباری: جزء یخ متناسب با سطح یخ‌زدگی نمایش داده می‌شود
+    //  - اجباری: جزء ی�� متناسب با سطح یخ‌زدگی نمایش داده می‌شود
     //    (سطح ۳ = گیاه کاملاً داخل بلوک یخ، طبق خواسته‌ی داک برای فصل غارهای یخی)
     //  - اجباری: اختاپوس روی گیاه نمایش داده می‌شود
 

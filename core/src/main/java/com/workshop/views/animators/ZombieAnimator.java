@@ -5,6 +5,7 @@ import com.workshop.models.gameModels.effects.Chilled;
 import com.workshop.models.gameModels.effects.ZombieFrozen;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -103,12 +104,11 @@ public class ZombieAnimator {
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
     private static final Color CHILLED_TINT = new Color(0.7f, 0.85f, 1f, 1f);      // کندشده: آبی ملایم
-    private static final Color HIT_FLASH_TINT = new Color(1.6f, 1.6f, 1.6f, 1f);   // لحظه‌ی آسیب: روشن‌تر شدن
     private static final Color NEAR_FINISH_TINT = new Color(1f, 0.65f, 0.65f, 1f); // نزدیک خط پایان: قرمز
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
 
     // =================================================================
-    // TODO: مسیر فایل PAM و نام کلیپِ افکتِ یخِ اضافه‌ای که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
+    // TODO: مسیر فایل PAM و نام کلیپِ افکتِ یخِ اضافه‌��ی که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
     // نمایش داده می‌شود را اینجا وارد کنید (علاوه بر تینتِ آبیِ FROZEN_TINT که از قبل هست).
     // =================================================================
     private static final String ICE_EFFECT_PAM_PATH = "768/INITIAL/EFFECTS/ICEBLOOM_ICE_BLOCK_ZOMBIE/ICEBLOOM_ICE_BLOCK_ZOMBIE.PAM"; // to do
@@ -189,7 +189,7 @@ public class ZombieAnimator {
     private void loadAllZombieAnimations() {
         for (ZombieType type : ZombieType.values()) {
 
-            // همه‌ی نوع‌هایی که مسیر PAM دارند لود می‌شوند — حتی زره‌دارها؛ قبلاً زره‌دارها
+            // همه‌ی نوع‌هایی که مسیر PAM دارند لود ��ی‌شوند — حتی زره‌دارها؛ قبلاً زره‌دارها
             // (CONE_HEAD/BUCKET_HEAD/BRICK_HEAD/NEWS_PAPER) با بهانه‌ی نگاشت به بدنه‌ی پایه رد
             // می‌شدند و چون DEFAULT هم مسیر ندارد، عملاً هیچ‌کدامشان هرگز رندر نمی‌شدند
             Map<String, ClipRef> clips = new HashMap<>();
@@ -262,7 +262,7 @@ public class ZombieAnimator {
     //   کلیات سمپل
     public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
         paintZombieInternal(batch, type, state, stateTime, x, y,
-                1f, null, null, false, false, null);
+                1f, null, null, false, false, null, false);
     }
 
     //  نسخه‌ی کامل
@@ -290,6 +290,14 @@ public class ZombieAnimator {
         }
 
         Color tint = resolveTint(zombie, frozen, chilled);
+        // طبق اصلاحِ باگ: فلشِ سفیدِ ضربه دیگر با ضرب‌رنگِ batch.setColor(مقادیرِ >۱) پیاده نمی‌شود،
+        // چون آن مقادیر توسطِ Color.set(...) به بازه‌ی [0,1] کلمپ می‌شدند و عملاً هیچ تغییری در
+        // رنگ ایجاد نمی‌کردند (۱.۶ => ۱.۰ یعنی بدونِ تینت). حالا از شیدرِ اختصاصیِ HitFlashShader
+        // استفاده می‌شود که رنگِ پیکسل را واقعاً به‌سمتِ سفید می‌برد. همان اولویتِ قبلی حفظ شده:
+        // اگر یخ‌زده/کندشده باشد، همان تینتِ رنگی دیده می‌شود و فلشِ سفید موقتاً سرکوب می‌شود.
+        // همچنین اگر زامبی دارد می‌میرد/در حالِ مردن است (dead)، فلش سرکوب می‌شود تا انیمیشنِ
+        // مرگ (CLIP_DEATH) همیشه با رنگِ طبیعی خودش دیده شود، حتی اگر ضربه‌ی کشنده همزمان با مرگ رسیده باشد
+        boolean hitFlash = !frozen && !chilled && !dead && zombie.isHit();
 
         // یخ باید اول (زیرِ زامبی) کشیده شود و بعد خودِ زامبیِ آبی‌شدهِ و ثابت/pause‌شده رویش کشیده شود
         if (frozen) {
@@ -298,12 +306,20 @@ public class ZombieAnimator {
 
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
                 healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
-                dead, buttered, tint);
+                dead, buttered, tint, hitFlash);
     }
 
-    // نگاشت وضعیت منطقی زامبی به نام کلیپ انیمیشن
+    // نگاشت وضعیت منطقی زامبی به نام کلیپ انیمیشن. طبق اصلاحِ منطق: ضربه‌خوردن دیگر یک
+    // استیتِ جداگانه نیست: zombieState همیشه همان کارِ واقعیی در حال انجام (حرکت/حمله/
+    // کارِ خاص/idle/...) را نشان می‌دهد و با ضربه‌خوردن عوض نمی‌شود، پس دیگر نیازی به
+    // previousState/resolveEffectiveState نیست — همان استیت واقعی مستقیماً به کلیپ نگاشته می‌شود
+    // و فقط رنگش (resolveTint) روشن می‌شود
     private String resolveState(Zombie zombie) {
-        switch (zombie.getZombieState()) {
+        return resolveClipForState(zombie, zombie.getZombieState());
+    }
+
+    private String resolveClipForState(Zombie zombie, ZombieState state) {
+        switch (state) {
             case ATTACKING:
                 return CLIP_EAT;
             case IDLE:
@@ -314,7 +330,7 @@ public class ZombieAnimator {
                 return CLIP_DEATH;
             case USING_ABILITY:
                 // طبق درخواست کاربر: فقط غول‌پیکر/فوتبالیست/خورشید‌دزدها(Ra,Turquoise)/غواص/شکارچی/
-                // اختاپوس‌پرت‌کن موقع اجرای کار خاص انیمیشن جدای خودشان را می‌گیرند؛ برای بقیه‌ی
+                // اختاپوس‌پرت‌کن موقع اجرای کار خاص انیمیشن جدای خودشان را می‌گیرند؛ برای ��قیه‌ی
                 // زامبی‌ها (حتی اگر کار خاص دیگری هم داشته باشند) idle کافی است
                 return SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES.contains(zombie.getType())
                         ? CLIP_SPECIAL_ABILITY : CLIP_IDLE;
@@ -326,16 +342,16 @@ public class ZombieAnimator {
         }
     }
 
+    // برای GameView: چون zombieState دیگر با ضربه‌خوردن عوض نمی‌شود، همین مقدار همیشه هم‌خوان
+    // با کلیپِ واقعاً رسم‌شده است و کلیدِ nextStateTime هرگز با ورود/خروج از حالتِ ضربه عوض نمی‌شود
+    public String resolveAnimStateKey(Zombie zombie) {
+        return zombie.getZombieState().name();
+    }
+
     // انتخاب رنگ جلوه بر اساس وضعیت زامبی (اولویت: یخ‌زده > کندشده > آسیب > نزدیک پایان > هیپنوتیزم)
     private Color resolveTint(Zombie zombie, boolean frozen, boolean chilled) {
         if (frozen) return FROZEN_TINT;
         if (chilled) return CHILLED_TINT;
-        switch (zombie.getZombieState()) {
-            case HIT:
-                return HIT_FLASH_TINT;
-            default:
-                break;
-        }
         if (zombie.isNearFinishLine()) return NEAR_FINISH_TINT;
         if (zombie.isHypnotized()) return HYPNOTIZED_TINT;
         return null;
@@ -345,7 +361,7 @@ public class ZombieAnimator {
     //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند
     private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
                                     float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
-                                    boolean dead, boolean buttered, Color tint) {
+                                    boolean dead, boolean buttered, Color tint, boolean hitFlash) {
         // زامبی‌های زره‌دارِ صرف، کلیپ‌های بدنه‌ی زامبی پایه را می‌گیرند
         Map<String, ClipRef> clips = zombieAnimations.get(getBaseZombieType(type));
 
@@ -379,7 +395,12 @@ public class ZombieAnimator {
             batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
         }
 
+        // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
+        if (hitFlash) HitFlashShader.begin(batch);
+
         pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+
+        if (hitFlash) HitFlashShader.end(batch);
 
         if (oldColor != null) {
             batch.setColor(oldColor);

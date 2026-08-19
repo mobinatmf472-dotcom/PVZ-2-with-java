@@ -53,6 +53,7 @@ public class ObstacleAnimator {
     private static final String BARREL_PART_DMG = null;
     private static final String BARREL_PART_CRIT = null;
 
+
     // هر نوع پاداشِ قبر یک فایل PAM جدا دارد؛ کش بر اساس GraveBonus است، نه یک کلید ثابت
     private final Map<Grave.GraveBonus, Map<String, ClipRef>> graveAnimations = new EnumMap<>(Grave.GraveBonus.class);
     private final Map<String, ClipRef> barrelAnimations = new HashMap<>();
@@ -176,18 +177,32 @@ public class ObstacleAnimator {
         }
         if (clip == null) {
             // فالبک دیداری: اگر هیچ PAM قبری لود نشده باشد (مسیر اشتباه یا نام کلیپ متفاوت)،
-            // یک سنگ‌قبر ساده رسم می‌شود که با هر مرحله‌ی آسیب تیره‌تر می‌شود تا مراحل دیده شوند
+            // یک سنگ‌قبر ساده رسم می‌شود که با هر مرحله‌ی آسیب تیر��‌تر می‌شود تا مراحل دیده شوند
             Texture fallback = getFallbackGraveTexture();
             float shade = 1f - 0.15f * stage;
+            boolean hitFlash = grave.isHit();
             Color oldColor = new Color(batch.getColor());
             batch.setColor(shade, shade, shade, oldColor.a);
+            // فلشِ سفید با شیدرِ اختصاصی: ضرب‌رنگِ ساده (batch.setColor با مقادیرِ >۱) نمی‌تواند از
+            // رنگِ اصلی روشن‌تر/سفیدتر شود، چون Color.set(...) مقادیر را به بازه‌ی [0,1] کلمپ می‌کند
+            if (hitFlash) HitFlashShader.begin(batch);
             batch.draw(fallback, x - 28f, y - 36f, 56f, 72f);
+            if (hitFlash) HitFlashShader.end(batch);
             batch.setColor(oldColor);
             return;
         }
 
         Map<String, Boolean> visibilityMap = stageClipUsed ? null : buildGraveVisibilityMap(grave);
+
+        // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (stateTime دست‌نخورده می‌ماند، فقط رنگ لحظه‌ای عوض می‌شود).
+        // قبلاً اینجا با batch.setColor(مقادیرِ >۱) امتحان می‌شد که هیچ اثری نداشت، چون Color.set(...)
+        // آن مقادیر را به بازه‌ی [0,1] کلمپ می‌کرد (۱.۶ => ۱.۰ یعنی بدونِ تغییرِ رنگ)
+        boolean hitFlash = grave.isHit();
+        if (hitFlash) HitFlashShader.begin(batch);
+
         pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+
+        if (hitFlash) HitFlashShader.end(batch);
     }
 
     /**
