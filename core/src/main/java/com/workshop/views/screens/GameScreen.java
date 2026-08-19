@@ -236,6 +236,8 @@ public class GameScreen implements Screen {
         if (gameEngine != null && !paused && !levelEnded) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
+                // پیام‌های عمومی وضعیت بازی (موج شروع شد، موج آخر، برد/باخت) همان‌طور که قبلاً بود اینجا
+                // (پایین صفحه) می‌مانند؛ اعلان‌های وسط-بالا فقط مخصوص بازی امتیازی/میوپوینت هستند (پایین‌تر)
                 gameView.showMessage(frameMessages.trim());
                 String lower = frameMessages.toLowerCase();
                 if (lower.contains("you won")) {
@@ -243,6 +245,14 @@ public class GameScreen implements Screen {
                 } else if (lower.contains("you lose")) {
                     showEndOfLevelOverlay(false);
                 }
+            }
+
+            // طبق داک فاز ۲ (بخش «امتیازی»): وقتی کاربر به خاطر شرایط خاص (کشتن سریع/همزمان/کامبو...) یا
+            // در انتهای بازی امتیازی میوپوینت می‌گیرد، باید با یک اعلان باخبر شود؛ این‌ها از پیام‌های عمومی بالا جدا هستند
+            // و همیشه وسط-بالای صفحه می‌روند (توسط GameHud.showAnnouncement)
+            String scoreAnnouncement = gameEngine.consumeScoreAnnouncement();
+            if (scoreAnnouncement != null && !scoreAnnouncement.isEmpty()) {
+                gameView.showAnnouncement(scoreAnnouncement.trim());
             }
         }
         // نکته (طبق کامنت خودتون): پیش‌بردن elapsedTime و پاک‌سازی موجودیت‌های مرده فقط داخل

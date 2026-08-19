@@ -21,12 +21,14 @@
   "hardness": 3,
   "openedPlants": [
     "SUNFLOWER",
-    "PEASHOOTER"
+    "PEASHOOTER",
+    "PRIMAL_SUNFLOWER"
   ],
   "openedZombies": [
     "DEFAULT",
     "CONE_HEAD",
-    "DODO"
+    "DODO",
+    "TURQUOISE"
   ],
   "seedPackets": [],
   "plantLevels": {},
@@ -106,15 +108,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 6,
-      "targetAmount": 10,
+      "targetAmount": 50,
       "completed": false,
       "rewardApplied": false
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 675,
-      "targetAmount": 4000,
+      "progress": 825,
+      "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
     },

@@ -76,6 +76,13 @@ public class GameEngine {
 
     public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
 
+    // طبق داک فاز ۲ (بخش «امتیازی»): پیام‌های میوپوینت (کشتن سریع/همزمان/کامبو...، یا
+    // گزارشِ پایانیِ بازی امتیازی) از پیام‌های موج/برد/باخت جدا هستند و همیشه باید روی
+    // وسط-بالای صفحه بروند؛ GameScreen هر فریم این را می‌خواند
+    public String consumeScoreAnnouncement() {
+        return com.workshop.services.MioPointService.consumeAnnouncement();
+    }
+
     private void finishLevelWithoutSavingGame() {
         try {
             Player player = GeneralApp.getCurrentPlayer();

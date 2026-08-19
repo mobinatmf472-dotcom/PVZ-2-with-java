@@ -104,6 +104,12 @@ public class GameView {
     // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
     private static final String FALLBACK_CHAPTER_NAME = "Ancient Egypt";
 
+    // آدرس نقشه‌ی Tiled بازی امتیازی (Score Game)؛ این حالت هیچ Chapter‌ای ندارد، برای همین از
+    // قرارداد assets/maps/<chapterName>.tmx مستقل است. سیستم مستطیل type="game play"، اندازه‌ی
+    // تایل و نقطه‌ی شروع صفحه‌ی شطرنجی و... کاملاً مثل بقیه‌ی نقشه‌ها از همین فایل محاسبه می‌شود؛
+    // فقط بک‌گراند این نقشه فرق دارد
+    private static final String SCORE_GAME_MAP_PATH = "maps/score game.tmx"; //to do: آدرس فایل tmx بازی امتیازی را اینجا بگذارید
+
     // ------------------------------------------------------------------
     // مسیر اسیت‌های نماد کنار موس (اسکین این بخش را پوشش نمی‌دهد)
     //to do: آدرس فایل‌ها را با اسیت‌های خودتان پر کنید
@@ -246,6 +252,13 @@ public class GameView {
     // مسیرِ نقشه‌ی فصل جاری را طبق قرارداد assets/maps/<نام‌چپتر>.tmx می‌سازد؛ اگر فصل جاری در
     // AdventureManager در دسترس نبود، به اولین فصلِ موجود و در نهایت به FALLBACK_CHAPTER_NAME برمی‌گردد
     private String resolveMapPathForCurrentChapter() {
+        // بازی امتیازی (Score Game) هیچ Chapter‌ای ندارد؛ اگر بازیِ جاری امتیازی باشد و آدرسِ
+        // نقشه‌ی مخصوصش تنظیم شده باشد، همان به‌عنوان بک‌گراند بارگذاری می‌شود
+        CurrentGameData activeGameData = CurrentGameData.getCurrentGameData();
+        if (activeGameData != null && activeGameData.getCurrGame() != null
+                && activeGameData.getCurrGame().isScoreGame() && SCORE_GAME_MAP_PATH != null) {
+            return SCORE_GAME_MAP_PATH;
+        }
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         if (chapter == null && !AdventureManager.getInstance().getChapters().isEmpty()) {
             chapter = AdventureManager.getInstance().getChapters().get(0);
@@ -279,6 +292,12 @@ public class GameView {
 
     public void showMessage(String text) {
         hud.showMessage(text);
+    }
+
+    // اعلان‌ها طبق داک فاز ۲ (مثل اعلامِ موج جدید) با همان مکانیزمِ پیام بالا نشان داده می‌شوند،
+    // فقط وسط و بالای صفحه (نگاه کنید به GameHud.showAnnouncement)
+    public void showAnnouncement(String text) {
+        hud.showAnnouncement(text);
     }
 
     public void render(CurrentGameData gameData, float delta) {
@@ -612,7 +631,7 @@ public class GameView {
             case PLANT: {
                 PlantType selected = inputHandler.getSelectedPlantType();
                 if (selected != null) {
-                    // پی��‌نمایش گیاه دقیقاً روی نشانگر با همان لنگرِ مرکزیِ رسم روی تایل؛
+                    // پی��‌نمایش گیاه دقیقاً روی نشانگر با همان ل��گرِ مرکزیِ رسم روی تایل؛
                     // آفست‌های هاردکدِ -50/-30 مربوط به تایلِ فرضیِ ۱۰۰ واحدی بودند و با
                     // اندازه‌ی واقعی تایل (خوانده‌شده از نقشه) سازگار نبودند
                     plantAnimator.drawPlant(batch, selected, "idle", cursorAnimTime,

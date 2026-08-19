@@ -75,6 +75,12 @@ public class GameHud {
     private static final float MESSAGE_HEIGHT = 60f;
     private static final float MESSAGE_Y = 140f;
     private static final float MESSAGE_DURATION = 2.5f;
+    // اعلان‌ها (طبق داک فاز ۲؛ مثل اعلامِ موج جدید) همان مکانیزم پیامِ بالا را دارند (استایل،
+    // تایمر و مخفی‌شدنِ خودکار) ولی طبق درخواستِ کاربر وسط و بالای صفحه نشان داده می‌شوند
+    private static final float ANNOUNCEMENT_WIDTH = 600f;
+    private static final float ANNOUNCEMENT_HEIGHT = 60f;
+    private static final float ANNOUNCEMENT_Y_FROM_TOP = 40f; //to do: فاصله از سقف صفحه؛ اگر لازم بود کم/زیاد کنید
+    private static final float ANNOUNCEMENT_DURATION = 2.5f;
     private static final float SEED_BAR_BOTTOM_MARGIN = 150f;    // پایین نوار پاکت‌ها، بالای دکمه‌ی غذای گیاه
     private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;   // عرض اسکرول‌بار عمودی نوار پاکت‌ها
 
@@ -118,6 +124,7 @@ public class GameHud {
     private Runnable onPauseClicked; // GameScreen اینجا showPauseOverlay خودرا وصل می‌کند
     private Label plantFoodCountLabel;
     private Label messageLabel;
+    private Label announcementLabel;      // اعلان‌های وسط و بالای صفحه (طبق داک فاز ۲)
     private Label sunCountLabel;          // تعداد خورشید، زیر آیکون خورشید
     private SunIconActor sunIconActor;    // آیکون متحرک خورشید (بالا-چپ)
     private float sunIconAnimTime = 0f;
@@ -128,6 +135,7 @@ public class GameHud {
     private GameInputHandler inputHandler;
 
     private float messageTimer = 0f;
+    private float announcementTimer = 0f;
 
     public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight,
                    PlantAnimator plantAnimator, CollectibleAnimator collectibleAnimator) {
@@ -156,6 +164,7 @@ public class GameHud {
         buildPlantFoodButton();
         buildPauseButton();
         buildMessageLabel();
+        buildAnnouncementLabel();
         buildSeedBar();
         buildSunCounter();
         buildCheatButtons();
@@ -268,7 +277,7 @@ public class GameHud {
     //  ساخت ویجت‌ها
     // ==================================================================
 
-    // دکمه‌ی بیل (پایین سمت راست) — استایل آماده‌ی "ingame_shovel" از اسکین
+    // دکم��‌ی بیل (پایین سمت راست) — استایل آماده‌ی "ingame_shovel" از اسکین
     private void buildShovelButton() {
         shovelButton = new ImageButton(skin, "ingame_shovel");
         shovelButton.setPosition(worldWidth - SHOVEL_X_MARGIN, SHOVEL_Y);
@@ -327,6 +336,18 @@ public class GameHud {
         stage.addActor(messageLabel);
     }
 
+    // برچسبِ اعلان‌ها (طبق داک فاز ۲؛ مثل اعلامِ موج جدید) — همان استایل «big_outline»، ولی
+    // وسط و بالای صفحه (نه پایین مثل messageLabel)
+    private void buildAnnouncementLabel() {
+        announcementLabel = new Label("", skin, "big_outline");
+        announcementLabel.setAlignment(Align.center);
+        announcementLabel.setBounds(worldWidth / 2f - ANNOUNCEMENT_WIDTH / 2f,
+                worldHeight - ANNOUNCEMENT_Y_FROM_TOP - ANNOUNCEMENT_HEIGHT,
+                ANNOUNCEMENT_WIDTH, ANNOUNCEMENT_HEIGHT);
+        announcementLabel.setVisible(false);
+        stage.addActor(announcementLabel);
+    }
+
     // اگر لیست گیاهان انتخاب‌شده عوض شده باشد، محتوای جدول پاکت‌ها از نو ساخته می‌شود؛
     // چیدمان دیگر دستی نیست — Table داخل ScrollPane خودش پاکت‌ها را زیر هم می‌چیند
     private void ensureSeedBarBuilt(CurrentGameData gameData) {
@@ -373,6 +394,13 @@ public class GameHud {
             messageTimer -= delta;
             if (messageTimer <= 0f) {
                 messageLabel.setVisible(false);
+            }
+        }
+
+        if (announcementTimer > 0f) {
+            announcementTimer -= delta;
+            if (announcementTimer <= 0f) {
+                announcementLabel.setVisible(false);
             }
         }
     }
@@ -432,6 +460,15 @@ public class GameHud {
         messageTimer = MESSAGE_DURATION;
         messageLabel.setText(text);
         messageLabel.setVisible(true);
+    }
+
+    // اعلان‌ها طبق داک فاز ۲ (مثل اعلامِ موج جدید) — همان مکانیزمِ showMessage، فقط روی برچسبِ
+    // وسط-بالای صفحه
+    public void showAnnouncement(String text) {
+        if (text == null || text.isEmpty()) return;
+        announcementTimer = ANNOUNCEMENT_DURATION;
+        announcementLabel.setText(text);
+        announcementLabel.setVisible(true);
     }
 
     // ==================================================================
