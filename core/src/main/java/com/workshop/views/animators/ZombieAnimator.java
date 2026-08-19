@@ -13,9 +13,11 @@ import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class ZombieAnimator {
 
@@ -23,6 +25,7 @@ public class ZombieAnimator {
     private static final String CLIP_EAT = "eat";
     private static final String CLIP_IDLE = "idle";
     private static final String CLIP_DEATH = "death";
+    private static final String CLIP_SPECIAL_ABILITY = "special_ability";
 
 
     private static final float ARM_LOSS_HEALTH_PERCENT = 0f;
@@ -57,6 +60,45 @@ public class ZombieAnimator {
         ARMOR_PARTS.put(ArmorType.ICE_BLOCK,
                 new String[]{"zombie_armor_iceblock_norm", "zombie_armor_iceblock_dmg1", "zombie_armor_iceblock_dmg2"});
     }
+
+    // =================================================================
+    // TODO: اسم کلیپ انیمیشنِ «کار خاص» (special ability) هرکدوم از این زامبی‌ها را اینجا وارد کنید.
+    // این انیمیشن‌ها توی همون فایل PAM خودِ زامبی هستند (همون مسیری که getPamPathForZombie برای آن
+    // زامبی برمی‌گرداند)؛ فقط اسمِ کلیپ از زامبی به زامبی فرق دارد، برای همین این مپ به‌ازای هر
+    // ZombieType یک اسم کلیپ جداگانه نگه می‌دارد. هر مقداری که اینجا null بماند، اصلاً بارگذاری
+    // نمی‌شود (بدون کرش رد می‌شود؛ همان زامبی موقع کار خاص فقط idle نشان داده می‌شود).
+    // =================================================================
+    private static final Map<ZombieType, String> SPECIAL_ABILITY_CLIP_NAMES = new EnumMap<>(ZombieType.class);
+    static {
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.GARGANTUAR, "fire"); // to do — پرتاب ایمپ
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.ALLSTAR, "kick"); // to do — تکل/حمله‌ی فوتبالیست
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.RA, "power"); // to do — دزدیدن خورشید از زمین
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TURQUOISE, "power"); // to do — دزدیدن خورشید از بازیکن
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.SNORKEL, null); // to do — شیرجه‌ی غواص//left(زیرآب اینمیشن نداره)
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.HUNTER, "throw"); // to do — شکارچی
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.OCTOPUS, "toss"); // to do — پرتاب اختاپوس
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TOMB_RAISER, "power");
+        // بقیه‌ی زامبی‌های دارای کار خاص (اگر بعداً خواستید برایشان هم انیمیشن جدا نشان داده شود)؛
+        // فعلاً چون در SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES نیستند فقط idle نشانشان می‌دهد،
+        // ولی اسم کلیپشان را هم می‌توانید همینجا از الان وارد کنید
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.FISHERMAN, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JUGGLER, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.WIZARD, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.KING, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PIANO, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.BARREL_ROLLER, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PEASHOOTER_ZOMBIE, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JALAPENO_ZOMBIE, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.SQUASH_ZOMBIE, null);
+    }
+
+    // طبق درخواست کاربر: فقط این ۷ نوع (غول‌پیکر / فوتبالیست / دو زامبیِ خورشید‌دزد (Ra و Turquoise) /
+    // غواص / شکارچی / اختاپوس‌پرت‌کن) وقتی در حال انجام کار خاص هستند (USING_ABILITY) انیمیشن جدای
+    // خودشان را نشان می‌دهند؛ بقیه‌ی زامبی‌ها حتی اگر کار خاص دیگری هم داشته باشند همچنان با idle
+    // نشان داده می‌شوند
+    private static final Set<ZombieType> SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES = EnumSet.of(
+            ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
+            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS);
 
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
@@ -183,6 +225,15 @@ public class ZombieAnimator {
                 ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "normal_death", "death_normal", "dying");
                 if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
+                // کلیپ انیمیشن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
+                // می‌شود (همان PAM خودِ زامبی، فقط اسم کلیپ فرق دارد). تا وقتی آن مپ برای این نوع
+                // پر نشده (null)، این کلیپ لود نمی‌شود و بعداً به idle بازمی‌گردیم
+                String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
+                if (specialAbilityClipName != null) {
+                    ClipRef specialAbilityClip = tryGetClip(pamPath, specialAbilityClipName);
+                    if (specialAbilityClip != null) clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
+                }
+
                 zombieAnimations.put(type, clips);
 
                 if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
@@ -261,8 +312,13 @@ public class ZombieAnimator {
             case POWDERED:
                 //to do
                 return CLIP_DEATH;
-            case MOVING:
             case USING_ABILITY:
+                // طبق درخواست کاربر: فقط غول‌پیکر/فوتبالیست/خورشید‌دزدها(Ra,Turquoise)/غواص/شکارچی/
+                // اختاپوس‌پرت‌کن موقع اجرای کار خاص انیمیشن جدای خودشان را می‌گیرند؛ برای بقیه‌ی
+                // زامبی‌ها (حتی اگر کار خاص دیگری هم داشته باشند) idle کافی است
+                return SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES.contains(zombie.getType())
+                        ? CLIP_SPECIAL_ABILITY : CLIP_IDLE;
+            case MOVING:
             case HIT:
             case FLYING:
             default:
@@ -301,8 +357,16 @@ public class ZombieAnimator {
 
         if (clips == null) return;
 
-        // اول به دنبال حالت درخواستی (مثلا "eat") می‌گردد، اگر نبود به "walk" سوئیچ می‌کند
-        ClipRef clip = clips.getOrDefault(state, clips.get(CLIP_WALK));
+        // اول به دنبال حالت درخواستی می‌گردد؛ برای حالت «کار خاص» اگر آن کلیپ هنوز لود نشده باشد
+        // (چون اسمش در SPECIAL_ABILITY_CLIP_NAMES پر نشده یا در PAM نبود) اول به idle و در نهایت
+        // (برای بقیه‌ی حالت‌ها) به walk سوئیچ می‌کند
+        ClipRef clip = clips.get(state);
+        if (clip == null && CLIP_SPECIAL_ABILITY.equals(state)) {
+            clip = clips.get(CLIP_IDLE);
+        }
+        if (clip == null) {
+            clip = clips.get(CLIP_WALK);
+        }
         if (clip == null) return;
 
         Map<String, Boolean> visibilityMap =
@@ -397,8 +461,8 @@ public class ZombieAnimator {
             case BRICK_HEAD: return null;
             case KNIGHT: return null;
 
-            case GARGANTUAR: return null;//we have 4 item of this name!
-            case IMP: return null;
+            case GARGANTUAR: return "768/FULL/ZOMBIE/DARK_GARGANTUAR/DARK_GARGANTUAR.PAM";//we have 4 item of this name!
+            case IMP: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_MONK/ZOMBIE_DARK_IMP_MONK.PAM";
 
             case RA: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM";
             case EXPLORER: return "768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM";
@@ -419,8 +483,8 @@ public class ZombieAnimator {
 
             case ALLSTAR: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_ALLSTAR/ZOMBIE_MODERN_ALLSTAR.PAM";
             case ARCADE: return "768/FULL/ZOMBIE/ZOMBIE_80S_ARCADE/ZOMBIE_80S_ARCADE.PAM";
-            case PARASOL: return null;//dos not exist in excell file !
-            case TURQUOISE: return null;
+            case PARASOL: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_JANE/ZOMBIE_LOSTCITY_JANE.PAM";
+            case TURQUOISE: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_CRYSTALSKULL/ZOMBIE_LOSTCITY_CRYSTALSKULL.PAM";
             case PROSPECTOR: return "768/FULL/ZOMBIE/ZOMBIE_PROSPECTOR/ZOMBIE_PROSPECTOR.PAM";
             case PIANO: return "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM";
             case NEWS_PAPER: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_NEWSPAPER/ZOMBIE_MODERN_NEWSPAPER.PAM";
