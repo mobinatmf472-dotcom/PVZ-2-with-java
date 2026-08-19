@@ -20,8 +20,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.services.GameMechanismServices;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.PlantAnimator;
@@ -81,6 +83,13 @@ public class GameHud {
     private static final float ANNOUNCEMENT_HEIGHT = 60f;
     private static final float ANNOUNCEMENT_Y_FROM_TOP = 40f; //to do: فاصله از سقف صفحه؛ اگر لازم بود کم/زیاد کنید
     private static final float ANNOUNCEMENT_DURATION = 2.5f;
+    // شمارنده‌ی مرحله‌ی خاصِ "Love Your Plants" (طبقِ درخواستِ کاربر): همان فونت/سیستمِ برچسب‌های
+    // بالای صفحه (استایل "big_outline")، ولی برخلافِ announcementLabel که موقتی و خودکار مخفی می‌شود،
+    // این یکی دائمی است (تا وقتی مرحله از نوعِ LOVE_YOUR_PLANTS است) و کمی پایین‌تر از آن جا گرفته
+    // می‌شود تا با اعلان‌های موج جدید همپوشانی نداشته باشند
+    private static final float LOVE_YOUR_PLANTS_LABEL_WIDTH = 600f;
+    private static final float LOVE_YOUR_PLANTS_LABEL_HEIGHT = 50f;
+    private static final float LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP = 105f; //to do: فاصله از سقف صفحه
     private static final float SEED_BAR_BOTTOM_MARGIN = 150f;    // پایین نوار پاکت‌ها، بالای دکمه‌ی غذای گیاه
     private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;   // عرض اسکرول‌بار عمودی نوار پاکت‌ها
 
@@ -125,6 +134,7 @@ public class GameHud {
     private Label plantFoodCountLabel;
     private Label messageLabel;
     private Label announcementLabel;      // اعلان‌های وسط و بالای صفحه (طبق داک فاز ۲)
+    private Label loveYourPlantsLabel;    // شمارنده‌ی دائمیِ تعدادِ گیاهانی که هنوز می‌توان ازدست داد (فقط مرحله‌ی LOVE_YOUR_PLANTS)
     private Label sunCountLabel;          // تعداد خورشید، زیر آیکون خورشید
     private SunIconActor sunIconActor;    // آیکون متحرک خورشید (بالا-چپ)
     private float sunIconAnimTime = 0f;
@@ -165,6 +175,7 @@ public class GameHud {
         buildPauseButton();
         buildMessageLabel();
         buildAnnouncementLabel();
+        buildLoveYourPlantsLabel();
         buildSeedBar();
         buildSunCounter();
         buildCheatButtons();
@@ -348,6 +359,19 @@ public class GameHud {
         stage.addActor(announcementLabel);
     }
 
+    // برچسب‌ی دائمیِ مرحله‌ی "Love Your Plants" (بالای صفحه، همان استایل "big_outline")؛
+    // برخلافِ announcementLabel خودکار مخفی نمی‌شود، وضعیتش هر فریم در update() از رویِ
+    // SpecialLevelType تعیین می‌شود
+    private void buildLoveYourPlantsLabel() {
+        loveYourPlantsLabel = new Label("", skin, "big_outline");
+        loveYourPlantsLabel.setAlignment(Align.center);
+        loveYourPlantsLabel.setBounds(worldWidth / 2f - LOVE_YOUR_PLANTS_LABEL_WIDTH / 2f,
+                worldHeight - LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP - LOVE_YOUR_PLANTS_LABEL_HEIGHT,
+                LOVE_YOUR_PLANTS_LABEL_WIDTH, LOVE_YOUR_PLANTS_LABEL_HEIGHT);
+        loveYourPlantsLabel.setVisible(false);
+        stage.addActor(loveYourPlantsLabel);
+    }
+
     // اگر لیست گیاهان انتخاب‌شده عوض شده باشد، محتوای جدول پاکت‌ها از نو ساخته می‌شود؛
     // چیدمان دیگر دستی نیست — Table داخل ScrollPane خودش پاکت‌ها را زیر هم می‌چیند
     private void ensureSeedBarBuilt(CurrentGameData gameData) {
@@ -403,6 +427,23 @@ public class GameHud {
                 announcementLabel.setVisible(false);
             }
         }
+
+        updateLoveYourPlantsLabel(gameData);
+    }
+
+    // فقط در مرحله‌ی LOVE_YOUR_PLANTS فعال می‌شود: تعدادِ قابل‌قبولِ باقی‌مانده‌ی ازدست
+    // دادنِ گیاه (maxPlantLosses منهای plantsLostCount) هر فریم دوباره محاسبه و روی
+    // برچسب‌ی دائمی نوشته می‌شود
+    private void updateLoveYourPlantsLabel(CurrentGameData gameData) {
+        Game currentGame = gameData.getCurrGame();
+        if (currentGame == null || currentGame.getSpecialLevelType() != SpecialLevelType.LOVE_YOUR_PLANTS) {
+            loveYourPlantsLabel.setVisible(false);
+            return;
+        }
+
+        int remaining = Math.max(0, currentGame.getMaxPlantLosses() - gameData.getPlantsLostCount());
+        loveYourPlantsLabel.setText("Plants you can still lose: " + remaining);
+        loveYourPlantsLabel.setVisible(true);
     }
 
     public void render(float delta) {
