@@ -1,8 +1,13 @@
 package com.workshop.models.gameModels.entities.plants.foodEffects;
 
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.plants.actions.ShootAction;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.services.TiledService;
+import java.util.List;
 import com.badlogic.gdx.math.Vector2;
 
 public class GatlingShootFoodEffect implements PlantFoodEffect {
@@ -49,9 +54,74 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
 
     @Override
     public void executeEffect(Plant plant) {
-        // برای سفارشی‌کردن نقطه‌ی شلیک این پرتاب خاص، به‌جای DEFAULT_MOUTH_OFFSET یک Vector2 دلخواه بدهید
-        Vector2 mouthOffset = PlantProjectile.DEFAULT_MOUTH_OFFSET;
-        PlantProjectile newProjectile = new PlantProjectile(plant.getTile(), projectileType, damage, customSpeed, mouthOffset);
+        // طبق درخواست کاربر: همان الگوی ShootAction — هر PlantType اگر اینجا مقدار خاصی داشته باشد
+        // همون را می‌گیرد، وگرنه DEFAULT_MOUTH_OFFSET — دقیقاً همان عددهایی که توی شوت عادی هم هستند
+        Vector2 mouthOffset = ShootAction.getMouthOffsetForPlant(plant.getPlantType());
+        Tile startTile = plant.getTile();
+        float baseSpeed = 50f;
+
+        // گیاهانی که توی وضعیت اکشن عادی‌شون از چند نقطه هم‌زمان شلیک می‌کنند (executeAction در ShootAction)
+        // باید در فود افکت هم همون چند نقطه را بزنند، نه یک پروجکتایل تکی مستقیم
+        switch (projectileType) {
+            case SPLIT_PEA:
+                executeSplitPea(startTile, baseSpeed, mouthOffset);
+                break;
+
+            case THREE_PEA:
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 3f), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, -3f), mouthOffset);
+                break;
+
+            case STAR:
+                spawnGatlingProjectile(startTile, new Vector2(0f, baseSpeed), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(0f, -baseSpeed), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 4f), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, -4f), mouthOffset);
+                break;
+
+            case DIAGONAL_PEA:
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, baseSpeed), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, -baseSpeed), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, baseSpeed), mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, -baseSpeed), mouthOffset);
+                break;
+
+            default:
+                spawnGatlingProjectile(startTile, customSpeed, mouthOffset);
+                break;
+        }
+    }
+
+    // معادل executeSplitPea در ShootAction: هر طرف (جلو/عقب) فقط وقتی زامبی اونطرف هست شلیک می‌کند
+    // (تفاوت: اینجا محدودیت خاص شلیک اول بارست (shotsFired == 0) وجود ندارد چون فود افکت برست مجزا ندارد،
+    // برای همین هر شلیک فود افکت هم اگر جلو زامبی باشد شلیک می‌رود)
+    private void executeSplitPea(Tile startTile, float baseSpeed, Vector2 mouthOffset) {
+        boolean zombieAhead = hasEnemyInTiles(TiledService.getInstance().getTilesAheadInRow(startTile));
+        boolean zombieBehind = hasEnemyInTiles(TiledService.getInstance().getTilesBehindInRow(startTile));
+
+        if (zombieAhead) {
+            spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f), mouthOffset);
+        }
+        if (zombieBehind) {
+            spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), mouthOffset);
+        }
+    }
+
+    private boolean hasEnemyInTiles(List<Tile> tiles) {
+        for (Tile tile : tiles) {
+            for (Zombie zombie : tile.getZombies()) {
+                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void spawnGatlingProjectile(Tile startTile, Vector2 speed, Vector2 mouthOffset) {
+        PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, speed, mouthOffset);
     }
 
     @Override
