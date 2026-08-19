@@ -305,6 +305,14 @@ public class Zombie extends CombatLivings implements Moveable {
             return;
         }
 
+        if (tornadoDelaySeconds > 0f) {
+            // هنوز داخلِ گردباد معلق است: نه حرکت می‌کند، نه حمله می‌کند؛ فقط تایمر جلو می‌رود.
+            // بدنه‌ی زامبی هم طبق GameView.renderRowZombies در همین حالت متوقف نشان داده می‌شود و
+            // انیمیشنِ گردبادِ جداگانه (ZombieAnimator.drawTornadoEffect) رویش پخش می‌شود.
+            tornadoDelaySeconds -= delta;
+            return;
+        }
+
         if (movementStrategy != null) {
             movementStrategy.updateStrategies(this, CurrentGameData.getCurrentGameData());
             movementStrategy.applyMovement(this, delta);
@@ -444,6 +452,23 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public int getRow() { return row; }
     public void setRow(int row) { this.row = row; }
+
+    // =================================================================
+    // گردباد (فصل مصر باستان): وقتی AncientEgyptStrategy.onZombieEntering زامبی را چند خانه
+    // جلوتر می‌اندازد، این تایمر برای مدتی (پیش‌فرض AncientEgyptChapter.TORNADO_DELAY_SECONDS)
+    // حرکتِ زامبی را کاملاً متوقف می‌کند تا انیمیشنِ گردباد رویش پخش شود؛ بعد از اتمامِ آن،
+    // زامبی طبیعی شروع به حرکت می‌کند. GameView از isInTornado() برای رسمِ جلوه‌ی گردباد
+    // (به‌صورت یک پاسِ جداگانه، روی همه‌چیزِ دیگرِ صفحه) استفاده می‌کند.
+    // =================================================================
+    private float tornadoDelaySeconds = 0f;
+
+    public boolean isInTornado() {
+        return tornadoDelaySeconds > 0f;
+    }
+
+    public void startTornadoDelay(float durationSeconds) {
+        this.tornadoDelaySeconds = Math.max(this.tornadoDelaySeconds, durationSeconds);
+    }
 
     public ZombieType getType() { return type; }
 

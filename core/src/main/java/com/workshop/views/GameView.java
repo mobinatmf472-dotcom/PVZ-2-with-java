@@ -35,6 +35,8 @@ import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.animators.BoardAnimator;
 import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
+import com.workshop.views.animators.IceWindAnimator;
+import com.workshop.models.gameModels.entities.IceWind;
 import com.workshop.views.hud.GameHud;
 import com.workshop.views.inputHandlers.GameInputHandler;
 import pvz.libpvz.pam.PamPlayer;
@@ -43,8 +45,10 @@ import pvz.libpvz.textures.TextureBank;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import com.badlogic.gdx.math.Vector2;
 
 /**
@@ -78,6 +82,9 @@ public class GameView {
     // ارتفاع تایل) لنگر را بالا می‌برد تا زامبی داخل ردیف بنشیند — اگر روی نقشه‌ی شما هنوز کمی
     // بالا/پایین بود، فقط همین عدد را کم/زیاد کنید
     private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.35f;
+    // جلوه‌ی گردباد طبق درخواستِ کاربر کمی بالاتر از لنگرِ معمولیِ زامبی رسم می‌شود؛ ۰.۵ یعنی
+    // دقیقاً از اواسطِ تایلِ زامبی شروع می‌شود (نه از پایینش مثلِ ZOMBIE_ANCHOR_LIFT_TILES)
+    private static final float TORNADO_EFFECT_ANCHOR_LIFT_TILES = 0.5f;
     // قبر: تصویر PAM قبر طوری لنگر می‌شود که لبه‌ی پایینِ آن روی خط پایین تایل می‌افتد،
     // نه وسط تایل؛ برای همین مثل زامبی، لنگرِ y کمی بالا برده می‌شود تا قبر داخل تایل بنشیند
     private static final float GRAVE_ANCHOR_LIFT_TILES = 0.15f;
@@ -126,6 +133,8 @@ public class GameView {
     // کلیاتِ صفحه (آبِ روی زمین/خطِ ساحلی در Big Wave Beach + انیمیشنِ تایل‌های خاص): GameView دیگر
     // مستقیماً با TileAnimator کاری ندارد — سیم‌کشی‌اش داخلِ BoardAnimator است
     private final BoardAnimator boardAnimator;
+    // انیمیتورِ اختصاصیِ باد یخی (غارهای یخی)؛ رسمش در یک پاسِ جداگانه‌ی بالاترین لایه انجام می‌شود
+    private final IceWindAnimator iceWindAnimator;
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
@@ -136,6 +145,10 @@ public class GameView {
     // stateTime جدا برای هر موجودیت تا انیمیشن‌ها با هم قاطی نشوند و هنگام تعویض حالت ریست شوند
     private final Map<Object, Float> stateTimes = new HashMap<>();
     private final Map<Object, String> lastStates = new HashMap<>();
+    // stateTimeِ مستقلِ جلوه‌ی گردباد روی هر زامبی (جدا از stateTimeِ بدنه‌ی زامبی که در
+    // renderRowZombies موقعِ isInTornado عمداً pause می‌شود؛ برای همین نمی‌تواند از همان نقشه‌ی
+    // stateTimes با کلیدِ خودِ زامبی استفاده کند، چون کلیدها تصادم می‌کنند)
+    private final Map<Zombie, Float> tornadoEffectStateTimes = new HashMap<>();
 
     // تکسچرهای نماد کنار موس (با فالبک امن اگر فایل هنوز گذاشته نشده باشد)
     private Texture shovelCursorTexture;
@@ -156,7 +169,7 @@ public class GameView {
 
         // نقشه را قبل از ساختِ دوربین لود می‌کنیم تا اندازه‌ی واقعیِ پیکسلیِ خودِ نقشه
         // (mapServices.getMapPixelWidth/Height) در دسترس باشد؛ قبلاً یک دنیای مجازیِ ثابتِ
-        // ۱۶۰۰×۹۰۰ برای دوربین استفاده می‌شد که با اندازه‌ی واقعیِ نقشه یکی نبود، برای همین
+        // ۱۶۰۰×۹۰۰ برای دوربین استفاده می‌شد که با اندازه‌ی واقعیِ نقشه یکی نبود، برای ��مین
         // FitViewport به‌جای چسباندنِ دقیقِ لبه‌ها به لبه‌های نقشه، فضای سبزِ اضافه‌ای دورِ
         // نقشه نشان می‌داد و دوربین گوشه‌های نقشه را درست تنظیم نمی‌کرد
         loadMap(resolveMapPathForCurrentChapter());
@@ -196,6 +209,7 @@ public class GameView {
         lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
         obstacleAnimator = new ObstacleAnimator(pamPlayer);
         boardAnimator = new BoardAnimator(pamPlayer);
+        iceWindAnimator = new IceWindAnimator(pamPlayer);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
@@ -223,7 +237,7 @@ public class GameView {
     }
 
     // جایی برای گذاشتن نقشه‌ی بازی (بک‌گرا��د + مستطیل type="game play")؛ با عوض‌کردن فصل این متد
-    // را با مسیر نقشه‌ی همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
+    // را با مسیر نقشه‌�� همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
     // مستطیل داخل نقشه) دوباره محاسبه می‌شوند — دیگر هیچ عدد هاردکدی برای آن‌ها نیست.
     public void loadMap(String internalPath) {
         mapServices.loadMap(internalPath, batch);
@@ -294,6 +308,11 @@ public class GameView {
         if (gameData != null) {
             boardAnimator.drawBoard(batch, gameData, mapServices, viewport, delta);
             renderBoard(gameData, delta);
+            // طبق درخواستِ صریح: باد یخی و جلوه‌ی گردباد باید روی همه‌چیزِ دیگرِ صفحه (تایل‌ها،
+            // گیاهان، زامبی‌ها، پرتابه‌ها، خورشیدها و...) کشیده شوند؛ برای همین این دو پاسِ رسم،
+            // بعد از renderBoard و قبل از هر چیز دیگری (حتی نمادِ کنار موس) صدا زده می‌شوند
+            renderIceWinds(gameData, delta);
+            renderTornadoEffects(gameData, delta);
             renderCursorAttachment(delta);
         }
         batch.end();
@@ -427,11 +446,70 @@ public class GameView {
                     + mapServices.getTileHeight() * ZOMBIE_ANCHOR_LIFT_TILES; // بالا بردن لنگر تا زامبی داخل ردیف بنشیند، نه روی خط
 
             // زامبیِ یخ‌زده (isFrozenSolid) هم دقیقاً مثلِ گیاه: delta صفر می‌شود تا انیمیشنش
-            // (راه‌رفتن/idle/...) روی همان فریمِ فعلی pause بماند، نه فقط کندتر شود
-            float effectiveDelta = zombie.isFrozenSolid() ? 0f : delta;
+            // (راه‌رفتن/idle/...) روی همان فریمِ فعلی pause بماند، نه فقط کندتر شود؛ همین کار برای
+            // زامبیِ داخلِ گردباد (isInTornado) هم انجام می‌شود چون آن هم موقتاً کاملاً بی‌حرکت
+            // است — جلوه‌ی گردباد خودش جدا و پیوسته در renderTornadoEffects رسم/پخش می‌شود
+            float effectiveDelta = (zombie.isFrozenSolid() || zombie.isInTornado()) ? 0f : delta;
             float stateTime = nextStateTime(zombie, zombie.getZombieState().name(), effectiveDelta);
             zombieAnimator.drawZombie(batch, zombie, stateTime, x, y);
         }
+    }
+
+    // ==================================================================
+    //  باد یخی (غارهای یخی) — طبق درخواستِ کاربر، روی کل صفحه و بالاترین لایه رسم می‌شود؛ به همین
+    //  دلیل برخلافِ بقیه‌ی renderRowXxx، این متد به‌ازای هر ردیف صدا زده نمی‌شود، بلکه یک‌بار برای
+    //  همه‌ی IceWindهای فعال، مستقیماً از render() (بعد از renderBoard) صدا می‌شود
+    // ==================================================================
+    private void renderIceWinds(CurrentGameData gameData, float delta) {
+        for (IceWind iceWind : gameData.getIceWinds()) {
+            if (iceWind == null || iceWind.isDestroyed()) continue;
+
+            Vector2 position = iceWind.getPosition();
+            if (position == null) continue;
+
+            int row = iceWind.getRow();
+            // برخلافِ نسخه‌ی قبلی (که ثابت وسطِ ردیف می‌ماند)، الان دقیقاً روی موقعیتِ لحظه‌ایِ
+            // خودِ بادِ یخی رسم می‌شود — چون این جلوه با آن حرکت می‌کند، نه اینکه کشیده شود
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(row) + mapServices.getTileHeight() / 2f;
+
+            float stateTime = nextStateTime(iceWind, "moving", delta);
+            iceWindAnimator.drawIceWind(batch, iceWind, stateTime, x, y);
+        }
+    }
+
+    // ==================================================================
+    //  گردباد (مصر باستان) — جلوه‌ای که روی زامبی‌های هنوز داخلِ تاخیرِ گردباد (Zombie.isInTornado)
+    //  رسم می‌شود؛ همین‌طور طبق درخواستِ کاربر در بالاترین لایه، بعد از renderBoard، و برای همه‌ی
+    //  ردیف‌ها یک‌جا (نه داخلِ حلقه‌ی هر ردیف) صدا زده می‌شود
+    // ==================================================================
+    private void renderTornadoEffects(CurrentGameData gameData, float delta) {
+        Set<Zombie> stillInTornado = new HashSet<>();
+
+        for (Zombie zombie : gameData.getZombies()) {
+            if (!zombie.isInTornado()) continue;
+            stillInTornado.add(zombie);
+
+            Vector2 position = zombie.getPosition();
+            if (position == null) continue;
+
+            int row = zombie.getRow();
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(row)
+                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
+                    + mapServices.getTileHeight() * TORNADO_EFFECT_ANCHOR_LIFT_TILES;
+
+            // این stateTime عمداً از نقشه‌ی مشترکِ stateTimes/nextStateTime استفاده نمی‌کند (چون
+            // کلیدش همان زامبی است که در renderRowZombies با یک stateKeyِ دیگر pause می‌شود)؛ اینجا
+            // مستقل و پیوسته جلو می‌رود تا خودِ انیمیشنِ گردباد کامل پخش شود
+            float stateTime = tornadoEffectStateTimes.getOrDefault(zombie, 0f) + delta;
+            tornadoEffectStateTimes.put(zombie, stateTime);
+
+            zombieAnimator.drawTornadoEffect(batch, stateTime, x, y);
+        }
+
+        // زامبی‌هایی که دیگر داخلِ گردباد نیستند از این نقشه حذف می‌شوند تا حافظه بی‌دلیل انباشته نشود
+        tornadoEffectStateTimes.keySet().retainAll(stillInTornado);
     }
 
     // چمن‌زنِ این ردیف — قبلاً LawnMoverAnimator اصلاً در GameView ساخته و صدا زده نمی‌شد،

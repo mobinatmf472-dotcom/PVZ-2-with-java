@@ -25,7 +25,7 @@ public class ZombieAnimator {
     private static final String CLIP_DEATH = "death";
 
 
-    private static final float ARM_LOSS_HEALTH_PERCENT = 0.5f;
+    private static final float ARM_LOSS_HEALTH_PERCENT = 0f;
     private static final float DAMAGED_ARMOR_PERCENT = 2f / 3f;
     private static final float CRITICAL_ARMOR_PERCENT = 1f / 3f;
 
@@ -74,6 +74,17 @@ public class ZombieAnimator {
 
     private ClipRef iceEffectClip;
 
+    // =================================================================
+    // TODO: مسیر فایل PAM و نام کلیپِ انیمیشنِ گردباد (فصل مصر باستان) را اینجا وارد کنید.
+    // این جلوه وقتی نمایش داده می‌شود که Zombie.isInTornado() درست باشد (یعنی درست بعد از
+    // این‌که AncientEgyptStrategy.onZombieEntering زامبی را چند خانه جلوتر پرتاب کرده و تاخیرِ
+    // AncientEgyptChapter.TORNADO_DELAY_SECONDS هنوز تمام نشده است).
+    // =================================================================
+    private static final String TORNADO_EFFECT_PAM_PATH = "768/INITIAL/EFFECTS/SANDSTORM_TOP/SANDSTORM_TOP.PAM"; // to do
+    private static final String TORNADO_EFFECT_CLIP_NAME = "loop"; // to do
+
+    private ClipRef tornadoEffectClip;
+
     private final Map<ZombieType, Map<String, ClipRef>> zombieAnimations = new HashMap<>();
 
     // فالبک نهایی: اولین انیمیشنی که با موفقیت لود شود این‌جا نگه داشته می‌شود تا اگر نوعی
@@ -87,6 +98,7 @@ public class ZombieAnimator {
         this.pamPlayer = pamPlayer;
         loadAllZombieAnimations();
         loadIceEffectClip();
+        loadTornadoEffectClip();
     }
 
     // لود امنِ کلیپِ افکتِ یخِ اضافه؛ تا وقتی TODO بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
@@ -107,6 +119,28 @@ public class ZombieAnimator {
     private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
         if (iceEffectClip == null) return;
         pamPlayer.draw(batch, iceEffectClip, stateTime, x, y, true);
+    }
+
+    // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
+    // drawTornadoEffect بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadTornadoEffectClip() {
+        if (TORNADO_EFFECT_PAM_PATH == null || TORNADO_EFFECT_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(TORNADO_EFFECT_PAM_PATH);
+            tornadoEffectClip = pamPlayer.getClip(TORNADO_EFFECT_PAM_PATH, TORNADO_EFFECT_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load tornado effect PAM: " + TORNADO_EFFECT_PAM_PATH, e);
+        }
+    }
+
+    // رسمِ جلوه‌ی گردباد روی زامبی. برخلافِ drawIceEffect (که داخلِ paintZombie صدا زده می‌شود و با
+    // stateTimeِ خودِ زامبی pause می‌شود)، این متد public است و GameView آن را در یک پاسِ کاملاً
+    // جداگانه بعد از رسمِ کل صفحه صدا می‌زند تا طبق درخواستِ کاربر روی همه‌چیزِ دیگرِ صفحه (تایل‌ها/
+    // گیاهان/زامبی‌ها/پرتابه‌ها/خورشیدها) کشیده شود؛ stateTimeِ آن هم مستقل و پیوسته جلو می‌رود تا
+    // خودِ انیمیشنِ گردباد در طولِ تاخیر کامل پخش شود
+    public void drawTornadoEffect(Batch batch, float stateTime, float x, float y) {
+        if (tornadoEffectClip == null) return;
+        pamPlayer.draw(batch, tornadoEffectClip, stateTime, x, y, true);
     }
 
 
@@ -295,7 +329,7 @@ public class ZombieAnimator {
     //  - دست زامبی زیر آستانه‌ی جون پنهان می‌شود (می‌افتد)
     //  - سر زامبی هنگام مرگ پنهان می‌شود (می‌افتد)
     //  - کره روی سر زامبی‌ای که کره خورده نمایش داده می‌شود
-    //  نکته: خودِ پرتاب‌شدن عضو جداافتاده یک افکت جداست که ویو بازی می‌تواند
+    //  نکته: خودِ پرتاب‌شدن عضو جد��افتاده یک افکت جداست که ویو بازی می‌تواند
     //  لحظه‌ی عبور از آستانه، یک انیمیشن سقوط برایش پخش کند؛ اینجا فقط نمایش/پنهان‌شدگی مدیریت می‌شود.
     private Map<String, Boolean> buildVisibilityMap(float healthPercent, List<ArmorType> armors,
                                                     List<Integer> armorsHp, boolean dead, boolean buttered) {

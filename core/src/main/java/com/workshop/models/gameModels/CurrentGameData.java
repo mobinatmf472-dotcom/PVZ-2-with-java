@@ -24,6 +24,7 @@ public class CurrentGameData {
     private final ArrayList<Plant> plants = new ArrayList<>();
     private final ArrayList<Zombie> zombies = new ArrayList<>();
     private final ArrayList<Sun> sunsOnFloor = new ArrayList<>();
+    private final ArrayList<IceWind> iceWinds = new ArrayList<>();
     private final List<PlantFoodDrop> plantFoodDrops = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
     private final List<LawnMover> lawnMovers = new ArrayList<>();
@@ -90,6 +91,8 @@ public class CurrentGameData {
             if (!projectiles.contains(projectile)) projectiles.add(projectile);
         } else if (entity instanceof LawnMover lawnMover) {
             if (!lawnMovers.contains(lawnMover)) lawnMovers.add(lawnMover);
+        } else if (entity instanceof IceWind iceWind) {
+            if (!iceWinds.contains(iceWind)) iceWinds.add(iceWind);
         }
     }
 
@@ -117,6 +120,8 @@ public class CurrentGameData {
             projectiles.remove(projectile);
         } else if (entity instanceof LawnMover lawnMover) {
             lawnMovers.remove(lawnMover);
+        } else if (entity instanceof IceWind iceWind) {
+            iceWinds.remove(iceWind);
         }
     }
 
@@ -281,6 +286,11 @@ public class CurrentGameData {
 
     public ArrayList<Sun> getSunsOnFloor() {
         return sunsOnFloor;
+    }
+
+    // جلوه‌های بصریِ «باد یخی» (فصل غارهای یخی) که هنوز روی صفحه فعال‌اند
+    public ArrayList<IceWind> getIceWinds() {
+        return iceWinds;
     }
 
     // غذاهای گیاهی که روی زمین افتاده‌اند و منتظر برداشته‌شدن توسط بازیکن‌اند

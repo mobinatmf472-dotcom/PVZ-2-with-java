@@ -5,6 +5,7 @@ import com.workshop.models.gameChapters.FrozenCavesChapter;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.models.gameModels.entities.IceWind;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
@@ -62,13 +63,10 @@ public class FrozenLandStrategy extends NormalGame {
         }
 
         for (int row : rows) {
-            for (int col = 0; col < Game.PLAYABLE_COLS; col++) {
-                Tile tile = gameData.findTile(row, col);
-                if (tile == null) continue;
-                for (Plant plant : new ArrayList<>(tile.getPlants())) {
-                    plant.increaseFreezeLevel();
-                }
-            }
+            // باد یخی دیگر یک‌باره همه‌ی گیاهانِ ردیف را یخ نمی‌زند؛ به‌جایش یک موجودیتِ متحرک
+            // ثبت می‌شود که خودش مثلِ زامبی از سمتِ راستِ زمین به چپ حرکت می‌کند و هر گیاهی که
+            // سرِ راهش برسد را دقیقاً یک‌بار یخ می‌زند — نگاه کنید به IceWind.update/freezePlantsInPath
+            gameData.registerEntity(new IceWind(row, FrozenCavesChapter.ICY_WIND_SPEED));
         }
     }
 

@@ -53,9 +53,14 @@ public class FrozenCavesChapter extends Chapter {
 
     public static final float STARTING_ZOMBIE_ICE_DURATION_SECONDS = 20.0f;
 
-    public static final int ICY_WIND_CHANCE_PERCENT = 40;
+    public static final int ICY_WIND_CHANCE_PERCENT = 100;
 
     public static final int ICY_WIND_MAX_ROWS = 2;
+
+    // سرعتِ حرکتِ موجودیتِ متحرکِ باد یخی (IceWind) از راستِ زمین به چپ؛ واحدش مثلِ LawnMover
+    // به‌صورت per-tick است (در IceWind.update با Game.TICKS_PER_SECOND به واحدِ ثانیه تبدیل
+    // می‌شود)
+    public static final float ICY_WIND_SPEED = 45f;
 
     public static final float FIRE_MELT_DAMAGE_PER_TICK = 6f;
 
