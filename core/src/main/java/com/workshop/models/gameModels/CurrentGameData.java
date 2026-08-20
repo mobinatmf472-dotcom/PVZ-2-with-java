@@ -9,6 +9,7 @@ import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.*;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.models.gameModels.enums.TileType;
 
 import java.util.*;
@@ -32,6 +33,12 @@ public class CurrentGameData {
     private int killedZombies;
     private int zombiesKilledInFirstColumn;
     private int zombiesKilledWithLawnMover;
+    // مرحله‌ی ویژه‌ی Timed War: لحظه‌ی (elapsedTime) هر کشتنِ زامبی، برای حساب‌کردنِ «چند زامبی
+    // در N ثانیه‌ی اخیر کشته شده» (پنجره‌ی رولینگ، نه یک ددلاینِ ثابتِ از ابتدای بازی)
+    private final Deque<Float> recentZombieKillTimestamps = new ArrayDeque<>();
+    // یک‌بار که ماموریتِ Timed War کامل شد (پنجره‌ی رولینگ به هدف رسید)، این فلگ برای همیشه
+    // true می‌ماند، حتی اگر بعداً کشته‌های اخیر از پنجره خارج شوند
+    private boolean timedWarMissionCompleted = false;
     private static CurrentGameData currentGameData;
     private Tile[][] gamePlay = new Tile[5][10];
     private Game currGame;
@@ -274,6 +281,50 @@ public class CurrentGameData {
 
     public void increaseKilledZombies() {
         killedZombies++;
+
+        // مرحله‌ی ویژه‌ی Timed War: لحظه‌ی این کشتن را برای پنجره‌ی رولینگ ثبت می‌کنیم و اگر
+        // هنوز ماموریت کامل نشده، چک می‌کنیم که آیا همین الان به هدف رسیده یا نه
+        recentZombieKillTimestamps.addLast(elapsedTime);
+        if (currGame != null && currGame.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
+                && !timedWarMissionCompleted) {
+            pruneOldZombieKillTimestamps(currGame.getTimedWarDurationSeconds());
+            if (recentZombieKillTimestamps.size() >= currGame.getTimedWarTargetKills()) {
+                timedWarMissionCompleted = true;
+            }
+        }
+    }
+
+    // فقط زمان‌های کشتنی که از پنجره‌ی رولینگِ windowSeconds ثانیه‌ی اخیر بیرون افتاده‌اند را پاک می‌کند
+    private void pruneOldZombieKillTimestamps(float windowSeconds) {
+        float cutoff = elapsedTime - windowSeconds;
+        while (!recentZombieKillTimestamps.isEmpty() && recentZombieKillTimestamps.peekFirst() < cutoff) {
+            recentZombieKillTimestamps.pollFirst();
+        }
+    }
+
+    // تعدادِ زامبیِ کشته‌شده در windowSeconds ثانیه‌ی اخیر (طبقِ elapsedTime همین CurrentGameData)؛
+    // برای مرحله‌ی Timed War هم توسط منطقِ برد/باخت و هم توسطِ HUD (نوشته‌ی بالای صفحه) استفاده می‌شود
+    public int getZombiesKilledInLastSeconds(float windowSeconds) {
+        pruneOldZombieKillTimestamps(windowSeconds);
+        return recentZombieKillTimestamps.size();
+    }
+
+    public boolean isTimedWarMissionCompleted() {
+        return timedWarMissionCompleted;
+    }
+
+    public void setTimedWarMissionCompleted(boolean timedWarMissionCompleted) {
+        this.timedWarMissionCompleted = timedWarMissionCompleted;
+    }
+
+    // برای سیو/لود: لیستِ خامِ زمان‌های کشتنِ اخیر (تا پنجره‌ی رولینگ بعدِ لودِ بازی هم درست بماند)
+    public List<Float> getRecentZombieKillTimestampsSnapshot() {
+        return new ArrayList<>(recentZombieKillTimestamps);
+    }
+
+    public void restoreRecentZombieKillTimestamps(List<Float> timestamps) {
+        recentZombieKillTimestamps.clear();
+        if (timestamps != null) recentZombieKillTimestamps.addAll(timestamps);
     }
 
     public int getPlantsLostCount() {

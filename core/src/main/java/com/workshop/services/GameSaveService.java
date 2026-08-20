@@ -28,6 +28,8 @@ public class GameSaveService {
         dto.specialLevelType = game.getSpecialLevelType();
         dto.timedWarTargetKills = game.getTimedWarTargetKills();
         dto.timedWarDurationSeconds = game.getTimedWarDurationSeconds();
+        dto.timedWarMissionCompleted = data.isTimedWarMissionCompleted();
+        dto.recentZombieKillTimestamps = data.getRecentZombieKillTimestampsSnapshot();
         dto.maxPlantLosses = game.getMaxPlantLosses();
         dto.gameOver = game.isGameOver();
         dto.sunAmount = data.getSunAmount();
@@ -74,6 +76,8 @@ public class GameSaveService {
         data.setSunAmount(dto.sunAmount);
         data.setPlantFoodCount(dto.plantFoodCount);
         data.setKilledZombies(dto.killedZombies);
+        data.setTimedWarMissionCompleted(dto.timedWarMissionCompleted);
+        data.restoreRecentZombieKillTimestamps(dto.recentZombieKillTimestamps);
         data.setPlantsLostCount(dto.plantsLostCount);
         data.setZombiesKilledWithLawnMover(dto.zombiesKilledWithLawnMover);
         data.setZombiesKilledInFirstColumn(dto.zombiesKilledInFirstColumn);

@@ -90,6 +90,13 @@ public class GameHud {
     private static final float LOVE_YOUR_PLANTS_LABEL_WIDTH = 600f;
     private static final float LOVE_YOUR_PLANTS_LABEL_HEIGHT = 50f;
     private static final float LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP = 105f; //to do: فاصله از سقف صفحه
+    // شمارنده‌ی مرحله‌ی ویژه‌ی "Timed War" (همان الگوی loveYourPlantsLabel، دائمی و بالای صفحه):
+    // «x/5 (you need to kill y zombies)» که x تعدادِ زامبیِ کشته‌شده در ۱۰ ثانیه‌ی اخیر (پنجره‌ی
+    // رولینگ) است و هر لحظه می‌تواند کم/زیاد شود؛ وقتی ماموریت یک‌بار کامل شد، برای همیشه ثابت
+    // (x=هدف, y=۰) و زرد می‌ماند
+    private static final float TIMED_WAR_LABEL_WIDTH = 600f;
+    private static final float TIMED_WAR_LABEL_HEIGHT = 50f;
+    private static final float TIMED_WAR_LABEL_Y_FROM_TOP = 105f;
     private static final float SEED_BAR_BOTTOM_MARGIN = 150f;    // پایین نوار پاکت‌ها، بالای دکمه‌ی غذای گیاه
     private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;   // عرض اسکرول‌بار عمودی نوار پاکت‌ها
 
@@ -135,6 +142,7 @@ public class GameHud {
     private Label messageLabel;
     private Label announcementLabel;      // اعلان‌های وسط و بالای صفحه (طبق داک فاز ۲)
     private Label loveYourPlantsLabel;    // شمارنده‌ی دائمیِ تعدادِ گیاهانی که هنوز می‌توان ازدست داد (فقط مرحله‌ی LOVE_YOUR_PLANTS)
+    private Label timedWarLabel;          // شمارنده‌ی دائمیِ ماموریتِ Timed War (فقط مرحله‌ی TIMED_WAR)
     private Label sunCountLabel;          // تعداد خورشید، زیر آیکون خورشید
     private SunIconActor sunIconActor;    // آیکون متحرک خورشید (بالا-چپ)
     private float sunIconAnimTime = 0f;
@@ -176,6 +184,7 @@ public class GameHud {
         buildMessageLabel();
         buildAnnouncementLabel();
         buildLoveYourPlantsLabel();
+        buildTimedWarLabel();
         buildSeedBar();
         buildSunCounter();
         buildCheatButtons();
@@ -372,6 +381,19 @@ public class GameHud {
         stage.addActor(loveYourPlantsLabel);
     }
 
+    // برچسب‌ی دائمیِ مرحله‌ی "Timed War" (بالای صفحه، همان استایل "big_outline")؛ برخلافِ
+    // announcementLabel خودکار مخفی نمی‌شود، وضعیتش هر فریم در update() از رویِ SpecialLevelType
+    // تعیین می‌شود
+    private void buildTimedWarLabel() {
+        timedWarLabel = new Label("", skin, "big_outline");
+        timedWarLabel.setAlignment(Align.center);
+        timedWarLabel.setBounds(worldWidth / 2f - TIMED_WAR_LABEL_WIDTH / 2f,
+                worldHeight - TIMED_WAR_LABEL_Y_FROM_TOP - TIMED_WAR_LABEL_HEIGHT,
+                TIMED_WAR_LABEL_WIDTH, TIMED_WAR_LABEL_HEIGHT);
+        timedWarLabel.setVisible(false);
+        stage.addActor(timedWarLabel);
+    }
+
     // اگر لیست گیاهان انتخاب‌شده عوض شده باشد، محتوای جدول پاکت‌ها از نو ساخته می‌شود؛
     // چیدمان دیگر دستی نیست — Table داخل ScrollPane خودش پاکت‌ها را زیر هم می‌چیند
     private void ensureSeedBarBuilt(CurrentGameData gameData) {
@@ -429,6 +451,7 @@ public class GameHud {
         }
 
         updateLoveYourPlantsLabel(gameData);
+        updateTimedWarLabel(gameData);
     }
 
     // فقط در مرحله‌ی LOVE_YOUR_PLANTS فعال می‌شود: تعدادِ قابل‌قبولِ باقی‌مانده‌ی ازدست
@@ -444,6 +467,29 @@ public class GameHud {
         int remaining = Math.max(0, currentGame.getMaxPlantLosses() - gameData.getPlantsLostCount());
         loveYourPlantsLabel.setText("Plants you can still lose: " + remaining);
         loveYourPlantsLabel.setVisible(true);
+    }
+
+    // فقط در مرحله‌ی TIMED_WAR فعال می‌شود: هر فریم تعدادِ زامبیِ کشته‌شده در پنجره‌ی رولینگِ
+    // اخیر (مثلاً ۱۰ ثانیه) دوباره حساب و روی برچسبِ دائمی نوشته می‌شود («x/هدف
+    // (you need to kill y zombies)»). وقتی ماموریت یک‌بار کامل شد، برای همیشه روی
+    // هدف/صفر ثابت می‌ماند و رنگش زرد می‌شود (SELECTED_TINT).
+    private void updateTimedWarLabel(CurrentGameData gameData) {
+        Game currentGame = gameData.getCurrGame();
+        if (currentGame == null || currentGame.getSpecialLevelType() != SpecialLevelType.TIMED_WAR) {
+            timedWarLabel.setVisible(false);
+            return;
+        }
+
+        int target = currentGame.getTimedWarTargetKills();
+        boolean missionCompleted = gameData.isTimedWarMissionCompleted();
+        int recentKills = missionCompleted
+                ? target
+                : Math.min(target, gameData.getZombiesKilledInLastSeconds(currentGame.getTimedWarDurationSeconds()));
+        int remaining = target - recentKills;
+
+        timedWarLabel.setText(recentKills + "/" + target + " (you need to kill " + remaining + " zombies)");
+        timedWarLabel.setColor(missionCompleted ? SELECTED_TINT : Color.WHITE);
+        timedWarLabel.setVisible(true);
     }
 
     public void render(float delta) {

@@ -36,8 +36,7 @@ import java.util.Set;
  *  آدرسِ فایل‌ها
  * ---------------------------------------------------------------------------
  *  ثابتِ {@link #AUDIO_FOLDER} تنها جایی است که مسیر نوشته شده. به همه‌ی متدها فقط «اسمِ
- *  فایل» را می‌دهی (مثل "pea_splat.ogg") و خودش داخلِ آن پوشه دنبالش می‌گردد. اگر پسوند
- *  ندهی (مثل "pea_splat") به‌ترتیب .ogg و .mp3 و .wav را امتحان می‌کند.
+ *  فایل» را می‌دهی (مثل "pea_splat.ogg"، همراه با پسوندِ درستش) و خودش داخلِ آن پوشه دنبالش می‌گردد.
  *  اگر فایل پیدا نشد، بازی کرش نمی‌کند: فقط یک بار در کنسول اخطار می‌دهد و بی‌صدا ادامه می‌دهد.
  *
  * ---------------------------------------------------------------------------
@@ -65,9 +64,6 @@ public final class AudioManager {
      */
     public static final String AUDIO_FOLDER = "sounds/";
 
-    /** اگر اسمِ فایل بدون پسوند داده شود، این پسوندها به‌ترتیب امتحان می‌شوند. */
-    public static final String[] AUDIO_EXTENSIONS = { ".ogg", ".mp3", ".wav" };
-
     /**
      * موسیقیِ پیش‌فرضِ منوها. اسمِ فایلِ خودت را اینجا بنویس تا در همه‌ی منوها فقط
      * playMenuMusic() (بدون ورودی) را صدا بزنی.
@@ -88,12 +84,6 @@ public final class AudioManager {
      * پخش می‌شود. فقط اسمِ فایلِ خودت را اینجا بگذار.
      */
     public static final String PROJECTILE_HIT_SOUND = "projectile_hit.wav";
-
-    /**
-     * اگر ریشه‌ی فایل‌های internal در کانفیگِ اجرا خودِ پوشه‌ی assets باشد (همان حالتی که در
-     * GameView هم برایش fallback گذاشته شده)، مسیر باید بدونِ پیشوندِ assets/ امتحان شود.
-     */
-    private static final String ASSETS_PREFIX = "";
 
     // =========================================================================
     //  ۲) وضعیت و تنظیمات
@@ -289,7 +279,7 @@ public final class AudioManager {
     }
 
     /**
-     * پخشِ یک قطعه‌ی بدونِ لوپ روی کانالِ موسیقی (مثلِ جینگلِ برد/باخت). چون کانالِ موسیقی
+     * پخشِ یک قطعه‌ی بدونِ لوپ روی کانالِ موسی��ی (مثلِ جینگلِ برد/باخت). چون کانالِ موسیقی
      * یکی است، موسیقیِ فعلی را جایگزین می‌کند؛ اگر می‌خواهی روی موسیقی پخش شود، به‌جای این
      * از playSound استفاده کن.
      */
@@ -602,61 +592,19 @@ public final class AudioManager {
     }
 
     /**
-     * قلبِ «فقط اسمِ فایل را بده»: اسم را داخلِ AUDIO_FOLDER می‌گردد و اگر پسوند نداشت،
-     * پسوندهای AUDIO_EXTENSIONS را هم امتحان می‌کند. نتیجه کش می‌شود.
+     * قلبِ «فقط اسمِ فایل را بده»: مسیرِ AUDIO_FOLDER + fileName را می‌سازد و همان یک مسیر را
+     * چک می‌کند (همه‌ی فایل‌های صوتیِ این پروژه دقیقاً همین‌جا و با پسوندِ درست هستند). نتیجه کش می‌شود.
      */
     private static FileHandle resolveFile(String fileName) {
         FileHandle cached = RESOLVED_FILES.get(fileName);
         if (cached != null) return cached;
 
-        String[] candidates = hasKnownExtension(fileName)
-                ? new String[] { fileName }
-                : buildExtensionCandidates(fileName);
-
-        for (String candidate : candidates) {
-            FileHandle found = firstExisting(candidate);
-            if (found != null) {
-                RESOLVED_FILES.put(fileName, found);
-                return found;
-            }
+        FileHandle handle = internalIfExists(AUDIO_FOLDER + fileName);
+        if (handle != null) {
+            RESOLVED_FILES.put(fileName, handle);
+            return handle;
         }
         warnOnce(fileName, "پیدا نشد؛ دنبالش گشتم در: " + AUDIO_FOLDER);
-        return null;
-    }
-
-    /**
-     * یک اسم را در چند مسیرِ ممکن امتحان می‌کند و اولین فایلِ موجود را برمی‌گرداند:
-     * ۱) AUDIO_FOLDER داخلِ internal (حالتِ عادیِ اجرا)
-     * ۲) AUDIO_FOLDER داخلِ local (وقتی صداها کنارِ فایلِ اجرایی‌اند)
-     * ۳) همان مسیر بدونِ پیشوندِ assets/ (وقتی ریشه‌ی internal خودش پوشه‌ی assets است)
-     * ۴) خودِ رشته‌ی ورودی به‌عنوان مسیرِ کامل (اگر کسی مسیرِ کامل داد)
-     */
-    private static FileHandle firstExisting(String candidate) {
-        String folderPath = AUDIO_FOLDER + candidate;
-        String shortFolderPath = AUDIO_FOLDER.startsWith(ASSETS_PREFIX)
-                ? AUDIO_FOLDER.substring(ASSETS_PREFIX.length()) + candidate
-                : folderPath;
-
-        FileHandle handle = internalIfExists(folderPath);
-        if (handle != null) return handle;
-        handle = localIfExists(folderPath);
-        if (handle != null) return handle;
-        handle = internalIfExists(shortFolderPath);
-        if (handle != null) return handle;
-        handle = localIfExists(shortFolderPath);
-        if (handle != null) return handle;
-        handle = internalIfExists(candidate);
-        if (handle != null) return handle;
-        handle = localIfExists(candidate);
-        if (handle != null) return handle;
-
-        if (candidate.startsWith("/")) {
-            try {
-                FileHandle absolute = Gdx.files.absolute(candidate);
-                if (absolute.exists()) return absolute;
-            } catch (Throwable ignored) {
-            }
-        }
         return null;
     }
 
@@ -667,31 +615,6 @@ public final class AudioManager {
         } catch (Throwable ignored) {
         }
         return null;
-    }
-
-    private static FileHandle localIfExists(String path) {
-        try {
-            FileHandle handle = Gdx.files.local(path);
-            if (handle.exists()) return handle;
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    private static String[] buildExtensionCandidates(String fileName) {
-        String[] candidates = new String[AUDIO_EXTENSIONS.length];
-        for (int index = 0; index < AUDIO_EXTENSIONS.length; index++) {
-            candidates[index] = fileName + AUDIO_EXTENSIONS[index];
-        }
-        return candidates;
-    }
-
-    private static boolean hasKnownExtension(String fileName) {
-        String lower = fileName.toLowerCase();
-        for (String extension : AUDIO_EXTENSIONS) {
-            if (lower.endsWith(extension)) return true;
-        }
-        return false;
     }
 
     /** اخطارِ یک‌بارمصرف؛ تا کنسول در هر فریم پر نشود و بازی هم کرش نکند. */

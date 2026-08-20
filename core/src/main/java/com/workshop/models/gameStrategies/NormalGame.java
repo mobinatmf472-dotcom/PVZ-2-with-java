@@ -170,21 +170,32 @@ public class NormalGame implements GameStrategy {
     public boolean checkWining() {
         ensureInitialized();
 
+        // هر دو حالت (عادی و Timed War) اول باید به همان شرطِ همیشگی برسند: موجِ آخر کامل
+        // اسپاون شده و هیچ زامبیِ زنده‌ی غیرهیپنوتیزم‌شده‌ای روی زمین نمانده باشد
+        if (!isAllWavesClearedAndBoardEmpty()) return false;
+
         if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
             CurrentGameData gameData = game.getCurrentGameData();
-            return gameData != null && gameData.getKilledZombies() >= game.getTimedWarTargetKills();
+            // اگر تا انتهای بازی، ماموریتِ Timed War (رسیدن به هدف در پنجره‌ی رولینگ) حتی
+            // یک‌بار کامل نشده باشد، این دیگر برد نیست (checkLosing باخت را اعلام می‌کند)
+            return gameData != null && gameData.isTimedWarMissionCompleted();
         }
 
+        return true;
+    }
+
+    // موجِ آخر کامل اسپاون شده و هیچ زامبیِ زنده‌ی غیرهیپنوتیزم‌شده‌ای روی زمین نمانده؛ یعنی
+    // بازی از نظرِ زامبی‌ها به انتها رسیده (چه در حالتِ عادی، چه در Timed War)
+    private boolean isAllWavesClearedAndBoardEmpty() {
         if (currentWave == null) return false;
-        if (currentWave.getIndex() + 1 == waves.size() && currentWave.isAllSpwaned()) {
-            CurrentGameData gameData = game.getCurrentGameData();
-            if (gameData == null || gameData.getZombies() == null) return false;
-            for (Zombie zombie : gameData.getZombies()) {
-                if (zombie != null && !zombie.isHypnotized() && zombie.getHp() > 0) return false;
-            }
-            return true;
+        if (currentWave.getIndex() + 1 != waves.size() || !currentWave.isAllSpwaned()) return false;
+
+        CurrentGameData gameData = game.getCurrentGameData();
+        if (gameData == null || gameData.getZombies() == null) return false;
+        for (Zombie zombie : gameData.getZombies()) {
+            if (zombie != null && !zombie.isHypnotized() && zombie.getHp() > 0) return false;
         }
-        return false;
+        return true;
     }
 
     @Override
@@ -193,11 +204,15 @@ public class NormalGame implements GameStrategy {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return null;
 
+        // Timed War: اگر بازی از نظرِ زامبی‌ها به انتها رسیده (همه کشته شدند) ولی ماموریت
+        // (رسیدن به هدف در پنجره‌ی رولینگ) هیچ‌وقت کامل نشده، باخت است — حتی اگر همه‌ی
+        // زامبی‌ها کشته شده باشند
         if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
-                && gameData.getElapsedTime() >= game.getTimedWarDurationSeconds()
-                && gameData.getKilledZombies() < game.getTimedWarTargetKills()) {
-            return "Timed War failed! you killed " + gameData.getKilledZombies()
-                    + "/" + game.getTimedWarTargetKills() + " zombies in time";
+                && isAllWavesClearedAndBoardEmpty()
+                && !gameData.isTimedWarMissionCompleted()) {
+            return "Timed War failed! you cleared the level without killing "
+                    + game.getTimedWarTargetKills() + " zombies within any "
+                    + (int) game.getTimedWarDurationSeconds() + "-second window";
         }
 
         if (game.getSpecialLevelType() == SpecialLevelType.LOVE_YOUR_PLANTS

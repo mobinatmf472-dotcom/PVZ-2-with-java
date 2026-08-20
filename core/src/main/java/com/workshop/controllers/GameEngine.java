@@ -9,7 +9,6 @@ import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameChapters.miniGameChapters.MiniGameManager;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameStrategies.GameStrategy;
-import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.services.*;
 
@@ -59,9 +58,6 @@ public class GameEngine {
         }
 
         StringBuilder result = new StringBuilder();
-        if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
-            result.append(getTimedWarStatus());
-        }
         if (gameStrategy instanceof IZombie) {
             String zombieResult = checkIZombieResult((IZombie) gameStrategy, result);
             if (zombieResult != null) return zombieResult;
@@ -146,20 +142,6 @@ public class GameEngine {
     private void advanceElapsedTime(float delta) {
         CurrentGameData.getCurrentGameData().cleanupDeadEntities();
         CurrentGameData.getCurrentGameData().setElapsedTime(CurrentGameData.getCurrentGameData().getElapsedTime() + delta);
-    }
-
-    private int lastReportedWholeSecond = -1;
-
-    private String getTimedWarStatus() {
-        CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
-        if (timedData == null) return "";
-        int wholeSecond = (int) timedData.getElapsedTime();
-        if (wholeSecond == lastReportedWholeSecond) return "";
-        lastReportedWholeSecond = wholeSecond;
-        float remainingSeconds = Math.max(0f, game.getTimedWarDurationSeconds() - timedData.getElapsedTime());
-        return "[Timed War] killed: " + timedData.getKilledZombies()
-                + "/" + game.getTimedWarTargetKills()
-                + " | time left: " + (int) remainingSeconds + "s\n";
     }
 
     /**
