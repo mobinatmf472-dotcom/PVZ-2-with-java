@@ -3,6 +3,7 @@ package com.workshop.views.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -238,8 +239,16 @@ public class GameScreen implements Screen {
             if (frameMessages != null && !frameMessages.isEmpty()) {
                 // پیام‌های عمومی وضعیت بازی (موج شروع شد، موج آخر، برد/باخت) همان‌طور که قبلاً بود اینجا
                 // (پایین صفحه) می‌مانند؛ اعلان‌های وسط-بالا فقط مخصوص بازی امتیازی/میوپوینت هستند (پایین‌تر)
-                gameView.showMessage(frameMessages.trim());
+                //
+                // طبق درخواستِ کاربر: پیام‌های «موج/زامبی داره میاد» (تنها مواردی که در مسیرِ عادی
+                // بازی به اینجا می‌رسند، جز اعلام‌های پایانِ بازی) با رنگِ قرمز نشان داده می‌شوند
                 String lower = frameMessages.toLowerCase();
+                boolean isEndOfLevelMessage = lower.contains("you won") || lower.contains("you lose");
+                if (isEndOfLevelMessage) {
+                    gameView.showMessage(frameMessages.trim());
+                } else {
+                    gameView.showMessage(frameMessages.trim(), Color.RED);
+                }
                 if (lower.contains("you won")) {
                     showEndOfLevelOverlay(true);
                 } else if (lower.contains("you lose")) {

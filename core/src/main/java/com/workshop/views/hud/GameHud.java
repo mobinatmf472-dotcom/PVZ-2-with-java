@@ -497,7 +497,7 @@ public class GameHud {
         stage.draw();
         // باگ رنگ صفحه: پاکت‌ها (SeedPacketWidget) و دکمه‌های بیل/غذا رنگ خودشان را با
         // setColor روی همین Batch مشترک با GameView تغییر می‌دهند (تیره=کول‌داون، زرد=انتخاب).
-        // چون این Batch بین Stage این HUD و رسم دنیای بازی در GameView مشترک است، هر رنگی
+        // چون این Batch بین Stage این HUD و رسم دنیای بازی در GameView مشترک ��ست، هر رنگی
         // که آخرین ویجت رسم‌شده باقی گذاشته برای فریم بعد هم باقی می‌ماند و پس‌زمینه/زمین/گیاه‌ها
         // را ناخواسته تیره یا رنگی می‌کند. برای همین بعد از رسم HUD رنگ Batch را صریحاً به سفید برمی‌گردانیم.
         stage.getBatch().setColor(Color.WHITE);
@@ -543,9 +543,16 @@ public class GameHud {
     }
 
     public void showMessage(String text) {
+        showMessage(text, Color.WHITE);
+    }
+
+    // اعلان‌های «موج/زامبی داره میاد» با رنگِ دلخواه (طبق درخواستِ کاربر: قرمز) نشان داده
+    // می‌شوند؛ سایرِ پیام‌ها همچنان با رنگِ پیش‌فرض (سفید) نشان داده می‌شوند
+    public void showMessage(String text, Color color) {
         if (text == null || text.isEmpty()) return;
         messageTimer = MESSAGE_DURATION;
         messageLabel.setText(text);
+        messageLabel.setColor(color);
         messageLabel.setVisible(true);
     }
 

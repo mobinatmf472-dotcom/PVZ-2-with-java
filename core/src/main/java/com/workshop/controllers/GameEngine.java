@@ -130,8 +130,8 @@ public class GameEngine {
             finishLevelWithoutSavingGame();
             return result.toString();
         }
-        if (GeneralApp.getCurrentGameData().getSunAmount() == 0 &&
-                GeneralApp.getCurrentGameData().getZombies().isEmpty()) {
+        if (game.getCurrentGameData().getSunAmount() == 0 &&
+                game.getCurrentGameData().getZombies().isEmpty()) {
             result.append("you lose\n");
             com.workshop.services.QuestService.onLevelLost();
             finishLevelWithoutSavingGame();
@@ -140,8 +140,14 @@ public class GameEngine {
         return null;
     }
     private void advanceElapsedTime(float delta) {
-        CurrentGameData.getCurrentGameData().cleanupDeadEntities();
-        CurrentGameData.getCurrentGameData().setElapsedTime(CurrentGameData.getCurrentGameData().getElapsedTime() + delta);
+        // همیشه از dataیِ متعلق به همینِ game استفاده کن، نه از سینگلتونِ استاتیکِ سراسری؛
+        // در غیر این صورت اگر جایی دیگر یک CurrentGameData تازه ساخته شده باشد (مثلاً در طول
+        // ذخیره/بازیابی)، این متد ممکن است روی آبجکتِ اشتباهی زمان را جلو ببرد و کول‌دون/شلیک
+        // برای بازیِ در حال اجرا اصلاً پیش نرود.
+        CurrentGameData currentGameData = game.getCurrentGameData();
+        if (currentGameData == null) return;
+        currentGameData.cleanupDeadEntities();
+        currentGameData.setElapsedTime(currentGameData.getElapsedTime() + delta);
     }
 
     /**

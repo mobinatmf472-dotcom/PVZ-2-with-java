@@ -300,6 +300,10 @@ public class GameView {
         hud.showMessage(text);
     }
 
+    public void showMessage(String text, Color color) {
+        hud.showMessage(text, color);
+    }
+
     // اعلان‌ها طبق داک فاز ۲ (مثل اعلامِ موج جدید) با همان مکانیزمِ پیام بالا نشان داده می‌شوند،
     // فقط وسط و بالای صفحه (نگاه کنید به GameHud.showAnnouncement)
     public void showAnnouncement(String text) {
@@ -479,7 +483,7 @@ public class GameView {
 
             // زامبیِ یخ‌زده (isFrozenSolid) هم دقیقاً مثلِ گیاه: delta صفر می‌شود تا انیمیشنش
             // (راه‌رفتن/idle/...) روی همان فریمِ فعلی pause بماند، نه فقط کندتر شود؛ همین کار برای
-            // زامبیِ داخلِ گردباد (isInTornado) هم انجام می‌شود چون آن هم موقتاً کاملا�� بی‌حرکت
+            // زامبیِ داخلِ گردباد (isInTornado) هم انجام می‌شود چون آ�� هم موقتاً کاملا�� بی‌حرکت
             // است — جلوه‌ی گردباد خودش جدا و پیوسته در renderTornadoEffects رسم/پخش می‌شود
             float effectiveDelta = (zombie.isFrozenSolid() || zombie.isInTornado()) ? 0f : delta;
             // کلیدِ stateTime از resolveAnimStateKey گرفته می‌شود (نه مستقیم zombie.getZombieState())،
@@ -733,7 +737,7 @@ public class GameView {
         return mapServices.getBoardOriginY() + (Game.ROWS - 1 - row) * mapServices.getTileHeight();
     }
 
-    // stateTime هر موجودیت را جدا جلو می‌برد و با تعویض حالت منطقی، صفرش می‌کند
+    // stateTime هر موجودیت را جدا جلو می‌برد و با تعویض حالت منطقی، صفرش می‌ک��د
     private float nextStateTime(Object entity, String stateKey, float delta) {
         String lastState = lastStates.get(entity);
         if (lastState == null || !lastState.equals(stateKey)) {

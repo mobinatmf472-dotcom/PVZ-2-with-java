@@ -1,6 +1,7 @@
 package com.workshop.models.gameStrategies;
 
 import com.workshop.factories.ZombieFactory;
+import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameChapters.BigWaveBeachChapter;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
@@ -19,8 +20,28 @@ public class WaterWaveStrategy extends NormalGame {
 
     private int waterColumns = BigWaveBeachChapter.INITIAL_WATER_COLUMNS;
 
+    // چند ثانیه قبل از اینکه زامبیِ ساحلِ کم‌عمق واقعاً بیرون بیاید، اعلانِ هشدار نشان داده
+    // می‌شود (طبق درخواست کاربر)
+    private static final float LOW_BEACH_ZOMBIE_WARNING_LEAD_SECONDS = 2.0f;
+    private float pendingLowBeachSpawnDelay = -1f;
+    private List<Tile> pendingLowBeachTiles;
+
     public WaterWaveStrategy(Game game) {
         super(game);
+    }
+
+    @Override
+    public void onTick(float delta) {
+        super.onTick(delta);
+
+        if (pendingLowBeachSpawnDelay > 0f) {
+            pendingLowBeachSpawnDelay -= delta;
+            if (pendingLowBeachSpawnDelay <= 0f) {
+                pendingLowBeachSpawnDelay = -1f;
+                spawnZombiesOnTiles(pendingLowBeachTiles);
+                pendingLowBeachTiles = null;
+            }
+        }
     }
 
     @Override
@@ -49,7 +70,7 @@ public class WaterWaveStrategy extends NormalGame {
             drownInvalidPlants();
         }
 
-        spawnLowBeachZombies();
+        queueLowBeachZombiesWithWarning();
     }
 
     private void applyWaterLevel() {
@@ -93,13 +114,24 @@ public class WaterWaveStrategy extends NormalGame {
         }
     }
 
-    // زامبی‌های بخش کم‌عمق ساحل را اسپاون می‌کند
-    private void spawnLowBeachZombies() {
+    // تایل‌های ساحلِ کم‌عمقی که این موج قرار است از آن‌ها زامبی بیرون بیاید را (با همان شانسِ
+    // تصادفیِ قبلی) مشخص می‌کند، اعلانِ قرمزِ «زامبی از تایلِ ساحلِ پست داره میاد بیرون» را صف
+    // می‌کند، و اسپاونِ واقعی را چند ثانیه به تعویق می‌اندازد (طبق درخواست کاربر: هشدار کمی قبل
+    // از بیرون‌آمدنِ زامبی)
+    private void queueLowBeachZombiesWithWarning() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
-        List<ZombieType> allowed = game.getAllowedZombies();
-        if (allowed == null || allowed.isEmpty()) return;
 
+        List<Tile> tiles = rollLowBeachSpawnTiles(gameData);
+        if (tiles.isEmpty()) return;
+
+        queueAnnouncement(GameMechanismMessages.ZOMBIE_COMING_FROM_TILE.getFormatted("low beach"));
+        pendingLowBeachTiles = tiles;
+        pendingLowBeachSpawnDelay = LOW_BEACH_ZOMBIE_WARNING_LEAD_SECONDS;
+    }
+
+    private List<Tile> rollLowBeachSpawnTiles(CurrentGameData gameData) {
+        List<Tile> tiles = new ArrayList<>();
         int firstWaterCol = Game.PLAYABLE_COLS - waterColumns;
 
         int[][] lowBeachPositions = BigWaveBeachChapter.getLowBeachPositions(game.getChapterLevel());
@@ -110,7 +142,20 @@ public class WaterWaveStrategy extends NormalGame {
 
             Tile tile = gameData.findTile(pos[0], pos[1]);
             if (tile == null) continue;
+            tiles.add(tile);
+        }
+        return tiles;
+    }
 
+    // زامبی‌های بخش کم‌عمق ساحل را اسپاون می‌کند
+    private void spawnZombiesOnTiles(List<Tile> tiles) {
+        if (tiles == null || tiles.isEmpty()) return;
+        CurrentGameData gameData = game.getCurrentGameData();
+        if (gameData == null) return;
+        List<ZombieType> allowed = game.getAllowedZombies();
+        if (allowed == null || allowed.isEmpty()) return;
+
+        for (Tile tile : tiles) {
             ZombieType type = allowed.get(ThreadLocalRandom.current().nextInt(allowed.size()));
             Zombie zombie = ZombieFactory.createNewZombie(type, tile);
             gameData.spawnZombie(zombie);
