@@ -17,6 +17,7 @@ import com.badlogic.gdx.utils.Align;
 import com.workshop.Main;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
+import com.workshop.views.audio.AudioManager;
 import pvz.skin.PvzSkin;
 
 /**
@@ -58,6 +59,7 @@ public class Uimanager {
         if (main == null) {
             throw new IllegalStateException("Uimanager.init(Main) must be called before setScreen(...)");
         }
+        AudioManager.playMenuMusic();
         main.setScreen(screen);
     }
 

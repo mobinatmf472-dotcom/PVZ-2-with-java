@@ -63,7 +63,7 @@ public final class AudioManager {
      * می‌گیرد. اگر ساختارِ پوشه‌ات فرق دارد فقط همین یک خط را عوض کن.
      * (طبق قراردادِ همین پروژه: assets/maps برای نقشه‌ها، پس assets/sounds برای صداها)
      */
-    public static final String AUDIO_FOLDER = "assets/sounds/";
+    public static final String AUDIO_FOLDER = "sounds/";
 
     /** اگر اسمِ فایل بدون پسوند داده شود، این پسوندها به‌ترتیب امتحان می‌شوند. */
     public static final String[] AUDIO_EXTENSIONS = { ".ogg", ".mp3", ".wav" };
@@ -72,16 +72,28 @@ public final class AudioManager {
      * موسیقیِ پیش‌فرضِ منوها. اسمِ فایلِ خودت را اینجا بنویس تا در همه‌ی منوها فقط
      * playMenuMusic() (بدون ورودی) را صدا بزنی.
      */
-    public static final String MENU_MUSIC = "menu_theme.ogg";
+    public static final String MENU_MUSIC = "menu_theme.mp3";
 
     /** موسیقیِ پیش‌فرضِ داخلِ بازی (وقتی playGameMusic() بدون ورودی صدا زده شود). */
-    public static final String GAME_MUSIC = "lawn_day.ogg";
+    public static final String GAME_MUSIC = "lawn_day.mp3";
+
+    /**
+     * افکتِ صوتیِ پرتابِ پروجکتایل (شات). با هر پرتابِ پروجکتایل (گیاه یا زامبی) پخش می‌شود.
+     * فقط اسمِ فایلِ خودت را اینجا بگذار؛ بقیه‌ی کد (ProjectileAudioBridge) خودش هندلش می‌کند.
+     */
+    public static final String PROJECTILE_LAUNCH_SOUND = "projectile_launch.wav";
+
+    /**
+     * افکتِ صوتیِ برخوردِ پروجکتایل. با هر برخوردِ پروجکتایل (به زامبی/گیاه/قبر/انتهای زمین)‬
+     * پخش می‌شود. فقط اسمِ فایلِ خودت را اینجا بگذار.
+     */
+    public static final String PROJECTILE_HIT_SOUND = "projectile_hit.wav";
 
     /**
      * اگر ریشه‌ی فایل‌های internal در کانفیگِ اجرا خودِ پوشه‌ی assets باشد (همان حالتی که در
      * GameView هم برایش fallback گذاشته شده)، مسیر باید بدونِ پیشوندِ assets/ امتحان شود.
      */
-    private static final String ASSETS_PREFIX = "assets/";
+    private static final String ASSETS_PREFIX = "";
 
     // =========================================================================
     //  ۲) وضعیت و تنظیمات

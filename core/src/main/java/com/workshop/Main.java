@@ -8,6 +8,7 @@ import com.workshop.services.LoginService;
 import com.workshop.services.PlayerSessionService;
 import com.workshop.views.*;
 import com.workshop.views.audio.AudioManager;
+import com.workshop.views.audio.ProjectileAudioBridge;
 import com.workshop.views.pam.PamAssets;
 
 public class Main extends Game {
@@ -21,9 +22,15 @@ public class Main extends Game {
         // صدا: فقط تنظیم اولیه. ۰.۶ ثانیه فید باعث می‌شود عوض شدن موسیقی بین منوها
         // نرم باشد نه قطع‌ووصلِ ناگهانی (اگر فید نمی‌خواهی این خط را حذف کن یا ۰ بگذار)
         AudioManager.setFadeSeconds(0.6f);
-        // اگر می‌خواهی موسیقی منو از همان اولِ اجرای بازی پخش شود، این خط را از کامنت دربیاور
-        // (اسم فایل پیش‌فرض در AudioManager.MENU_MUSIC تعریف شده است):
-        // AudioManager.playMenuMusic();
+
+        // ناظرِ صوتیِ پروجکتایل‌ها (Observer): فقط همین یک‌بار ثبت می‌شود؛ از این به بعد هر
+        // پرتاب/برخوردِ پروجکتایل خودش صدای متناظرش را پخش می‌کند، بدون این‌که مدل (Projectile)
+        // چیزی از AudioManager بداند — مدل فقط به ناظرها خبر می‌دهد.
+        ProjectileAudioBridge.register();
+
+        // موسیقیِ پس‌زمینه دیگر اینجا (Main) هیچ تصمیمی درباره‌اش گرفته نمی‌شود: هر تعویضِ‬
+        // ‫اسکرین از Uimanager.setScreen(...) رد می‌شود که پیشِ‌فرض موسیقیِ منو را پخش می‌کند،‬
+        // ‫و خودِ GameView (وقتی واردِ بازی می‌شویم) موسیقیِ بازی را جایگزینش می‌کند.‬
 
         LoginService loginService = new LoginService();
         String stayLoggedInUsername = loginService.getStayLoggedInPlayername();
@@ -33,15 +40,14 @@ public class Main extends Game {
                 .login(stayLoggedInUsername);
             if (player != null) {
                 LoginMenuController.handleAutoLogin(player);
-                setScreen(new MainMenuView());
+                Uimanager.setScreen(new MainMenuView());
             } else {
                 loginService.clearStayLoggedIn();
-                setScreen(new AuthMenuView());
+                Uimanager.setScreen(new AuthMenuView());
             }
         }
-        else setScreen(new AuthMenuView());
+        else Uimanager.setScreen(new AuthMenuView());
     }
-
 
     @Override
     public void render() {

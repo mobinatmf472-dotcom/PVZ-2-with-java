@@ -37,6 +37,7 @@ import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
 import com.workshop.views.animators.IceWindAnimator;
 import com.workshop.models.gameModels.entities.IceWind;
+import com.workshop.views.audio.AudioManager;
 import com.workshop.views.hud.GameHud;
 import com.workshop.views.inputHandlers.GameInputHandler;
 import pvz.libpvz.pam.PamPlayer;
@@ -163,6 +164,11 @@ public class GameView {
     private float cursorAnimTime = 0f;
 
     public GameView() {
+        // موسیقیِ بازی: خودِ GameView (نه Main) مسئولِ این تصمیم است. هر بار این ویو ساخته‬
+        // ‫می‌شود (یعنی واقعاً وارد بازی شده‌ایم)، موسیقیِ بازی جایگزینِ موسیقیِ پیش‌فرضِ منو‬
+        // ‫می‌شود که Uimanager.setScreen پیش از ساختنِ همین GameView پخش کرده بود.‬
+        AudioManager.playGameMusic();
+
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 
@@ -473,11 +479,11 @@ public class GameView {
 
             // زامبیِ یخ‌زده (isFrozenSolid) هم دقیقاً مثلِ گیاه: delta صفر می‌شود تا انیمیشنش
             // (راه‌رفتن/idle/...) روی همان فریمِ فعلی pause بماند، نه فقط کندتر شود؛ همین کار برای
-            // زامبیِ داخلِ گردباد (isInTornado) هم انجام می‌شود چون آن هم موقتاً کاملاً بی‌حرکت
+            // زامبیِ داخلِ گردباد (isInTornado) هم انجام می‌شود چون آن هم موقتاً کاملا�� بی‌حرکت
             // است — جلوه‌ی گردباد خودش جدا و پیوسته در renderTornadoEffects رسم/پخش می‌شود
             float effectiveDelta = (zombie.isFrozenSolid() || zombie.isInTornado()) ? 0f : delta;
             // کلیدِ stateTime از resolveAnimStateKey گرفته می‌شود (نه مستقیم zombie.getZombieState())،
-            // چون حینِ ضربه‌خوردن انیمیشنِ قبل از ضربه ادامه پیدا می‌کند؛ اگر مستقیم "HIT" کلید
+            // چون حینِ ضربه‌خوردن انیمیشنِ قبل از ضربه ادامه پید�� می‌کند؛ اگر مستقیم "HIT" کلید
             // می‌شد، تایمر با ورود/خروج به HIT صفر می‌شد و انیمیشن از اول پخش می‌شد
             float stateTime = nextStateTime(zombie, zombieAnimator.resolveAnimStateKey(zombie), effectiveDelta);
             zombieAnimator.drawZombie(batch, zombie, stateTime, x, y);
