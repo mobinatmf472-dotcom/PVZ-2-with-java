@@ -1,17 +1,21 @@
 package com.workshop.controllers.menues;
 
-import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
-import com.workshop.models.enums.MenuMode;
 import com.workshop.models.enums.SecurityQuestion;
 import com.workshop.models.enums.messages.AuthMenuMessages;
+import com.workshop.net.ServerApi;
 import com.workshop.services.AuthService;
 import com.workshop.services.SecurityUtils;
 
+/**
+ * کنترلر منوی ثبت‌نام — نسخه‌ی شبکه‌ای.
+ * بررسی فرمت‌ها همان‌جور سمت کلاینت می‌ماند (نمایش سریع خطا با همان پیام‌های قدیمی)؛
+ * بررسی تکراری‌نبودن نام کاربری و ذخیره‌ی نهایی کاربر سمت سرور انجام می‌شود.
+ */
 public class AuthMenuController extends Menu {
 
     private final AuthService authService;
-    private Player tempUser; // temporaryly take the
+    private Player tempUser; // temporarily holds the user being registered
 
     public AuthMenuController() {
         this.authService = new AuthService();
@@ -25,9 +29,13 @@ public class AuthMenuController extends Menu {
                                      String passwordConfirm, String nickname,
                                      String email, String gender) {
 
+        if (!ServerApi.isConnected()) {
+            return AuthMenuMessages.SERVER_UNAVAILABLE.getFormatted();
+        }
         if (!authService.isUsernameValid(username)) {
             return AuthMenuMessages.INVALID_USERNAME.getFormatted();
         }
+        // بررسی تکراری‌نبودن — از سرور پرسیده می‌شود (قطعی هم موقع ثبت روی سرور چک می‌شود)
         if (authService.isUsernameTaken(username)) {
             return AuthMenuMessages.USERNAME_EXISTS.getFormatted();
         }
@@ -78,15 +86,18 @@ public class AuthMenuController extends Menu {
         this.tempUser.setSecurityQuestionNumber(questionNum);
         this.tempUser.setSecurityAnswer(answer);
 
-        authService.saveUserToRepository(this.tempUser);
-
+        // ذخیره‌ی نهایی روی سرور؛ null یعنی موفق
+        String error = authService.saveUserToRepository(this.tempUser);
         this.tempUser = null;
 
+        if (error != null) {
+            if (!ServerApi.isConnected()) return AuthMenuMessages.SERVER_UNAVAILABLE.getFormatted();
+            return AuthMenuMessages.USERNAME_EXISTS.getFormatted();
+        }
         return AuthMenuMessages.SUCCESS.getFormatted();
     }
 
     public String enterLoginMenu() {
-//        GeneralApp.getInstance().setCurrentMenu(MenuMode.LOGIN_MENU);
         return AuthMenuMessages.NAVIGATE_TO_LOGIN.getFormatted();
     }
 

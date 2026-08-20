@@ -38,6 +38,7 @@ public class PlayerDTO {
     public int gameSpeed = 1;
     public boolean showGrid = false;
     public boolean debugMode = false;
-    public List<QuestProgressDTO> questProgress = new ArrayList<>();
+    public List<com.workshop.ObjectDTO.QuestProgressDTO> questProgress = new ArrayList<>();
     public String questDailyDate;
+
 }

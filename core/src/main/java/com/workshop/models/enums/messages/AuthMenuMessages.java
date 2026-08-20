@@ -27,7 +27,9 @@ public enum AuthMenuMessages {
     PICK_QUESTION_HEADER("Please pick a security question from the list:"),
     PICK_QUESTION_FORMAT("Format: pick question -q <question_number> -a <answer> -c <answer_confirm>"),
     QUESTION_ITEM("%d. %s"),
-    NAVIGATE_TO_LOGIN("Navigating to Login Menu...");
+    NAVIGATE_TO_LOGIN("Navigating to Login Menu..."),
+    // فاز شبکه: تنها پیام جدید — وقتی سرور روشن نیست
+    SERVER_UNAVAILABLE("Error: Server is not available. Please start the server and try again.");
 
     private final String pattern;
 
