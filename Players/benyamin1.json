@@ -6,18 +6,18 @@
   "gender": "Male",
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
-  "coins": 5840,
-  "diamonds": 1391,
-  "pots": 10,
+  "coins": 6740,
+  "diamonds": 1562,
+  "pots": 14,
   "foodEffectsHave": 0,
-  "gamesPlayed": 12526,
-  "levelsPassed": 8007,
+  "gamesPlayed": 18254,
+  "levelsPassed": 13729,
   "highestMewpoint": 0,
-  "passedMinigames": 1142,
+  "passedMinigames": 1144,
   "lastCompletedChapter": 2,
   "lastCompletedLevel": 3,
-  "dailyQuestsDone": 29,
-  "otherQuestsDone": 8,
+  "dailyQuestsDone": 35,
+  "otherQuestsDone": 9,
   "hardness": 3,
   "openedPlants": [
     "SUNFLOWER",
@@ -65,7 +65,8 @@
     "PRIMAL_POTATO_MINE",
     "CHOMPER",
     "CITRON",
-    "SWEET_POTATO"
+    "SWEET_POTATO",
+    "PUFF_SHROOM"
   ],
   "openedZombies": [
     "DEFAULT",
@@ -89,7 +90,10 @@
     "JUGGLER",
     "IMP_DRAGON",
     "PROSPECTOR",
-    "HUNTER"
+    "HUNTER",
+    "JALAPENO_ZOMBIE",
+    "KING",
+    "SQUASH_ZOMBIE"
   ],
   "seedPackets": [
     "PEASHOOTER",
@@ -136,7 +140,17 @@
     "ICEBERG_LETTUCE",
     "PEA_POD",
     "SPLIT_PEA",
-    "TALL_NUT"
+    "TALL_NUT",
+    "MAGNET_SHROOM",
+    "PRIMAL_POTATO_MINE",
+    "TALL_NUT",
+    "SUNFLOWER",
+    "THREEPEATER",
+    "BOWLING_BULB",
+    "CHOMPER",
+    "SWEET_POTATO",
+    "SUNFLOWER",
+    "STARFRUIT"
   ],
   "plantLevels": {
     "SUNFLOWER": 2
@@ -159,7 +173,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 203
+      "killedZombies": 279
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -172,19 +186,20 @@
     "Vase Breaker": 2,
     "I, Zombie": 2,
     "Beghouled": 2,
-    "Wall-nut Bowling": 2
+    "Wall-nut Bowling": 2,
+    "Zombotany": 2
   },
   "gameSpeed": 1,
-  "showGrid": false,
+  "showGrid": true,
   "debugMode": false,
   "questProgress": [
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 32,
+      "progress": 50,
       "targetAmount": 50,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Economic Herbivore",
@@ -222,15 +237,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 50,
+      "targetAmount": 30,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 0,
-      "targetAmount": 5000,
+      "progress": 275,
+      "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
     },
@@ -277,10 +292,10 @@
     {
       "questName": "Blooming in Limits",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Win after Win",
@@ -293,7 +308,7 @@
     {
       "questName": "Almost Winner",
       "category": "DAILY",
-      "progress": 2,
+      "progress": 0,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -301,43 +316,43 @@
     {
       "questName": "No OCD",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Cloudy Day",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "One Column Less",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Row",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Cross",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-18"
+  "questDailyDate": "2026-08-21"
 }

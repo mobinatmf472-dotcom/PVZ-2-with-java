@@ -13,19 +13,10 @@ import com.workshop.controllers.GameEngine;
 import com.workshop.controllers.menues.miniGamesController.BeghouledController;
 import com.workshop.models.gameModels.BeghouledUpgrade;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameStrategies.miniGames.Beghouled;
 import com.workshop.views.GameView;
 import com.workshop.views.Uimanager;
 
-/**
- * ‫نسخه‌ی «Beghouled» از صفحه‌ی گیم‌پلی اصلی. برخلاف بازی اصلی/Vase Breaker/I,Zombie (که مکانیزم‬
- * ‫«کلیک یه خونه = یه اقدام» دارن)، اینجا مکانیزم بازی «تخته‌ی سه‌تایی» (Match-3) هست: کاربر یه‬
- * ‫گیاه رو انتخاب می‌کنه، بعد گیاه مجاور رو - این دوتا جابه‌جا می‌شن. چون این مکانیزم با Mode های‬
- * ‫موجود GameInputHandler (کاشت/بیل/غذا) سازگار نیست، اینجا از GameView فقط برای رندر (زمین/گیاه/‬
- * ‫زامبی، همون‌طور که هست) استفاده شده و ورودی خودش (تپ-تپ-جابه‌جایی) جداگانه پیاده شده - نیازی‬
- * ‫به تغییر GameInputHandler/GameView تیمی نبود.‬
- */
 public class BeghouledScreen implements Screen {
 
     private final Main mainGame;
@@ -35,11 +26,15 @@ public class BeghouledScreen implements Screen {
     private GameEngine gameEngine;
     private GameView gameView;
 
-    private int[] selectedTile = null; // [row, col] یا null
+    private int[] selectedTile = null;
     private Table upgradeRow;
     private Label progressLabel;
     private float hudRefreshTimer = 0f;
     private static final float HUD_REFRESH_INTERVAL = 0.4f;
+
+    // --- متغیرهای مربوط به Pause ---
+    private boolean isPaused = false;
+    private Table pauseOverlay;
 
     public BeghouledScreen(Main main) {
         mainGame = main;
@@ -60,21 +55,25 @@ public class BeghouledScreen implements Screen {
 
         addTopBar();
         addUpgradeRow();
-        addExitButton();
+        addPauseButton();
+
+        // ساخت منوی Pause به عنوان لایه‌ی بالایی
+        createPauseMenu();
     }
 
-    // ---------------- کلیک روی زمین: انتخاب/جابه‌جایی خونه‌ها (تپ-تپ) ----------------
-    // ---------------- کنترل ورودی بازی: کلیک-کلیک (Tap) و کشیدن-رها کردن (Drag & Drop) ----------------
+    // ---------------- کنترل ورودی بازی ----------------
     private class BoardTapHandler extends InputAdapter {
         private int startRow = -1;
         private int startCol = -1;
 
         @Override
         public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+            // اگر بازی متوقف است، هیچ واکنشی به کلیک روی زمین نشان نده
+            if (isPaused) return false;
+
             Vector2 world = gameView.screenToWorld(screenX, screenY);
             int[] tile = gameView.worldToTile(world.x, world.y);
 
-            // اگر کلیک بیرون از نقشه یا در ستون اسپاون زامبی‌ها بود
             if (tile == null || tile[1] >= com.workshop.models.Game.PLAYABLE_COLS) {
                 selectedTile = null;
                 return false;
@@ -82,25 +81,22 @@ public class BeghouledScreen implements Screen {
 
             int row = tile[0], col = tile[1];
 
-            // ۱. حالت Tap-Tap: اگر از قبل گیاهی انتخاب شده بود و الان روی گیاه مجاور کلیک کرد
             if (selectedTile != null && (selectedTile[0] != row || selectedTile[1] != col)) {
                 boolean ok = controller.performUIGuiSwap(selectedTile[0], selectedTile[1], row, col);
                 if (!ok) {
                     gameView.showMessage("Can't swap those tiles.");
                 }
-                selectedTile = null; // ریست انتخاب
-                startRow = -1;       // جلوگیری از اجرای Drag در touchUp
+                selectedTile = null;
+                startRow = -1;
                 return true;
             }
 
-            // ۲. لغو انتخاب: اگر روی همان گیاه قبلی دوباره کلیک کرد
             if (selectedTile != null && selectedTile[0] == row && selectedTile[1] == col) {
                 selectedTile = null;
                 startRow = -1;
                 return true;
             }
 
-            // ۳. شروع انتخاب / شروع Drag: مشخصات گیاه مبدا را ذخیره می‌کنیم
             selectedTile = new int[]{row, col};
             startRow = row;
             startCol = col;
@@ -109,8 +105,7 @@ public class BeghouledScreen implements Screen {
 
         @Override
         public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-            // اگر تاچ با Tap-Tap خنثی شده بود یا از جای نامعتبری شروع شده بود
-            if (startRow == -1) return false;
+            if (isPaused || startRow == -1) return false;
 
             Vector2 world = gameView.screenToWorld(screenX, screenY);
             int[] tile = gameView.worldToTile(world.x, world.y);
@@ -118,31 +113,24 @@ public class BeghouledScreen implements Screen {
             if (tile != null && tile[1] < com.workshop.models.Game.PLAYABLE_COLS) {
                 int endRow = tile[0], endCol = tile[1];
 
-                // حالت Drag & Drop: اگر گیاه را گرفت و روی یک خانه دیگر رها کرد
                 if (endRow != startRow || endCol != startCol) {
                     boolean ok = controller.performUIGuiSwap(startRow, startCol, endRow, endCol);
                     if (!ok) {
                         gameView.showMessage("Can't swap those tiles.");
                     }
-                    // درگ تمام شد، انتخاب را برمی‌داریم
                     selectedTile = null;
                 }
-                // اگر روی همان خانه رها کرد، selectedTile دست‌نخورده می‌ماند
-                // تا اگر خواست بعداً روی خانه دوم کلیک کند (حالت Tap-Tap کار کند)
             } else {
-                // اگر انگشت را بیرون از صفحه یا منطقه غیرمجاز رها کرد
                 selectedTile = null;
             }
 
-            // پاک کردن اطلاعات مبدا Drag برای کلیک‌های بعدی
             startRow = -1;
             startCol = -1;
             return true;
         }
     }
 
-
-    // ---------------- نوار بالا: عنوان + پیشرفت مسابقه ----------------
+    // ---------------- نوار بالا ----------------
     private void addTopBar() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
@@ -161,10 +149,10 @@ public class BeghouledScreen implements Screen {
         Beghouled strategy = controller.getStrategyGame();
         if (strategy == null || progressLabel == null) return;
         progressLabel.setText("Matches: " + strategy.getMatchesMade() + " / " + strategy.getTargetMatches()
-                + "   Suns: " + strategy.getBeghouledSuns());
+            + "   Suns: " + strategy.getBeghouledSuns());
     }
 
-    // ---------------- نوار پایین: جدول ارتقا (تپ روی هرکدوم = ارتقای همه‌ی گیاهان اون نوع) ----------------
+    // ---------------- نوار پایین (ارتقا) ----------------
     private void addUpgradeRow() {
         upgradeRow = new Table();
         Table wrapper = new Table();
@@ -184,12 +172,13 @@ public class BeghouledScreen implements Screen {
         for (BeghouledUpgrade upgrade : strategy.getUpgradeTable().values()) {
             boolean affordable = strategy.getBeghouledSuns() >= upgrade.getSunCost();
             TextButton btn = new TextButton(
-                    upgrade.getFrom().getPlantName() + " -> " + upgrade.getTo().getPlantName()
-                            + " (" + upgrade.getSunCost() + ")",
-                    skin, affordable ? "green" : "brown");
+                upgrade.getFrom().getPlantName() + " -> " + upgrade.getTo().getPlantName()
+                    + " (" + upgrade.getSunCost() + ")",
+                skin, affordable ? "green" : "brown");
             btn.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
+                    if (isPaused) return; // در زمان توقف کار نکند
                     boolean ok = controller.performUIGuiUpgrade(upgrade.getFrom());
                     gameView.showMessage(ok ? "Upgraded!" : "Not enough suns or nothing to upgrade.");
                     refreshUpgradeRow();
@@ -199,41 +188,86 @@ public class BeghouledScreen implements Screen {
         }
     }
 
-    // ---------------- دکمه‌ی خروج ----------------
-    private void addExitButton() {
+    // ---------------- دکمه و منوی Pause ----------------
+    private void addPauseButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
         wrapper.setFillParent(true);
-        wrapper.top().left();
-        ImageButton exitButton = new ImageButton(skin, "previous");
-        exitButton.addListener(new ClickListener() {
+        wrapper.top().right(); // دکمه Pause در بالا سمت راست
+
+        TextButton pauseBtn = new TextButton("Pause", skin, "brown");
+        pauseBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                togglePause();
+            }
+        });
+        wrapper.add(pauseBtn).pad(16);
+        gameView.getStage().addActor(wrapper);
+    }
+
+    private void createPauseMenu() {
+        Skin skin = Uimanager.getSkin();
+        pauseOverlay = new Table();
+        pauseOverlay.setFillParent(true);
+        pauseOverlay.setVisible(false); // در ابتدا مخفی است
+
+        Table window = new Table();
+
+        Label title = new Label("GAME PAUSED", skin, "big_outline");
+
+        TextButton resumeBtn = new TextButton("Resume", skin, "green");
+        resumeBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                togglePause();
+            }
+        });
+
+        TextButton exitBtn = new TextButton("Exit to Menu", skin, "brown");
+        exitBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 Uimanager.setScreen(new com.workshop.views.GameChapterMenuView());
             }
         });
-        wrapper.add(exitButton).size(56).pad(16);
-        gameView.getStage().addActor(wrapper);
+
+        window.add(title).padBottom(30).row();
+        window.add(resumeBtn).width(200).height(50).padBottom(15).row();
+        window.add(exitBtn).width(200).height(50).padBottom(15).row();
+
+        pauseOverlay.add(window);
+        gameView.getStage().addActor(pauseOverlay);
     }
 
+    private void togglePause() {
+        isPaused = !isPaused;
+        pauseOverlay.setVisible(isPaused);
+    }
+
+    // ---------------- رندر اصلی ----------------
     @Override
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-        if (gameEngine != null) {
-            String frameMessages = gameEngine.update(clampedDelta);
-            if (frameMessages != null && !frameMessages.isEmpty()) {
-                gameView.showMessage(frameMessages.trim());
+        // آپدیت‌های منطقی فقط وقتی انجام می‌شوند که بازی Pause نباشد
+        if (!isPaused) {
+            if (gameEngine != null) {
+                String frameMessages = gameEngine.update(clampedDelta);
+                if (frameMessages != null && !frameMessages.isEmpty()) {
+                    gameView.showMessage(frameMessages.trim());
+                }
+            }
+
+            hudRefreshTimer += clampedDelta;
+            if (hudRefreshTimer >= HUD_REFRESH_INTERVAL) {
+                hudRefreshTimer = 0f;
+                refreshProgress();
+                refreshUpgradeRow();
             }
         }
 
-        hudRefreshTimer += delta;
-        if (hudRefreshTimer >= HUD_REFRESH_INTERVAL) {
-            hudRefreshTimer = 0f;
-            refreshProgress();
-            refreshUpgradeRow();
-        }
-
+        // رندر گرافیک همواره انجام می‌شود تا تغییرات فریم‌ها/منوی پاز نمایش داده شود
         gameView.render(gameData, clampedDelta);
     }
 

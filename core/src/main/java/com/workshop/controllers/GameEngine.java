@@ -121,7 +121,7 @@ public class GameEngine {
     }
 
     private String checkIZombieResult(IZombie iZombie, StringBuilder result) {
-        if (((GameStrategy) iZombie).checkWining()) {
+        if ((iZombie.checkWining())) {
             result.append("you won\n");
             result.append(QuestService.onLevelWon(game));
             finishLevelWithoutSavingGame();

@@ -23,6 +23,7 @@ import com.workshop.views.minigameViews.BeghouledView;
 import com.workshop.views.minigameViews.IZombieView;
 import com.workshop.views.minigameViews.WallNutBowlingView;
 import com.workshop.views.screens.BeghouledScreen;
+import com.workshop.views.screens.GameScreen;
 import com.workshop.views.screens.IZombieScreen;
 import com.workshop.views.screens.WallNutBowlingScreen;
 
@@ -285,12 +286,14 @@ public class TravelLogMenuView implements Screen {
             }));
             content.add(beghouledBtn).width(280).height(45).padBottom(10).row();
 
-            for (String comingSoon : new String[]{"Zombotany"}) {
-                TextButton btn = new TextButton(comingSoon + " (coming soon)", skin, "brown");
-                btn.addListener(clickHandler(() ->
-                        Uimanager.showToast(stage, comingSoon + " is not converted to graphical UI yet.", true)));
-                content.add(btn).width(280).height(40).padBottom(6).row();
-            }
+            TextButton zombotanyBtn = new TextButton("Zombotany", skin, "green");
+            zombotanyBtn.addListener(clickHandler(() -> {
+                String result = new MiniGamePageController().startZombotany(1);
+                System.out.println(result);
+                close.run();
+                Uimanager.setScreen(new ChoosePlantView(null));
+            }));
+            content.add(zombotanyBtn).width(280).height(45).padBottom(10).row();
         });
     }
 }

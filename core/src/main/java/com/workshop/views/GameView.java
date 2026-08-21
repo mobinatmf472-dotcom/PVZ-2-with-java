@@ -16,11 +16,14 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
 import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.bowlingWallNut.BigWallNut;
 import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
+import com.workshop.models.gameModels.entities.bowlingWallNut.ExplotionalWallNut;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -39,6 +42,8 @@ import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
 import com.workshop.views.hud.GameHud;
 import com.workshop.views.inputHandlers.GameInputHandler;
+import com.workshop.views.pam.CreatureAssets;
+import com.workshop.views.pam.PamAssets;
 import pvz.libpvz.pam.PamPlayer;
 import pvz.libpvz.textures.TextureBank;
 
@@ -266,18 +271,57 @@ public class GameView {
         return null;
     }
 
-    private void renderTileBowlingWallNuts(Tile tile, float delta) {
+    private void renderTileBowlingWallNuts(Tile tile, CurrentGameData gameData, float delta) {
         if (tile.getBowlingWallNuts() == null) return;
 
         for (BowlingWallNut walnut : tile.getBowlingWallNuts()) {
-            // محاسبه موقعیت X و Y بر اساس موقعیت گردو
-            // فرض بر این است که گردو متدهای getPosition() یا getX()/getY() دارد
-            // اگر موقعیتش پیوسته است (چون قل می‌خورد):
-            float x = walnut.getPosition().x;
-            float y = boardYForRow(tile.getRow());
+            Vector2 position = walnut.getPosition();
+            if (position == null) continue;
 
-             Texture bowlingTex = new Texture("Exports/plantfood.png");
-             batch.draw(bowlingTex, x, y, 100, 100);
+            // همون فرمول رسم زامبی‌ها (خط ۴۲۲ همین فایل): مختصات مدل (۱۰۰ واحد به‌ازای هر تایل)
+            // رو به مختصات واقعی دنیای رندر تبدیل می‌کنیم - قبلاً اینجا مستقیم walnut.getPosition().x
+            // به‌عنوان مختصات دنیا استفاده می‌شد که کاملاً غلط بود (گردو یه‌جای اشتباه رسم می‌شد).
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(tile.getRow())
+                + mapServices.scaleModelYToWorld(position.y - tile.getRow() * HandleMapServices.MODEL_UNITS_PER_TILE);
+
+            if (!PamAssets.isEnabled()) continue;
+
+            // نوع گردو -> نزدیک‌ترین گیاه واقعی بازی (چون asset اختصاصی «گردوی بولینگ» وجود نداره):
+            // معمولی=Wall-nut، بزرگ=Tall-nut، منفجرشونده=Wall-nut با رنگ قرمز/نارنجی
+            PlantType visualType = (walnut instanceof BigWallNut) ? PlantType.TALL_NUT : PlantType.WALL_NUT;
+            CreatureAssets.PamRef ref = CreatureAssets.forPlant(visualType);
+            if (ref == null) continue;
+
+            var clip = PamAssets.player().getClip(ref.path, ref.clip);
+            if (clip == null) continue;
+            var bounds = PamAssets.player().bounds(ref.path, ref.clip);
+
+            float tileSize = mapServices.getTileWidth();
+            float scale = 1f;
+            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
+                scale = Math.min(tileSize * 0.8f / bounds.width, tileSize * 0.8f / bounds.height);
+            }
+
+            // چرخش پیوسته با گذر زمان - همون حس «داره می‌غلته» که خواسته شده بود
+            float rotationDegrees = (walnut.getPosition().x + walnut.getPosition().y) * 1.5f;
+
+            Color oldColor = batch.getColor().cpy();
+            if (walnut instanceof ExplotionalWallNut) {
+                batch.setColor(1f, 0.55f, 0.35f, 1f);
+            }
+
+            Matrix4 oldTransform = batch.getTransformMatrix().cpy();
+            Matrix4 newTransform = oldTransform.cpy();
+            newTransform.translate(x + tileSize / 2f, y + tileSize / 2f - 30, 0);
+            newTransform.rotate(0, 0, 1, rotationDegrees);
+            newTransform.scale(scale, scale, 1f);
+            batch.setTransformMatrix(newTransform);
+
+            PamAssets.player().draw(batch, clip, gameData.getElapsedTime(), 0, 0, true);
+
+            batch.setTransformMatrix(oldTransform);
+            batch.setColor(oldColor);
         }
     }
 
@@ -335,7 +379,7 @@ public class GameView {
                 if (tile == null) continue;
                 renderTileObstacles(tile, delta); // قبر و بشکه زیر گیاهان رسم می‌شوند
                 renderTilePlants(tile, delta);
-                renderTileBowlingWallNuts(tile, delta);
+                renderTileBowlingWallNuts(tile, CurrentGameData.getCurrentGameData(), delta);
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
             renderRowZombies(gameData, row, delta);
