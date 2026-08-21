@@ -29,10 +29,13 @@ public class NormalGame implements GameStrategy {
     private float lastSunSpawnSeconds = 0;
 
     private boolean firstWaveStarted = false;
-    // هر کدام از این دو پیامِ هشدار فقط یک‌بار در طولِ بازی نشان داده می‌شوند
+    // این پیامِ هشدار فقط یک‌بار در طولِ بازی نشان داده می‌شود
     private boolean firstWaveAnnounced = false;
-    private boolean finalWaveAnnounced = false;
-    // تنها پیامی که مجاز است روی صفحه‌ی گرافیکی نشان داده شود: «موج اول/آخر داره میاد»
+    // برخلافِ قبل، این پرچم با هر گذارِ واقعی به موجِ بعدی دوباره ریست می‌شود؛ به این ترتیب هر
+    // موج (نه فقط اولی/آخری) یک‌بار پیامِ «داره میاد» می‌گیرد
+    private boolean nextWaveAnnounced = false;
+    // پیام‌هایی که مجازند روی صفحه‌ی گرافیکی نشان داده شوند: «موج داره میاد» و «زامبی از فلان
+    // تایل داره میاد بیرون» (این‌ها با رنگِ قرمز در GameScreen نشان داده می‌شوند)
     private String pendingWaveAnnouncement = "";
 
     public NormalGame(Game game) {
@@ -74,21 +77,21 @@ public class NormalGame implements GameStrategy {
     private void maybeStartFirstWave() {
         if (firstWaveStarted) return;
 
-        float elapsedSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
+        float elapsedSeconds = game.getCurrentGameData().getElapsedTime();
 
         if (!firstWaveAnnounced && elapsedSeconds >= 15.0f - FIRST_WAVE_ANNOUNCE_LEAD_SECONDS) {
             firstWaveAnnounced = true;
             String announcement = (waves != null && waves.size() == 1)
                     ? GameMechanismMessages.FINAL_WAVE_COMING.getFormatted()
                     : GameMechanismMessages.FIRST_WAVE_COMING.getFormatted();
-            pendingWaveAnnouncement = announcement;
+            queueAnnouncement(announcement);
         }
 
         if (elapsedSeconds < 15.0f) return;
 
         firstWaveStarted = true;
-        CurrentGameData.getCurrentGameData().markFirstWaveStarted();
-        lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
+        game.getCurrentGameData().markFirstWaveStarted();
+        lastZombieSpawnSeconds = game.getCurrentGameData().getElapsedTime() - 10000f;
 
         // خودِ شروعِ موج (برخلافِ پیش‌هشداری اولیه) دیگر روی صفحه نشان داده نمی‌شود
         // (میراثِ نسخه‌ی ترمینالی)
@@ -98,7 +101,7 @@ public class NormalGame implements GameStrategy {
     // اگر موج فعلی تمام شده باشد به موج بعدی می‌رود
     // آستانه‌ی هشدارِ موجِ آخر: بالاتر از آستانه‌ی واقعیِ عبور به موجِ بعد (۱/۴ جون) تا پیامِ
     // «موج آخر داره میاد» کمی زودتر از خودِ عبورِ واقعی نشان داده شود
-    private static final float FINAL_WAVE_ANNOUNCE_HP_FACTOR = 0.35f;
+    private static final float NEXT_WAVE_ANNOUNCE_HP_FACTOR = 0.35f;
 
     private void maybeAdvanceToNextWave() {
         if (!currentWave.isAllSpwaned()) return;
@@ -108,18 +111,25 @@ public class NormalGame implements GameStrategy {
             if (livingThings.get(index) instanceof Zombie) allHp += ((Zombie) livingThings.get(index)).getHp();
         }
 
-        // هشدارِ کوتاه، کمی قبل از واقعاً عبور به موجِ آخر (طبق درخواست کاربر)
+        // هشدارِ کوتاه، کمی قبل از واقعاً عبور به موجِ بعدی؛ چون nextWaveAnnounced با هر عبورِ
+        // واقعی دوباره false می‌شود، این هشدار برایِ هر موج (نه فقط موجِ آخر) یک‌بار نشان داده
+        // می‌شود (طبق درخواست کاربر)
+        boolean hasNextWave = currentWave.getIndex() + 1 < waves.size();
         boolean nextWaveIsFinal = currentWave.getIndex() + 2 == waves.size();
-        if (!finalWaveAnnounced && nextWaveIsFinal
-                && allHp <= currentWave.getAllHp() * FINAL_WAVE_ANNOUNCE_HP_FACTOR) {
-            finalWaveAnnounced = true;
-            pendingWaveAnnouncement = GameMechanismMessages.FINAL_WAVE_COMING.getFormatted();
+        if (!nextWaveAnnounced && hasNextWave
+                && allHp <= currentWave.getAllHp() * NEXT_WAVE_ANNOUNCE_HP_FACTOR) {
+            nextWaveAnnounced = true;
+            String announcement = nextWaveIsFinal
+                    ? GameMechanismMessages.FINAL_WAVE_COMING.getFormatted()
+                    : GameMechanismMessages.WAVE_COMING.getFormatted(currentWave.getIndex() + 2);
+            queueAnnouncement(announcement);
         }
 
-        if (allHp <= currentWave.getAllHp() / 4 && currentWave.getIndex() + 1 < waves.size()) {
+        if (allHp <= currentWave.getAllHp() / 4 && hasNextWave) {
             currentWave = waves.get(currentWave.getIndex() + 1);
+            nextWaveAnnounced = false;
 
-             lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime() - 10000f;
+             lastZombieSpawnSeconds = game.getCurrentGameData().getElapsedTime() - 10000f;
 
             // خودِ شروعِ موج (برخلافِ پیش‌هشداری) دیگر روی صفحه نشان داده نمی‌شود
             onWaveStart();
@@ -130,9 +140,9 @@ public class NormalGame implements GameStrategy {
     private void maybeSpawnNextZombie() {
         if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = rollZombieSpawnCooldown();
 
-        if (GeneralApp.getCurrentGameData().getElapsedTime() - lastZombieSpawnSeconds < zombieSpawnCooldown / 10.0f) return;
+        if (game.getCurrentGameData().getElapsedTime() - lastZombieSpawnSeconds < zombieSpawnCooldown / 10.0f) return;
 
-        lastZombieSpawnSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
+        lastZombieSpawnSeconds = game.getCurrentGameData().getElapsedTime();
         zombieSpawnCooldown = rollZombieSpawnCooldown();
 
         if (currentWave.getZombies().size() == 0) {
@@ -166,25 +176,46 @@ public class NormalGame implements GameStrategy {
     protected void onZombieEntering(Zombie zombie) {
     }
 
+    // به پیامِ در انتظارِ نمایش اضافه می‌کند؛ اگر همان فریم چند پیام (مثلاً «موج داره میاد» و
+    // «زامبی از فلان تایل داره میاد بیرون») صف شوند، به‌جای گم‌شدنِ یکی، هر دو با هم نشان داده
+    // می‌شوند
+    protected void queueAnnouncement(String text) {
+        if (text == null || text.isEmpty()) return;
+        pendingWaveAnnouncement = (pendingWaveAnnouncement == null || pendingWaveAnnouncement.isEmpty())
+                ? text
+                : pendingWaveAnnouncement + text;
+    }
+
     @Override
     public boolean checkWining() {
         ensureInitialized();
 
+        // هر دو حالت (عادی و Timed War) اول باید به همان شرطِ همیشگی برسند: موجِ آخر کامل
+        // اسپاون شده و هیچ زامبیِ زنده‌ی غیرهیپنوتیزم‌شده‌ای روی زمین نمانده باشد
+        if (!isAllWavesClearedAndBoardEmpty()) return false;
+
         if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
             CurrentGameData gameData = game.getCurrentGameData();
-            return gameData != null && gameData.getKilledZombies() >= game.getTimedWarTargetKills();
+            // اگر تا انتهای بازی، ماموریتِ Timed War (رسیدن به هدف در پنجره‌ی رولینگ) حتی
+            // یک‌بار کامل نشده باشد، این دیگر برد نیست (checkLosing باخت را اعلام می‌کند)
+            return gameData != null && gameData.isTimedWarMissionCompleted();
         }
 
+        return true;
+    }
+
+    // موجِ آخر کامل اسپاون شده و هیچ زامبیِ زنده‌ی غیرهیپنوتیزم‌شده‌ای روی زمین نمانده؛ یعنی
+    // بازی از نظرِ زامبی‌ها به انتها رسیده (چه در حالتِ عادی، چه در Timed War)
+    private boolean isAllWavesClearedAndBoardEmpty() {
         if (currentWave == null) return false;
-        if (currentWave.getIndex() + 1 == waves.size() && currentWave.isAllSpwaned()) {
-            CurrentGameData gameData = game.getCurrentGameData();
-            if (gameData == null || gameData.getZombies() == null) return false;
-            for (Zombie zombie : gameData.getZombies()) {
-                if (zombie != null && !zombie.isHypnotized() && zombie.getHp() > 0) return false;
-            }
-            return true;
+        if (currentWave.getIndex() + 1 != waves.size() || !currentWave.isAllSpwaned()) return false;
+
+        CurrentGameData gameData = game.getCurrentGameData();
+        if (gameData == null || gameData.getZombies() == null) return false;
+        for (Zombie zombie : gameData.getZombies()) {
+            if (zombie != null && !zombie.isHypnotized() && zombie.getHp() > 0) return false;
         }
-        return false;
+        return true;
     }
 
     @Override
@@ -193,11 +224,15 @@ public class NormalGame implements GameStrategy {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return null;
 
+        // Timed War: اگر بازی از نظرِ زامبی‌ها به انتها رسیده (همه کشته شدند) ولی ماموریت
+        // (رسیدن به هدف در پنجره‌ی رولینگ) هیچ‌وقت کامل نشده، باخت است — حتی اگر همه‌ی
+        // زامبی‌ها کشته شده باشند
         if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
-                && gameData.getElapsedTime() >= game.getTimedWarDurationSeconds()
-                && gameData.getKilledZombies() < game.getTimedWarTargetKills()) {
-            return "Timed War failed! you killed " + gameData.getKilledZombies()
-                    + "/" + game.getTimedWarTargetKills() + " zombies in time";
+                && isAllWavesClearedAndBoardEmpty()
+                && !gameData.isTimedWarMissionCompleted()) {
+            return "Timed War failed! you cleared the level without killing "
+                    + game.getTimedWarTargetKills() + " zombies within any "
+                    + (int) game.getTimedWarDurationSeconds() + "-second window";
         }
 
         if (game.getSpecialLevelType() == SpecialLevelType.LOVE_YOUR_PLANTS
@@ -222,7 +257,7 @@ public class NormalGame implements GameStrategy {
             return;
         }
 
-        float elapsedSeconds = GeneralApp.getCurrentGameData().getElapsedTime();
+        float elapsedSeconds = game.getCurrentGameData().getElapsedTime();
         int elapsedTick = (int) (elapsedSeconds * 10.0f);
         int baseSunCooldown = (int) Math.max(60 + elapsedTick / 20.0, 120);
         double sunDropSlowdown = GeneralApp.difficultyIncreaseFactor();
@@ -233,7 +268,7 @@ public class NormalGame implements GameStrategy {
             lastSunSpawnSeconds = elapsedSeconds;
             int yPosition = (int) (Math.random() * 100) % Game.PLAYABLE_COLS;
             int xPosition = (int) (Math.random() * 100) % rowsCount;
-            Tile[][] tiles = GeneralApp.getCurrentGameData().getGamePlay();
+            Tile[][] tiles = game.getCurrentGameData().getGamePlay();
 
             int type = (int) (Math.random() * 1000) % 20;
             Sun sun = new Sun();

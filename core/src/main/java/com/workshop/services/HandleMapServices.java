@@ -163,6 +163,19 @@ public class HandleMapServices {
         return modelY * (tileHeight / MODEL_UNITS_PER_TILE);
     }
 
+    // اسکیلِ رسمِ موجودیت‌ها (PAM) نسبت به اندازه‌ی واقعیِ تایل — طبقِ درخواستِ کاربر، این تنها
+    // جایی در کل پروژه است که هنوز مستقیماً MODEL_UNITS_PER_TILE را برای مقیاسِ بصری می‌خواند؛
+    // همه‌ی انیمیتورها (Plant/Zombie/Obstacle/Collectible/Projectile/LawnMover/IceWind) باید
+    // دقیقاً از همین دو متد استفاده کنند، نه اینکه خودشان دوباره tileWidth/MODEL_UNITS_PER_TILE
+    // را حساب کنند — این‌طوری اگر فردا اندازه‌ی تایل تغییر کند، فقط همین‌جا لازم است عوض شود
+    public float getEntityScaleX() {
+        return tileWidth / MODEL_UNITS_PER_TILE;
+    }
+
+    public float getEntityScaleY() {
+        return tileHeight / MODEL_UNITS_PER_TILE;
+    }
+
     // ==================================================================
     //  رندر / منابع
     // ==================================================================

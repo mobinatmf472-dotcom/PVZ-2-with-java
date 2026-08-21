@@ -22,6 +22,25 @@ public class MioPointService {
     private static Float lastKillTick = Float.MIN_VALUE / 2;
     private static int comboStreak = 0;
 
+    // طبق داک فاز ۲ (بخش «امتیازی»): هر بار که به خاطر شرایط خاص (کشتن سریع/همزمان/کامبو...) کاربر
+    // میووپینت می‌گیرد باید با یک اعلان باخبر شود؛ این صف جدا از صفِّ پیامِ عمومیِ CurrentGameData
+    // است تا GameScreen بتواند این را جدا از پیام‌های موج/برد/باخت روی وسط-بالای صفحه نشان بدهد
+    private static final StringBuilder ANNOUNCEMENT_QUEUE = new StringBuilder();
+
+    private static void queueAnnouncement(String text) {
+        if (text == null || text.isEmpty()) return;
+        ANNOUNCEMENT_QUEUE.append(text);
+        if (!text.endsWith("\n")) ANNOUNCEMENT_QUEUE.append('\n');
+    }
+
+    // GameScreen هر فریم این را می‌خواند و روی برچسبِ وسط-بالای صفحه (GameHud.showAnnouncement) می‌فرستد
+    public static String consumeAnnouncement() {
+        if (ANNOUNCEMENT_QUEUE.length() == 0) return "";
+        String queued = ANNOUNCEMENT_QUEUE.toString();
+        ANNOUNCEMENT_QUEUE.setLength(0);
+        return queued;
+    }
+
     public static void startNewRun() {
         active = true;
         score = 0;
@@ -74,7 +93,10 @@ public class MioPointService {
         lastKillTick = now;
 
         score += gained;
-        CurrentGameData.postMessage("[MioPoint] +" + gained + " (" + reasons + ") | total: " + score);
+        String killAnnouncement = "[MioPoint] +" + gained + " (" + reasons + ") | total: " + score;
+        CurrentGameData.postMessage(killAnnouncement);
+        // طبق داک فاز ۲: همین متن به‌عنوان اعلان وسط-بالای صفحه هم نمایش داده می‌شود (جدا از پیامِ موج/برد/باخت)
+        queueAnnouncement(killAnnouncement);
     }
 
     // to check win and lose and record
@@ -95,6 +117,8 @@ public class MioPointService {
                 sb.append("Your best MioPoint so far: ").append(player.getHighestMewpoint()).append("\n");
             }
         }
+        // گزارشِ پایانیِ بازی امتیازی هم طبق داک فاز ۲ به‌عنوان اعلان وسط-بالای صفحه نشان داده می‌شود
+        queueAnnouncement(sb.toString());
         return sb.toString();
     }
 }

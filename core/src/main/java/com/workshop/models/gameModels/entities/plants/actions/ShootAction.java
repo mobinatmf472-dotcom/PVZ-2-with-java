@@ -59,6 +59,13 @@ public class ShootAction implements PlantAction {
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CAT_TAIL, new Vector2(0f, 0f));// انیمیشن گیاهش نیست
     }
 
+    // فود افکت‌های گیاهی (GatlingShootFoodEffect, ArtilleryFoodEffect, MagnetFoodEffect) هم برای پیدا کردن
+    // نقطهِ شلیک (محل خروج پروجکتایل) از همین جدول استفاده می‌کنند تا دقیقاً همان عددهایی باشد
+    // که در حالت عادی (شات معمولی) استفاده می‌شود؛ مقدار مپ (Map) را داخل کلاس نگه می‌دارد
+    public static Vector2 getMouthOffsetForPlant(PlantType plantType) {
+        return DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plantType, PlantProjectile.DEFAULT_MOUTH_OFFSET);
+    }
+
     private float coolDownSeconds;
     private float animationDurationSeconds;
     private PlantProjectileType plantProjectileType;

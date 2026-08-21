@@ -1,10 +1,12 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.workshop.models.gameModels.effects.Butter;
 import com.workshop.models.gameModels.effects.Chilled;
 import com.workshop.models.gameModels.effects.ZombieFrozen;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -13,9 +15,11 @@ import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class ZombieAnimator {
 
@@ -23,9 +27,10 @@ public class ZombieAnimator {
     private static final String CLIP_EAT = "eat";
     private static final String CLIP_IDLE = "idle";
     private static final String CLIP_DEATH = "death";
+    private static final String CLIP_SPECIAL_ABILITY = "special_ability";
 
 
-    private static final float ARM_LOSS_HEALTH_PERCENT = 0.5f;
+    private static final float ARM_LOSS_HEALTH_PERCENT = 0f;
     private static final float DAMAGED_ARMOR_PERCENT = 2f / 3f;
     private static final float CRITICAL_ARMOR_PERCENT = 1f / 3f;
 
@@ -58,12 +63,70 @@ public class ZombieAnimator {
                 new String[]{"zombie_armor_iceblock_norm", "zombie_armor_iceblock_dmg1", "zombie_armor_iceblock_dmg2"});
     }
 
+    // =================================================================
+    // TODO: اسم کلیپ انیمیشنِ «کار خاص» (special ability) هرکدوم از این زامبی‌ها را اینجا وارد کنید.
+    // این انیمیشن‌ها توی همون فایل PAM خودِ زامبی هستند (همون مسیری که getPamPathForZombie برای آن
+    // زامبی برمی‌گرداند)؛ فقط اسمِ کلیپ از زامبی به زامبی فرق دارد، برای همین این مپ به‌ازای هر
+    // ZombieType یک اسم کلیپ جداگانه نگه می‌دارد. هر مقداری که اینجا null بماند، اصلاً بارگذاری
+    // نمی‌شود (بدون کرش رد می‌شود؛ همان زامبی موقع کار خاص فقط idle نشان داده می‌شود).
+    // =================================================================
+    private static final Map<ZombieType, String> SPECIAL_ABILITY_CLIP_NAMES = new EnumMap<>(ZombieType.class);
+    static {
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.GARGANTUAR, "fire"); // to do — پرتاب ایمپ
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.ALLSTAR, "kick"); // to do — تکل/حمله‌ی فوتبالیست
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.RA, "power"); // to do — دزدیدن خورشید از زمین
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TURQUOISE, "power"); // to do — دزدیدن خورشید از بازیکن
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.SNORKEL, null); // to do — شیرجه‌ی غواص//left(زیرآب اینمیشن نداره)
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.HUNTER, "throw"); // to do — شکارچی
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.OCTOPUS, "toss"); // to do — پرتاب اختاپوس
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TOMB_RAISER, "power");
+        // بقیه‌ی زامبی‌های دارای کار خاص (اگر بعداً خواستید برایشان هم انیمیشن جدا نشان داده شود)؛
+        // فعلاً چون در SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES نیستند فقط idle نشانشان می‌دهد،
+        // ولی اسم کلیپشان را هم می‌توانید همینجا از الان وارد کنید
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.FISHERMAN, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JUGGLER, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.WIZARD, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.KING, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PIANO, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.BARREL_ROLLER, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PEASHOOTER_ZOMBIE, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JALAPENO_ZOMBIE, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.SQUASH_ZOMBIE, null);
+    }
+
+    // طبق درخواست کاربر: فقط این ۷ نوع (غول‌پیکر / فوتبالیست / دو زامبیِ خورشید‌دزد (Ra و Turquoise) /
+    // غواص / شکارچی / اختاپوس‌پرت‌کن) وقتی در حال انجام کار خاص هستند (USING_ABILITY) انیمیشن جدای
+    // خودشان را نشان می‌دهند؛ بقیه‌ی زامبی‌ها حتی اگر کار خاص دیگری هم داشته باشند همچنان با idle
+    // نشان داده می‌شوند
+    private static final Set<ZombieType> SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES = EnumSet.of(
+            ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
+            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS);
+
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
     private static final Color CHILLED_TINT = new Color(0.7f, 0.85f, 1f, 1f);      // کندشده: آبی ملایم
-    private static final Color HIT_FLASH_TINT = new Color(1.6f, 1.6f, 1.6f, 1f);   // لحظه‌ی آسیب: روشن‌تر شدن
     private static final Color NEAR_FINISH_TINT = new Color(1f, 0.65f, 0.65f, 1f); // نزدیک خط پایان: قرمز
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
+
+    // =================================================================
+    // TODO: مسیر فایل PAM و نام کلیپِ افکتِ یخِ اضافه‌��ی که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
+    // نمایش داده می‌شود را اینجا وارد کنید (علاوه بر تینتِ آبیِ FROZEN_TINT که از قبل هست).
+    // =================================================================
+    private static final String ICE_EFFECT_PAM_PATH = "768/INITIAL/EFFECTS/ICEBLOOM_ICE_BLOCK_ZOMBIE/ICEBLOOM_ICE_BLOCK_ZOMBIE.PAM"; // to do
+    private static final String ICE_EFFECT_CLIP_NAME = "idle"; // to do
+
+    private ClipRef iceEffectClip;
+
+    // =================================================================
+    // TODO: مسیر فایل PAM و نام کلیپِ انیمیشنِ گردباد (فصل مصر باستان) را اینجا وارد کنید.
+    // این جلوه وقتی نمایش داده می‌شود که Zombie.isInTornado() درست باشد (یعنی درست بعد از
+    // این‌که AncientEgyptStrategy.onZombieEntering زامبی را چند خانه جلوتر پرتاب کرده و تاخیرِ
+    // AncientEgyptChapter.TORNADO_DELAY_SECONDS هنوز تمام نشده است).
+    // =================================================================
+    private static final String TORNADO_EFFECT_PAM_PATH = "768/INITIAL/EFFECTS/SANDSTORM_TOP/SANDSTORM_TOP.PAM"; // to do
+    private static final String TORNADO_EFFECT_CLIP_NAME = "loop"; // to do
+
+    private ClipRef tornadoEffectClip;
 
     private final Map<ZombieType, Map<String, ClipRef>> zombieAnimations = new HashMap<>();
 
@@ -73,17 +136,65 @@ public class ZombieAnimator {
     private Map<String, ClipRef> fallbackClips = null;
 
     private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
 
-    public ZombieAnimator(PamPlayer pamPlayer) {
+    public ZombieAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllZombieAnimations();
+        loadIceEffectClip();
+        loadTornadoEffectClip();
+    }
+
+    // لود امنِ کلیپِ افکتِ یخِ اضافه؛ تا وقتی TODO بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
+    // drawIceEffect بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadIceEffectClip() {
+        if (ICE_EFFECT_PAM_PATH == null || ICE_EFFECT_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(ICE_EFFECT_PAM_PATH);
+            iceEffectClip = pamPlayer.getClip(ICE_EFFECT_PAM_PATH, ICE_EFFECT_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load ice effect PAM: " + ICE_EFFECT_PAM_PATH, e);
+        }
+    }
+
+    // رسمِ افکتِ یخِ اضافه دقیقاً با همان stateTimeِ زامبی (که وقتی کاملاً یخ‌زده باشد، طبق فیکسِ
+    // GameView.nextStateTime دیگر جلو نمی‌رود)؛ یعنی این افکت هم مثلِ بقیه‌ی زامبی کاملاً
+    // ثابت/pause می‌ماند، نه اینکه جدا و پیوسته در حالِ پخش باشد
+    private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
+        if (iceEffectClip == null) return;
+        pamPlayer.draw(batch, iceEffectClip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+    }
+
+    // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
+    // drawTornadoEffect بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadTornadoEffectClip() {
+        if (TORNADO_EFFECT_PAM_PATH == null || TORNADO_EFFECT_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(TORNADO_EFFECT_PAM_PATH);
+            tornadoEffectClip = pamPlayer.getClip(TORNADO_EFFECT_PAM_PATH, TORNADO_EFFECT_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load tornado effect PAM: " + TORNADO_EFFECT_PAM_PATH, e);
+        }
+    }
+
+    // رسمِ جلوه‌ی گردباد روی زامبی. برخلافِ drawIceEffect (که داخلِ paintZombie صدا زده می‌شود و با
+    // stateTimeِ خودِ زامبی pause می‌شود)، این متد public است و GameView آن را در یک پاسِ کاملاً
+    // جداگانه بعد از رسمِ کل صفحه صدا می‌زند تا طبق درخواستِ کاربر روی همه‌چیزِ دیگرِ صفحه (تایل‌ها/
+    // گیاهان/زامبی‌ها/پرتابه‌ها/خورشیدها) کشیده شود؛ stateTimeِ آن هم مستقل و پیوسته جلو می‌رود تا
+    // خودِ انیمیشنِ گردباد در طولِ تاخیر کامل پخش شود
+    public void drawTornadoEffect(Batch batch, float stateTime, float x, float y) {
+        if (tornadoEffectClip == null) return;
+        pamPlayer.draw(batch, tornadoEffectClip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
 
     private void loadAllZombieAnimations() {
         for (ZombieType type : ZombieType.values()) {
 
-            // همه‌ی نوع‌هایی که مسیر PAM دارند لود می‌شوند — حتی زره‌دارها؛ قبلاً زره‌دارها
+            // همه‌ی نوع‌هایی که مسیر PAM دارند لود ��ی‌شوند — حتی زره‌دارها؛ قبلاً زره‌دارها
             // (CONE_HEAD/BUCKET_HEAD/BRICK_HEAD/NEWS_PAPER) با بهانه‌ی نگاشت به بدنه‌ی پایه رد
             // می‌شدند و چون DEFAULT هم مسیر ندارد، عملاً هیچ‌کدامشان هرگز رندر نمی‌شدند
             Map<String, ClipRef> clips = new HashMap<>();
@@ -119,6 +230,15 @@ public class ZombieAnimator {
                 ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "normal_death", "death_normal", "dying");
                 if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
+                // کلیپ انیمیشن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
+                // می‌شود (همان PAM خودِ زامبی، فقط اسم کلیپ فرق دارد). تا وقتی آن مپ برای این نوع
+                // پر نشده (null)، این کلیپ لود نمی‌شود و بعداً به idle بازمی‌گردیم
+                String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
+                if (specialAbilityClipName != null) {
+                    ClipRef specialAbilityClip = tryGetClip(pamPath, specialAbilityClipName);
+                    if (specialAbilityClip != null) clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
+                }
+
                 zombieAnimations.put(type, clips);
 
                 if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
@@ -147,7 +267,7 @@ public class ZombieAnimator {
     //   کلیات سمپل
     public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
         paintZombieInternal(batch, type, state, stateTime, x, y,
-                1f, null, null, false, false, null);
+                1f, null, null, false, false, null, false);
     }
 
     //  نسخه‌ی کامل
@@ -175,15 +295,36 @@ public class ZombieAnimator {
         }
 
         Color tint = resolveTint(zombie, frozen, chilled);
+        // طبق اصلاحِ باگ: فلشِ سفیدِ ضربه دیگر با ضرب‌رنگِ batch.setColor(مقادیرِ >۱) پیاده نمی‌شود،
+        // چون آن مقادیر توسطِ Color.set(...) به بازه‌ی [0,1] کلمپ می‌شدند و عملاً هیچ تغییری در
+        // رنگ ایجاد نمی‌کردند (۱.۶ => ۱.۰ یعنی بدونِ تینت). حالا از شیدرِ اختصاصیِ HitFlashShader
+        // استفاده می‌شود که رنگِ پیکسل را واقعاً به‌سمتِ سفید می‌برد. همان اولویتِ قبلی حفظ شده:
+        // اگر یخ‌زده/کندشده باشد، همان تینتِ رنگی دیده می‌شود و فلشِ سفید موقتاً سرکوب می‌شود.
+        // همچنین اگر زامبی دارد می‌میرد/در حالِ مردن است (dead)، فلش سرکوب می‌شود تا انیمیشنِ
+        // مرگ (CLIP_DEATH) همیشه با رنگِ طبیعی خودش دیده شود، حتی اگر ضربه‌ی کشنده همزمان با مرگ رسیده باشد
+        boolean hitFlash = !frozen && !chilled && !dead && zombie.isHit();
+
+        // یخ باید اول (زیرِ زامبی) کشیده شود و بعد خودِ زامبیِ آبی‌شدهِ و ثابت/pause‌شده رویش کشیده شود
+        if (frozen) {
+            drawIceEffect(batch, stateTime, x, y);
+        }
 
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
                 healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
-                dead, buttered, tint);
+                dead, buttered, tint, hitFlash);
     }
 
-    // نگاشت وضعیت منطقی زامبی به نام کلیپ انیمیشن
+    // نگاشت وضعیت منطقی زامبی به نام کلیپ انیمیشن. طبق اصلاحِ منطق: ضربه‌خوردن دیگر یک
+    // استیتِ جداگانه نیست: zombieState همیشه همان کارِ واقعیی در حال انجام (حرکت/حمله/
+    // کارِ خاص/idle/...) را نشان می‌دهد و با ضربه‌خوردن عوض نمی‌شود، پس دیگر نیازی به
+    // previousState/resolveEffectiveState نیست — همان استیت واقعی مستقیماً به کلیپ نگاشته می‌شود
+    // و فقط رنگش (resolveTint) روشن می‌شود
     private String resolveState(Zombie zombie) {
-        switch (zombie.getZombieState()) {
+        return resolveClipForState(zombie, zombie.getZombieState());
+    }
+
+    private String resolveClipForState(Zombie zombie, ZombieState state) {
+        switch (state) {
             case ATTACKING:
                 return CLIP_EAT;
             case IDLE:
@@ -192,8 +333,13 @@ public class ZombieAnimator {
             case POWDERED:
                 //to do
                 return CLIP_DEATH;
-            case MOVING:
             case USING_ABILITY:
+                // طبق درخواست کاربر: فقط غول‌پیکر/فوتبالیست/خورشید‌دزدها(Ra,Turquoise)/غواص/شکارچی/
+                // اختاپوس‌پرت‌کن موقع اجرای کار خاص انیمیشن جدای خودشان را می‌گیرند؛ برای ��قیه‌ی
+                // زامبی‌ها (حتی اگر کار خاص دیگری هم داشته باشند) idle کافی است
+                return SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES.contains(zombie.getType())
+                        ? CLIP_SPECIAL_ABILITY : CLIP_IDLE;
+            case MOVING:
             case HIT:
             case FLYING:
             default:
@@ -201,16 +347,16 @@ public class ZombieAnimator {
         }
     }
 
+    // برای GameView: چون zombieState دیگر با ضربه‌خوردن عوض نمی‌شود، همین مقدار همیشه هم‌خوان
+    // با کلیپِ واقعاً رسم‌شده است و کلیدِ nextStateTime هرگز با ورود/خروج از حالتِ ضربه عوض نمی‌شود
+    public String resolveAnimStateKey(Zombie zombie) {
+        return zombie.getZombieState().name();
+    }
+
     // انتخاب رنگ جلوه بر اساس وضعیت زامبی (اولویت: یخ‌زده > کندشده > آسیب > نزدیک پایان > هیپنوتیزم)
     private Color resolveTint(Zombie zombie, boolean frozen, boolean chilled) {
         if (frozen) return FROZEN_TINT;
         if (chilled) return CHILLED_TINT;
-        switch (zombie.getZombieState()) {
-            case HIT:
-                return HIT_FLASH_TINT;
-            default:
-                break;
-        }
         if (zombie.isNearFinishLine()) return NEAR_FINISH_TINT;
         if (zombie.isHypnotized()) return HYPNOTIZED_TINT;
         return null;
@@ -220,7 +366,7 @@ public class ZombieAnimator {
     //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند
     private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
                                     float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
-                                    boolean dead, boolean buttered, Color tint) {
+                                    boolean dead, boolean buttered, Color tint, boolean hitFlash) {
         // زامبی‌های زره‌دارِ صرف، کلیپ‌های بدنه‌ی زامبی پایه را می‌گیرند
         Map<String, ClipRef> clips = zombieAnimations.get(getBaseZombieType(type));
 
@@ -232,8 +378,16 @@ public class ZombieAnimator {
 
         if (clips == null) return;
 
-        // اول به دنبال حالت درخواستی (مثلا "eat") می‌گردد، اگر نبود به "walk" سوئیچ می‌کند
-        ClipRef clip = clips.getOrDefault(state, clips.get(CLIP_WALK));
+        // اول به دنبال حالت درخواستی می‌گردد؛ برای حالت «کار خاص» اگر آن کلیپ هنوز لود نشده باشد
+        // (چون اسمش در SPECIAL_ABILITY_CLIP_NAMES پر نشده یا در PAM نبود) اول به idle و در نهایت
+        // (برای بقیه‌ی حالت‌ها) به walk سوئیچ می‌کند
+        ClipRef clip = clips.get(state);
+        if (clip == null && CLIP_SPECIAL_ABILITY.equals(state)) {
+            clip = clips.get(CLIP_IDLE);
+        }
+        if (clip == null) {
+            clip = clips.get(CLIP_WALK);
+        }
         if (clip == null) return;
 
         Map<String, Boolean> visibilityMap =
@@ -246,7 +400,13 @@ public class ZombieAnimator {
             batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
         }
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+        // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
+        if (hitFlash) HitFlashShader.begin(batch);
+
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
+
+        if (hitFlash) HitFlashShader.end(batch);
 
         if (oldColor != null) {
             batch.setColor(oldColor);
@@ -260,7 +420,7 @@ public class ZombieAnimator {
     //  - دست زامبی زیر آستانه‌ی جون پنهان می‌شود (می‌افتد)
     //  - سر زامبی هنگام مرگ پنهان می‌شود (می‌افتد)
     //  - کره روی سر زامبی‌ای که کره خورده نمایش داده می‌شود
-    //  نکته: خودِ پرتاب‌شدن عضو جداافتاده یک افکت جداست که ویو بازی می‌تواند
+    //  نکته: خودِ پرتاب‌شدن عضو جد��افتاده یک افکت جداست که ویو بازی می‌تواند
     //  لحظه‌ی عبور از آستانه، یک انیمیشن سقوط برایش پخش کند؛ اینجا فقط نمایش/پنهان‌شدگی مدیریت می‌شود.
     private Map<String, Boolean> buildVisibilityMap(float healthPercent, List<ArmorType> armors,
                                                     List<Integer> armorsHp, boolean dead, boolean buttered) {
@@ -328,8 +488,8 @@ public class ZombieAnimator {
             case BRICK_HEAD: return null;
             case KNIGHT: return null;
 
-            case GARGANTUAR: return null;//we have 4 item of this name!
-            case IMP: return null;
+            case GARGANTUAR: return "768/FULL/ZOMBIE/DARK_GARGANTUAR/DARK_GARGANTUAR.PAM";//we have 4 item of this name!
+            case IMP: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_MONK/ZOMBIE_DARK_IMP_MONK.PAM";
 
             case RA: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM";
             case EXPLORER: return "768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM";
@@ -350,8 +510,8 @@ public class ZombieAnimator {
 
             case ALLSTAR: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_ALLSTAR/ZOMBIE_MODERN_ALLSTAR.PAM";
             case ARCADE: return "768/FULL/ZOMBIE/ZOMBIE_80S_ARCADE/ZOMBIE_80S_ARCADE.PAM";
-            case PARASOL: return null;//dos not exist in excell file !
-            case TURQUOISE: return null;
+            case PARASOL: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_JANE/ZOMBIE_LOSTCITY_JANE.PAM";
+            case TURQUOISE: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_CRYSTALSKULL/ZOMBIE_LOSTCITY_CRYSTALSKULL.PAM";
             case PROSPECTOR: return "768/FULL/ZOMBIE/ZOMBIE_PROSPECTOR/ZOMBIE_PROSPECTOR.PAM";
             case PIANO: return "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM";
             case NEWS_PAPER: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_NEWSPAPER/ZOMBIE_MODERN_NEWSPAPER.PAM";

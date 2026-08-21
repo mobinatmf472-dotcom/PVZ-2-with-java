@@ -237,15 +237,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 30,
+      "targetAmount": 20,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 275,
-      "targetAmount": 4000,
+      "progress": 400,
+      "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
     },

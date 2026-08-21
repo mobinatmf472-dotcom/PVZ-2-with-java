@@ -8,6 +8,41 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class Projectile extends Entity implements Moveable {
 
+    /**
+     * ناظرهای صوتیِ پروجکتایل (الگویِ Observer): مدل فقط با پرتاب‌شدن/برخوردکردنِ هر پروجکتایل‬
+     * ‫به این ناظرها خبر می‌دهد و هیچ ارجاعی به سیستمِ صدا یا هر چیزِ دیگری از لایه‌ی View ندارد.‬
+     * ‫پخشِ افکتِ صوتیِ واقعی توسط یک ناظر در لایه‌ی View (views/audio/ProjectileAudioBridge)‬
+     * ‫انجام می‌شود؛ این‌جا فقط اعلامِ رویداد است، نه پخشِ صدا.‬
+     */
+    public interface ProjectileSoundListener {
+        void onProjectileLaunched(Projectile projectile);
+        void onProjectileHit(Projectile projectile);
+    }
+
+    private static final java.util.List<ProjectileSoundListener> soundListeners = new java.util.ArrayList<>();
+
+    public static void addSoundListener(ProjectileSoundListener listener) {
+        if (listener != null && !soundListeners.contains(listener)) {
+            soundListeners.add(listener);
+        }
+    }
+
+    public static void removeSoundListener(ProjectileSoundListener listener) {
+        soundListeners.remove(listener);
+    }
+
+    private static void notifyLaunched(Projectile projectile) {
+        for (ProjectileSoundListener listener : soundListeners) {
+            listener.onProjectileLaunched(projectile);
+        }
+    }
+
+    private static void notifyHit(Projectile projectile) {
+        for (ProjectileSoundListener listener : soundListeners) {
+            listener.onProjectileHit(projectile);
+        }
+    }
+
     protected static final int TILE_SIZE = 100;
     public static final float Z_GROUND = 100f;
     protected static final float GRAVITY = 0.6f;
@@ -45,6 +80,7 @@ public abstract class Projectile extends Entity implements Moveable {
         if (gameData != null) {
             gameData.addProjectile(this);
         }
+        notifyLaunched(this);
     }
 
     protected void initHeight() {
@@ -178,6 +214,7 @@ public abstract class Projectile extends Entity implements Moveable {
         impactSecondsLeft = IMPACT_ANIM_SECONDS;
         speed = new Vector2(0, 0);
         speedZ = 0f;
+        notifyHit(this);
     }
 
     public boolean isImpacting() {

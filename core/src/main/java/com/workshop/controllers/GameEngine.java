@@ -13,7 +13,6 @@ import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.services.*;
 
-
 public class GameEngine {
     private Game game;
     private CollisionService collisionService;
@@ -59,9 +58,6 @@ public class GameEngine {
         }
 
         StringBuilder result = new StringBuilder();
-        if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
-            result.append(getTimedWarStatus());
-        }
         if (gameStrategy instanceof IZombie) {
             String zombieResult = checkIZombieResult((IZombie) gameStrategy, result);
             if (zombieResult != null) return zombieResult;
@@ -75,6 +71,13 @@ public class GameEngine {
     }
 
     public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
+
+    // طبق داک فاز ۲ (بخش «امتیازی»): پیام‌های میوپوینت (کشتن سریع/همزمان/کامبو...، یا
+    // گزارشِ پایانیِ بازی امتیازی) از پیام‌های موج/برد/باخت جدا هستند و همیشه باید روی
+    // وسط-بالای صفحه بروند؛ GameScreen هر فریم این را می‌خواند
+    public String consumeScoreAnnouncement() {
+        return com.workshop.services.MioPointService.consumeAnnouncement();
+    }
 
     private void finishLevelWithoutSavingGame() {
         try {
@@ -121,7 +124,7 @@ public class GameEngine {
     }
 
     private String checkIZombieResult(IZombie iZombie, StringBuilder result) {
-        if ((iZombie.checkWining())) {
+        if (((GameStrategy) iZombie).checkWining()) {
             result.append("you won\n");
             result.append(QuestService.onLevelWon(game));
             finishLevelWithoutSavingGame();
@@ -141,28 +144,15 @@ public class GameEngine {
         }
         return null;
     }
-
     private void advanceElapsedTime(float delta) {
-        // جلوگیری از کرش کردن در زمان پاکسازی دیتای بازی (Null Check)
-        if (game == null || game.getCurrentGameData() == null) return;
-
-        CurrentGameData gameData = game.getCurrentGameData();
-        gameData.cleanupDeadEntities();
-        gameData.setElapsedTime(gameData.getElapsedTime() + delta);
-    }
-
-    private int lastReportedWholeSecond = -1;
-
-    private String getTimedWarStatus() {
-        CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
-        if (timedData == null) return "";
-        int wholeSecond = (int) timedData.getElapsedTime();
-        if (wholeSecond == lastReportedWholeSecond) return "";
-        lastReportedWholeSecond = wholeSecond;
-        float remainingSeconds = Math.max(0f, game.getTimedWarDurationSeconds() - timedData.getElapsedTime());
-        return "[Timed War] killed: " + timedData.getKilledZombies()
-                + "/" + game.getTimedWarTargetKills()
-                + " | time left: " + (int) remainingSeconds + "s\n";
+        // همیشه از dataیِ متعلق به همینِ game استفاده کن، نه از سینگلتونِ استاتیکِ سراسری؛
+        // در غیر این صورت اگر جایی دیگر یک CurrentGameData تازه ساخته شده باشد (مثلاً در طول
+        // ذخیره/بازیابی)، این متد ممکن است روی آبجکتِ اشتباهی زمان را جلو ببرد و کول‌دون/شلیک
+        // برای بازیِ در حال اجرا اصلاً پیش نرود.
+        CurrentGameData currentGameData = game.getCurrentGameData();
+        if (currentGameData == null) return;
+        currentGameData.cleanupDeadEntities();
+        currentGameData.setElapsedTime(currentGameData.getElapsedTime() + delta);
     }
 
     /**

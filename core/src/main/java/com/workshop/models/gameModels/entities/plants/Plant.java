@@ -40,7 +40,7 @@ public class Plant extends CombatLivings implements GridObject {
     private int savedCol = -1;
 
     private PlantState previousState;
-    private float hitDurationSeconds = 1.0f; // was hitDurationTicks = 10
+    private float hitDurationSeconds = 0.3f; // was hitDurationTicks = 10
     private float currentHitSeconds = 0f; // was currentHitTick
     private int armorPoints = 0;
 

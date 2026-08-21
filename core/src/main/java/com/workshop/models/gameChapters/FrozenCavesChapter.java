@@ -53,9 +53,14 @@ public class FrozenCavesChapter extends Chapter {
 
     public static final float STARTING_ZOMBIE_ICE_DURATION_SECONDS = 20.0f;
 
-    public static final int ICY_WIND_CHANCE_PERCENT = 40;
+    public static final int ICY_WIND_CHANCE_PERCENT = 100;
 
     public static final int ICY_WIND_MAX_ROWS = 2;
+
+    // سرعتِ حرکتِ موجودیتِ متحرکِ باد یخی (IceWind) از راستِ زمین به چپ؛ واحدش مثلِ LawnMover
+    // به‌صورت per-tick است (در IceWind.update با Game.TICKS_PER_SECOND به واحدِ ثانیه تبدیل
+    // می‌شود)
+    public static final float ICY_WIND_SPEED = 45f;
 
     public static final float FIRE_MELT_DAMAGE_PER_TICK = 6f;
 
@@ -63,9 +68,12 @@ public class FrozenCavesChapter extends Chapter {
     private static final int[] WAVE_COSTS_LEVEL_2 = {1200, 1700, 2200};
     private static final int[] WAVE_COSTS_LEVEL_3 = {1300, 1800, 2300};
 
-    public static final int TIMED_WAR_TARGET_KILLS = 10;
+    // تعدادِ زامبیِ هدف برای تکمیلِ ماموریتِ Timed War
+    public static final int TIMED_WAR_TARGET_KILLS = 5;
 
-    public static final float TIMED_WAR_DURATION_SECONDS = 120.0f;
+    // اندازه‌ی پنجره‌ی زمانیِ رولینگ (نه یک ددلاینِ یک‌بارِ ثابت از ابتدای بازی): در هر لحظه،
+    // تعدادِ زامبی‌هایی که دقیقاً در همین چند ثانیه‌ی اخیر کشته شده‌اند حساب می‌شود
+    public static final float TIMED_WAR_DURATION_SECONDS = 10.0f;
 
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
             ZombieType.DEFAULT,

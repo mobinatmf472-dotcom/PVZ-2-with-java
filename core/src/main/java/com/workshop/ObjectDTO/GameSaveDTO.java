@@ -13,6 +13,8 @@ public class GameSaveDTO {
     public SpecialLevelType specialLevelType;
     public int timedWarTargetKills;
     public float timedWarDurationSeconds;
+    public boolean timedWarMissionCompleted;
+    public List<Float> recentZombieKillTimestamps = new ArrayList<>();
     public int maxPlantLosses;
     public boolean gameOver;
     public int sunAmount;

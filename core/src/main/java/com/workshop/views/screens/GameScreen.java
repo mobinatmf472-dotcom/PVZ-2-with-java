@@ -3,12 +3,14 @@ package com.workshop.views.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.workshop.Main;
 import com.workshop.controllers.GameEngine;
+import com.workshop.controllers.NpcDialogueController;
 import com.workshop.controllers.menues.GameChaptersMenuController;
 import com.workshop.controllers.menues.GameController;
 import com.workshop.models.Game;
@@ -19,6 +21,7 @@ import com.workshop.views.GameChapterMenuView;
 import com.workshop.views.GameView;
 import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
+import com.workshop.views.npc.NpcDialogueView;
 
 /**
  * اسکرین اصلی بازی — مسئول ساختن و بهم‌وصل‌کردن مدل، کنترلر، ویو و هندلر ورودی.
@@ -43,6 +46,11 @@ public class GameScreen implements Screen {
 
     private boolean paused = true;   // تا وقتی کاربر «Continue» رو نزنه، شبیه‌سازی شروع نمی‌شه
     private boolean levelEnded = false;
+
+    // دیالوگ NPCها (پنی و کریزی دیو) — کلاس‌های جدا در views.npc + کنترلر جدا در controllers
+    // تا نه GameView شلوغ شود و نه این اسکرین؛ GameScreen فقط آن‌ها را می‌سازد و وصل می‌کند
+    private NpcDialogueView npcDialogueView;
+    private NpcDialogueController npcDialogueController;
 
     public GameScreen(Main main) {
         mainGame = main;
@@ -69,10 +77,18 @@ public class GameScreen implements Screen {
             gameController.setGameEngine(gameEngine);
         }
 
+        // دیالوگ NPCها: ویو از PamPlayer خودِ GameView استفاده می‌کند؛ کنترلر قبل از همه‌ی
+        // هندلرها در multiplexer ثبت می‌شود تا حین گفتگو کل ورودی بازی را ببلعد (کاشت ممنوع)
+        npcDialogueView = new NpcDialogueView(gameView.getPamPlayer());
+        npcDialogueController = new NpcDialogueController(npcDialogueView);
+        // Enterِ روی آخرین دیالوگ -> گفتگو بسته می‌شود و بازی شروع می‌شود
+        npcDialogueController.setOnFinished(() -> paused = false);
+
         // اول Stage ویو می‌آید تا کلیک روی ویجت‌های اسکین‌دار (پاکت‌ها، بیل، غذای گیاه)
         // توسط ClickListener های خودشان مصرف شود؛ کلیک‌های باقی‌مانده (روی زمین یا
         // کلیک راست برای لغو حالت) به GameInputHandler می‌رسد
         InputMultiplexer multiplexer = new InputMultiplexer();
+        multiplexer.addProcessor(npcDialogueController); // اول از همه: حین گفتگو همه‌ی ورودی را می‌بلعد
         multiplexer.addProcessor(gameView.getStage());
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
@@ -112,7 +128,12 @@ public class GameScreen implements Screen {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     close.run();
-                    paused = false;
+                    // اول دیالوگ NPCها (اگر این مرحله دیالوگ دارد: ۴ چپتر + بازی امتیازی)؛
+                    // paused همچنان true می‌ماند تا زمان بازی نگذرد و هیچ wave/خورشیدی نیاید.
+                    // Enterِ روی دیالوگ چهارم onFinished را صدا می‌زند و بازی شروع می‌شود.
+                    if (!npcDialogueController.startIfNeeded(gameData)) {
+                        paused = false; // مرحله دیالوگ ندارد (مینی‌گیم) -> مستقیم شروع
+                    }
                 }
             });
             content.add(continueBtn).width(220).height(50);
@@ -231,7 +252,7 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-        if (gameEngine != null && !paused && !levelEnded) {
+        if (gameEngine != null && !paused && !levelEnded && !npcDialogueController.isDialogueActive()) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
                 gameView.showMessage(frameMessages.trim());
@@ -241,6 +262,14 @@ public class GameScreen implements Screen {
                 } else if (lower.contains("you lose")) {
                     showEndOfLevelOverlay(false);
                 }
+            }
+
+            // طبق داک فاز ۲ (بخش «امتیازی»): وقتی کاربر به خاطر شرایط خاص (کشتن سریع/همزمان/کامبو...) یا
+            // در انتهای بازی امتیازی میوپوینت می‌گیرد، باید با یک اعلان باخبر شود؛ این‌ها از پیام‌های عمومی بالا جدا هستند
+            // و همیشه وسط-بالای صفحه می‌روند (توسط GameHud.showAnnouncement)
+            String scoreAnnouncement = gameEngine.consumeScoreAnnouncement();
+            if (scoreAnnouncement != null && !scoreAnnouncement.isEmpty()) {
+                gameView.showAnnouncement(scoreAnnouncement.trim());
             }
         }
 
@@ -254,15 +283,18 @@ public class GameScreen implements Screen {
             gameView.getStage().act(clampedDelta);
         }
 
-        // ارسال دلتای کنترل‌شده به ویو
-        gameView.render(gameData, gameDelta);
+        gameView.render(gameData, clampedDelta);
+        // دیالوگ NPCها روی همه‌چیز (بازی + HUD) کشیده می‌شود؛ وقتی فعال نیست هزینه‌ای ندارد
+        npcDialogueView.render(clampedDelta);
     }
-
 
     @Override
     public void resize(int width, int height) {
         if (gameView != null) {
             gameView.resize(width, height);
+        }
+        if (npcDialogueView != null) {
+            npcDialogueView.resize(width, height);
         }
     }
 
@@ -278,6 +310,9 @@ public class GameScreen implements Screen {
     public void dispose() {
         if (gameView != null) {
             gameView.dispose();
+        }
+        if (npcDialogueView != null) {
+            npcDialogueView.dispose();
         }
     }
 }
