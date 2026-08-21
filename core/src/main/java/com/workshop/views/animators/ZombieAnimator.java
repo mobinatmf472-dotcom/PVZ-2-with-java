@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.workshop.models.gameModels.effects.Butter;
 import com.workshop.models.gameModels.effects.Chilled;
 import com.workshop.models.gameModels.effects.ZombieFrozen;
@@ -135,9 +136,11 @@ public class ZombieAnimator {
     private Map<String, ClipRef> fallbackClips = null;
 
     private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
 
-    public ZombieAnimator(PamPlayer pamPlayer) {
+    public ZombieAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllZombieAnimations();
         loadIceEffectClip();
         loadTornadoEffectClip();
@@ -160,7 +163,8 @@ public class ZombieAnimator {
     // ثابت/pause می‌ماند، نه اینکه جدا و پیوسته در حالِ پخش باشد
     private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
         if (iceEffectClip == null) return;
-        pamPlayer.draw(batch, iceEffectClip, stateTime, x, y, true);
+        pamPlayer.draw(batch, iceEffectClip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
     // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
@@ -182,7 +186,8 @@ public class ZombieAnimator {
     // خودِ انیمیشنِ گردباد در طولِ تاخیر کامل پخش شود
     public void drawTornadoEffect(Batch batch, float stateTime, float x, float y) {
         if (tornadoEffectClip == null) return;
-        pamPlayer.draw(batch, tornadoEffectClip, stateTime, x, y, true);
+        pamPlayer.draw(batch, tornadoEffectClip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
 
@@ -398,7 +403,8 @@ public class ZombieAnimator {
         // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
         if (hitFlash) HitFlashShader.begin(batch);
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
 

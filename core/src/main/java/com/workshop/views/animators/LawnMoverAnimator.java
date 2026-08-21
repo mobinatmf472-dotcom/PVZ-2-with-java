@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.workshop.models.gameModels.entities.LawnMover;
@@ -34,9 +35,11 @@ public class LawnMoverAnimator {
     private final Map<String, ClipRef> lawnMoverAnimations = new HashMap<>();
 
     private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
 
-    public LawnMoverAnimator(PamPlayer pamPlayer) {
+    public LawnMoverAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllAnimations();
     }
 
@@ -75,7 +78,8 @@ public class LawnMoverAnimator {
         ClipRef clip = lawnMoverAnimations.getOrDefault(clipKey, lawnMoverAnimations.get(CLIP_IDLE));
         if (clip == null) return;
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, null);
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
     // نسخه‌ی ساده — مثلاً برای پیش‌نمایش/تست مستقیم با نام حالت، بدون نیاز به خودِ موجودیت
@@ -84,7 +88,8 @@ public class LawnMoverAnimator {
         ClipRef clip = lawnMoverAnimations.getOrDefault(clipKey, lawnMoverAnimations.get(CLIP_IDLE));
         if (clip == null) return;
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, null);
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
     private String resolveClipKey(LawnMoverState state) {

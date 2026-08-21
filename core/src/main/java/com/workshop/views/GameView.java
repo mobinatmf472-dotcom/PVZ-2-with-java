@@ -96,7 +96,7 @@ public class GameView {
     private final HandleMapServices mapServices = new HandleMapServices();
 
     // هر یک از ۴ فصل (چپتر) ماجراجویی نقشه‌ی Tiled خودش را دارد: assets/maps/<نام‌چپتر>.tmx
-    // (طبق فرضِ داده‌شده نیازی به نوشتنِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
+    // (طبق فرضِ داده‌شده نیازی به نوش��نِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
     // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
     // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
     // داشته ب��شند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
@@ -212,16 +212,19 @@ public class GameView {
         textureBank = new TextureBank("768", assetsFolder);
         pamPlayer = new PamPlayer(textureBank, assetsFolder);
 
-        plantAnimator = new PlantAnimator(pamPlayer);
-        zombieAnimator = new ZombieAnimator(pamPlayer);
+        // mapServices هم به هرکدام پاس داده می‌شود تا خودِ هر انیمیتور اسکیلِ رسمِ موجودیت را
+        // متناسب با اندازه‌ی واقعیِ تایل حساب کند (HandleMapServices.getEntityScaleX/Y) — دیگر
+        // هیچ‌جای دیگری (GameView و غیره) عددِ ثابتِ ۱۰۰ را برای اسکیلِ بصریِ موجودیت‌ها نمی‌خواند
+        plantAnimator = new PlantAnimator(pamPlayer, mapServices);
+        zombieAnimator = new ZombieAnimator(pamPlayer, mapServices);
         // این دو انیمیتر قبلاً هیچ‌جا ساخته نمی‌شدند و به همین دلیل خورشید و تیر هرگز رندر
         // نمی‌شدند — باگ منطقیِ ناپدیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
-        collectibleAnimator = new CollectibleAnimator(pamPlayer);
-        projectileAnimator = new ProjectileAnimator(pamPlayer);
-        lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
-        obstacleAnimator = new ObstacleAnimator(pamPlayer);
+        collectibleAnimator = new CollectibleAnimator(pamPlayer, mapServices);
+        projectileAnimator = new ProjectileAnimator(pamPlayer, mapServices);
+        lawnMoverAnimator = new LawnMoverAnimator(pamPlayer, mapServices);
+        obstacleAnimator = new ObstacleAnimator(pamPlayer, mapServices);
         boardAnimator = new BoardAnimator(pamPlayer);
-        iceWindAnimator = new IceWindAnimator(pamPlayer);
+        iceWindAnimator = new IceWindAnimator(pamPlayer, mapServices);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
@@ -388,19 +391,6 @@ public class GameView {
         float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
         float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
 
-        float scaleX = mapServices.getTileWidth() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        float scaleY = mapServices.getTileHeight() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
-
-        Matrix4 oldTransform = null;
-        if (needsScale) {
-            oldTransform = batch.getTransformMatrix().cpy();
-            batch.setTransformMatrix(oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(scaleX, scaleY, 1f)
-                    .translate(-x, -y, 0));
-        }
-
         Grave grave = tile.getGrave();
         if (grave != null) {
             // فلشِ روشنِ ضربه‌خوردنِ قبر خودش آپدیت نمی‌شود (قبر در حلقه‌ی اصلی آپدیت نمی‌شود)، پس
@@ -415,10 +405,6 @@ public class GameView {
         if (barrel != null) {
             float stateTime = nextStateTime(barrel, "idle", delta);
             obstacleAnimator.drawBarrel(batch, barrel, "idle", stateTime, x, y);
-        }
-
-        if (needsScale) {
-            batch.setTransformMatrix(oldTransform);
         }
     }
 
@@ -436,23 +422,10 @@ public class GameView {
         float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
         float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
 
-        // سینک اندازه‌ی اسپرایت با منطق تایل‌بندی: واحد داخلی مدل ۱۰۰ به‌ازای هر تایل است
-        // (HandleMapServices.MODEL_UNITS_PER_TILE)؛ اگر اندازه‌ی واقعی تایل روی نقشه با این
-        // قرارداد فرق داشته باشد، گیاه به همان نسبت دورِ مرکز تایل بزرگ/کوچک می‌شود تا همیشه
-        // متناسب با تایل دیده شود (همان تکنیک مقیاس‌دهی CollectibleAnimator)
-        float scaleX = mapServices.getTileWidth() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        float scaleY = mapServices.getTileHeight() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
-
-        Matrix4 oldTransform = null;
-        if (needsScale) {
-            oldTransform = batch.getTransformMatrix().cpy();
-            batch.setTransformMatrix(oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(scaleX, scaleY, 1f)
-                    .translate(-x, -y, 0));
-        }
-
+        // سینک اندازه‌ی اسپرایت با اندازه‌ی واقعیِ تایل دیگر اینجا با Matrix4 دستی انجام نمی‌شود؛
+        // خودِ PlantAnimator (که حالا mapServices را دارد) این اسکیل را مستقیماً به pamPlayer.draw
+        // می‌دهد، همان‌طور که ZombieAnimator/ObstacleAnimator/CollectibleAnimator/ProjectileAnimator/
+        // LawnMoverAnimator/IceWindAnimator هم همین‌کار را می‌کنند — این تنها راهِ مرکزیِ اسکیل است
         for (Plant plant : plants) {
             // وقتی گیاه کاملاً یخ‌زده است (isFullyFrozen)، delta صفر داده می‌شود تا stateTime دیگر
             // جلو نرود — یعنی هر انیمیشنی که آن لحظه پخش می‌شد (idle/شلیک/...) دقیقاً روی همان
@@ -463,10 +436,6 @@ public class GameView {
             // خروج به HIT صفر می‌شد و انیمیشنِ idle از اول پخش می‌شد (خلافِ درخواستِ کاربر)
             float stateTime = nextStateTime(plant, plantAnimator.resolveAnimStateKey(plant), effectiveDelta);
             plantAnimator.drawPlant(batch, plant, stateTime, x, y);
-        }
-
-        if (needsScale) {
-            batch.setTransformMatrix(oldTransform);
         }
     }
 
@@ -590,7 +559,7 @@ public class GameView {
     }
 
     // خورشیدهای این ردیف — روی مرکز تایل. خورشید در‌حال‌سقوط: position.y مدل «مسافت طی‌شده از
-    // آسمان» است (۰ تا row*100)، پس هرقدر کمتر افتاده باشد بالاتر رسم می‌شود تا دقیقاً روی مرکز
+    // آسمان» است (۰ تا row*100)، پس هرقدر کمتر افتاده باشد بالاتر رسم می‌شود تا دقیقاً روی مر��ز
     // تایل فرود بیاید؛ خورشیدِ تولیدشده توسط گل آفتابگردان مستقیم روی مرکز تایل ظاهر می‌شود
     private void renderRowSuns(CurrentGameData gameData, int row, float delta) {
         for (Sun sun : gameData.getSunsOnFloor()) {

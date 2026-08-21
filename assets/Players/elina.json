@@ -6,7 +6,7 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 150,
+  "coins": 200,
   "diamonds": 0,
   "pots": 0,
   "foodEffectsHave": 0,
@@ -28,7 +28,8 @@
     "DEFAULT",
     "CONE_HEAD",
     "DODO",
-    "TURQUOISE"
+    "TURQUOISE",
+    "BUCKET_HEAD"
   ],
   "seedPackets": [],
   "plantLevels": {},
@@ -44,7 +45,7 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 19
+      "killedZombies": 32
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
@@ -67,7 +68,7 @@
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 1,
+      "progress": 7,
       "targetAmount": 50,
       "completed": false,
       "rewardApplied": false
@@ -91,7 +92,7 @@
     {
       "questName": "Quick Action",
       "category": "MAIN",
-      "progress": 0,
+      "progress": 3,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -107,15 +108,15 @@
     {
       "questName": "Mowing Time",
       "category": "EPIC",
-      "progress": 6,
-      "targetAmount": 50,
-      "completed": false,
-      "rewardApplied": false
+      "progress": 10,
+      "targetAmount": 20,
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 825,
+      "progress": 1025,
       "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
@@ -225,5 +226,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-19"
+  "questDailyDate": "2026-08-21"
 }

@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -59,9 +60,11 @@ public class ObstacleAnimator {
     private final Map<String, ClipRef> barrelAnimations = new HashMap<>();
 
     private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
 
-    public ObstacleAnimator(PamPlayer pamPlayer) {
+    public ObstacleAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllAnimations();
     }
 
@@ -183,7 +186,7 @@ public class ObstacleAnimator {
             boolean hitFlash = grave.isHit();
             Color oldColor = new Color(batch.getColor());
             batch.setColor(shade, shade, shade, oldColor.a);
-            // فلشِ سفید با شیدرِ اختصاصی: ضرب‌رنگِ ساده (batch.setColor با مقادیرِ >۱) نمی‌تواند از
+            // فلشِ سفید با شیدرِ اختص��صی: ضرب‌رنگِ ساده (batch.setColor با مقادیرِ >۱) نمی‌تواند از
             // رنگِ اصلی روشن‌تر/سفیدتر شود، چون Color.set(...) مقادیر را به بازه‌ی [0,1] کلمپ می‌کند
             if (hitFlash) HitFlashShader.begin(batch);
             batch.draw(fallback, x - 28f, y - 36f, 56f, 72f);
@@ -200,7 +203,8 @@ public class ObstacleAnimator {
         boolean hitFlash = grave.isHit();
         if (hitFlash) HitFlashShader.begin(batch);
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
     }
@@ -220,7 +224,8 @@ public class ObstacleAnimator {
         }
 
         Map<String, Boolean> visibilityMap = buildBarrelVisibilityMap(barrel.getIntegrityState());
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
     }
 
     // بافت‌های فالبک — فقط وقتی PAM قبر/بشکه لود نشده باشد ساخته و رسم می‌شوند

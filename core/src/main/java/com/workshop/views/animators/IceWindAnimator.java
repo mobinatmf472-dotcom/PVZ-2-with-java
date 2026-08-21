@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Matrix4;
@@ -34,9 +35,11 @@ public class IceWindAnimator {
     private ClipRef iceWindClip;
 
     private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
 
-    public IceWindAnimator(PamPlayer pamPlayer) {
+    public IceWindAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadIceWindClip();
     }
 
@@ -68,20 +71,11 @@ public class IceWindAnimator {
     public void drawIceWind(Batch batch, IceWind iceWind, float stateTime, float x, float y) {
         if (iceWind == null || iceWind.isDestroyed() || iceWindClip == null) return;
 
-        boolean needsScale = Math.abs(ICE_WIND_ANIMATION_SCALE - 1f) > 0.001f;
-        Matrix4 oldTransform = null;
-        if (needsScale) {
-            oldTransform = batch.getTransformMatrix().cpy();
-            batch.setTransformMatrix(oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(ICE_WIND_ANIMATION_SCALE, ICE_WIND_ANIMATION_SCALE, 1f)
-                    .translate(-x, -y, 0));
-        }
-
-        pamPlayer.draw(batch, iceWindClip, stateTime, x, y, true, null);
-
-        if (needsScale) {
-            batch.setTransformMatrix(oldTransform);
-        }
+        // اسکیلِ واقعیِ تایل (mapServices) در ضریبِ دستیِ ICE_WIND_ANIMATION_SCALE ضرب می‌شود؛ مقدارِ
+        // خودِ ضریب دست‌نخورده می‌ماند، فقط دیگر با Matrix4ِ دستی اعمال نمی‌شود بلکه مستقیماً به
+        // pamPlayer.draw داده می‌شود (هم‌روش با بقیه‌ی انیمیتورها)
+        pamPlayer.draw(batch, iceWindClip, stateTime, x, y,
+                mapServices.getEntityScaleX() * ICE_WIND_ANIMATION_SCALE,
+                mapServices.getEntityScaleY() * ICE_WIND_ANIMATION_SCALE, true, null);
     }
 }

@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.workshop.models.gameModels.effects.PlantFrozen;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.enums.PlantState;
@@ -8,6 +9,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
@@ -42,6 +44,8 @@ public class PlantAnimator {
 
     // هر سه کلیپِ افکتِ یخ را بعد از لود اینجا نگه می‌داریم (اندیس ۰=سطح۱, ۱=سطح۲, ۲=سطح۳)
     private final ClipRef[] iceEffectClips = new ClipRef[3];
+    // اندازه‌ی واقعیِ بومِ همین سه کلیپ (به همان دلیلِ plantBounds بالا)
+    private final Rectangle[] iceEffectBounds = new Rectangle[3];
 
     // =================================================================
     // TODO (کاربر تکمیل می‌کند): آدرس فایلِ PAM و نامِ کلیپِ افکتِ اختاپوسی که روی گیاه نمایش
@@ -51,14 +55,24 @@ public class PlantAnimator {
     private static final String OCTOPUS_EFFECT_CLIP_NAME ="animation3"; // to do
 
     private ClipRef octopusEffectClip;
+    // اندازه‌ی واقعیِ بومِ کلیپِ افکتِ اختاپوس (به همان دلیلِ plantBounds بالا)
+    private Rectangle octopusEffectBounds;
 
     // مپ اصلی
     private final Map<PlantType, Map<String, ClipRef>> plantAnimations = new HashMap<>();
 
-    private final PamPlayer pamPlayer;
+    // اندازه‌ی واقعیِ بوم (bounds) هر گیاه — طبقِ همان idle که در پایین لود می‌شود؛ چون بومِ هر
+    // PAM با بومِ بقیه فرق دارد، همین اندازه برای محاسبه‌ی اسکیلِ دقیقِ «کل کادرِ گیاه = یک
+    // تایل» استفاده می‌شود، نه فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE که برای موجودیت‌هایی
+    // با بومِ همسان (زامبی، خورشید، ...) کافی بود ولی برای گیاهان درست از آب در نیامد
+    private final Map<PlantType, Rectangle> plantBounds = new HashMap<>();
 
-    public PlantAnimator(PamPlayer pamPlayer) {
+    private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
+
+    public PlantAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllPlantAnimations();
         loadIceEffectClips();
         loadOctopusEffectClip();
@@ -77,6 +91,9 @@ public class PlantAnimator {
         try {
             pamPlayer.loadSync(pamPath);
             iceEffectClips[index] = pamPlayer.getClip(pamPath, clipName);
+            // اندازه‌ی واقعیِ بومِ این افکت را هم می‌خوانیم — این افکت‌ها (که در اصل مالِ زامبی
+            // هستند) بومِ متفاوتی از خودِ گیاه دارند، پس اسکیلِ خودشان باید مستقل حساب شود
+            iceEffectBounds[index] = pamPlayer.bounds(pamPath, clipName);
         } catch (Exception e) {
             Gdx.app.error("PlantAnimator", "Could not load ice effect PAM: " + pamPath, e);
         }
@@ -89,6 +106,7 @@ public class PlantAnimator {
         try {
             pamPlayer.loadSync(OCTOPUS_EFFECT_PAM_PATH);
             octopusEffectClip = pamPlayer.getClip(OCTOPUS_EFFECT_PAM_PATH, OCTOPUS_EFFECT_CLIP_NAME);
+            octopusEffectBounds = pamPlayer.bounds(OCTOPUS_EFFECT_PAM_PATH, OCTOPUS_EFFECT_CLIP_NAME);
         } catch (Exception e) {
             Gdx.app.error("PlantAnimator", "Could not load octopus effect PAM: " + OCTOPUS_EFFECT_PAM_PATH, e);
         }
@@ -103,14 +121,21 @@ public class PlantAnimator {
         if (frozenLevel < 1 || frozenLevel > iceEffectClips.length) return;
         ClipRef clip = iceEffectClips[frozenLevel - 1];
         if (clip == null) return;
-        pamPlayer.draw(batch, clip, stateTime, x, y, true);
+        // اسکیل بر اساسِ بومِ واقعیِ همینِ کلیپِ افکت (نه بومِ فرضیِ ۱۰۰ واحدی)
+        Rectangle bounds = iceEffectBounds[frozenLevel - 1];
+        float scaleX = (bounds != null && bounds.width > 0) ? mapServices.getTileWidth() / bounds.width : mapServices.getEntityScaleX();
+        float scaleY = (bounds != null && bounds.height > 0) ? mapServices.getTileHeight() / bounds.height : mapServices.getEntityScaleY();
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
     // رسمِ افکتِ اختاپوس روی گیاه — بدونِ هیچ تغییرِ رنگی، فقط خودِ افکتِ کاربر روی گیاه نمایش
     // داده می‌شود
     private void drawOctopusEffect(Batch batch, float stateTime, float x, float y) {
         if (octopusEffectClip == null) return;
-        pamPlayer.draw(batch, octopusEffectClip, stateTime, x, y, true);
+        // اسکیل بر اساسِ بومِ واقعیِ کلیپِ افکتِ اختاپوس (نه بومِ فرضیِ ۱۰۰ واحدی)
+        float scaleX = (octopusEffectBounds != null && octopusEffectBounds.width > 0) ? mapServices.getTileWidth() / octopusEffectBounds.width : mapServices.getEntityScaleX();
+        float scaleY = (octopusEffectBounds != null && octopusEffectBounds.height > 0) ? mapServices.getTileHeight() / octopusEffectBounds.height : mapServices.getEntityScaleY();
+        pamPlayer.draw(batch, octopusEffectClip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
     // بارگذاری اولیه تمام انیمیشن‌ها در ابتدای بازی (ایده‌آل برای جلوگیری از افت فریم در حین بازی)
@@ -137,7 +162,21 @@ public class PlantAnimator {
                 // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد —
                 // مثلاً گل آفتابگردان کلیپ shoot ندارد (کلیپ‌هایش: idle, special, plantfood, ...)
                 ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
-                if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
+                if (idleClip != null) {
+                    clips.put(CLIP_IDLE, idleClip);
+                    // اندازه‌ی واقعیِ بومِ این گیاه (نه فرضِ ثابتِ ۱۰۰ واحد) — چون بومِ هر PAM با
+                    // بقیه فرق دارد، همین اندازه برای اسکیلِ دقیقِ گیاه در drawPlantInternal
+                    // استفاده می‌شود؛ اگر نامعتبر بود، فرمولِ عمومیِ
+                    // tileWidth/MODEL_UNITS_PER_TILE به‌عنوان فالبک باقی می‌ماند
+                    try {
+                        Rectangle idleBounds = pamPlayer.bounds(pamPath, CLIP_IDLE);
+                        if (idleBounds != null && idleBounds.width > 0 && idleBounds.height > 0) {
+                            plantBounds.put(type, idleBounds);
+                        }
+                    } catch (Exception e) {
+                        Gdx.app.error("PlantAnimator", "Could not read bounds for " + type + ": " + pamPath, e);
+                    }
+                }
 
                 // کلیپ انیمیشن غذای گیاه
                 ClipRef plantFoodClip = tryGetClip(pamPath, CLIP_PLANT_FOOD);
@@ -196,16 +235,20 @@ public class PlantAnimator {
 
     //  نسخه‌ی مقیاس‌دار: بزرگ/کوچک‌نمایی دورِ نقطه‌ی لنگر (x,y) — برای آیکون پاکت در HUD
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale) {
+        // این نسخه فقط برای آیکون‌های HUD (پاکت بذر) است؛ برخلافِ نسخه‌ی ۶-پارامتریِ زیر که برای
+        // پیش‌نمایشِ روی زمینِ بازی (نشانگر موس) اسکیلِ تایل را هم اعمال می‌کند، اینجا فقط همان
+        // scaleِ ورودی (اندازه‌ی خودِ آیکون) اعمال می‌شود — آیکونِ HUD صریحاً از اسکیلِ تایلِ زمینِ
+        // بازی معاف است، وگرنه اشتباهاً با اندازه‌ی تایل هم ضرب می‌شد
         if (Math.abs(scale - 1f) > 0.001f) {
             Matrix4 oldTransform = batch.getTransformMatrix().cpy();
             batch.setTransformMatrix(oldTransform.cpy()
                 .translate(x, y, 0)
                 .scale(scale, scale, 1f)
                 .translate(-x, -y, 0));
-            drawPlant(batch, type, state, stateTime, x, y);
+            drawPlantInternal(batch, type, state, stateTime, x, y, false, false);
             batch.setTransformMatrix(oldTransform);
         } else {
-            drawPlant(batch, type, state, stateTime, x, y);
+            drawPlantInternal(batch, type, state, stateTime, x, y, false, false);
         }
     }
 
@@ -221,7 +264,7 @@ public class PlantAnimator {
 
     //  نسخه‌ی ساده (همان کلیات سمپل): بدون یخ‌زدگی، اختاپوس و جلوه آسیب
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y) {
-        drawPlantInternal(batch, type, state, stateTime, x, y, false);
+        drawPlantInternal(batch, type, state, stateTime, x, y, false, true);
     }
 
     //  نسخه‌ی کامل: همه‌ی جزئیات بصری از روی موجودیت گیاه استخراج می‌شود
@@ -250,7 +293,7 @@ public class PlantAnimator {
             drawIceEffect(frozenLevel, batch, stateTime, x, y);
         }
 
-        drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash);
+        drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true);
 
         // اختاپوس (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر) روی گیاه، بعد از خودِ گیاه کشیده می‌شود
         if (plant.isOctopused()) {
@@ -298,7 +341,7 @@ public class PlantAnimator {
     //  تغییرِ رنگی (نه برای یخ‌زدگی، نه برای اختاپوس) اینجا اعمال نمی‌شود؛ آن دو جلوه با
     //  drawIceEffect/drawOctopusEffect جدا و روی همین گیاه رسم می‌شوند
     private void drawPlantInternal(Batch batch, PlantType type, String state, float stateTime, float x, float y,
-                                   boolean hitFlash) {
+                                   boolean hitFlash, boolean applyTileScale) {
         Map<String, ClipRef> clips = plantAnimations.get(type);
 
         if (clips == null) return;
@@ -310,7 +353,25 @@ public class PlantAnimator {
         // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
         if (hitFlash) HitFlashShader.begin(batch);
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true);
+        // applyTileScale فقط برای رسمِ واقعیِ گیاه روی زمینِ بازی true است (چه گیاهِ کاشته‌شده، چه
+        // پیش‌نمایشِ کنارِ نشانگرِ موس)؛ برای آیکونِ HUD (پاکتِ بذر) false است چون آن آیکون اندازه‌ی
+        // خودش را دارد و نباید با اندازه‌ی تایلِ زمینِ بازی ضرب شود.
+        // وقتی applyTileScale صادق است، به‌جای فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE، از
+        // اندازه‌ی واقعیِ بومِ همینِ گیاه (plantBounds) استفاده می‌شود تا کادرِ واقعیِ اسپرایت
+        // دقیقاً به اندازه‌ی یک تایل دربیاید؛ چون بومِ گیاهان با بومِ زامبی/خورشید/... یکسان نیست
+        float scaleX = 1f;
+        float scaleY = 1f;
+        if (applyTileScale) {
+            Rectangle bounds = plantBounds.get(type);
+            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
+                scaleX = mapServices.getTileWidth() / bounds.width;
+                scaleY = mapServices.getTileHeight() / bounds.height;
+            } else {
+                scaleX = mapServices.getEntityScaleX();
+                scaleY = mapServices.getEntityScaleY();
+            }
+        }
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
 
         if (hitFlash) HitFlashShader.end(batch);
     }

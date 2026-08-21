@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -60,9 +61,11 @@ public class CollectibleAnimator {
     private final Map<Sun, Float> landingFadeElapsed = new HashMap<>();
 
     private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
 
-    public CollectibleAnimator(PamPlayer pamPlayer) {
+    public CollectibleAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllAnimations();
     }
 
@@ -147,7 +150,7 @@ public class CollectibleAnimator {
             return;
         }
 
-        drawTintedAndScaled(batch, clip, stateTime, x, y, tint, scale);
+        drawTintedAndScaled(batch, clip, stateTime, x, y, tint, scale, true);
     }
 
     // اندازه‌ی خورشید بر اساسِ نوعش تعیین می‌شود (نوع = ردهٔ مقدارِ خورشید)؛ اگر همین الان از رادیواکتیو
@@ -239,23 +242,18 @@ public class CollectibleAnimator {
         batch.setColor(oldColor);
     }
 
-    // رسم با تینتِ رنگِ موقت و مقیاس (بزرگ/کوچک‌نماییِ دورِ نقطه‌ی لنگرِ x,y)؛ هر دو بعد از رسم به حالتِ قبل برمی‌گردند
-    private void drawTintedAndScaled(Batch batch, ClipRef clip, float stateTime, float x, float y, Color tint, float scale) {
+    // رسم با تینتِ رنگِ موقت و مقیاس (بزرگ/کوچک‌نماییِ دورِ نقطه‌ی لنگرِ x,y).
+    // applyTileScale=true فقط برای رسمِ خورشیدِ روی زمینِ بازی (drawSun) است — اسکیلِ تایل با اسکیلِ
+    // نسبیِ نوعِ خورشید (scale) ضرب می‌شود. برای آیکونِ HUD (drawSunIcon) این پارامتر false است، چون
+    // آن آیکون اندازه‌ی خودش را دارد و به اندازه‌ی تایلِ زمینِ بازی ربطی ندارد
+    private void drawTintedAndScaled(Batch batch, ClipRef clip, float stateTime, float x, float y, Color tint,
+                                      float scale, boolean applyTileScale) {
         Color oldColor = new Color(batch.getColor());
         batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
 
-        if (Math.abs(scale - 1f) > 0.001f) {
-            Matrix4 oldTransform = batch.getTransformMatrix().cpy();
-            Matrix4 scaledTransform = oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(scale, scale, 1f)
-                    .translate(-x, -y, 0);
-            batch.setTransformMatrix(scaledTransform);
-            pamPlayer.draw(batch, clip, stateTime, x, y, true, null);
-            batch.setTransformMatrix(oldTransform);
-        } else {
-            pamPlayer.draw(batch, clip, stateTime, x, y, true, null);
-        }
+        float scaleX = applyTileScale ? mapServices.getEntityScaleX() * scale : scale;
+        float scaleY = applyTileScale ? mapServices.getEntityScaleY() * scale : scale;
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
 
         batch.setColor(oldColor);
     }
@@ -270,7 +268,7 @@ public class CollectibleAnimator {
             drawFallbackSun(batch, x, y, NORMAL_SUN_TINT, scale);
             return;
         }
-        drawTintedAndScaled(batch, clip, stateTime, x, y, NORMAL_SUN_TINT, scale);
+        drawTintedAndScaled(batch, clip, stateTime, x, y, NORMAL_SUN_TINT, scale, false);
     }
 
     /**
@@ -284,7 +282,8 @@ public class CollectibleAnimator {
         ClipRef clip = plantFoodAnimations.getOrDefault(clipKey, plantFoodAnimations.get(CLIP_IDLE));
         if (clip == null) return;
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, null);
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
     // =================================================================
