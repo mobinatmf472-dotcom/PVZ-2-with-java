@@ -248,6 +248,12 @@ public class GameView {
         return hud.getStage();
     }
 
+    // دیالوگ NPCها (views.npc.NpcDialogueView) برای کشیدن انیمیشن پنی و کریزی دیو به همین
+    // PamPlayer نیاز دارد؛ GameScreen آن را از اینجا می‌گیرد تا GameView شلوغ نشود
+    public PamPlayer getPamPlayer() {
+        return pamPlayer;
+    }
+
     // جایی برای گذاشتن نقشه‌ی بازی (بک‌گرا��د + مستطیل type="game play")؛ با عوض‌کردن فصل این متد
     // را با مسیر نقشه‌�� همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
     // مستطیل داخل نقشه) دوباره محاسبه می‌شوند — دیگر هیچ عدد هاردکدی برای آن‌ها نیست.
