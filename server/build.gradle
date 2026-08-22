@@ -1,0 +1,15 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+application {
+    // نقطه‌ی شروع برنامه‌ی سرور
+    mainClass = 'com.workshop.server.ServerMain'
+}
+
+dependencies {
+    // دسترسی به کلاس‌های مشترک core: پیام‌ها، DTOها، enumها و ...
+    implementation project(':core')
+    implementation 'com.google.code.gson:gson:2.10.1'
+}
