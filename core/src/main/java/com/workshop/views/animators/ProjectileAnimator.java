@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Rectangle;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
@@ -66,6 +67,11 @@ public class ProjectileAnimator {
         ClipRef idleClip;
         ClipRef impactClip;       // اگر پمِ برخورد اختصاصی نداشته باشد، null می‌ماند
         boolean hasOwnImpactClip; // true فقط وقتی impactClip واقعاً از PAM مخصوصِ برخورد لود شده باشد
+        // اندازه‌ی واقعیِ بومِ هرکدام از این دو کلیپ — دقیقاً مثلِ plantBounds در PlantAnimator؛ چون
+        // بومِ هر PAمِ پرتابه با بقیه فرق دارد، اسکیلِ دقیق باید از رویِ همینِ اندازه‌ی واقعی حساب شود،
+        // نه فرمولِ ثابتِ mapServices.getEntityScale (tileWidth/MODEL_UNITS_PER_TILE)
+        Rectangle idleBounds;
+        Rectangle impactBounds;
     }
 
     // کش کردن انیمیشن‌های گیاهان و زامبی‌ها برای جلوگیری از افت فریم در حین بازی
@@ -116,6 +122,9 @@ public class ProjectileAnimator {
                 // فایلی در مسیر وجود نداشت، کل بازی کرش نکند و فقط همان پرتابه رد شود.
                 pamPlayer.loadSync(config.idlePamPath);
                 loaded.idleClip = tryGetClip(config.idlePamPath, config.idleClipName);
+                if (loaded.idleClip != null) {
+                    loaded.idleBounds = tryGetBounds(config.idlePamPath, config.idleClipName, debugLabel);
+                }
             } catch (Exception e) {
                 Gdx.app.error("ProjectileAnimator", "Could not load idle PAM for " + debugLabel + ": " + config.idlePamPath, e);
             }
@@ -127,6 +136,9 @@ public class ProjectileAnimator {
                 pamPlayer.loadSync(config.impactPamPath);
                 loaded.impactClip = tryGetClip(config.impactPamPath, config.impactClipName);
                 loaded.hasOwnImpactClip = loaded.impactClip != null;
+                if (loaded.impactClip != null) {
+                    loaded.impactBounds = tryGetBounds(config.impactPamPath, config.impactClipName, debugLabel);
+                }
             } catch (Exception e) {
                 Gdx.app.error("ProjectileAnimator", "Could not load impact PAM for " + debugLabel + ": " + config.impactPamPath, e);
             }
@@ -146,6 +158,33 @@ public class ProjectileAnimator {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    // گرفتنِ امنِ اندازه‌ی واقعیِ بومِ یک کلیپ — دقیقاً همان تکنیکِ PlantAnimator.plantBounds؛ اگر
+    // نامعتبر بود یا خواندنش شکست خورد، null برمی‌گردد تا در آن صورت فالبکِ mapServices.getEntityScale
+    // برای همان پرتابه استفاده شود (به scaleXFor/scaleYFor نگاه کنید)
+    private Rectangle tryGetBounds(String pamPath, String clipName, String debugLabel) {
+        try {
+            Rectangle bounds = pamPlayer.bounds(pamPath, clipName);
+            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
+                return bounds;
+            }
+        } catch (Exception e) {
+            Gdx.app.error("ProjectileAnimator", "Could not read bounds for " + debugLabel + ": " + pamPath, e);
+        }
+        return null;
+    }
+
+    // اسکیلِ دقیقِ رسمِ یک کلیپِ پرتابه — دقیقاً طبقِ همان روشی که PlantAnimator اسکیلِ گیاه را حساب
+    // می‌کند: بر اساسِ اندازه‌ی واقعیِ بومِ همینِ کلیپ (نه فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE
+    // که چون بومِ هر PAمِ پرتابه با بقیه فرق دارد، اندازه‌ی درستی نمی‌داد)؛ اگر بوم در دسترس نبود،
+    // فالبکِ قبلی (mapServices.getEntityScale) حفظ می‌شود
+    private float scaleXFor(Rectangle bounds) {
+        return UniversalPamScale.scaleX(pamPlayer, mapServices);
+    }
+
+    private float scaleYFor(Rectangle bounds) {
+        return UniversalPamScale.scaleY(pamPlayer, mapServices);
     }
 
     /**
@@ -189,7 +228,7 @@ public class ProjectileAnimator {
             if (loaded.hasOwnImpactClip) {
                 // این پرتابه پمِ برخورد اختصاصیِ خودش را دارد
                 pamPlayer.draw(batch, loaded.impactClip, stateTime, x, y,
-                        mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                        scaleXFor(loaded.impactBounds), scaleYFor(loaded.impactBounds), true, null);
                 return;
             }
             if (loaded.idleClip != null) {
@@ -197,7 +236,7 @@ public class ProjectileAnimator {
                 // فریم‌های واقعیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
                 if (Gdx.graphics.getFrameId() % BLINK_EVERY_N_FRAMES == 0) {
                     pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                            mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                            scaleXFor(loaded.idleBounds), scaleYFor(loaded.idleBounds), true, null);
                 }
                 return;
             }
@@ -208,7 +247,7 @@ public class ProjectileAnimator {
         // حالتِ عادی/پرواز
         if (loaded.idleClip != null) {
             pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                    mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                    scaleXFor(loaded.idleBounds), scaleYFor(loaded.idleBounds), true, null);
         } else {
             drawFallbackProjectile(batch, x, y);
         }

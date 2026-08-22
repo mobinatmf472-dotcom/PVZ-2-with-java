@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Rectangle;
 import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
 import com.workshop.models.gameModels.enums.IntegrityState;
@@ -58,6 +59,11 @@ public class ObstacleAnimator {
     // هر نوع پاداشِ قبر یک فایل PAM جدا دارد؛ کش بر اساس GraveBonus است، نه یک کلید ثابت
     private final Map<Grave.GraveBonus, Map<String, ClipRef>> graveAnimations = new EnumMap<>(Grave.GraveBonus.class);
     private final Map<String, ClipRef> barrelAnimations = new HashMap<>();
+    // اندازه‌ی واقعیِ بومِ هرکدام از کلیپ‌های بالا (کلید = همان کلید کلیپ) — دقیقاً همان تکنیکِ
+    // PlantAnimator.plantBounds؛ چون بومِ هر PAمِ قبر/دبه با بومِ فرضیِ ۱۰۰ واحدیِ
+    // mapServices.getEntityScale یکی نیست
+    private final Map<Grave.GraveBonus, Map<String, Rectangle>> graveBounds = new EnumMap<>(Grave.GraveBonus.class);
+    private final Map<String, Rectangle> barrelBounds = new HashMap<>();
 
     private final PamPlayer pamPlayer;
     private final HandleMapServices mapServices;
@@ -71,12 +77,37 @@ public class ObstacleAnimator {
     private void loadAllAnimations() {
         // یک فایل PAM جدا برای هر نوعِ پاداشِ قبر (NONE / SUN_50 / PLANT_FOOD)
         for (Grave.GraveBonus bonus : Grave.GraveBonus.values()) {
-            Map<String, ClipRef> clips = loadClips(getPamPathForGrave(bonus), "GRAVE(" + bonus + ")");
-            if (clips != null) graveAnimations.put(bonus, clips);
+            String pamPath = getPamPathForGrave(bonus);
+            Map<String, ClipRef> clips = loadClips(pamPath, "GRAVE(" + bonus + ")");
+            if (clips != null) {
+                graveAnimations.put(bonus, clips);
+                graveBounds.put(bonus, loadBoundsForClips(pamPath, clips));
+            }
         }
 
-        Map<String, ClipRef> barrelClips = loadClips(getPamPathForBarrel(), "BARREL");
-        if (barrelClips != null) barrelAnimations.putAll(barrelClips);
+        String barrelPamPath = getPamPathForBarrel();
+        Map<String, ClipRef> barrelClips = loadClips(barrelPamPath, "BARREL");
+        if (barrelClips != null) {
+            barrelAnimations.putAll(barrelClips);
+            barrelBounds.putAll(loadBoundsForClips(barrelPamPath, barrelClips));
+        }
+    }
+
+    // اندازه‌ی واقعیِ بومِ هرکدام از کلیپ‌های لودشده — دقیقاً همان تکنیکِ PlantAnimator.plantBounds؛
+    // چون بومِ فایلِ PAمِ قبر/دبه با فرمولِ ثابتِ mapServices.getEntityScale یکی نیست، اسکیلِ دقیق
+    // باید از رویِ همینِ اندازه‌ی واقعی حساب شود (به scaleXFor/scaleYFor نگاه کنید)
+    private Map<String, Rectangle> loadBoundsForClips(String pamPath, Map<String, ClipRef> clips) {
+        Map<String, Rectangle> bounds = new HashMap<>();
+        if (pamPath == null) return bounds;
+        for (String clipName : clips.keySet()) {
+            try {
+                Rectangle b = pamPlayer.bounds(pamPath, clipName);
+                if (b != null && b.width > 0 && b.height > 0) bounds.put(clipName, b);
+            } catch (Exception e) {
+                Gdx.app.error("ObstacleAnimator", "Could not read bounds for " + clipName + ": " + pamPath, e);
+            }
+        }
+        return bounds;
     }
 
     // لود امن یک فایل PAM و برداشتنِ کلیپ‌های idle/spawn آن (اگر مسیر null بود یا لود شکست خورد، null برمی‌گرداند)
@@ -143,6 +174,17 @@ public class ObstacleAnimator {
         }
     }
 
+    // اسکیلِ دقیقِ رسمِ یک کلیپ — دقیقاً طبقِ همان روشی که PlantAnimator اسکیلِ گیاه را حساب می‌کند:
+    // بر اساسِ اندازه‌ی واقعیِ بومِ همینِ کلیپ؛ اگر بوم در دسترس نبود، فالبکِ قبلی
+    // (mapServices.getEntityScale) حفظ می‌شود
+    private float scaleXFor(Rectangle bounds) {
+        return UniversalPamScale.scaleX(pamPlayer, mapServices);
+    }
+
+    private float scaleYFor(Rectangle bounds) {
+        return UniversalPamScale.scaleY(pamPlayer, mapServices);
+    }
+
     /**
      * رسم موجودیت قبر. نوع پاداشِ قبر (grave.getBonus()) تعیین می‌کند از کدام فایل PAM استفاده
      * شود؛ مرحله‌ی آسیب (۰ تا ۴) هم از روی نسبتِ جونِ فعلی محاسبه و به‌عنوان لایه‌ی قابل‌مشاهده روشن می‌شود.
@@ -151,12 +193,15 @@ public class ObstacleAnimator {
         if (grave.getHp() <= 0) return; // اگر از بین رفته رسم نشود
 
         Map<String, ClipRef> clips = graveAnimations.get(grave.getBonus());
+        Map<String, Rectangle> bounds = graveBounds.get(grave.getBonus());
 
         // فالبک کلیپ: اگر PAM همین نوع پاداش لود نشده، از هر PAM قبرِ لودشده‌ی دیگری استفاده می‌شود
         if (clips == null || clips.isEmpty()) {
-            for (Map<String, ClipRef> other : graveAnimations.values()) {
+            for (Map.Entry<Grave.GraveBonus, Map<String, ClipRef>> entry : graveAnimations.entrySet()) {
+                Map<String, ClipRef> other = entry.getValue();
                 if (other != null && !other.isEmpty()) {
                     clips = other;
+                    bounds = graveBounds.get(entry.getKey());
                     break;
                 }
             }
@@ -167,14 +212,17 @@ public class ObstacleAnimator {
         String stageClipName = GRAVE_DAMAGE_PARTS[stage];
 
         ClipRef clip = null;
+        String usedClipKey = null;
         boolean stageClipUsed = false;
         if (clips != null) {
             // قرارداد ۱: مراحل آسیب به‌صورت کلیپ جدا در PAM — مستقیم کلیپ همان مرحله رسم می‌شود
             if (stageClipName != null && clips.containsKey(stageClipName)) {
                 clip = clips.get(stageClipName);
+                usedClipKey = stageClipName;
                 stageClipUsed = true;
             } else {
                 // قرارداد ۲: مراحل آسیب لایه‌هایی (Parts) داخل کلیپ idle هستند — با visibilityMap
+                usedClipKey = clips.containsKey(state) ? state : CLIP_IDLE;
                 clip = clips.getOrDefault(state, clips.get(CLIP_IDLE));
             }
         }
@@ -203,14 +251,15 @@ public class ObstacleAnimator {
         boolean hitFlash = grave.isHit();
         if (hitFlash) HitFlashShader.begin(batch);
 
+        Rectangle clipBounds = (bounds != null && usedClipKey != null) ? bounds.get(usedClipKey) : null;
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
+                scaleXFor(clipBounds), scaleYFor(clipBounds), true, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
     }
 
     /**
-     * رسم موجودیت دبه (بشکه).
+     * ر��م موجودیت دبه (بشکه).
      */
     public void drawBarrel(Batch batch, Barrel barrel, String state, float stateTime, float x, float y) {
         if (barrel.getHp() <= 0) return; // اگر از بین رفته رسم نشود
@@ -224,8 +273,10 @@ public class ObstacleAnimator {
         }
 
         Map<String, Boolean> visibilityMap = buildBarrelVisibilityMap(barrel.getIntegrityState());
+        String usedClipKey = barrelAnimations.containsKey(state) ? state : CLIP_IDLE;
+        Rectangle clipBounds = barrelBounds.get(usedClipKey);
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
+                scaleXFor(clipBounds), scaleYFor(clipBounds), true, visibilityMap);
     }
 
     // بافت‌های فالبک — فقط وقتی PAM قبر/بشکه لود نشده باشد ساخته و رسم می‌شوند

@@ -45,7 +45,7 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 32
+      "killedZombies": 33
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
@@ -92,7 +92,7 @@
     {
       "questName": "Quick Action",
       "category": "MAIN",
-      "progress": 3,
+      "progress": 4,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -109,14 +109,14 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 20,
+      "targetAmount": 40,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1025,
+      "progress": 75,
       "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
@@ -124,7 +124,7 @@
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -226,5 +226,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-21"
+  "questDailyDate": "2026-08-22"
 }
