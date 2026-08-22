@@ -1,16 +1,21 @@
 package com.workshop.views.pam;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.views.ui.CardFrameDrawable;
+import com.workshop.views.ui.UiAssets;
 
 /**
- * ‫سند فاز دو: «چون گیاهان کلکسیون و لیست گیاهان انتخاب‌شده حین بازی شباهت زیادی دارند، انتظار می‌رود‬
- * ‫از یک Actor قابل‌استفاده‌ی مجدد استفاده شود.» این کلاس دقیقاً همون Actor مشترکه - هم تو منوی‬
- * ‫کلکسیون و هم تو منوی انتخاب گیاه استفاده می‌شه تا کد تکراری نداشته باشیم.‬
+ * ‫سند فاز دو: «چون گیاهان کلکسیون و لیست گیاهان انتخاب‌شده حین بازی شباهت زیادی دارند، انتطار می‌رود‬
+ * ‫از یک Actor قابل‌استفاده‌ی مجدد استفاده شود.» این کلاس دقیقا همون Actor مشترکه.‬
+ * <p>
+ * ‫حالا قابِ کارت هم از اسپرایتِ واقعیِ بازی گرفته می‌شود (plant_card / chooser_plant_card در پوشه‌ی‬
+ * ‫Exports)، نه drawable های حدسیِ اسکین. اگر UiAssets لود نشده باشد، کارت بدون قاب ولی سالم رسم می‌شود.‬
  */
 public class PlantCardActor extends Table {
 
@@ -18,51 +23,64 @@ public class PlantCardActor extends Table {
      * @param skin        اسکین مشترک اپ.
      * @param plant       نوع گیاه.
      * @param unlocked    آیا این گیاه در دسترس/باز شده است.
-     * @param topBadge    برچسب کوچیک گوشه‌ی بالا-چپ (مثلا "Lv 3" تو کلکسیون، یا هزینه‌ی خورشید تو انتخاب گیاه). می‌تونه null باشه.
+     * @param topBadge    برچسب کوچیک گوشه‌ی بالا (مثلا "Lv 3" یا هزینه‌ی خورشید). می‌تونه null باشه.
      * @param caption     زیرنویس پایین کارت (مثلا اسم گیاه). می‌تونه null باشه.
-     * @param highlighted آیا این کارت باید با رنگ متفاوت مشخص بشه (مثلا «انتخاب‌شده» تو منوی انتخاب گیاه).
+     * @param highlighted آیا این کارت باید مشخص بشه (مثلا «انتخاب‌شده» تو منوی انتخاب گیاه).
      */
     public PlantCardActor(Skin skin, PlantType plant, boolean unlocked, String topBadge, String caption, boolean highlighted) {
-//        setBackground(skin.getDrawable(unlocked ? "image_ui_almanac_plant_card_10" : "image_ui_dialog_asset_inner_bkgd_10"));
+        if (UiAssets.isEnabled()) {
+            com.badlogic.gdx.scenes.scene2d.utils.Drawable frame = !unlocked
+                    ? CardFrameDrawable.locked()
+                    : (highlighted ? CardFrameDrawable.plantSelected() : CardFrameDrawable.plant());
+            if (frame != null) setBackground(frame);
+        }
+        pad(4f, 5f, 4f, 5f);
+
         if (highlighted) {
-            setColor(new Color(0.6f, 1f, 0.6f, 1f));
+            setColor(new Color(0.75f, 1f, 0.75f, 1f));
+        }
+
+        if (topBadge != null) {
+            Label badge = new Label(topBadge, skin, "medium_outline");
+            badge.setFontScale(0.6f);
+            badge.setColor(1f, 0.87f, 0.38f, 1f);
+            add(badge).top().right().expandX().row();
         }
 
         if (!unlocked) {
-            Label lock = new Label("LOCKED", skin, "secondary");
-            lock.setColor(Color.SCARLET);
-            add(lock).expand().center().row();
+            Image lock = UiAssets.image(UiAssets.UNCOMPRESSED, "lock_medium");
+            if (lock != null) {
+                add(lock).size(38f, 51f).expand().center().row();
+            } else {
+                Label locked = new Label("LOCKED", skin, "secondary");
+                locked.setFontScale(0.7f);
+                locked.setColor(Color.SCARLET);
+                add(locked).expand().center().row();
+            }
             if (caption != null) {
-                Label name = new Label(caption, skin, "default");
-                name.setWrap(true);
-                name.setFontScale(0.7f);
-                name.setAlignment(Align.center);
-                add(name).width(100).padBottom(6);
+                add(nameLabel(skin, caption)).growX().padBottom(2f);
             }
             return;
         }
 
-        if (topBadge != null) {
-            Label badge = new Label(topBadge, skin, "secondary");
-            add(badge).top().left().pad(4).row();
-        }
-
         CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
         if (PamAssets.isEnabled() && ref != null) {
-            add(new PamActor(ref.path, ref.clip)).size(70, 70).expand().row();
+            add(new PamActor(ref.path, ref.clip)).grow().center().row();
         } else {
-            Label nameLabel = new Label(plant.getPlantName(), skin, "default");
-            nameLabel.setWrap(true);
-            nameLabel.setFontScale(0.7f);
-            nameLabel.setAlignment(Align.center);
-            add(nameLabel).expand().width(100).row();
+            add(nameLabel(skin, plant.getPlantName())).grow().row();
         }
 
         if (caption != null) {
-            Label captionLabel = new Label(caption, skin, "secondary");
-            captionLabel.setFontScale(0.7f);
-            captionLabel.setAlignment(Align.center);
-            add(captionLabel).padBottom(4);
+            add(nameLabel(skin, caption)).growX().padBottom(2f);
         }
+    }
+
+    private Label nameLabel(Skin skin, String text) {
+        Label label = new Label(text, skin, "secondary");
+        label.setWrap(true);
+        label.setFontScale(0.55f);
+        label.setAlignment(Align.center);
+        label.setColor(0.92f, 0.94f, 0.98f, 1f);
+        return label;
     }
 }

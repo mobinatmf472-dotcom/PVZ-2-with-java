@@ -201,4 +201,33 @@ public class ShopMenuController extends Menu {
         return primitiveProducts;
     }
 
+    // ------------------------------------------------------------ daily getters
+
+    /** بدون خطر صدا زدنِ آپدیتِ روزانه (اگر بازیکن لاگین نباشد کاری نمی‌کند). */
+    private void safeCheckDaily() {
+        try {
+            if (GeneralApp.getCurrentPlayer() != null) checkAndUpdateDaily();
+        } catch (Exception ignored) {
+            // no-op
+        }
+    }
+
+    /** پیشنهادِ ویژه‌ی امروز (ممکن است null باشد). */
+    public Product getDailyOffer() {
+        safeCheckDaily();
+        return dailyOffer;
+    }
+
+    /** آیا پیشنهادِ امروز قبلا خریده شده است؟ */
+    public boolean isDailyOfferBought() {
+        safeCheckDaily();
+        return isDailyBought;
+    }
+
+    /** اسمِ گیاهِ پیشنهادِ امروز. */
+    public String getDailyPlantName() {
+        safeCheckDaily();
+        return dailyPlantName == null ? "" : dailyPlantName;
+    }
+
 }

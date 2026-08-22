@@ -10,14 +10,18 @@ import com.workshop.views.*;
 import com.workshop.views.audio.AudioManager;
 import com.workshop.views.audio.ProjectileAudioBridge;
 import com.workshop.views.pam.PamAssets;
+import com.workshop.views.ui.UiAssets;
 
 public class Main extends Game {
     private static final String PVZ_ASSETS_PATH = "assets/assets";
+    // ‫پوشه‌ی PNG های خام UI (همان Exports)؛ کنار assets پروژه بگذارید یا مسیر مطلق بدهید (internal=false).‬
+    private static final String PVZ_UI_EXPORTS_PATH = "assets/Exports";
 
     @Override
     public void create() {
         Uimanager.init(this);
         PamAssets.init(PVZ_ASSETS_PATH, true);
+        UiAssets.init(PVZ_UI_EXPORTS_PATH, true);
 
         // صدا: فقط تنظیم اولیه. ۰.۶ ثانیه فید باعث می‌شود عوض شدن موسیقی بین منوها
         // نرم باشد نه قطع‌ووصلِ ناگهانی (اگر فید نمی‌خواهی این خط را حذف کن یا ۰ بگذار)
@@ -63,6 +67,7 @@ public class Main extends Game {
     public void dispose() {
         super.dispose();
         Uimanager.dispose();
+        UiAssets.dispose();
         // آزادسازیِ فایل‌های صوتیِ لود‌شده (libGDX خودش این کار را نمی‌کند)
         AudioManager.dispose();
     }
