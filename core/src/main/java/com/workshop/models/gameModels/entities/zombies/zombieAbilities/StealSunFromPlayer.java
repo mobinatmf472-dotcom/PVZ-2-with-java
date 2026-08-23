@@ -114,6 +114,12 @@ public class StealSunFromPlayer extends StealSun {
             return;
         }
 
+        // فیکسِ باگ: تا وقتی isStealing=true است هر فریم انیمیشنِ کارِ خاص (کلیپِ ویژه‌ی Turquoise)
+        // را برای مدتِ کوتاهی رزرو می‌کند تا در کلِ بازه‌ی ۵ ثانیه‌ایِ دزدی روشن بماند
+        if (stealer != null) {
+            stealer.triggerAbilityAnimation(0.3f);
+        }
+
         secondsCounter += delta;
         sinceLastStealSeconds += delta;
 

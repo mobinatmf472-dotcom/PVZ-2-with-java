@@ -29,9 +29,9 @@ public final class NpcDialogues {
     //  ۱) اسیت‌های انیمیشن NPCها
     // ==================================================================
     //to do: مسیر فایل PAM پنی را اینجا بگذارید (مثل ".../PENNY.PAM")
-    public static final String PENNY_PAM_PATH = "768/FULL/WORLDMAP/BEACH/ANIM1/ANIM1.PAM";
+    public static final String PENNY_PAM_PATH = "768/INITIAL/WINNIE/WINNIE/WINNIE.PAM";
     //to do: نام کلیپِ انیمیشن پنی داخل همان PAM (مثل "talk" یا "idle")
-    public static final String PENNY_CLIP_NAME = "idle";
+    public static final String PENNY_CLIP_NAME = "anim_idle";
 
     //to do: مسیر فایل PAM کریزی دیو را اینجا بگذارید (مثل ".../CRAZYDAVE.PAM")
     public static final String CRAZY_DAVE_PAM_PATH = "768/INITIAL/CRAZYDAVE/CRAZYDAVE/CRAZYDAVE.PAM";

@@ -53,10 +53,36 @@ public class CollisionService {
                 }
                 continue;
             }
+            // فیکسِ باگ: زامبیِ چتری (Parasol) در برابرِ پرتابه‌های منجنیقی (Lobber) مصون است؛
+            // قبلاً این مصونیت با «رد شدنِ کامل» از findHitTarget پیاده شده بود، پس وقتی پرتابه‬
+            // دقیقاً روی سرِ همین زامبی فرود می‌آمد، هیچ‌وقت هیچ برخوردی برایش ثبت نمی‌شد و درست
+            // مثلِ باگِ «هدف مرده»، تا ابد همان‌جا معلق می‌ماند. حالا وقتی یک پرتابه‌ی فرودآمده به
+            // این زامبی می‌خورد، دقیقاً مثلِ برخورد با چترش نابود می‌شود؛ ولی چون چتر جلویش را
+            // می‌گیرد، هیچ آسیبی به خودِ زامبی وارد نمی‌شود (و طبقِ رفتارِ چترش، مانعِ رسیدنِ‬
+            // پرتابه به زامبیِ پشتش هم می‌شود)
+            Zombie parasolBlocker = findParasolBlockingLobbedShot(plantProj, zombies);
+            if (parasolBlocker != null) {
+                plantProj.markHit(parasolBlocker);
+                if (!plantProj.consumePierce()) plantProj.onHit();
+                continue;
+            }
+
             // normal -> damage to the closest one
             Zombie hitTarget = findHitTarget(plantProj, zombies);
             if (hitTarget != null) applyProjectileHit(plantProj, hitTarget, zombies);
         }
+    }
+
+    // آیا این زامبیِ چتری (Parasol) جلوی همین شلیکِ منجنیقیِ فرودآمده را می‌گیرد؟
+    private Zombie findParasolBlockingLobbedShot(PlantProjectile plantProj, List<Zombie> zombies) {
+        if (!plantProj.isLobbed() || !plantProj.hasLanded()) return null;
+        for (Zombie zombie : zombies) {
+            if (zombie.getType() != com.workshop.models.gameModels.enums.ZombieType.PARASOL) continue;
+            if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
+            if (plantProj.getRow() != zombie.getRow() || plantProj.hasAlreadyHit(zombie)) continue;
+            if (isHitting(plantProj, zombie)) return zombie;
+        }
+        return null;
     }
 
     private void checkProjectilesWithGrave() {
@@ -68,7 +94,10 @@ public class CollisionService {
             PlantProjectile plantProj = (PlantProjectile) projectile;
 
             if (plantProj.isDestroyed() || plantProj.isImpacting()) continue;
-            if (plantProj.isLobbed()) continue;
+            // فیکسِ باگ: قبلاً پرتابه‌های منجنیقی (کلم‌پرت و بقیه‌ی pult ها) کلاً از این تابع رد
+            // می‌شدند و هیچ‌وقت به قبرها آسیب نمی‌زدند؛ حالا فقط تا زمانی که هنوز در هوا هستند
+            // (hasLanded()==false) رد می‌شوند و پس از «فرود» دقیقاً مثلِ شلیکِ مستقیم آسیب می‌زنند
+            if (plantProj.isLobbed() && !plantProj.hasLanded()) continue;
 
             int row = plantProj.getRow();
             int col = (int) (plantProj.getPosition().x / TILE_WIDTH);

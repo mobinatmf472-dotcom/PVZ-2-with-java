@@ -28,7 +28,9 @@ public class StealSunFromBoard extends StealSun {
         Sun nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         for (Sun sun : new ArrayList<>(gameData.getSunsOnFloor())) {
-            if (sun == null || !sun.isOnGround()) continue;
+            // خورشیدهایی که هنوز در حالِ افتادن هستند (onGround=false) هم هدف قرار می‌گیرند —
+            // چه توسطِ گیاه تولید شده باشند چه نه؛ دیگر هیچ تأخیرِ حداقلی برای هدف‌گیری لازم نیست
+            if (sun == null) continue;
             double distance = distanceTo(sun);
             if (distance < nearestDistance) {
                 nearestDistance = distance;
@@ -58,22 +60,41 @@ public class StealSunFromBoard extends StealSun {
             if (availableSun != null) {
                 targetSun = availableSun;
                 stealingProgressSeconds = 0;
+                // خورشید سرِ جایِ خودش می‌ماند و مسیرِ طبیعیِ خودش (افتادن/نشستن روی زمین) را طی
+                // می‌کند؛ فقط شمارشِ انقضا/عمرِ روی‌زمینش متوقف می‌شود تا زودتر از پایانِ کاملِ این
+                // اکشنِ دزدی از بین نرود. با این‌حال همچنان با کلیک روی جای فعلی‌اش قابلِ
+                // جمع‌آوری توسطِ بازیکن می‌ماند
+                targetSun.setBeingStolen(true);
             }
             return;
         }
 
-        if (!gameData.getSunsOnFloor().contains(targetSun) || !targetSun.isOnGround()) {
+        if (!gameData.getSunsOnFloor().contains(targetSun)) {
+            // خورشید یا توسطِ بازیکن جمع شده یا از بین رفته؛ آزادش می‌کنیم
+            targetSun.setBeingStolen(false);
             targetSun = null;
             stealingProgressSeconds = 0;
             return;
         }
 
+        // فیکسِ باگ: تا وقتی واقعاً در حالِ دزدیدن (targetSun معتبر) است، هر فریم انیمیشنِ کارِ خاص
+        // (کلیپِ ویژه‌ی Ra) را برای مدتِ کوتاهی رزرو می‌کند؛ چون این متد هر فریم صدا زده می‌شود، در
+        // عمل تا پایانِ کاملِ دزدی روشن می‌ماند
+        if (stealer != null) {
+            stealer.triggerAbilityAnimation(0.3f);
+        }
+
         stealingProgressSeconds += lastDelta;
+
+        // دیگر هیچ جابه‌جاییِ اضافه‌ای روی خورشید اعمال نمی‌شود؛ خورشید مسیرِ طبیعیِ خودش را (در
+        // Sun.update) طی می‌کند و فقط وقتی این اکشنِ دزدی کامل می‌شود، در پایینِ همین متد غیب
+        // (حذف) خواهد شد
         if (stealingProgressSeconds >= SECONDS_REQUIRED_TO_STEAL) {
             int sunValue = targetSun.getValue();
             int col = targetSun.getTile() != null ? targetSun.getTile().getColumn() : -1;
             int row = targetSun.getTile() != null ? targetSun.getTile().getRow() : -1;
 
+            targetSun.setBeingStolen(false);
             gameData.unregisterEntity(targetSun);
             increaseSunCount(sunValue);
 
@@ -93,6 +114,15 @@ public class StealSunFromBoard extends StealSun {
             com.workshop.models.gameModels.CurrentGameData
                     .postMessage("Ra zombie died: " + sunCount + " stolen sun returned to the player");
             sunCount = 0;
+        }
+
+        // فیکسِ باگ: اگر Ra درست وسطِ کشیدنِ یک خورشید (هنوز کامل ندزدیده) بمیرد، آن خورشید نباید
+        // برای همیشه در حالتِ «در حالِ دزدیده‌شدن» (فیزیکِ افتادن/انقضا متوقف) گیر بیفتد؛ آزادش
+        // می‌کنیم تا به رفتارِ عادی‌اش برگردد
+        if (targetSun != null) {
+            targetSun.setBeingStolen(false);
+            targetSun = null;
+            stealingProgressSeconds = 0;
         }
     }
 

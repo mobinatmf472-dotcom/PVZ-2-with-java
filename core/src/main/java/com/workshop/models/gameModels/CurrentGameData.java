@@ -16,6 +16,9 @@ import java.util.*;
 
 public class CurrentGameData {
     private int sunAmount;
+    // مقدارِ خورشیدِ اولیه‌ی همین مرحله (پیش از هر خرج‌کردن/جمع‌کردنی)؛ برای این نگه داشته
+    // می‌شود که بعد از «ری‌استارت» (از منوی pause) خورشید به همین مقدار برگردد، نه صفر
+    private int initialSunAmount = 50;
     private float elapsedTime;
     private float firstWaveStartTime= -1;
     private int plantFoodCount = 0;
@@ -263,6 +266,10 @@ public class CurrentGameData {
         return sunAmount;
     }
 
+    public int getInitialSunAmount() {
+        return initialSunAmount;
+    }
+
     public void increasePlantFood() {
         if (plantFoodCount < 3) plantFoodCount++;
     }
@@ -387,6 +394,7 @@ public class CurrentGameData {
         this.elapsedTime = elapsedTime;
     }
     public void setSunAmount(int sunAmount) { this.sunAmount = Math.max(0, sunAmount); }
+    public void setInitialSunAmount(int initialSunAmount) { this.initialSunAmount = Math.max(0, initialSunAmount); }
     public void setPlantFoodCount(int plantFoodCount) { this.plantFoodCount = Math.max(0, plantFoodCount); }
 
     public boolean absorbPurchasedPlantFood(Player player) {

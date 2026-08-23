@@ -99,9 +99,13 @@ public class ZombieAnimator {
     // غواص / شکارچی / اختاپوس‌پرت‌کن) وقتی در حال انجام کار خاص هستند (USING_ABILITY) انیمیشن جدای
     // خودشان را نشان می‌دهند؛ بقیه‌ی زامبی‌ها حتی اگر کار خاص دیگری هم داشته باشند همچنان با idle
     // نشان داده می‌شوند
+    // فیکسِ باگ: TOMB_RAISER یادش رفته بود اینجا اضافه شود؛ با اینکه SPECIAL_ABILITY_CLIP_NAMES
+    // برایش "power" را نگه می‌داشت و zombieState هم درست USING_ABILITY می‌شد، چون این نوع در این
+    // مجموعه نبود resolveClipForState همیشه به‌جای "power" همان "idle" را برمی‌گرداند — یعنی موقعِ
+    // ساختنِ قبر، زامبی فقط idle نشان داده می‌شد.
     private static final Set<ZombieType> SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES = EnumSet.of(
             ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
-            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS);
+            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS, ZombieType.TOMB_RAISER);
 
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
@@ -501,7 +505,7 @@ public class ZombieAnimator {
                                                     List<Integer> armorsHp, boolean dead, boolean buttered) {
         Map<String, Boolean> visibilityMap = new HashMap<>();
 
-        // زره‌ها: شکل زره بر اساس نسبت جون فعلی به جون اولیه‌ی خودش
+        // زره‌ها: شکل زره بر اساس نسبت جون فعلی به جون اولیه���ی خودش
         if (armors != null) {
             for (int i = 0; i < armors.size(); i++) {
                 ArmorType armor = armors.get(i);

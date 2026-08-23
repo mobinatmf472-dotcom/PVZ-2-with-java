@@ -179,12 +179,34 @@ public class ProjectileAnimator {
     // می‌کند: بر اساسِ اندازه‌ی واقعیِ بومِ همینِ کلیپ (نه فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE
     // که چون بومِ هر PAمِ پرتابه با بقیه فرق دارد، اندازه‌ی درستی نمی‌داد)؛ اگر بوم در دسترس نبود،
     // فالبکِ قبلی (mapServices.getEntityScale) حفظ می‌شود
-    private float scaleXFor(Rectangle bounds) {
-        return UniversalPamScale.scaleX(pamPlayer, mapServices);
+    private float scaleXFor(Rectangle bounds, float manualScale) {
+        return UniversalPamScale.scaleX(pamPlayer, mapServices) * manualScale;
     }
 
-    private float scaleYFor(Rectangle bounds) {
-        return UniversalPamScale.scaleY(pamPlayer, mapServices);
+    private float scaleYFor(Rectangle bounds, float manualScale) {
+        return UniversalPamScale.scaleY(pamPlayer, mapServices) * manualScale;
+    }
+
+    // اسکیلِ دستیِ مخصوصِ هر نوع پرتابه‌ی گیاه — روی همان اسکیلِ UniversalPamScale ضرب می‌شود؛ فعلاً همه ۱ هستند.
+    //to do: اگر پرتابه‌ای نسبت به بقیه‌ی پرتابه‌ها خیلی بزرگ/کوچک بود، برای همان یک مقدار غیر از ۱ اینجا برگردانید
+    // (مثلاً: case MELON: return 1.3f;)
+    private float manualScaleFor(PlantProjectileType type) {
+        if (type == null) return 1f;
+        switch (type) {
+           case PlantProjectileType.CABBAGE:
+                return 0.6f;
+           default:
+                return 1f;
+        }
+    }
+
+    // اسکیلِ دستیِ مخصوصِ هر نوع پرتابه‌ی زامبی — همان الگو
+    private float manualScaleFor(ZombieProjectileType type) {
+        if (type == null) return 1f;
+        switch (type) {
+            default:
+                return 1f;
+        }
     }
 
     /**
@@ -200,11 +222,11 @@ public class ProjectileAnimator {
         if (projectile instanceof PlantProjectile) {
             PlantProjectile plantProj = (PlantProjectile) projectile;
             LoadedProjectileVisual loaded = plantProjAnimations.get(plantProj.getType());
-            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y);
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(plantProj.getType()));
         } else if (projectile instanceof ZombieProjectile) {
             ZombieProjectile zombieProj = (ZombieProjectile) projectile;
             LoadedProjectileVisual loaded = zombieProjAnimations.get(zombieProj.getType());
-            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y);
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(zombieProj.getType()));
         }
     }
 
@@ -215,7 +237,7 @@ public class ProjectileAnimator {
      *  - حالتِ عادی (پرواز): همیشه کلیپِ idleِ همان نوع پخش می‌شود.
      */
     private void drawProjectileInternal(Batch batch, LoadedProjectileVisual loaded, boolean impacting,
-                                         float stateTime, float x, float y) {
+                                         float stateTime, float x, float y, float manualScale) {
         if (loaded == null || (loaded.idleClip == null && loaded.impactClip == null)) {
             // فالبک دیداری: اگر PAM پرتابه به هر دلیلی (مسیر اشتباه/placeholder، نام کلیپ متفاوت،
             // یا نوعِ زامبی/گیاهِ بدونِ پیکربندی) لود نشد، یک گلوله‌ی سبز ساده رسم می‌شود تا پرتابه
@@ -228,7 +250,7 @@ public class ProjectileAnimator {
             if (loaded.hasOwnImpactClip) {
                 // این پرتابه پمِ برخورد اختصاصیِ خودش را دارد
                 pamPlayer.draw(batch, loaded.impactClip, stateTime, x, y,
-                        scaleXFor(loaded.impactBounds), scaleYFor(loaded.impactBounds), true, null);
+                        scaleXFor(loaded.impactBounds, manualScale), scaleYFor(loaded.impactBounds, manualScale), true, null);
                 return;
             }
             if (loaded.idleClip != null) {
@@ -236,7 +258,7 @@ public class ProjectileAnimator {
                 // فریم‌های واقعیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
                 if (Gdx.graphics.getFrameId() % BLINK_EVERY_N_FRAMES == 0) {
                     pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                            scaleXFor(loaded.idleBounds), scaleYFor(loaded.idleBounds), true, null);
+                            scaleXFor(loaded.idleBounds, manualScale), scaleYFor(loaded.idleBounds, manualScale), true, null);
                 }
                 return;
             }
@@ -247,7 +269,7 @@ public class ProjectileAnimator {
         // حالتِ عادی/پرواز
         if (loaded.idleClip != null) {
             pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                    scaleXFor(loaded.idleBounds), scaleYFor(loaded.idleBounds), true, null);
+                    scaleXFor(loaded.idleBounds, manualScale), scaleYFor(loaded.idleBounds, manualScale), true, null);
         } else {
             drawFallbackProjectile(batch, x, y);
         }

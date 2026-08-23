@@ -218,7 +218,7 @@ public class GameView {
         plantAnimator = new PlantAnimator(pamPlayer, mapServices);
         zombieAnimator = new ZombieAnimator(pamPlayer, mapServices);
         // این دو انیمیتر قبلاً هیچ‌جا ساخته نمی‌شدند و به همین دلیل خورشید و تیر هرگز رندر
-        // نمی‌شدند — باگ منطقیِ ناپدیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
+        // نمی‌شدند — باگ منطقیِ ناپدید��دن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
         collectibleAnimator = new CollectibleAnimator(pamPlayer, mapServices);
         projectileAnimator = new ProjectileAnimator(pamPlayer, mapServices);
         lawnMoverAnimator = new LawnMoverAnimator(pamPlayer, mapServices);
@@ -550,8 +550,14 @@ public class GameView {
             if (position == null || projectile.getRow() != row) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            // فیکسِ باگ: قوسِ منجنیقیِ پرتابه‌های lobbed (کلم‌پرت و بقیه‌ی pult ها) قبلاً هیچ‌وقت
+            // روی صفحه دیده نمی‌شد چون z (ارتفاعِ فرضی) فقط در فیزیکِ مدل حساب می‌شد ولی به رسم
+            // راه پیدا نمی‌کرد؛ حالا با همان مقیاسِ scaleModelYToWorld، ارتفاعِ لحظه‌ای هم اضافه
+            // می‌شود تا واقعاً بالا برود و درست روی هدف (نزدیکِ لبهٰی بالاییِ تایلش) فرود بیاید
+            float heightOffset = mapServices.scaleModelYToWorld(projectile.getHeightAboveGround());
             float y = boardYForRow(row)
-                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE);
+                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
+                    + heightOffset;
 
             float stateTime = nextStateTime(projectile, projectile.getProjectileState().name(), delta);
             projectileAnimator.drawProjectile(batch, projectile, stateTime, x, y);
@@ -712,7 +718,7 @@ public class GameView {
         return mapServices.getBoardOriginY() + (Game.ROWS - 1 - row) * mapServices.getTileHeight();
     }
 
-    // stateTime هر موجودیت را جدا جلو می‌برد و با تعویض حالت منطقی، صفرش می‌ک��د
+    // stateTime هر موجودیت را ��دا جلو می‌برد و با تعویض حالت منطقی، صفرش می‌ک��د
     private float nextStateTime(Object entity, String stateKey, float delta) {
         String lastState = lastStates.get(entity);
         if (lastState == null || !lastState.equals(stateKey)) {

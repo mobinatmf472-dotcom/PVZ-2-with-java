@@ -1,7 +1,9 @@
 package com.workshop.models.gameModels.entities.projectile;
 
 import com.workshop.ObjectDTO.ProjectileDTO;
+import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
 
 import java.util.HashSet;
@@ -48,9 +50,116 @@ public class PlantProjectile extends Projectile {
         this(startTile, type, damage, null, null);
     }
 
+    // فیکسِ باگ: قبلاً پرتابه‌ی گیاه (برخلافِ ZombieProjectile) هیچ راهی برای قفل‌شدن روی xِ
+    // هدف نداشت؛ فقط با سرعتِ ثابت مستقیم می‌رفت جلو، پس یا خیلی زود از کنارِ هدف (وقتی هنوز در هوا و
+    // hasLanded()==false بود) رد می‌شد، یا هیچ‌وقت دقیقاً روی تایلِ هدف «فرود» نمی‌آمد. targetX
+    // دقیقاً همان الگویِ ZombieProjectile.setTargetX را برای پرتابه‌های منجنیقیِ گیاه (کلم‌پرت و
+    // بقیه‌ی pult ها) پیاده‌سازی می‌کند: وقتی پرتابه به targetX می‌رسد، همان‌جا «فرود» می‌آید
+    // (z=Z_GROUND) و می‌ایستد تا برخورد واقعی پردازش شود.
+    private float targetX = -1;
+
+    public void setTargetX(float targetX) {
+        this.targetX = targetX;
+    }
+
+    public float getTargetX() {
+        return targetX;
+    }
+
+    // فیکسِ باگ: قفلِ سختِ قبلی («همین‌که x به targetX رسید یک‌دفعه z=Z_GROUND شود») باعث می‌شد
+    // اگر در آن لحظه هنوز خیلی بالا (z خیلی کمتر از Z_GROUND) بود، پرتابه به‌طرزِ ناگهانی و
+    // غیرطبیعی سقوط کند — چون سرعتِ افقیِ ثابت هیچ ربطی به سرعتِ طیِ ارتفاع نداشت. حالا هر فریم،
+    // سرعتِ افقی طوری محاسبه می‌شود که دقیقاً هم‌زمان با فرودِ طبیعیِ ارتفاع (طبقِ همان فیزیکِ
+    // GRAVITY/speedZ که در Projectile.updatePhysics استفاده می‌شود) به targetX برسد؛ در نتیجه
+    // فرود همیشه یک قوسِ کاملاً پیوسته و نرم است، نه یک پرشِ ناگهانی. اگر هم زامبیِ دیگری در طولِ
+    // پرواز جلوتر از هدفِ فعلی وارد همان ردیف شود، هدف به سرِ همان زامبی تغییر می‌کند (دقیقاً
+    // «روی سرش سقوط کند»، طبقِ درخواستِ کاربر).
     @Override
     public void update(float delta) {
+        if (isLobbed() && !isDestroyed() && targetX >= 0 && getPosition() != null) {
+            if (!hasLanded()) {
+                // فیکسِ باگ: اگر زامبیِ هدف قبل از فرودِ پرتابه بمیرد و دیگر نه زامبیِ زنده‌ای و
+                // نه قبری در همان تایلِ هدف نمانده باشد، پرتابه نباید تا ابد در همان نقطه (که قرار
+                // بود سرِ زامبی باشد) معلق بماند؛ فوراً مثلِ برخورد با زمین رفتار می‌کند (onHit)
+                // و طبقِ چرخه‌ی معمولِ IMPACT نابود می‌شود
+                if (!targetStillValid()) {
+                    onHit();
+                } else {
+                    retargetIfCloserZombieAppeared();
+                    aimHorizontalSpeedAtTarget();
+                }
+            } else {
+                // بعد از فرودِ طبیعی، دقیقاً سرِ جایش بی‌حرکت می‌ماند تا برخوردِ واقعی پردازش شود
+                speed.x = 0f;
+                getPosition().x = targetX;
+            }
+        }
+
         updatePhysics(delta);
+    }
+
+    // بررسی می‌کند آیا هنوز در تایلِ هدف (targetX) یک زامبیِ زنده‌ی غیرِهیپنوتیزم‌شده یا یک قبر
+    // وجود دارد؛ اگر هردو از بین رفته باشند (مثلاً زامبیِ هدف مرده و قبری هم آنجا نبوده)، هدف
+    // دیگر معتبر نیست
+    private boolean targetStillValid() {
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null || gameData.getGamePlay() == null) return true;
+        Tile[][] tiles = gameData.getGamePlay();
+        int col = (int) (targetX / TILE_SIZE);
+        int currentRow = getRow();
+        if (currentRow < 0 || currentRow >= tiles.length || col < 0 || col >= tiles[currentRow].length) return true;
+        Tile tile = tiles[currentRow][col];
+        if (tile == null) return true;
+        if (tile.hasGrave()) return true;
+        for (Zombie zombie : tile.getZombies()) {
+            if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) return true;
+        }
+        return false;
+    }
+
+    // اگر زامبیِ زنده و غیرِهیپنوتیزم‌شده‌ای، جلوتر از خودِ پرتابه در همان ردیف، نزدیک‌تر از
+    // هدفِ فعلی باشد (یعنی طیِ پرواز به این فاصله رسیده)، هدف به سرِ همان زامبی تغییر می‌کند؛
+    // وگرنه هدفِ اولیه (زامبیِ اولیه یا قبر) دست‌نخورده می‌ماند
+    private void retargetIfCloserZombieAppeared() {
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null || gameData.getZombies() == null) return;
+
+        float nearestX = -1;
+        for (Zombie zombie : gameData.getZombies()) {
+            if (zombie == null || zombie.getRow() != getRow()) continue;
+            if (zombie.isDeadOrDying() || zombie.isHypnotized()) continue;
+            Vector2 zPos = zombie.getPosition();
+            if (zPos == null || zPos.x < getPosition().x) continue;
+            if (nearestX < 0 || zPos.x < nearestX) {
+                nearestX = zPos.x;
+            }
+        }
+
+        if (nearestX >= 0 && nearestX < targetX) {
+            targetX = nearestX;
+        }
+    }
+
+    // هر فریم سرعتِ افقی را طوری تنظیم می‌کند که دقیقاً هم‌زمان با فرودِ طبیعیِ ارتفاع (z) به
+    // targetX برسد — با حلِ همان معادله‌ی فیزیکیِ سقوطِ Projectile.updatePhysics برای زمانِ
+    // باقی‌مانده: 0.5*GRAVITY*t^2 + speedZ*t + (z - Z_GROUND) = 0
+    private void aimHorizontalSpeedAtTarget() {
+        float remainingDistance = targetX - getPosition().x;
+        if (remainingDistance <= 0f) {
+            speed.x = 0f;
+            return;
+        }
+
+        float a = 0.5f * GRAVITY;
+        float b = speedZ;
+        float c = z - Z_GROUND;
+        float discriminant = b * b - 4f * a * c;
+        if (discriminant < 0f || a <= 0f) return;
+
+        float remainingTicks = (-b + (float) Math.sqrt(discriminant)) / (2f * a);
+        if (remainingTicks <= 0.01f) return;
+
+        speed.x = remainingDistance / remainingTicks;
     }
 
     public PlantProjectileType getType() {

@@ -51,6 +51,7 @@ public class IZombie implements GameStrategy {
         }
 
         gameData.setSunAmount(150);
+        gameData.setInitialSunAmount(150);
 
         List<PlantType> plantTypes = IZombie.giveIZombiePlants();
         for (int rowIndex = 0; rowIndex < 5; rowIndex++) {

@@ -17,7 +17,10 @@ import com.workshop.models.Game;
 import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.views.GameChapterMenuView;
+import java.util.ArrayList;
+import java.util.List;
 import com.workshop.views.GameView;
 import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
@@ -183,9 +186,31 @@ public class GameScreen implements Screen {
             Uimanager.setScreen(new GameChapterMenuView());
             return;
         }
+
+        // فیکس باگ: بازسازیِ مرحله (Chapter.buildLevel) هربار یک CurrentGameData کاملاً تازه
+        // می‌سازد، پس گیاهانِ انتخابی قبلی (chosenPlants) از دست می‌رفت و پاکت‌های سمتِ چپ خالی
+        // می‌شدند. اینجا لیستِ گیاهانِ انتخابی را قبل از بازسازی نگه می‌داریم و بعد از بازسازی
+        // دوباره روی داده‌ی تازه‌ساخته‌شده ست می‌کنیم تا بازیکن با همان گیاهان از اول شروع کند.
+        List<PlantType> previouslyChosenPlants = gameData != null ? gameData.getChosenPlants() : null;
+        // فیکسِ باگ: مثلِ chosenPlants، مقدارِ «خورشیدِ اولیه‌ی همین مرحله» (initialSunAmount) هم
+        // باید قبل از بازسازی نگه داشته شود؛ وگرنه CurrentGameData تازه‌ای که Chapter.buildLevel
+        // می‌سازد با خورشیدِ ۰ شروع می‌شود، نه با همان مقدارِ اولیه‌ای که بازیکن این مرحله را با آن
+        // شروع کرده بود (مقدارِ لحظه‌ی pause عمداً استفاده نمی‌شود، چون ممکن است خرج/زیاد شده باشد)
+        int initialSunAmount = gameData != null ? gameData.getInitialSunAmount() : 50;
+
         String command = "menu enter chapter -c " + chapter.getChapterName() + " -l " + currGame.getChapterLevel();
         String result = new GameChaptersMenuController().enterChapter(command);
         System.out.println(result);
+
+        CurrentGameData newGameData = CurrentGameData.getCurrentGameData();
+        if (newGameData != null) {
+            if (previouslyChosenPlants != null) {
+                newGameData.setChosenPlants(new ArrayList<>(previouslyChosenPlants));
+            }
+            newGameData.setSunAmount(initialSunAmount);
+            newGameData.setInitialSunAmount(initialSunAmount);
+        }
+
         Uimanager.setScreen(new GameScreen(mainGame));
     }
 
@@ -253,8 +278,11 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
+        // شبیه‌سازی (زامبی/موج/برخورد/...) فقط وقتی واقعاً فعال هستیم جلو می‌رود؛ همین
+        // شرط برای رندر هم استفاده می‌شود (پایین‌تر) تا وقتی متوقف است، delta صفر به رندر برسد
+        boolean simulationRunning = gameEngine != null && !paused && !levelEnded && !npcDialogueController.isDialogueActive();
 
-        if (gameEngine != null && !paused && !levelEnded && !npcDialogueController.isDialogueActive()) {
+        if (simulationRunning) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
                 // پیام‌های عمومی وضعیت بازی (موج شروع شد، موج آخر، برد/باخت) همان‌طور که قبلاً بود اینجا
@@ -285,10 +313,14 @@ public class GameScreen implements Screen {
             }
         }
         // نکته (طبق کامنت خودتون): پیش‌بردن elapsedTime و پاک‌سازی موجودیت‌های مرده فقط داخل
-        // GameEngine.update انجام می‌شود؛ اینجا دوباره انجامش ندید وگرنه بازی دو برابر سرعت می‌گیره.
+        // GameEngine.update انجام می‌شود؛ اینجا د��باره انجامش ندید وگرنه بازی دو برابر سرعت می‌گیره.
 
-        gameView.render(gameData, clampedDelta);
-        // دیالوگ NPCها روی همه‌چیز (بازی + HUD) کشیده می‌شود؛ وقتی فعال نیست هزینه‌ای ندارد
+        // طبقِ درخواستِ کاربر: وقتی بازی متوقف است (پاز/دیالوگ NPC/شروع یا پایانِ مرحله)، به GameView
+        // (گیاه‌ها، زامبی‌ها، پرتابه‌ها، پس‌زمینه/برد) delta صفر داده می‌شود تا همه‌چیز دقیقاً روی همان
+        // فریمِ لحظه‌ی توقف قفل بماند، نه اینکه فقط کندتر شود یا در پس‌زمینه هنوز تکان بخورد
+        gameView.render(gameData, simulationRunning ? clampedDelta : 0f);
+        // دیالوگ NPCها (انیمیشنِ خودِ پنی/کریزی‌دیو) مستقل از این قفل است و همیشه با delta واقعی پخش
+        // می‌شود، وگرنه دقیقاً همان لحظه‌ای که باید حرف بزنند ثابت می‌ماندند؛ وقتی دیالوگ فعال نیست هم هزینه‌ای ندارد
         npcDialogueView.render(clampedDelta);
     }
 

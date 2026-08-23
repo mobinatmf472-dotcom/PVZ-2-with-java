@@ -30,6 +30,10 @@ public class ThrowImp implements ZombieAbility {
         imp.launchTowards(targetCol * 100f + 50f);
 
         gameData.spawnZombie(imp);
+        // فیکسِ باگ: لحظه‌ی پرتاب، انیمیشنِ کارِ خاصِ Gargantuar (کلیپِ "fire") را برای مدتی که
+        // یک‌بار کاملِ آن کلیپ پخش شود رزرو می‌کند — قبلاً هیچ‌جا zombieState به USING_ABILITY
+        // تغییر نمی‌کرد
+        self.triggerAbilityAnimation(1.0f);
         com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("zombie threw imp"));
     }
 

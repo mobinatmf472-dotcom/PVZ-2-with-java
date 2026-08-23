@@ -359,6 +359,41 @@ public class ShootAction implements PlantAction {
         if (typeToShoot == PlantProjectileType.SNOW_PEA || typeToShoot == PlantProjectileType.WINTER_MELON) {
             newProjectile.setEffectDurationSeconds(chillDurationSeconds);
         }
+
+        // فیکسِ باگ: پرتابه‌های منجنیقی (کلم‌پرت و بقیه‌ی pult ها) قبلاً هیچ هدفی قفل نمی‌شدند و
+        // فقط با سرعتِ ثابت مستقیم می‌رفتند جلو — گاهی از کنارِ هدف رد می‌شدند بدونِ اینکه هیچ‌وقت
+        // درست «فرود» بیایند و ضربه بزنند. حالا دقیقاً مثلِ ZombieProjectile، نزدیک‌ترین
+        // زامبی/قبرِ روبه‌رو در همان ردیف پیدا می‌شود و پرتابه دقیقاً روی مرکزِ همان تایل قفل و
+        // فرود می‌آید.
+        if (typeToShoot.isLobbed()) {
+            Float lockedTargetX = findLobbedTargetX(startTile);
+            if (lockedTargetX != null) {
+                newProjectile.setTargetX(lockedTargetX);
+            }
+        }
+    }
+
+    // نزدیک‌ترین هدفِ قابل‌فرودآمدنِ یک شلیکِ منجنیقی را در همان ردیف، جلوی گیاه پیدا می‌کند.
+    // فیکسِ باگ (اصلاحِ درخواستِ قبلی طبقِ گفته‌ی کاربر): زامبی همیشه در اولویتِ کامل است — حتی
+    // اگر یک قبر جلوتر (نزدیک‌تر) از آن زامبی باشد، باز هم باید سمتِ زامبی پرتاب کند (این دقیقاً
+    // مزیتِ lobber هاست). فقط وقتی هیچ زامبیِ زنده‌ای در کلِ ردیف نباشد، قبر (اگر باشد) هدف
+    // می‌شود.
+    private Float findLobbedTargetX(Tile startTile) {
+        List<Tile> aheadTiles = TiledService.getInstance().getTilesAheadInRow(startTile);
+
+        for (Tile tile : aheadTiles) {
+            for (Zombie zombie : tile.getZombies()) {
+                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
+                    return tile.getCol() * 100f + 50f;
+                }
+            }
+        }
+        for (Tile tile : aheadTiles) {
+            if (tile.hasGrave()) {
+                return tile.getCol() * 100f + 50f;
+            }
+        }
+        return null;
     }
 
     // بررسی می‌کند گیاه، هدف را در ��سیر شلیکش می‌بیند یا نه
@@ -398,7 +433,12 @@ public class ShootAction implements PlantAction {
                     aheadTiles = aheadTiles.subList(0, rangeInTiles);
                 }
                 if (hasEnemyInTiles(aheadTiles)) return true;
-                if (plant.getPlantType().getFamily() == com.workshop.models.gameModels.enums.PlantCategory.SHOOTER) {
+                // فیکسِ باگ: قبلاً فقط SHOOTER اجازه‌ی شلیک به قبرِ خالی (بدونِ زامبی) را داشت،
+                // پس منجنیقی‌ها (LOBBER) وقتی فقط قبر جلوشان بود اصلاً شلیک نمی‌کردند. حالا
+                // LOBBER هم مثلِ SHOOTER این اجازه را دارد.
+                com.workshop.models.gameModels.enums.PlantCategory family = plant.getPlantType().getFamily();
+                if (family == com.workshop.models.gameModels.enums.PlantCategory.SHOOTER
+                        || family == com.workshop.models.gameModels.enums.PlantCategory.LOBBER) {
                     for (Tile t : aheadTiles) {
                         if (t.hasGrave()) return true;
                     }

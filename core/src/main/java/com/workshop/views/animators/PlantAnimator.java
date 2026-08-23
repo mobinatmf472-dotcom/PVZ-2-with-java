@@ -233,6 +233,13 @@ public class PlantAnimator {
         return clips != null && clips.get(CLIP_IDLE) != null;
     }
 
+    // اندازه‌ی واقعیِ بومِ خامِ idle این گیاه (برحسبِ واحدِ خودِ PAM) — HUD از این برای محاسبه‌ی
+    // اسکیلِ مخصوصِ آیکونِ پاکتِ بذر استفاده می‌کند، چون آیکونِ پاکت (برخلافِ خودِ گیاهِ روی زمینِ
+    // بازی) هیچ نرمالایزیِ تایل‌محوری ندارد و بومِ خامِ هر گیاه اندازه‌ی متفاوتی دارد
+    public Rectangle getPlantBounds(PlantType type) {
+        return plantBounds.get(type);
+    }
+
     //  نسخه‌ی مقیاس‌دار: بزرگ/کوچک‌نمایی دورِ نقطه‌ی لنگر (x,y) — برای آیکون پاکت در HUD
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale) {
         // این نسخه فقط برای آیکون‌های HUD (پاکت بذر) است؛ برخلافِ نسخه‌ی ۶-پارامتریِ زیر که برای
@@ -356,24 +363,30 @@ public class PlantAnimator {
         // applyTileScale فقط برای رسمِ واقعیِ گیاه روی زمینِ بازی true است (چه گیاهِ کاشته‌شده، چه
         // پیش‌نمایشِ کنارِ نشانگرِ موس)؛ برای آیکونِ HUD (پاکتِ بذر) false است چون آن آیکون اندازه‌ی
         // خودش را دارد و نباید با اندازه‌ی تایلِ زمینِ بازی ضرب شود.
-        // وقتی applyTileScale صادق است، به‌جای فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE، از
-        // اندازه‌ی واقعیِ بومِ همینِ گیاه (plantBounds) استفاده می‌شود تا کادرِ واقعیِ اسپرایت
-        // دقیقاً به اندازه‌ی یک تایل دربیاید؛ چون بومِ گیاهان با بومِ زامبی/خورشید/... یکسان نیست
+        // طبقِ دستورِ صریحِ کاربر: دیگر از بومِ واقعیِ خودِ گیاه (plantBounds) استفاده نمی‌شود؛ به‌جای آن
+        // همان مدلِ UniversalPamScale که برای زامبی/پرتابه/قبر/... استفاده می‌شود اینجا هم به‌کار می‌رود،
+        // به‌همراه اسکیلِ دستیِ مخصوصِ همین نوع گیاه (manualScaleFor) که کاربر جدا تنظیم می‌کند
         float scaleX = 1f;
         float scaleY = 1f;
         if (applyTileScale) {
-            Rectangle bounds = plantBounds.get(type);
-            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
-                scaleX = mapServices.getTileWidth() / bounds.width;
-                scaleY = mapServices.getTileHeight() / bounds.height;
-            } else {
-                scaleX = mapServices.getEntityScaleX();
-                scaleY = mapServices.getEntityScaleY();
-            }
+            float manualScale = manualScaleFor(type);
+            scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices) * manualScale;
+            scaleY = UniversalPamScale.scaleY(pamPlayer, mapServices) * manualScale;
         }
         pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
 
         if (hitFlash) HitFlashShader.end(batch);
+    }
+
+    // اسکیلِ دستیِ مخصوصِ هر نوع گیاه — روی همان اسکیلِ UniversalPamScale ضرب می‌شود؛ فعلاً همه ۱ هستند.
+    //to do: اگر گیاهی نسبت به بقیه‌ی گیاهان خیلی بزرگ/کوچک بود، برای همان یک مقدار غیر از ۱ اینجا برگردانید
+    // (مثلاً: case CHOMPER: return 1.2f;)
+    private float manualScaleFor(PlantType type) {
+        if (type == null) return 1f;
+        switch (type) {
+            default:
+                return 1f;
+        }
     }
 
     private String getPamPathForPlant(PlantType type) {
