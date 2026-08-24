@@ -89,6 +89,10 @@ public class GameView {
     // قبر: تصویر PAM قبر طوری لنگر می‌شود که لبه‌ی پایینِ آن روی خط پایین تایل می‌افتد،
     // نه وسط تایل؛ برای همین مثل زامبی، لنگرِ y کمی بالا برده می‌شود تا قبر داخل تایل بنشیند
     private static final float GRAVE_ANCHOR_LIFT_TILES = 0.15f;
+    // طبقِ درخواستِ کاربر: گیاه‌ها کمی پایین‌تر از وسطِ واقعیِ تایل دیده می‌شدند؛ این عدد (در واحدِ دنیای رسم، همانِ
+    // مقیاسی که GRAVE_ANCHOR_LIFT_TILES بالا را جابه‌جا می‌کند) لنگرِ گیاه را بالا می‌برد تا دقیقاً وسطِ تایل
+    // ننشیند؛ یک عددِ خالص دستی است — کاربر می‌تواند بعداً با آزمون و خطا همین‌جا عوضش کند
+    private static final float PLANT_Y_OFFSET_PIXELS = 15f;
 
     // اندازه‌ی هر tile (طول/عرض) و نقطه‌ی شروع صفحه‌ی شطرنجی دیگر هاردکد نیستند؛ این‌ها هر بار با
     // بار کردن نقشه از روی مستطیل type="game play" محاسبه می‌شوند (نگاه کنید به HandleMapServices):
@@ -213,12 +217,12 @@ public class GameView {
         pamPlayer = new PamPlayer(textureBank, assetsFolder);
 
         // mapServices هم به هرکدام پاس داده می‌شود تا خودِ هر انیمیتور اسکیلِ رسمِ موجودیت را
-        // متناسب با اندازه‌ی واقعیِ تایل حساب کند (HandleMapServices.getEntityScaleX/Y) — دیگر
+        // متناسب با اندازه‌ی واق��یِ تایل حساب کند (HandleMapServices.getEntityScaleX/Y) — دیگر
         // هیچ‌جای دیگری (GameView و غیره) عددِ ثابتِ ۱۰۰ را برای اسکیلِ بصریِ موجودیت‌ها نمی‌خواند
         plantAnimator = new PlantAnimator(pamPlayer, mapServices);
         zombieAnimator = new ZombieAnimator(pamPlayer, mapServices);
         // این دو انیمیتر قبلاً هیچ‌جا ساخته نمی‌شدند و به همین دلیل خورشید و تیر هرگز رندر
-        // نمی‌شدند — باگ منطقیِ ناپدید��دن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
+        // نمی‌شدند — باگ منطقیِ ناپدید����دن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
         collectibleAnimator = new CollectibleAnimator(pamPlayer, mapServices);
         projectileAnimator = new ProjectileAnimator(pamPlayer, mapServices);
         lawnMoverAnimator = new LawnMoverAnimator(pamPlayer, mapServices);
@@ -420,7 +424,9 @@ public class GameView {
         // با موقعیتِ «col*100 + 50» در واحد مدل دارند و این‌جا با نصف‌کردن طول/عرض تایل
         // در واحد دنیای رسم اعمال می‌شود
         float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
-        float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
+        // طبقِ درخواستِ کاربر: گیاه‌ها کمی پایین‌تر از وسطِ تایل دیده می‌شدند؛ PLANT_Y_OFFSET_PIXELS
+        // لنگر را بالا می‌برد (محور y رو به سمت بالاست)
+        float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f + PLANT_Y_OFFSET_PIXELS;
 
         // سینک اندازه‌ی اسپرایت با اندازه‌ی واقعیِ تایل دیگر اینجا با Matrix4 دستی انجام نمی‌شود؛
         // خودِ PlantAnimator (که حالا mapServices را دارد) این اسکیل را مستقیماً به pamPlayer.draw

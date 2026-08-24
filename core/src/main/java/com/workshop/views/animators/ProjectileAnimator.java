@@ -332,7 +332,7 @@ public class ProjectileAnimator {
                     "768/INITIAL/EFFECTS/FUMESHROOM_BUBBLES_HIT/FUMESHROOM_BUBBLES_HIT.PAM", DEFAULT_CLIP_NAME);//not sure
             case PLASMA:
                 return new ProjectileVisualConfig("768/FULL/EFFECTS/CITRON_CITRUS_ORB/CITRON_CITRUS_ORB.PAM", DEFAULT_CLIP_NAME,
-                    "768/FULL/EFFECTS/CITRON_CITRUS_ORB_HIT/CITRON_CITRUS_ORB_HIT.PAM", DEFAULT_CLIP_NAME);
+                    "768/FULL/EFFECTS/CITRON_CITRUS_ORB_HIT/CITRON_CITRUS_ORB_HIT.PAM", DEFAULT_CLIP_NAME);// نمیدونم اینجا چه خبره
             case BULB:
                 return new ProjectileVisualConfig("768/FULL/EFFECTS/BOWLINGBULB_PROJECTILE1/BOWLINGBULB_PROJECTILE1.PAM", DEFAULT_CLIP_NAME,
                     null, DEFAULT_CLIP_NAME);
@@ -357,7 +357,7 @@ public class ProjectileAnimator {
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_KERNALPULT_PROJECTILE/T_KERNALPULT_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
                     "768/INITIAL/EFFECTS/SPLAT_KERNALPULT_BUTTER/SPLAT_KERNALPULT_BUTTER.PAM", DEFAULT_CLIP_NAME);
             case BUTTER:
-                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);//LEFT
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/BUTTERCUP_BUTTER/BUTTERCUP_BUTTER.PAM", "animation2", "768/INITIAL/EFFECTS/BUTTERCUP_BUTTER/BUTTERCUP_BUTTER.PAM", "animation3");
             case MELON:
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_MELON_PROJECTILE/T_MELON_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
                     "768/INITIAL/EFFECTS/T_SPLAT_MELONPULT/T_SPLAT_MELONPULT.PAM", DEFAULT_CLIP_NAME);

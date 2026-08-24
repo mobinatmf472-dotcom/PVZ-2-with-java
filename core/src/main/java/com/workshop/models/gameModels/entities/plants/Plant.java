@@ -44,6 +44,11 @@ public class Plant extends CombatLivings implements GridObject {
     private float currentHitSeconds = 0f; // was currentHitTick
     private int armorPoints = 0;
 
+    // مدتِ نمایشِ انیمیشنِ ورود (intro) مینت‌ها بعد از کاشته‌شدن — چون کتابخانه‌ی PAM طولِ واقعیِ
+    // کلیپ را برنمی‌گرداند، این عدد دستی/ثابت است (کاربر می‌تواند بعداً با آزمون و خطا عوضش کند)
+    private static final float MINT_INTRO_DURATION_SECONDS = 1.0f;
+    private float introSecondsRemaining = 0f;
+
     public Plant(int firstHp,PlantAction action, PlantType plantType, List<PlantTag> tags) {
         super(firstHp);
         this.action = action;
@@ -136,6 +141,11 @@ public class Plant extends CombatLivings implements GridObject {
     public void onPlanted() {
         if (plantType == null || !plantType.isMint()) return;
 
+        // طبقِ درخواستِ کاربر: مینت‌ها بلافاصله بعد از کاشته‌شدن انیمیشنِ ورود (intro) خودشان
+        // (داخلِ همان فایلِ PAM گیاه) را پخش می‌کنند، سپس خودکار به IDLE برمی‌گردند
+        this.state = PlantState.INTRO;
+        this.introSecondsRemaining = MINT_INTRO_DURATION_SECONDS;
+
         float bonusSeconds = (level >= 2) ? 1.0f : 0f; // was 10 ticks == 1 second
         applyMintEffectToFamily(bonusSeconds);
 
@@ -209,6 +219,15 @@ public class Plant extends CombatLivings implements GridObject {
 
     // وضعیت و اکشن جاری گیاه را به‌روز می‌کند
     private void updateStateAction(float delta) {
+        // شمارشِ معکوسِ انیمیشنِ ورودِ مینت‌ها؛ بعد از اتمامِ این مدت خودکار به IDLE برمی‌گردد
+        if (this.state == PlantState.INTRO) {
+            introSecondsRemaining -= delta;
+            if (introSecondsRemaining <= 0f) {
+                this.state = PlantState.IDLE;
+            }
+            return;
+        }
+
         // تور ایمنی: گیاهی که افکت غذایی ندارد (createFoodEffect=null) نباید در این حالت گیر کند؛
         // قبلاً چنین گیاهی برای همیشه در FOOD_EFFECTING می‌ماند چون هیچ‌کس حالت را برنگرداند
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect == null) {

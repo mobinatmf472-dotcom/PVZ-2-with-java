@@ -83,111 +83,107 @@ public final class NpcDialogues {
 
     static {
         // ------------------------- Ancient Egypt -------------------------
-        //to do: متن دیالوگ‌های Ancient Egypt - مرحله‌ی ۱
         put("Ancient Egypt", 1, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Ancient Egypt L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Ancient Egypt L1"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Ancient Egypt L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Ancient Egypt L1")
+            new Line(Speaker.PENNY,       "Greetings, User Dave. We have traveled back in time to Ancient Egypt. The undead are approaching."),
+            new Line(Speaker.CRAZY_DAVE,  "Wait, what?! I just wanted to eat my taco again! Where are we?"),
+            new Line(Speaker.PENNY,       "Focus. We must defend the lawn. Plant Peashooters and gather sun to survive."),
+            new Line(Speaker.CRAZY_DAVE,  "No time for history lessons! Let's plant some veggies and WABBY WABBO!")
         ));
-        //to do: متن دیالوگ‌های Ancient Egypt - مرحله‌ی ۲
+
         put("Ancient Egypt", 2, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Ancient Egypt L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Ancient Egypt L2"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Ancient Egypt L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Ancient Egypt L2")
+            new Line(Speaker.PENNY,       "The temperature is rising. More reanimated subjects are on the radar."),
+            new Line(Speaker.CRAZY_DAVE,  "So much sand! It's getting into all my empty flower pots!"),
+            new Line(Speaker.PENNY,       "Please remain focused. They are approaching from the right."),
+            new Line(Speaker.CRAZY_DAVE,  "Right, left, who cares? Get ready to plant!")
         ));
-        //to do: متن دیالوگ‌های Ancient Egypt - مرحله‌ی ۳
+
         put("Ancient Egypt", 3, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Ancient Egypt L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Ancient Egypt L3"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Ancient Egypt L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Ancient Egypt L3")
+            new Line(Speaker.PENNY,       "I detect a massive wave converging on the pyramids."),
+            new Line(Speaker.CRAZY_DAVE,  "Do you think they built these pyramids to store giant tacos?"),
+            new Line(Speaker.PENNY,       "Highly illogical. Ready your defenses immediately."),
+            new Line(Speaker.CRAZY_DAVE,  "Alright, alright! Time to show them some green power!")
         ));
 
         // ------------------------- Frozen Caves --------------------------
-        //to do: متن دیالوگ‌های Frozen Caves - مرحله‌ی ۱
         put("Frozen Caves", 1, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Frozen Caves L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Frozen Caves L1"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Frozen Caves L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Frozen Caves L1")
+            new Line(Speaker.PENNY,       "Warning: Sub-zero temperatures detected. Plants may freeze."),
+            new Line(Speaker.CRAZY_DAVE,  "Brrrr! I should have brought my extra-spicy hot sauce!"),
+            new Line(Speaker.PENNY,       "You must use heat-generating plants to keep our defense line active."),
+            new Line(Speaker.CRAZY_DAVE,  "Hot plants, cold zombies! Let's melt 'em down!")
         ));
-        //to do: متن دیالوگ‌های Frozen Caves - مرحله‌ی ۲
+
         put("Frozen Caves", 2, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Frozen Caves L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Frozen Caves L2"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Frozen Caves L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Frozen Caves L2")
+            new Line(Speaker.PENNY,       "The icy winds are carrying another horde of hostiles."),
+            new Line(Speaker.CRAZY_DAVE,  "My beard is freezing! Do zombies even feel the cold?"),
+            new Line(Speaker.PENNY,       "They lack an active nervous system, so no."),
+            new Line(Speaker.CRAZY_DAVE,  "That's totally unfair! Let's hit them with everything we've got!")
         ));
-        //to do: متن دیالوگ‌های Frozen Caves - مرحله‌ی ۳
+
         put("Frozen Caves", 3, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Frozen Caves L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Frozen Caves L3"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Frozen Caves L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Frozen Caves L3")
+            new Line(Speaker.PENNY,       "This ice age is proving to be extremely hazardous."),
+            new Line(Speaker.CRAZY_DAVE,  "I bet there's a frozen prehistoric taco buried around here somewhere."),
+            new Line(Speaker.PENNY,       "Please prioritize survival over your culinary fantasies."),
+            new Line(Speaker.CRAZY_DAVE,  "Survival means tacos! Defend the lawn!")
         ));
 
         // ------------------------ Big Wave Beach -------------------------
-        //to do: متن دیالوگ‌های Big Wave Beach - مرحله‌ی ۱
         put("Big Wave Beach", 1, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Big Wave Beach L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Big Wave Beach L1"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Big Wave Beach L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Big Wave Beach L1")
+            new Line(Speaker.PENNY,       "We are at the beach. Observe the tide line; you cannot plant directly on water."),
+            new Line(Speaker.CRAZY_DAVE,  "Water? But I forgot my swimming trunks!"),
+            new Line(Speaker.PENNY,       "Deploying Lily Pads is mandatory for aquatic placement."),
+            new Line(Speaker.CRAZY_DAVE,  "It's time to make a huge splash! Wabby Wabbo!")
         ));
-        //to do: متن دیالوگ‌های Big Wave Beach - مرحله‌ی ۲
+
         put("Big Wave Beach", 2, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Big Wave Beach L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Big Wave Beach L2"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Big Wave Beach L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Big Wave Beach L2")
+            new Line(Speaker.PENNY,       "The tide is shifting. Prepare for amphibious attackers."),
+            new Line(Speaker.CRAZY_DAVE,  "Ah, the sound of the ocean... and the groans of the undead."),
+            new Line(Speaker.PENNY,       "Keep your plants safe from the rising waters."),
+            new Line(Speaker.CRAZY_DAVE,  "Surf's up, zombies! Let's wipe them out!")
         ));
-        //to do: متن دیالوگ‌های Big Wave Beach - مرحله‌ی ۳
+
         put("Big Wave Beach", 3, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Big Wave Beach L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Big Wave Beach L3"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Big Wave Beach L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Big Wave Beach L3")
+            new Line(Speaker.PENNY,       "Multiple hostiles detected emerging from the deep end."),
+            new Line(Speaker.CRAZY_DAVE,  "Do you think they want a beach party?"),
+            new Line(Speaker.PENNY,       "They want your brains, User Dave."),
+            new Line(Speaker.CRAZY_DAVE,  "Not on my watch! Plant faster!")
         ));
 
         // --------------------------- Dark Ages ---------------------------
-        //to do: متن دیالوگ‌های Dark Ages - مرحله‌ی ۱
         put("Dark Ages", 1, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Dark Ages L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Dark Ages L1"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Dark Ages L1"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Dark Ages L1")
-        ));
-        //to do: متن دیالوگ‌های Dark Ages - مرحله‌ی ۲
-        put("Dark Ages", 2, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Dark Ages L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Dark Ages L2"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Dark Ages L2"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Dark Ages L2")
-        ));
-        //to do: متن دیالوگ‌های Dark Ages - مرحله‌ی ۳
-        put("Dark Ages", 3, lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Dark Ages L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Dark Ages L3"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Dark Ages L3"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Dark Ages L3")
+            new Line(Speaker.PENNY,       "It is nighttime. Sun will not fall from the sky in this era."),
+            new Line(Speaker.CRAZY_DAVE,  "No sun? Then how am I supposed to get a tan?!"),
+            new Line(Speaker.PENNY,       "Rely on Sun-shrooms or cost-efficient fungi for an economic defense."),
+            new Line(Speaker.CRAZY_DAVE,  "Mushrooms are great on pizza! Let's plant a bunch!")
         ));
 
-        //to do: متن دیالوگ‌های بازی امتیازی (Score Game)
+        put("Dark Ages", 2, lines(
+            new Line(Speaker.PENNY,       "The darkness conceals their approach. Stay vigilant."),
+            new Line(Speaker.CRAZY_DAVE,  "I hear clanking! Are they wearing armor?"),
+            new Line(Speaker.PENNY,       "Yes, standard medieval protection. Adjust your layout accordingly."),
+            new Line(Speaker.CRAZY_DAVE,  "Armor won't save them from my crazy plants!")
+        ));
+
+        put("Dark Ages", 3, lines(
+            new Line(Speaker.PENNY,       "This time period is exceptionally bleak and perilous."),
+            new Line(Speaker.CRAZY_DAVE,  "I miss the sun. And my taco. Mostly the taco."),
+            new Line(Speaker.PENNY,       "Defeat this wave so we can leave the Dark Ages behind."),
+            new Line(Speaker.CRAZY_DAVE,  "Let's light them up! Charge!")
+        ));
+
+        // --------------------------- Score Game --------------------------
         SCORE_GAME_DIALOGUES = lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - Score Game"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - Score Game"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - Score Game"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - Score Game")
+            new Line(Speaker.PENNY,       "Welcome to the Score Game arena. Your objective is to maximize points."),
+            new Line(Speaker.CRAZY_DAVE,  "Points? Do I get a prize? Like a giant, shiny taco?!"),
+            new Line(Speaker.PENNY,       "Defeating stronger zombies and surviving longer yields a higher score multiplier."),
+            new Line(Speaker.CRAZY_DAVE,  "Infinite zombies, infinite points! Let's get crazy! Wabby Wabbo!")
         );
 
-        // فالبکِ نهایی: اگر چپتری کلاً در مپ بالا تعریف نشده باشد
+        // --------------------------- Default Fallback --------------------
         DEFAULT_DIALOGUES = lines(
-                new Line(Speaker.PENNY,       "TODO: Penny line 1 - default"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 1 - default"),
-                new Line(Speaker.PENNY,       "TODO: Penny line 2 - default"),
-                new Line(Speaker.CRAZY_DAVE,  "TODO: Crazy Dave line 2 - default")
+            new Line(Speaker.PENNY,       "Error: Unidentified temporal location. Proceed with caution."),
+            new Line(Speaker.CRAZY_DAVE,  "I have no idea where we are, but I know what to do!"),
+            new Line(Speaker.PENNY,       "Lawn defense remains our primary objective."),
+            new Line(Speaker.CRAZY_DAVE,  "Let's plant some stuff and see what happens!")
         );
     }
 

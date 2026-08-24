@@ -60,6 +60,12 @@ public class TrapExplodeAction implements PlantAction {
         this.maxTargets = maxTargets;
     }
 
+    // برای انیمیشن: آیا این تله (مثل سیب‌زمینیِ مین) هنوز کاملاً مسلح نشده و در حالِ آماده‌شدن است؟
+    // PlantAnimator از این استفاده می‌کند تا در طولِ زمانِ مسلح‌شدن به‌جای idle، کلیپِ plant_idle را نشان دهد
+    public boolean isArmed() {
+        return isArmed;
+    }
+
     @Override
     // هر فریم (بر اساس delta) آماده‌سازی و فعال‌شدن تله را بررسی می‌کند
     public void update(Plant plant, float delta) {

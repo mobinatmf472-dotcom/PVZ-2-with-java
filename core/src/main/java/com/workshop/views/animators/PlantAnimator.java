@@ -15,15 +15,51 @@ import pvz.libpvz.pam.PamPlayer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
+import java.util.Arrays;
 
 public class PlantAnimator {
 
+    // طبقِ درخواستِ کاربر: قبلاً هر حالت فقط یک نامِ کلیپِ ثابت داشت — اگر گیاهی برای همان حالت،
+    // در فایلِ PAM خودش اسمِ متفاوتی به‌کار برده بود، هیچ راهی برای پیداکردنش نبود. حالا هر حالت،
+    // به‌جای یک نامِ تکی، یک *لیست*ِ نامِ کاندید (به ترتیبِ اولویت) دارد؛ برای هر گیاه،
+    // از اولین استرینگِ همین لیست شروع می‌شود و اولین نامی که آن گیاهِ خاص در PAM خودش
+    // داشته باشد انتخاب می‌شود (تابعِ tryGetFirstMatchingClip پایینِ همین فایل). اگر گیاهی برای
+    // دو (یا بیشتر) نامِ این لیست هم‌زمان کلیپ داشته باشد، فقط همان اولی (بالاترین
+    // اولویت) انتخاب می‌شود. نامِ کانونیِ هر حالت (که به‌عنوان کلیدِ Map و در
+    // resolveState/drawPlantInternal استفاده می‌شود) همچنان همان رشته‌ی تکیِ قبلی است و تفاوت
+    // نکرده — فقط لیستِ *_NAMES پایین را برای اضافه‌کردنِ نامِ خاصِ یک گیاهِ خاص
+    // ویرایش کنید (نامِ رایج را همیشه اولِ لیست نگه دارید)
     private static final String CLIP_IDLE = "idle";             // بخش اجباری: حالت بیکار برای همه‌ی گیاهان
     private static final String CLIP_SHOOT = "shoot";           // زیبایی: انیمیشن شلیک
     private static final String CLIP_ATTACK = "attack";         // زیبایی: انیمیشن ضربه برای گیاهان تن‌به‌تن
     private static final String CLIP_EXPLODE = "explode";       // زیبایی: جلوه انفجار برای گیاهان انفجاری
     private static final String CLIP_SPECIAL = "special";       // انیمیشن ویژه — مثل تولید خورشید در گل آفتابگردان
     private static final String CLIP_PLANT_FOOD = "plantfood";  // اجباری: انیمیشن غذای گیاه که خود گیاه اجرا می‌کند
+    private static final String CLIP_INTRO = "intro";           // طبقِ درخواستِ کاربر: انیمیشنِ ورودِ مینت‌ها هنگامِ کاشته‌شدن
+    private static final String CLIP_PLANT_IDLE = "plant_idle"; // طبقِ درخواستِ کاربر: انیمیشنِ زمانِ مسلح‌شدن (به‌جای idle) برای گیاه‌های تله‌ای
+
+    // لیستِ نامِ کاندید برای هر حالت — نامِ رایج همیشه اول است؛ هر نامِ خاصِ یک گیاهِ خاص را
+    // به‌عنوان آیتِ بعدی (با اولویتِ کمتر) همین‌جا اضافه کنید (مثال: Arrays.asList(CLIP_IDLE, "idle_alt"))
+    private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(CLIP_IDLE, "idle_stage1");
+    private static final List<String> CLIP_SHOOT_NAMES = Arrays.asList(CLIP_SHOOT);
+    private static final List<String> CLIP_ATTACK_NAMES = Arrays.asList(CLIP_ATTACK);
+    private static final List<String> CLIP_EXPLODE_NAMES = Arrays.asList(CLIP_EXPLODE);
+    private static final List<String> CLIP_SPECIAL_NAMES = Arrays.asList(CLIP_SPECIAL,"special_stage1");
+    private static final List<String> CLIP_PLANT_FOOD_NAMES = Arrays.asList(CLIP_PLANT_FOOD);
+    private static final List<String> CLIP_INTRO_NAMES = Arrays.asList(CLIP_INTRO);
+    private static final List<String> CLIP_PLANT_IDLE_NAMES = Arrays.asList(CLIP_PLANT_IDLE,"plantfood_stage1");
+
+    // طبقِ درخواستِ کاربر: سه حالتِ جداگانهِ شلیکِ SplitPea (به جلو / به عقب / هم‌زمان هر دو طرف)
+    // — TODO (کاربر تکمیل می‌کند): داخلِ لیست‌های *_NAMES پایین (نه فقط همین سه ثابتِ تکی) نامِ
+    // دقیقِ همان کلیپ‌های داخلِ فایلِ PAM گیاه را اضافه/جایگزین کنید
+    private static final String CLIP_SPLIT_PEA_FRONT = "attack"; // to do
+    private static final String CLIP_SPLIT_PEA_BACK = "attack3";   // to do
+    private static final String CLIP_SPLIT_PEA_BOTH = "attack2";   // to do
+
+    private static final List<String> CLIP_SPLIT_PEA_FRONT_NAMES = Arrays.asList(CLIP_SPLIT_PEA_FRONT); // to do
+    private static final List<String> CLIP_SPLIT_PEA_BACK_NAMES = Arrays.asList(CLIP_SPLIT_PEA_BACK);   // to do
+    private static final List<String> CLIP_SPLIT_PEA_BOTH_NAMES = Arrays.asList(CLIP_SPLIT_PEA_BOTH);   // to do
 
 
     // =================================================================
@@ -161,15 +197,16 @@ public class PlantAnimator {
                 // مهم: getClip برای کلیپ‌هایی که در PAM نیستند exception می‌اندازد (نه null)؛
                 // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد —
                 // مثلاً گل آفتابگردان کلیپ shoot ندارد (کلیپ‌هایش: idle, special, plantfood, ...)
-                ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
-                if (idleClip != null) {
-                    clips.put(CLIP_IDLE, idleClip);
-                    // اندازه‌ی واقعیِ بومِ این گیاه (نه فرضِ ثابتِ ۱۰۰ واحد) — چون بومِ هر PAM با
+                MatchedClip idleMatch = tryGetFirstMatchingClip(pamPath, CLIP_IDLE_NAMES);
+                if (idleMatch != null) {
+                    clips.put(CLIP_IDLE, idleMatch.clip);
+                    // اندازه‌ی واقعیِ بومِ این گیاه (نه فرضِ ثابتِ ۱۰۰ واحد) — بومِ هر PAM با
                     // بقیه فرق دارد، همین اندازه برای اسکیلِ دقیقِ گیاه در drawPlantInternal
                     // استفاده می‌شود؛ اگر نامعتبر بود، فرمولِ عمومیِ
-                    // tileWidth/MODEL_UNITS_PER_TILE به‌عنوان فالبک باقی می‌ماند
+                    // tileWidth/MODEL_UNITS_PER_TILE به‌عنوان فالبک باقی می‌ماند؛ نکته: bounds() حتماً
+                    // باید با همان نامی بخوانده شود که واقعاً پیدا شد (idleMatch.matchedName)، نه لزوماً اولین نامِ لیست
                     try {
-                        Rectangle idleBounds = pamPlayer.bounds(pamPath, CLIP_IDLE);
+                        Rectangle idleBounds = pamPlayer.bounds(pamPath, idleMatch.matchedName);
                         if (idleBounds != null && idleBounds.width > 0 && idleBounds.height > 0) {
                             plantBounds.put(type, idleBounds);
                         }
@@ -178,23 +215,43 @@ public class PlantAnimator {
                     }
                 }
 
-                // کلیپ انیمیشن غذای گیاه
-                ClipRef plantFoodClip = tryGetClip(pamPath, CLIP_PLANT_FOOD);
-                if (plantFoodClip != null) clips.put(CLIP_PLANT_FOOD, plantFoodClip);
+                // کلیپ انیمیشنِ قذای گیاه
+                MatchedClip plantFoodMatch = tryGetFirstMatchingClip(pamPath, CLIP_PLANT_FOOD_NAMES);
+                if (plantFoodMatch != null) clips.put(CLIP_PLANT_FOOD, plantFoodMatch.clip);
 
                 // کلیپ‌های زیبایی: شلیک / ضربه‌ی تن‌به‌تن / انفجار — هرکدام که در PAM بود اضافه می‌شود
-                ClipRef shootClip = tryGetClip(pamPath, CLIP_SHOOT);
-                if (shootClip != null) clips.put(CLIP_SHOOT, shootClip);
+                MatchedClip shootMatch = tryGetFirstMatchingClip(pamPath, CLIP_SHOOT_NAMES);
+                if (shootMatch != null) clips.put(CLIP_SHOOT, shootMatch.clip);
 
-                ClipRef attackClip = tryGetClip(pamPath, CLIP_ATTACK);
-                if (attackClip != null) clips.put(CLIP_ATTACK, attackClip);
+                MatchedClip attackMatch = tryGetFirstMatchingClip(pamPath, CLIP_ATTACK_NAMES);
+                if (attackMatch != null) clips.put(CLIP_ATTACK, attackMatch.clip);
 
-                ClipRef explodeClip = tryGetClip(pamPath, CLIP_EXPLODE);
-                if (explodeClip != null) clips.put(CLIP_EXPLODE, explodeClip);
+                MatchedClip explodeMatch = tryGetFirstMatchingClip(pamPath, CLIP_EXPLODE_NAMES);
+                if (explodeMatch != null) clips.put(CLIP_EXPLODE, explodeMatch.clip);
 
-                // کلیپ «special»: انیمیشن تولید خورشیدِ گل‌های آفتابگردان و کارهای ویژه‌ی مشابه
-                ClipRef specialClip = tryGetClip(pamPath, CLIP_SPECIAL);
-                if (specialClip != null) clips.put(CLIP_SPECIAL, specialClip);
+                // کلیپ « special »: انیمیشن تولیدِ خورشیدِ گل‌های آفتابگردان و کارهای ویژه‌ی مشابه
+                MatchedClip specialMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPECIAL_NAMES);
+                if (specialMatch != null) clips.put(CLIP_SPECIAL, specialMatch.clip);
+
+                // کلیپ « intro »: انیمیشنِ ورودِ مینت‌ها هنگامِ کاشته‌شدن (طبقِ درخواستِ کاربر)
+                MatchedClip introMatch = tryGetFirstMatchingClip(pamPath, CLIP_INTRO_NAMES);
+                if (introMatch != null) clips.put(CLIP_INTRO, introMatch.clip);
+
+                // کلیپ « plant_idle »: انیمیشنِ متفاوت از idle که در طولِ زمانِ مسلح‌شدنِ گیاه‌های
+                // تله‌ای (مثلِ سیب‌زمینیِ مین) می‌شود (طبقِ درخواستِ کاربر)
+                MatchedClip plantIdleMatch = tryGetFirstMatchingClip(pamPath, CLIP_PLANT_IDLE_NAMES);
+                if (plantIdleMatch != null) clips.put(CLIP_PLANT_IDLE, plantIdleMatch.clip);
+
+                // طبقِ درخواستِ کاربر: سه کلیپِ جداگانهِ شلیکِ SplitPea (جلو/عقب/هردو) — فقط برای گیاهیی که
+                // واقعاً در PAMشان این کلیپ‌ها را داشته باشند چیزی اضافه می‌شود (بقیه‌ها بی‌اثر رد می‌شوند)
+                MatchedClip splitPeaFrontMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPLIT_PEA_FRONT_NAMES);
+                if (splitPeaFrontMatch != null) clips.put(CLIP_SPLIT_PEA_FRONT, splitPeaFrontMatch.clip);
+
+                MatchedClip splitPeaBackMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPLIT_PEA_BACK_NAMES);
+                if (splitPeaBackMatch != null) clips.put(CLIP_SPLIT_PEA_BACK, splitPeaBackMatch.clip);
+
+                MatchedClip splitPeaBothMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPLIT_PEA_BOTH_NAMES);
+                if (splitPeaBothMatch != null) clips.put(CLIP_SPLIT_PEA_BOTH, splitPeaBothMatch.clip);
 
                 plantAnimations.put(type, clips);
             }
@@ -268,6 +325,25 @@ public class PlantAnimator {
         }
     }
 
+    // نگهدارنده‌ی نتیجه‌ی جستجوی چندنامی: هم خودِ کلیپ و هم اینکه کدام نامِ کاندید واقعاً برای این گیاه پیدا شد (لازم است چون bounds() هم به همان نامِ دقیق نیاز دارد، نه فقط اسمِ اولِ لیست)
+    private static final class MatchedClip {
+        final String matchedName;
+        final ClipRef clip;
+        MatchedClip(String matchedName, ClipRef clip) {
+            this.matchedName = matchedName;
+            this.clip = clip;
+        }
+    }
+
+    // طبقِ درخواستِ کاربر: هر «اسمِ تکی» قبلی برای هر حالت حالا یک لیستِ نامِ کاندید (به ترتیبِ اولویت) است. اینجا از اولین استرینگِ همین لیست شروع می‌شود و اولین نامی که همین گیاهِ خاص واقعاً در PAM خودش دارد برمی‌گردد. اگر گیاهی برای دو (یا بیشتر) نامِ این لیست هم‌زمان کلیپ داشته باشد، فقط همان اولی (بالاترین اولویت) انتخاب می‌شود
+    private MatchedClip tryGetFirstMatchingClip(String pamPath, List<String> candidateNames) {
+        for (String candidateName : candidateNames) {
+            ClipRef clip = tryGetClip(pamPath, candidateName);
+            if (clip != null) return new MatchedClip(candidateName, clip);
+        }
+        return null;
+    }
+
 
     //  نسخه‌ی ساده (همان کلیات سمپل): بدون یخ‌زدگی، اختاپوس و جلوه آسیب
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y) {
@@ -314,27 +390,61 @@ public class PlantAnimator {
             case FOOD_EFFECTING:
                 // اجباری: انیمیشن غذای گیاه که خود گیاه اجرا می‌کند
                 return CLIP_PLANT_FOOD;
+            case INTRO: {
+                // طبقِ درخواستِ کاربر: انیمیشنِ ورودِ مینت‌ها هنگامِ کاشته‌شدن
+                Map<String, ClipRef> introClips = plantAnimations.get(plant.getPlantType());
+                if (introClips != null && introClips.containsKey(CLIP_INTRO)) return CLIP_INTRO;
+                return CLIP_IDLE;
+            }
             case ACTIONING:
-                // هر گیاه با اولین کلیپ اکشنی ��ه دارد اجرا می‌شود:
-                // تیراندازها "shoot"، تن‌به‌تن‌ها "attack"، انفجاری‌ها "explode"
+                // هر گیاه با اولین کلیپِ اکشنی که دارد اجرا می‌شود
                 Map<String, ClipRef> clips = plantAnimations.get(plant.getPlantType());
+
+                // طبقِ درخواستِ کاربر: SplitPea بسته به جهتِ شلیک (جلو/عقب/هردو)
+                // کلیپِ جداگانهِ خودش را دارد؛ نامِ دقیقِ هر کلیپ را در همین فایل
+                // (بالا، سه ثابتِ CLIP_SPLIT_PEA_FRONT/BACK/BOTH) با نامِ واقعی داخلِ فایل PAM گیاه جایگزین کنید
+                if (plant.getPlantType() == PlantType.SPLIT_PEA && clips != null) {
+                    com.workshop.models.gameModels.entities.plants.actions.PlantAction splitPeaAction = plant.getNormalAction();
+                    if (splitPeaAction instanceof com.workshop.models.gameModels.entities.plants.actions.ShootAction) {
+                        com.workshop.models.gameModels.entities.plants.actions.ShootAction splitPeaShootAction =
+                                (com.workshop.models.gameModels.entities.plants.actions.ShootAction) splitPeaAction;
+                        boolean splitFront = splitPeaShootAction.isSplitPeaFrontActive();
+                        boolean splitBack = splitPeaShootAction.isSplitPeaBackActive();
+                        if (splitFront && splitBack && clips.containsKey(CLIP_SPLIT_PEA_BOTH)) return CLIP_SPLIT_PEA_BOTH;
+                        if (splitFront && !splitBack && clips.containsKey(CLIP_SPLIT_PEA_FRONT)) return CLIP_SPLIT_PEA_FRONT;
+                        if (splitBack && !splitFront && clips.containsKey(CLIP_SPLIT_PEA_BACK)) return CLIP_SPLIT_PEA_BACK;
+                    }
+                }
+
                 if (clips != null) {
                     if (clips.containsKey(CLIP_SHOOT)) return CLIP_SHOOT;
                     if (clips.containsKey(CLIP_ATTACK)) return CLIP_ATTACK;
                     if (clips.containsKey(CLIP_EXPLODE)) return CLIP_EXPLODE;
-                    // تولیدکننده‌های خورشید کلیپ اکشن ندارند؛ انیمیشن «special» همان انیمیشن
-                    // تولید خورشید است — قبلاً لود ��می‌شد و گیاه همیشه idle دیده می‌شد، برای همین
-                    // به‌نظر می‌رسید گیاه هرگز وارد حالت تولید نمی‌شود
                     if (clips.containsKey(CLIP_SPECIAL)) return CLIP_SPECIAL;
                 }
                 return CLIP_IDLE;
             case HIT:
                 // حین فلش آسیب، انیمیشن بیکار ادامه پیدا می‌کند
             case IDLE:
+                // طبقِ درخواستِ کاربر: گیاه‌های تله‌ای تا زمانی که کاملاً مسلح نشده‌اند،
+                // به‌جای idle کلیپ plant_idle را نشان می‌دهند
+                if (plant.getState() == PlantState.IDLE && isArmingUp(plant)) {
+                    Map<String, ClipRef> armingClips = plantAnimations.get(plant.getPlantType());
+                    if (armingClips != null && armingClips.containsKey(CLIP_PLANT_IDLE)) return CLIP_PLANT_IDLE;
+                }
             case DEAD:
             default:
                 return CLIP_IDLE;
         }
+    }
+
+    // آیا این گیاه یک اکشنِ مین/تله (TrapExplodeAction) است که هنوز زمانِ مسلح‌شدنش تمام نشده؟
+    private boolean isArmingUp(Plant plant) {
+        com.workshop.models.gameModels.entities.plants.actions.PlantAction action = plant.getNormalAction();
+        if (action instanceof com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction) {
+            return !((com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction) action).isArmed();
+        }
+        return false;
     }
 
     // برای GameView: کلیدِ استیت‌تایمی که با کلیپِ واقعاً رسم‌شده (idle حینِ ضربه) هم‌خوان است — طبق
@@ -401,8 +511,8 @@ public class PlantAnimator {
             case PEASHOOTER: return "768/INITIAL/PLANT/PEASHOOTER/PEASHOOTER.PAM";
             case REPEATER: return "768/INITIAL/PLANT/REPEATER/REPEATER.PAM";
             case THREEPEATER: return "768/INITIAL/PLANT/THREEPEATER/THREEPEATER.PAM";
-            case SNOW_PEA: return null;
-            case ROTOBAGA: return null;
+            case SNOW_PEA: return "768/INITIAL/PLANT/SNOWPEA/SNOWPEA.PAM";
+            case ROTOBAGA: return "768/FULL/PLANT/ROTORUTABAGA/ROTORUTABAGA.PAM";
             case PEA_POD: return "768/FULL/PLANT/PEAPOD/PEAPOD.PAM";
             case SPLIT_PEA: return "768/FULL/PLANT/SPLITPEA/SPLITPEA.PAM";
             case CITRON: return "768/FULL/PLANT/CITRON/CITRON.PAM";
@@ -452,7 +562,7 @@ public class PlantAnimator {
             case TORCHWOOD: return "768/INITIAL/PLANT/TORCHWOOD/TORCHWOOD.PAM";
             case MAGNET_SHROOM: return "768/FULL/PLANT/MAGNETSHROOM/MAGNETSHROOM.PAM";
             case HYPNO_SHROOM: return "768/INITIAL/PLANT/HYPNOSHROOM/HYPNOSHROOM.PAM";
-            case CAT_TAIL: return null;
+            case CAT_TAIL: return "768/FULL/PLANT/SWEETHEARTSNARE/SWEETHEARTSNARE.PAM";
             case IMITATER: return "768/INITIAL/PLANT/IMITATER/IMITATER.PAM";
             case ICE_SHROOM: return "768/FULL/PLANT/ICESHROOM/ICESHROOM.PAM";
             case LILY_PAD: return "768/FULL/PLANT/LILYPAD/LILYPAD.PAM";
@@ -467,7 +577,7 @@ public class PlantAnimator {
             case REINFORCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/REINFORCEMINT/REINFORCEMINT.PAM";
             case ENCHANT_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENCHANTMINT/ENCHANTMINT.PAM";
             case PIERCE_MINT: return null; // مسیر PAM ندارد — رشته‌ی خالی نگذارید (loadSync("") پوشه را به‌جای فایل می‌خواند و AccessDeniedException می‌دهد)
-            case CAT_TAIL_MINT: return null;
+            case CAT_TAIL_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/SPEARMINT/SPEARMINT.PAM";
 
             default: return null;
         }

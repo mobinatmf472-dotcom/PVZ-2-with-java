@@ -66,6 +66,12 @@ public class ShootAction implements PlantAction {
         return DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plantType, PlantProjectile.DEFAULT_MOUTH_OFFSET);
     }
 
+    // طبقِ درخواستِ کاربر: نقطهِ پرتاب (آفستِ دهن) برای شلیکِ SplitPea به جلو و به عقب جداگانه
+    // قابل‌تنظیم است (به‌جای استفادهِ مشترک از PlantProjectile.DEFAULT_MOUTH_OFFSET برای هر دو
+    // جهت)؛ فعلاً هر دو صفرند — خودتان بعداً با آزمون‌وخطا مقداردهی کنید
+    private static final Vector2 SPLIT_PEA_FRONT_MOUTH_OFFSET = new Vector2(0f, 0f);
+    private static final Vector2 SPLIT_PEA_BACK_MOUTH_OFFSET = new Vector2(0f, 0f);
+
     private float coolDownSeconds;
     private float animationDurationSeconds;
     private PlantProjectileType plantProjectileType;
@@ -75,6 +81,19 @@ public class ShootAction implements PlantAction {
     private float burstDelaySeconds;
     private float burstSecondsTimer = 0;
     private int shotsFired = 0;
+
+    // طبقِ درخواستِ کاربر: مشخص می‌کند در همین چرخهِ شلیکِ SplitPea، آیا جلو و/یا عقبِ گیاه
+    // هدف وجود دارد؛ این دو فقط یک‌بار در لحظهِ شروعِ ACTIONING محاسبه و ثابت نگه داشته می‌شوند
+    // (نه هر فریم) تا هم تصمیمِ تعدادِ شلیک‌ها و هم انتخابِ کلیپِ انیمیشنِ متناظر (در PlantAnimator)
+    // در طولِ کلِ این اکشن یکسان و باثبات بماند
+    private boolean splitPeaFrontActive = false;
+    private boolean splitPeaBackActive = false;
+
+    // طبقِ درخواستِ کاربر: چند ثانیه بعد از شروعِ اکشن، پرتابهِ شلیکِ اول واقعاً باید پرتاب شود؛
+    // مقدارِ ‌۱- یعنی هنوز سفارشی نشده و طبقِ رفتارِ قبلی همان animationDurationSeconds
+    // (یعنی دقیقاً انتهای انیمیشن) استفاده می‌شود. برای تنظیمِ دستی هر گیاه، در PlantActionType
+    // بعد از new ShootAction(...) متدِ withProjectileLaunchDelay(ticks) را صدا بزنید
+    private float projectileLaunchDelaySeconds = -1f;
 
     private PlantProjectileType altProjectileType = null;
     private int altDamage = 0;
@@ -170,6 +189,29 @@ public class ShootAction implements PlantAction {
         }
     }
 
+    // طبقِ درخواستِ کاربر: تعیین می‌کند چند تیکِ قدیمی (۱۰ تیک = ۱ ثانیه) بعد از شروعِ اکشن،
+    // پرتابهِ شلیکِ اول باید واقعاً پرتاب شود؛ اگر صدا زده نشود، رفتار دقیقاً مثلِ قبل می‌ماند
+    // (پرتابه در انتهای animationDurationSeconds/انیمیشن پرتاب می‌شود). فراخوانیِ این متد بعد از
+    // ساختِ new ShootAction(...) در PlantActionType انجام می‌شود
+    public ShootAction withProjectileLaunchDelay(float launchDelayTicks) {
+        this.projectileLaunchDelaySeconds = launchDelayTicks / 10f;
+        return this;
+    }
+
+    private float getFirstShotDelaySeconds() {
+        return projectileLaunchDelaySeconds >= 0f ? projectileLaunchDelaySeconds : animationDurationSeconds;
+    }
+
+    // PlantAnimator از این دو برای تشخیصِ اینکه در حینِ شلیکِ SplitPea باید کدام کلیپ (جلو/عقب/هردو)
+    // نمایش داده شود استفاده می‌کند
+    public boolean isSplitPeaFrontActive() {
+        return splitPeaFrontActive;
+    }
+
+    public boolean isSplitPeaBackActive() {
+        return splitPeaBackActive;
+    }
+
     @Override
     // هر فریم آماده‌بودن شلیک گیاه را بررسی می‌کند و در صورت وجود هدف شلیک می‌کند
     public void update(Plant plant, float delta) {
@@ -194,7 +236,7 @@ public class ShootAction implements PlantAction {
                 // و burstSecondsTimer از همان ابتدا برابر burstDelaySeconds ست می‌شد، پس شلیک
                 // در همان فریمِ ورود به ACTIONING انجام و بلافاصله به IDLE برمی‌گشت و عملاً
                 // انیمیشن حمله دیده نمی‌شد)
-                float requiredDelaySeconds = (shotsFired == 0) ? animationDurationSeconds : burstDelaySeconds;
+                float requiredDelaySeconds = (shotsFired == 0) ? getFirstShotDelaySeconds() : burstDelaySeconds;
                 if (burstSecondsTimer >= requiredDelaySeconds) {
                     executeAction(plant);
                     shotsFired++;
@@ -222,6 +264,14 @@ public class ShootAction implements PlantAction {
                         currentSeconds = 0;
                         burstSecondsTimer = 0;
                         plant.setState(PlantState.ACTIONING);
+                        // طبقِ درخواستِ کاربر: جهتِ شلیکِ SplitPea (جلو/عقب/هردو) دقیقاً همین‌جا،
+                        // در لحظهِ شروعِ اکشن، یک‌بار مشخص و تا پایانِ همین اکشن ثابت می‌ماند
+                        if (plantProjectileType == PlantProjectileType.SPLIT_PEA) {
+                            Tile centerTile = plant.getTile();
+                            TiledService tiledService = TiledService.getInstance();
+                            splitPeaFrontActive = hasEnemyInTiles(tiledService.getTilesAheadInRow(centerTile));
+                            splitPeaBackActive = hasEnemyInTiles(tiledService.getTilesBehindInRow(centerTile));
+                        }
                     }
                 } else if (currentSeconds < coolDownSeconds) {
                     currentSeconds += delta;
@@ -245,9 +295,9 @@ public class ShootAction implements PlantAction {
                 // هر یک از این سه پرتاب، آفست دهن مخصوص به خودش را دارد؛ برای اینکه یکی از آن‌ها
                 // از نقطه‌ای دیگر شلیک شود، کافی است به‌جای PlantProjectile.DEFAULT_MOUTH_OFFSET
                 // یک Vector2 دلخواه (مثلاً new Vector2(5f, 10f)) بدهید
-                spawnProj(startTile, new Vector2(baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(baseSpeed, 3f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(baseSpeed, -3f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(60f,21f));
+                spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(21f,62f));
+                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(-3.0f,10.0f));
                 break;
 
             case STAR:
@@ -285,16 +335,19 @@ public class ShootAction implements PlantAction {
         }
     }
 
+    // طبقِ درخواستِ کاربر: جهتِ شلیک (splitPeaFrontActive/splitPeaBackActive) در لحظهِ شروعِ
+    // اکشن (بالا، در update) یک‌بار مشخص شده و اینجا فقط همان تصمیم اجرا می‌شود:
+    // - فقط جلو هدف دارد: یک شلیک به جلو (فقط در شاتِ اول این چرخه)
+    // - فقط عقب هدف دارد: دو شلیک به عقب (مثلِ Repeater، فقط به عقب) — یکی در شاتِ اول، یکی در شاتِ دوم
+    // - هر دو طرف هدف دارند: هر دو جهت (۱ جلو + ۲ عقب) شلیک می‌شود
+    // نقطهِ پرتاب (mouth offset) هر جهت هم جداگانه و مستقل از دیگری قابل‌تنظیم است
+    // (SPLIT_PEA_FRONT_MOUTH_OFFSET / SPLIT_PEA_BACK_MOUTH_OFFSET بالای همین فایل)
     private void executeSplitPea(Tile startTile, float baseSpeed) {
-        boolean zombieAhead = hasEnemyInTiles(TiledService.getInstance().getTilesAheadInRow(startTile));
-        boolean zombieBehind = hasEnemyInTiles(TiledService.getInstance().getTilesBehindInRow(startTile));
-
-        // هر جهت (جلو/عقب) آفست دهن مستقل خودش را دارد؛ برای سفارشی‌کردن هرکدام همین مقدار را عوض کنید
-        if (zombieAhead && shotsFired == 0) {
-            spawnProj(startTile, new Vector2(baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+        if (splitPeaFrontActive && shotsFired == 0) {
+            spawnProj(startTile, new Vector2(baseSpeed, 0f), SPLIT_PEA_FRONT_MOUTH_OFFSET);
         }
-        if (zombieBehind) {
-            spawnProj(startTile, new Vector2(-baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+        if (splitPeaBackActive) {
+            spawnProj(startTile, new Vector2(-baseSpeed, 0f), SPLIT_PEA_BACK_MOUTH_OFFSET);
         }
     }
 

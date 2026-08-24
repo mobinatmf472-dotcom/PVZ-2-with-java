@@ -23,22 +23,38 @@ public class PlantProjectile extends Projectile {
     private float effectDurationSeconds = 0;
     private final Set<Object> hitTargets = new HashSet<>();
 
+    // طبقِ درخواستِ کاربر: پرتابه‌های موربِ Threepeater فقط تا رسیدن به وسطِ ردیفِ بالایی/پایینی
+    // مورب می‌روند؛ بعد از آن سرعتِ y صفر می‌شود و فقط مستقیم ادامه می‌دهد
+    private boolean stopDiagonalAtRowCenter = false;
+    private float diagonalTargetY = 0f;
+    private int diagonalTargetRow = -1;
+
     // mouthOffset: فاصلهٔ دهن گیاه از وسط گیاه (بر حسب x و y)؛ این بردار روی خود گیاه ذخیره نمی‌شود
     // و صرفاً همین‌جا، دقیقاً لحظهٔ ساختن پروچکتایل، ساخته می‌شود؛ به همین دلیل هر پرتاب (حتی چند پرتاب هم‌زمان از یک گیاه) می‌تواند مقدار متفاوتی داشته باشد.
     public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vector2 customSpeed,
             Vector2 mouthOffset) {
         super(startTile.getRow(),
-                // قرارداد مرکز تایل (+50) هم‌راستا با گیاه و زامبی: تیر از مرکز تایلی گیاه
-                // خارج می‌شود، نه از گوشهٔ پایین-چپ آن؛ اگر mouthOffset داده شده باشد، روی همین مرکز اعمال می‌شود
-                new Vector2(startTile.getCol() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.x : 0f),
-                        startTile.getRow() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.y : 0f)),
-                damage,
-                type.isLobbed());
+            // قرارداد مرکز تایل (+50) هم‌راستا با گیاه و زامبی: تیر از مرکز تایلی گیاه
+            // خارج می‌شود، نه از گوشهٔ پایین-چپ آن؛ اگر mouthOffset داده شده باشد، روی همین مرکز اعمال می‌شود
+            new Vector2(startTile.getCol() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.x : 0f),
+                startTile.getRow() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.y : 0f)),
+            damage,
+            type.isLobbed());
         this.type = type;
         if (customSpeed != null) {
             setSpeed(customSpeed);
         } else {
             setSpeed(type.isLobbed() ? new Vector2(40f, 0f) : new Vector2(50f, 0f));
+        }
+
+        // طبقِ درخواستِ کاربر: پرتابه‌های موربِ Threepeater (آنهایی که هم‌زمان سرعتِ x و y دارند) فقط تا
+        // رسیدن به وسطِ ردیفِ بالایی/پایینی (همان ردیفی که روبروش است) مورب می‌روند؛ بعد از آن
+        // طبقِ درخواستِ کاربر مستقیم (فقط افقی) ادامه می‌دهد (بررسی واقعی در update)
+        if (type == PlantProjectileType.THREE_PEA && this.speed != null && this.speed.y != 0f) {
+            int rowDelta = this.speed.y > 0f ? 1 : -1;
+            this.diagonalTargetRow = startTile.getRow() + rowDelta;
+            this.diagonalTargetY = this.diagonalTargetRow * TILE_SIZE + TILE_SIZE / 2f;
+            this.stopDiagonalAtRowCenter = true;
         }
     }
 
@@ -76,6 +92,21 @@ public class PlantProjectile extends Projectile {
     // «روی سرش سقوط کند»، طبقِ درخواستِ کاربر).
     @Override
     public void update(float delta) {
+        // طبقِ درخواستِ کاربر: پرتابه‌های Threepeater تا ابد مورب نمی‌روند؛ فقط تا رسیدن به
+        // وسطِ ردیفِ بالا/پایینی مورب می‌روند، بعد از آن سرعتِ y صفر می‌شود و فقط
+        // مستقیم (افقی) ادامه می‌دهد
+        if (stopDiagonalAtRowCenter && speed != null && speed.y != 0f && getPosition() != null) {
+            boolean reachedRowCenter = speed.y > 0f
+                    ? getPosition().y >= diagonalTargetY
+                    : getPosition().y <= diagonalTargetY;
+            if (reachedRowCenter) {
+                getPosition().y = diagonalTargetY;
+                speed.y = 0f;
+                this.row = diagonalTargetRow;
+                stopDiagonalAtRowCenter = false;
+            }
+        }
+
         if (isLobbed() && !isDestroyed() && targetX >= 0 && getPosition() != null) {
             if (!hasLanded()) {
                 // فیکسِ باگ: اگر زامبیِ هدف قبل از فرودِ پرتابه بمیرد و دیگر نه زامبیِ زنده‌ای و
