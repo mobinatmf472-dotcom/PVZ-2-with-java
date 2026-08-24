@@ -6,11 +6,11 @@
   "gender": "Male",
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
-  "coins": 75,
-  "diamonds": 1542,
-  "pots": 14,
+  "coins": 125,
+  "diamonds": 1543,
+  "pots": 16,
   "foodEffectsHave": 0,
-  "gamesPlayed": 18254,
+  "gamesPlayed": 18258,
   "levelsPassed": 13729,
   "highestMewpoint": 125,
   "passedMinigames": 1144,
@@ -188,7 +188,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 284
+      "killedZombies": 327
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -259,8 +259,8 @@
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 325,
-      "targetAmount": 4000,
+      "progress": 0,
+      "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
     },
@@ -369,5 +369,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-22"
+  "questDailyDate": "2026-08-23"
 }

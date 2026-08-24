@@ -135,7 +135,12 @@ public class GameEngine {
         CurrentGameData gameData = (game != null) ? game.getCurrentGameData() : null;
 
         if (gameData != null) {
-            if (gameData.getSunAmount() < 50 && gameData.getZombies().isEmpty()) {
+            // شرط باخت این مینی‌گیم داخل خود استراتژی است (خورشید کم + هیچ زامبی و هیچ
+            // تولیدکننده خورشید زنده‌ای نمانده)؛ قبلا اینجا زامبی‌های تولیدکننده خورشید هم
+            // به‌عنوان زامبی روی زمین شمرده می‌شدند
+            String loseReason = ((GameStrategy) iZombie).checkLosing();
+            if (loseReason != null) {
+                result.append(loseReason).append("\n");
                 result.append("you lose\n");
                 com.workshop.services.QuestService.onLevelLost();
                 finishLevelWithoutSavingGame();

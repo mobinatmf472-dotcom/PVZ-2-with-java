@@ -48,6 +48,7 @@ public class UiAssets {
     public static final String UNIVERSE = "ui_universe_768";
     public static final String UNIVERSE_LOCK = "ui_universe_lock";
     public static final String WORLDMAP_SPINE = "worldmapspine";
+    public static final String DANGER_ROOM = "ui_dangerroom_768";
 
     private static boolean enabled = false;
     private static FileHandle root;

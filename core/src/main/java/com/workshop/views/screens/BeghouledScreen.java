@@ -34,7 +34,6 @@ public class BeghouledScreen implements Screen {
 
     // --- متغیرهای مربوط به Pause ---
     private boolean isPaused = false;
-    private Table pauseOverlay;
 
     public BeghouledScreen(Main main) {
         mainGame = main;
@@ -57,8 +56,11 @@ public class BeghouledScreen implements Screen {
         addUpgradeRow();
         addPauseButton();
 
+        // دکمه‌ی استانداردِ توقفِ HUD هم به همان منوی پاز وصل می‌شود
+        gameView.setPauseClickListener(this::togglePause);
+
         // ساخت منوی Pause به عنوان لایه‌ی بالایی
-        createPauseMenu();
+        // ‫منوی توقف دیگر از پیش ساخته نمی‌شود؛ هنگامِ فشردنِ دکمه ساخته می‌شود.‬
     }
 
     // ---------------- کنترل ورودی بازی ----------------
@@ -195,54 +197,31 @@ public class BeghouledScreen implements Screen {
         wrapper.setFillParent(true);
         wrapper.top().right(); // دکمه Pause در بالا سمت راست
 
-        TextButton pauseBtn = new TextButton("Pause", skin, "brown");
+        // همان دکمه‌ی گرافیکیِ توقفِ بازیِ اصلی (استایل ingame_pause از اسکین) به‌جای دکمه‌ی متنی
+        ImageButton pauseBtn = new ImageButton(skin, "ingame_pause");
         pauseBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 togglePause();
             }
         });
-        wrapper.add(pauseBtn).pad(16);
+        wrapper.add(pauseBtn).size(72).pad(16);
         gameView.getStage().addActor(wrapper);
     }
 
-    private void createPauseMenu() {
-        Skin skin = Uimanager.getSkin();
-        pauseOverlay = new Table();
-        pauseOverlay.setFillParent(true);
-        pauseOverlay.setVisible(false); // در ابتدا مخفی است
-
-        Table window = new Table();
-
-        Label title = new Label("GAME PAUSED", skin, "big_outline");
-
-        TextButton resumeBtn = new TextButton("Resume", skin, "green");
-        resumeBtn.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                togglePause();
-            }
-        });
-
-        TextButton exitBtn = new TextButton("Exit to Menu", skin, "brown");
-        exitBtn.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                Uimanager.setScreen(new com.workshop.views.GameChapterMenuView());
-            }
-        });
-
-        window.add(title).padBottom(30).row();
-        window.add(resumeBtn).width(200).height(50).padBottom(15).row();
-        window.add(exitBtn).width(200).height(50).padBottom(15).row();
-
-        pauseOverlay.add(window);
-        gameView.getStage().addActor(pauseOverlay);
-    }
-
+    /**
+     * ‫منوی توقف، همانِ منوی گرافیکیِ بازیِ اصلی با است‌های UI_PAUSEMENU.‬
+     * ‫این مینی‌گیم دکمه‌ی RESTART ندارد، پس فقط EXIT TO MENU و RESUME نمایش داده می‌شود.‬
+     */
     private void togglePause() {
-        isPaused = !isPaused;
-        pauseOverlay.setVisible(isPaused);
+        if (isPaused) return; // ‫منو باز است و فقط با RESUME بسته می‌شود‬
+        isPaused = true;
+        com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
+                "Match three plants in a row to score",
+                () -> isPaused = false,
+                null,
+                "EXIT TO MENU",
+                () -> Uimanager.setScreen(new com.workshop.views.GameChapterMenuView()));
     }
 
     // ---------------- رندر اصلی ----------------

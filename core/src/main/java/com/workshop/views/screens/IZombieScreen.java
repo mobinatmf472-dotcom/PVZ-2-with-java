@@ -58,6 +58,12 @@ public class IZombieScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
+        // دکمه‌ی استانداردِ توقفِ HUD (بالا-راست) به همان منوی پازِ این مینی‌گیم وصل می‌شود
+        gameView.setPauseClickListener(this::showPauseOverlay);
+
+        // در I, Zombie هیچ گیاهی کاشته نمی‌شود؛ پس بیل و غذای گیاه از HUD برداشته می‌شوند
+        gameView.setToolButtonsVisible(false);
+
         if (gameData != null && gameData.getCurrGame() != null) {
             gameEngine = new GameEngine(gameData.getCurrGame());
             gameController.setGameEngine(gameEngine);
@@ -187,36 +193,12 @@ public class IZombieScreen implements Screen {
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        Uimanager.showOverlay(gameView.getStage(), "GAME PAUSED", 420, (content, close) -> {
-            TextButton resumeBtn = new TextButton("RESUME", skin(), "green");
-            resumeBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    paused = false;
-                }
-            });
-            TextButton restartBtn = new TextButton("RESTART", skin(), "brown");
-            restartBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    restartLevel();
-                }
-            });
-            TextButton saveExitBtn = new TextButton("SAVE AND EXIT", skin(), "purple");
-            saveExitBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    saveAndExit();
-                }
-            });
-
-            content.add(resumeBtn).width(260).height(48).padBottom(10).row();
-            content.add(restartBtn).width(260).height(48).padBottom(10).row();
-            content.add(saveExitBtn).width(260).height(48);
-        });
+        // ‫همان منوی توقفِ گرافیکیِ بازیِ اصلی، با است‌های UI_PAUSEMENU.‬
+        com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
+                "Plant the zombies and eat all the brains",
+                () -> paused = false,
+                this::restartLevel,
+                this::saveAndExit);
     }
 
     private void restartLevel() {
@@ -319,7 +301,19 @@ public class IZombieScreen implements Screen {
             refreshZombieHandRow();
         }
 
+        // وضعیت مغز هر ردیف هر فریم از خود استراتژی خوانده می‌شود تا مغز/ضربدر درست رسم شود
+        updateBrainIndicators();
+
         gameView.render(gameData, gameDelta);
+    }
+
+    // مغزهای سمت چپ زمین: یکی برای هر ردیف؛ خورده‌شده‌ها با علامت ضربدر نشان داده می‌شوند
+    private void updateBrainIndicators() {
+        if (gameView == null || gameData == null || gameData.getCurrGame() == null) return;
+        if (gameData.getCurrGame().getGameStrategy()
+                instanceof com.workshop.models.gameStrategies.miniGames.IZombie strategy) {
+            gameView.setBrainRowStates(strategy.getBrainsEaten());
+        }
     }
 
     @Override

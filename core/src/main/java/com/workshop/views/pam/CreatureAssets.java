@@ -115,7 +115,10 @@ public class CreatureAssets {
         ZOMBIES.put(ZombieType.DODO, new PamRef("768/FULL/ZOMBIE/ZOMBIE_ICEAGE_DODORIDER/ZOMBIE_ICEAGE_DODORIDER.PAM", "idle"));
         ZOMBIES.put(ZombieType.EXPLORER, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM", "idle"));
         ZOMBIES.put(ZombieType.FISHERMAN, new PamRef("768/FULL/ZOMBIE/ZOMBIE_BEACH_FISHERMAN/ZOMBIE_BEACH_FISHERMAN.PAM", "idle"));
-        ZOMBIES.put(ZombieType.GARGANTUAR, new PamRef("768/FULL/ZOMBIE/GARGANTUAR/GARGANTUAR.PAM", "idle"));
+        // غول (گارگانتوار): طبق درخواست، از نسخه‌ی VASE_GARGANTUAR داخل پوشه‌ی ZOMBIE استفاده
+        // می‌شود (همان زامبیِ غولی که از کوزه بیرون می‌آید)؛ دقت شود که مسیرِ داخلِ VASEBREAKER
+        // خودِ کوزه است (در VaseAssets) و این یکی خودِ زامبی
+        ZOMBIES.put(ZombieType.GARGANTUAR, new PamRef("768/FULL/ZOMBIE/VASE_GARGANTUAR/VASE_GARGANTUAR.PAM", "idle"));
         ZOMBIES.put(ZombieType.HUNTER, new PamRef("768/FULL/ZOMBIE/ZOMBIE_ICEAGE_HUNTER/ZOMBIE_ICEAGE_HUNTER.PAM", "idle"));
         ZOMBIES.put(ZombieType.IMP, new PamRef("768/FULL/ZOMBIE/GARGANTUAR_IMP/GARGANTUAR_IMP.PAM", "idle"));
         ZOMBIES.put(ZombieType.IMP_DRAGON, new PamRef("768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_DRAGON/ZOMBIE_DARK_IMP_DRAGON.PAM", "idle"));

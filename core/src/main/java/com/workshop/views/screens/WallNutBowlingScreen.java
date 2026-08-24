@@ -80,8 +80,12 @@ public class WallNutBowlingScreen implements Screen {
         // اتصال دکمه‌ی استاندارد پاز در بازی
         gameView.setPauseClickListener(this::showPauseOverlay);
 
+        // در بولینگ گردو فقط از روی نوار نقاله گردو می‌غلتانیم؛ بیل و غذای گیاه معنیی ندارند
+        gameView.setToolButtonsVisible(false);
+
         addExitButton();
         addConveyorBelt();
+//        addBowlingLegend();
 
         // نمایش منوی اهداف در شروع مینی‌گیم
         showLevelStartOverlay();
@@ -120,36 +124,12 @@ public class WallNutBowlingScreen implements Screen {
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        Uimanager.showOverlay(gameView.getStage(), "GAME PAUSED", 420, (content, close) -> {
-            TextButton resumeBtn = new TextButton("RESUME", skin, "green");
-            resumeBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    paused = false;
-                }
-            });
-            TextButton restartBtn = new TextButton("RESTART", skin, "brown");
-            restartBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    restartLevel();
-                }
-            });
-            TextButton saveExitBtn = new TextButton("SAVE AND EXIT", skin, "purple");
-            saveExitBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    saveAndExit();
-                }
-            });
-
-            content.add(resumeBtn).width(260).height(48).padBottom(10).row();
-            content.add(restartBtn).width(260).height(48).padBottom(10).row();
-            content.add(saveExitBtn).width(260).height(48);
-        });
+        // ‫منوی توقفِ گرافیکی با است‌های UI_PAUSEMENU.‬
+        com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
+                "Bowl the wall-nuts to squash every zombie",
+                () -> paused = false,
+                this::restartLevel,
+                this::saveAndExit);
     }
 
     private void restartLevel() {
@@ -228,10 +208,12 @@ public class WallNutBowlingScreen implements Screen {
             }
         });
         Table headerRow = new Table();
-        headerRow.add(exitButton).size(56).left().pad(16);
-        headerRow.add(new Label("WALL-NUT BOWLING", skin, "big_outline")).expandX().center();
-        headerRow.add().width(56 + 32);
-        wrapper.add(headerRow).fillX();
+        headerRow.add(exitButton).size(56).left().pad(12);
+        // ‫عنوانِ درشتِ وسطِ بالای صفحه برداشته شد: دقیقاً روی ردیفِ ۰ زمین می‌نشست و زامبی‌های آن
+        //  ردیف را می‌پوشاند (همان چیزی که «رندر نشدنِ ردیف صفر» به‌نظر می‌رسید). عنوان و قوانین
+        //  حالا داخل کارتِ راهنمای پایین-چپ نوشته می‌شوند.‬
+        headerRow.add().expandX();
+        wrapper.add(headerRow).fillX().top();
         gameView.getStage().addActor(wrapper);
     }
 
@@ -267,9 +249,19 @@ public class WallNutBowlingScreen implements Screen {
 
             Table card = new Table();
             // تغییر پس‌زمینه برای آیتم‌های انتخاب‌شده
-            String bgDrawable = selected ? "image_ui_dialog_asset_inner_bkgd_10" : "image_ui_dialog_asset_inner_bkgd_10";
-            card.setBackground(skin.getDrawable(bgDrawable));
-            if (selected) card.setColor(0.8f, 1f, 0.8f, 1f);
+            // ‫هر نوع گردو رنگ خودش را دارد و همان رنگ در راهنمای مسیر روی زمین هم استفاده می‌شود،
+            //  پس با یک نگاه معلوم است کدام کارت چه رفتاری روی زمین دارد.‬
+            card.setBackground(skin.getDrawable(selected
+                ? "image_ui_if_bundle_reward1_bg_10"
+                : "image_ui_dialog_asset_inner_bkgd_10"));
+            if (nut instanceof ExplotionalWallNut) {
+                card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.72f, 0.55f, 1f));
+            } else if (nut instanceof BigWallNut) {
+                card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.93f, 0.6f, 1f));
+            } else {
+                card.setColor(new com.badlogic.gdx.graphics.Color(0.95f, 0.97f, 1f, 1f));
+            }
+            if (selected) card.setColor(new com.badlogic.gdx.graphics.Color(0.75f, 1f, 0.75f, 1f));
 
             PlantType visualType = nut instanceof BigWallNut ? PlantType.TALL_NUT : PlantType.WALL_NUT;
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(visualType);
@@ -303,6 +295,57 @@ public class WallNutBowlingScreen implements Screen {
             });
             conveyorBeltTable.add(card).pad(5).width(90).height(100);
         }
+    }
+
+//    // ---------------- کارت راهنمای منطق حرکت گردوها (پایین-چپ) ----------------
+//    private void addBowlingLegend() {
+//        Table legend = new Table();
+//        legend.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+//        legend.defaults().left();
+//
+//        Label title = new Label("WALL-NUT BOWLING", skin, "medium_outline");
+//        title.setFontScale(0.34f);
+//        legend.add(title).padBottom(8).row();
+//
+//        legend.add(legendRow("Bowling Wall-nut",
+//            "Rolls straight. First zombie hit turns it 45 deg, every next hit turns it 90 deg, and it bounces off the top/bottom edge.",
+//            new com.badlogic.gdx.graphics.Color(0.95f, 0.97f, 1f, 1f))).padBottom(6).row();
+//        legend.add(legendRow("Explode O' Nut",
+//            "Rolls perfectly straight, then blows up a 3x3 area on the first zombie it touches (cherry bomb damage).",
+//            new com.badlogic.gdx.graphics.Color(1f, 0.55f, 0.3f, 1f))).padBottom(6).row();
+//        legend.add(legendRow("Big Wall-nut",
+//            "Never turns. It squashes every zombie it touches and keeps rolling forward.",
+//            new com.badlogic.gdx.graphics.Color(1f, 0.86f, 0.35f, 1f))).row();
+//
+//        Table wrapper = new Table();
+//        wrapper.setFillParent(true);
+//        wrapper.bottom().left();
+//        wrapper.add(legend).pad(12).padBottom(132).width(340);
+//        gameView.getStage().addActor(wrapper);
+//    }
+
+    private Table legendRow(String name, String rule, com.badlogic.gdx.graphics.Color color) {
+        Table row = new Table();
+
+        Label bullet = new Label("\u25CF", skin, "default");
+        bullet.setColor(color);
+        bullet.setFontScale(0.6f);
+        row.add(bullet).top().padRight(7).padTop(2);
+
+        Label nameLabel = new Label(name, skin, "secondary");
+        nameLabel.setColor(color);
+        nameLabel.setFontScale(0.56f);
+
+        Label ruleLabel = new Label(rule, skin, "secondary");
+        ruleLabel.setWrap(true);
+        ruleLabel.setFontScale(0.48f);
+
+        Table text = new Table();
+        text.add(nameLabel).left().row();
+        text.add(ruleLabel).width(272).left().padTop(1);
+        row.add(text).left();
+
+        return row;
     }
 
     @Override

@@ -537,6 +537,19 @@ public class GameHud {
         this.onPauseClicked = onPauseClicked;
     }
 
+    /**
+     * ‏نمایش/مخفی‌کردنِ ابزارهایِ باغبانی (بیل و غذای گیاه + شمارنده‌اش و دکمه‌ی چیتِ غذا).
+     *
+     * در مینی‌گیم‌هایی مثل I, Zombie و Wall-nut Bowling اصلاً گیاهی کاشته نمی‌شود که بخواهیم با بیل
+     * بکنیم یا بهش غذای گیاه بدهیم، پس این دو دکمه فقط جا می‌گرفتند و گمراه‌کننده بودند.
+     */
+    public void setToolButtonsVisible(boolean visible) {
+        if (shovelButton != null) shovelButton.setVisible(visible);
+        if (plantFoodButton != null) plantFoodButton.setVisible(visible);
+        if (plantFoodCountLabel != null) plantFoodCountLabel.setVisible(visible);
+        if (plantFoodCheatButton != null) plantFoodCheatButton.setVisible(visible);
+    }
+
     // توسط ClickListener ویجت پاکت صدا زده می‌شود
     public void notifySeedPacketClicked(PlantType type) {
         if (inputHandler != null) inputHandler.selectPlant(type);
