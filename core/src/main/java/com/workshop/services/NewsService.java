@@ -27,7 +27,6 @@ public class NewsService {
 
     public NewsService() {
         seedDefaultsOnce();
-        addNews("hey man", "fuck you");
     }
 
     /**

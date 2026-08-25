@@ -34,11 +34,29 @@ public enum MessageType {
     LEADERBOARD_REQ,    // کلاینت -> سرور
     LEADERBOARD_RES,    // سرور -> کلاینت (payload = LeaderboardResponse)
 
-    // ---------- دعوت و بازی دونفره (فازهای بعدی) ----------
-    INVITE, INVITE_INCOMING, INVITE_REPLY, INVITE_RESULT,
-    RANDOM_MATCH, MATCH_WAIT, MATCH_FOUND,
-    GAME_START, PLACE_ZOMBIE, STATE_UPDATE,
-    REACTION, GAME_OVER,
+    // ---------- بازی امتیازی تحت شبکه (MioPoint) ----------
+    SUBMIT_MIO_POINT,       // کلاینت -> سرور: امتیاز پایان دور (payload = MioPointSubmitRequest)
+    SUBMIT_MIO_POINT_RES,   // سرور -> کلاینت: نتیجه‌ی مقایسه با رکورد (payload = MioPointSubmitResponse)
+
+    // ---------- سیستم انتخاب رقیب (دعوت / صف تصادفی) ----------
+    INVITE,                 // کلاینت -> سرور: دعوت یک کاربر مشخص (payload = InviteRequest)
+    INVITE_INCOMING,        // سرور -> کلاینت مقصد (پوش): درخواست ورود به بازی (payload = InviteIncoming)
+    INVITE_REPLY,           // کلاینت مقصد -> سرور: تایید/رد دعوت (payload = InviteReply)
+    INVITE_RESULT,          // سرور -> دعوت‌کننده: نتیجه‌ی دعوت (payload = InviteResult)
+    RANDOM_MATCH,           // کلاینت -> سرور: ورود به صف انتظار بازی تصادفی
+    MATCH_WAIT,             // سرور -> کلاینت: در صف انتظار قرار گرفتی
+    CANCEL_RANDOM_MATCH,    // کلاینت -> سرور: خروج از صف انتظار
+    MATCH_CANCEL_OK,        // سرور -> کلاینت: از صف خارج شدی
+    MATCH_FOUND,            // سرور -> هر دو کلاینت (پوش): مسابقه شکل گرفت (payload = MatchFound)
+    LEAVE_MATCH,            // کلاینت -> سرور: خروج از مسابقه؛ هر دو بازیکن برای بازی بعدی آزاد می‌شوند
+
+    // ---------- مسابقه‌ی دونفره (اکشن‌ها و همگام‌سازی) ----------
+    GAME_START,             // رزرو برای شروع هم‌زمان
+    PLACE_ZOMBIE,           // سمت زامبی -> میزبان: کاشت زامبی (payload = VersusAction)
+    PLACE_PLANT,            // سمت گیاه -> حریف: کاشت گیاه (payload = VersusAction)
+    STATE_UPDATE,           // میزبان -> حریف: اسنپ‌شات کامل زمین (payload = GameSnapshot)
+    REACTION,               // واکنش‌ها (فاز بعدی)
+    GAME_OVER,              // پایان مسابقه (payload = GameOverPayload) - سرور برد را ثبت می‌کند
 
     // ---------- عمومی ----------
     ERROR

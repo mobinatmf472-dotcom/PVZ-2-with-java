@@ -52,6 +52,8 @@ public class Player {
     private int gamesPlayed = 0;
     private int levelsPassed = 0;
     private int highestMewpoint = 0;
+    // بازی امتیازی تحت شبکه: آیا کاربر حداقل یک دور MioPoint بازی کرده است؟
+    private boolean mioPointPlayed = false;
     private ArrayList<PlantType> seedPackets = new ArrayList<>();
     private HashMap<String, com.workshop.ObjectDTO.ChapterProgressDTO> chapterProgress = new HashMap<>();
     private int passedMinigames = 0;
@@ -209,6 +211,9 @@ public class Player {
 
     public int getHighestMewpoint() { return highestMewpoint; }
     public void setHighestMewpoint(int highestMewpoint) { this.highestMewpoint = Math.max(0, highestMewpoint); }
+
+    public boolean hasPlayedMioPoint() { return mioPointPlayed; }
+    public void setMioPointPlayed(boolean mioPointPlayed) { this.mioPointPlayed = mioPointPlayed; }
 
     public void setPassedMinigames(int passedMinigames) {
         this.passedMinigames = passedMinigames;

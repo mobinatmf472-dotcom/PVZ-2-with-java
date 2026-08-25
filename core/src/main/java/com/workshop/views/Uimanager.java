@@ -43,6 +43,20 @@ public class Uimanager {
     private static Main main;
     private static Skin skin;
 
+    /**
+     * استیج فعالِ فعلی. لازم است تا پیام‌های شبکه‌ای (مانند دعوت به بازی)
+     * هر جای بازی که باشیم بتوانند پاپ‌آپ نشان دهند.
+     */
+    private static Stage currentStage;
+
+    public static void setCurrentStage(Stage stage) {
+        currentStage = stage;
+    }
+
+    public static Stage getCurrentStage() {
+        return currentStage;
+    }
+
     public static void init(Main main) {
         Uimanager.main = main;
         if (skin == null) {
@@ -127,6 +141,7 @@ public class Uimanager {
      * ‫سند فاز دو: «پیشنهاد می‌شود برای نمایش خطاها (در تمامی منوها) از اعلان‌های موقت استفاده کنید.»‬
      */
     public static void showToast(Stage stage, String message, boolean isError) {
+        setCurrentStage(stage);
         Skin skin = getSkin();
         Label label = new Label(message, skin, "default");
         label.setColor(isError ? Color.SCARLET : Color.WHITE);
@@ -164,6 +179,17 @@ public class Uimanager {
     }
 
     public static void showOverlay(Stage stage, String title, float width, OverlayContent contentBuilder) {
+        showOverlay(stage, title, width, true, contentBuilder);
+    }
+
+    /**
+     * ‫نسخه‌ی کامل با کنترل «بستن با کلیک بیرون / دکمه‌ی ضربدر».‬
+     * ‫dismissible=false برای پاپ‌آپ‌هایی که بستنِ بدونِ دکمه‌شان بازی را در حالت توقف گیر می‌اندازد‬
+     * ‫(اهداف مرحله، منوی توقف، پایان مرحله، دعوت و شروع مسابقه)؛ با این حالت کاربر مجبور است‬
+     * ‫یکی از دکمه‌ها را بزند تا منطقِ مربوط به آن (مثل paused=false) حتماً اجرا شود.‬
+     */
+    public static void showOverlay(Stage stage, String title, float width, boolean dismissible, OverlayContent contentBuilder) {
+        setCurrentStage(stage);
         Skin skin = getSkin();
 
         Table dimTable = new Table();
@@ -187,16 +213,18 @@ public class Uimanager {
 
         if (title != null && !title.isEmpty()) {
             Table header = new Table();
-            ImageButton closeBtn = new ImageButton(skin, "generic_close");
-            closeBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                }
-            });
             Label titleLabel = new Label(title, skin, "big");
             header.add(titleLabel).expandX().center();
-            header.add(closeBtn).size(36).right();
+            if (dismissible) {
+                ImageButton closeBtn = new ImageButton(skin, "generic_close");
+                closeBtn.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        close.run();
+                    }
+                });
+                header.add(closeBtn).size(36).right();
+            }
             panel.add(header).fillX().padBottom(16).row();
         }
 
@@ -204,12 +232,14 @@ public class Uimanager {
         panel.add(content).row();
         contentBuilder.build(content, close);
 
-        dimTable.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                close.run();
-            }
-        });
+        if (dismissible) {
+            dimTable.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                }
+            });
+        }
     }
 
     /** خط اتصال ساده بین گره‌های سطح در نقشه‌ی مراحل - رنگ ساده، نه دارایی گرافیکی اسکین. */

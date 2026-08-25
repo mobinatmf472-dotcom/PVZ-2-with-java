@@ -54,6 +54,7 @@ public class MainMenuView implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
+        Uimanager.setCurrentStage(stage);
         rebuild();
     }
 

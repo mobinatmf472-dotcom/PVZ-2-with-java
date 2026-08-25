@@ -55,6 +55,14 @@ public enum GameStrategyType {
             return new IZombie(game);
         }
     },
+
+    // مسابقه‌ی دونفره‌ی I, Zombie (فاز ۳): میزبان=گیاه‌ها شبیه‌سازی می‌کند، حریف=زامبی‌ها
+    I_ZOMBIE_VERSUS {
+        @Override
+        public GameStrategy createStrategy(Game game) {
+            return new com.workshop.models.gameStrategies.miniGames.IZombieVersus(game);
+        }
+    },
     WALL_NUT_BOWLING {
         @Override
         public GameStrategy createStrategy(Game game) {

@@ -93,6 +93,9 @@ public class GameScreen implements Screen {
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
 
+        // تا پاپ‌آپ‌های شبکه‌ای (مثل دعوت به بازی) روی همین صفحه‌ی بازی هم دیده شوند
+        Uimanager.setCurrentStage(gameView.getStage());
+
         // دکمه‌ی توقف دیگر اینجا ساخته نمی‌شود (اصل تک‌مسئولیتی) — داخل GameHud ساخته
         // می‌شود و فقط رویداد کلیکش اینجا به showPauseOverlay وصل می‌شود
         gameView.setPauseClickListener(this::showPauseOverlay);
@@ -109,7 +112,7 @@ public class GameScreen implements Screen {
                 ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
                 : "Score Game";
 
-        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, false, (content, close) -> {
             Label titleLabel = new Label(title, skin(), "medium");
             titleLabel.setAlignment(Align.center);
             content.add(titleLabel).padBottom(14).row();
@@ -189,7 +192,7 @@ public class GameScreen implements Screen {
                 ? "You defended your lawn and cleared this level!"
                 : "The zombies made it to your house...";
 
-        Uimanager.showOverlay(gameView.getStage(), title, 440, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), title, 440, false, (content, close) -> {
             Label bodyLabel = new Label(bodyText, skin(), "default");
             bodyLabel.setWrap(true);
             bodyLabel.setAlignment(Align.center);
@@ -263,6 +266,7 @@ public class GameScreen implements Screen {
         // دیالوگ NPCها روی همه‌چیز (بازی + HUD) کشیده می‌شود؛ وقتی فعال نیست هزینه‌ای ندارد
         npcDialogueView.render(clampedDelta);
     }
+
 
     @Override
     public void resize(int width, int height) {

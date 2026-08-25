@@ -6,6 +6,8 @@ import com.workshop.net.MessageType;
 import com.workshop.net.payload.ForgotPasswordRequest;
 import com.workshop.net.payload.LeaderboardResponse;
 import com.workshop.net.payload.LoginRequest;
+import com.workshop.net.payload.MioPointSubmitRequest;
+import com.workshop.net.payload.MioPointSubmitResponse;
 import com.workshop.net.payload.ResetPasswordRequest;
 import com.workshop.net.payload.UpdateUsernameRequest;
 
@@ -29,6 +31,13 @@ public class GameServer {
 
     private final AccountService accountService = new AccountService();
 
+    /** سیستم انتخاب رقیب: دعوت کاربر مشخص + صف انتطار بازی تصادفی */
+    private final MatchmakingService matchmaking = new MatchmakingService(this, accountService);
+
+    public MatchmakingService getMatchmaking() {
+        return matchmaking;
+    }
+
     public boolean isOnline(String username) {
         return username != null && onlineUsers.containsKey(username);
     }
@@ -44,6 +53,7 @@ public class GameServer {
 
     public void onUserLoggedOut(String username) {
         if (username != null && onlineUsers.remove(username) != null) {
+            matchmaking.onUserOffline(username);
             System.out.println("[SERVER] user logged out: " + username);
         }
     }
@@ -52,6 +62,7 @@ public class GameServer {
         String username = handler.getUsername();
         if (username != null) {
             onlineUsers.remove(username);
+            matchmaking.onUserOffline(username);
             System.out.println("[SERVER] user offline: " + username);
         }
     }
@@ -163,14 +174,64 @@ public class GameServer {
 
             // ---------- لیدربورد ----------
             case LEADERBOARD_REQ: {
+                // نسخه‌ی امن: فقط فیلدهای غیرحساس (بدون passwordHash/securityAnswer) فرستاده می‌شود
                 LeaderboardResponse body = new LeaderboardResponse();
-                body.players = accountService.loadAllPlayerDTOs();
+                body.players = accountService.loadLeaderboardEntries();
                 respond(message, Message.of(MessageType.LEADERBOARD_RES, body), sender);
                 break;
             }
 
+            // ---------- بازی امتیازی تحت شبکه (MioPoint) ----------
+            case SUBMIT_MIO_POINT: {
+                MioPointSubmitRequest request = message.payloadAs(MioPointSubmitRequest.class);
+                // نام کاربری از خودِ اتصالِ لاگین‌شده خوانده می‌شود، نه از payload (جلوگیری از جعل امتیاز برای دیگران)
+                String username = sender.getUsername();
+                MioPointSubmitResponse result = (username == null || request == null)
+                        ? null
+                        : accountService.submitMioPointScore(username, request.score);
+                if (result != null) {
+                    respond(message, Message.of(MessageType.SUBMIT_MIO_POINT_RES, result), sender);
+                } else {
+                    respond(message, new Message(MessageType.ERROR, "submit_score_failed"), sender);
+                }
+                break;
+            }
+
+            // ---------- سیستم انتخاب رقیب ----------
+            case INVITE:
+                matchmaking.handleInvite(message, sender);
+                break;
+
+            case INVITE_REPLY:
+                matchmaking.handleInviteReply(message, sender);
+                break;
+
+            case RANDOM_MATCH:
+                matchmaking.handleRandomMatch(message, sender);
+                break;
+
+            case CANCEL_RANDOM_MATCH:
+                matchmaking.handleCancelRandomMatch(message, sender);
+                break;
+
+            case LEAVE_MATCH:
+                matchmaking.handleLeaveMatch(sender.getUsername());
+                break; // جواب لازم ندارد
+
+            // ---------- اکشن‌ها و همگام‌سازی مسابقه‌ی دونفره ----------
+            case PLACE_ZOMBIE:
+            case PLACE_PLANT:
+            case STATE_UPDATE:
+                // رله‌ی مستقیم به حریف؛ سرور محتوای زمین را نمی‌خواند
+                matchmaking.relayToOpponent(sender.getUsername(), message);
+                break; // جواب لازم ندارد
+
+            case GAME_OVER:
+                matchmaking.handleGameOver(sender.getUsername(), message);
+                break; // جواب لازم ندارد
+
             default:
-                // دعوت، بازی دونفره و واکنش‌ها در قدم‌های بعدی اینجا اضافه می‌شوند
+                // بازی دونفره و واکنش‌ها در قدم‌های بعدی اینجا اضافه می‌شوند
                 System.out.println("[SERVER] received " + message.type + " - not implemented yet");
                 respond(message, new Message(MessageType.ERROR,
                         "not implemented yet: " + message.type), sender);
@@ -178,7 +239,7 @@ public class GameServer {
     }
 
     /** جواب با همان id درخواست فرستاده می‌شود تا کلاینت بتواند جواب را تشخیص دهد. */
-    private void respond(Message request, Message response, ClientHandler sender) {
+    void respond(Message request, Message response, ClientHandler sender) {
         response.id = request.id;
         sender.send(response);
     }
