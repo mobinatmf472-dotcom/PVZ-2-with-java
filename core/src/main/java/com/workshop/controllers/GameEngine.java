@@ -85,7 +85,9 @@ public class GameEngine {
                 if (player != null) player.increaseGamesPlayed();
             }
             else if (player != null && chapter != null && game != null) {
-                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
+                // persist=false: سیوِ نهایی همین‌پایین (به‌صورت غیرهم‌زمان) انجام می‌شود؛
+                // دو سیوِ پشت‌سرهم یعنی دو انتظارِ شبکه روی ترد رندر و فریزِ موقت بازی
+                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel(), false);
                 player.increaseGamesPlayed();
                 if (!game.isGameOver()) {
                     player.increaseLevelsPassed();
@@ -104,7 +106,9 @@ public class GameEngine {
             }
             // 🌟 باگ‌فیکس سیو: بلوکِ تکراری حذف شد؛ قبلا gamesPlayed دو برابر می‌شد
             // و پیشرفت دو بار نوشته می‌شد. این یک فراخوانی، پیشرفتِ کاملِ بازیکن را سیو می‌کند.
-            new PlayerSessionService().persistCurrentPlayer();
+            // نسخه‌ی Async: این متد از داخل حلقه‌ی رندر صدا زده می‌شود و انتظارِ شبکه
+            // روی ترد رندر یعنی فریز چندثانیه‌ای بازی هنگام کند/قطع‌بودن سرور
+            new PlayerSessionService().persistCurrentPlayerAsync();
         } catch (Exception exception) {
             System.err.println("[Warning] Failed to persist player after level finished: " + exception.getMessage());
         }

@@ -53,6 +53,7 @@ public class TravelLogMenuView implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
+        Uimanager.setCurrentStage(stage);
         rebuild();
     }
 
@@ -262,10 +263,10 @@ public class TravelLogMenuView implements Screen {
             content.add(vaseBreakerBtn).width(280).height(45).padBottom(10).row();
             TextButton IZombieBtn = new TextButton("I, Zombie", skin, "green");
             IZombieBtn.addListener(clickHandler(() -> {
-                String result = new MiniGamePageController().startIZombieGame(1);
-                System.out.println(result);
+                // طبق فاز ۳: این مینی‌گیم دونفره است؛ اول رقیب انتخاب می‌شود
+                // (رقیب مشخص یا صف انتطار) و بعد با تایید طرف مقابل بازی شروع می‌شود
                 close.run();
-                Uimanager.setScreen(new IZombieScreen(Uimanager.getMain()));
+                com.workshop.views.multiplayer.OpponentPickerOverlay.show(stage);
             }));
             content.add(IZombieBtn).width(280).height(45).padBottom(10).row();
             TextButton wallnutBowlingBtn = new TextButton("Wall-nut Bowling", skin, "green");

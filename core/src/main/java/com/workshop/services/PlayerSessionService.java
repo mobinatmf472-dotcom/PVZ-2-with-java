@@ -1,7 +1,6 @@
 package com.workshop.services;
 
 import com.workshop.ObjectDTO.GameSaveDTO;
-import com.workshop.ObjectDTO.PlayerDTO;
 import com.workshop.dataBase.PlayerSaveMapper;
 import com.workshop.models.*;
 import com.workshop.models.gameModels.CurrentGameData;
@@ -90,8 +89,11 @@ public class PlayerSessionService {
         if (data != null) unlockSeenObjects(player, data);
 
         // 4) MioPoint: saving in the middle of a score game must not lose the record
-        if (MioPointService.isActive() && MioPointService.getScore() > player.getHighestMewpoint()) {
-            player.setHighestMewpoint(MioPointService.getScore());
+        if (MioPointService.isActive()) {
+            player.setMioPointPlayed(true);
+            if (MioPointService.getScore() > player.getHighestMewpoint()) {
+                player.setHighestMewpoint(MioPointService.getScore());
+            }
         }
 
         // 5) the user requirement: never keep a snapshot of the live game state
@@ -103,6 +105,30 @@ public class PlayerSessionService {
     /** سیوِ خودکار (پایان مرحله، خرید، کالکشن، مینی‌گیم، خروج از برنامه و ...). */
     public void persistCurrentPlayer() {
         savePlayerProgress();
+    }
+
+    /**
+     * نسخه‌ی غیرمسدودکننده برای استفاده از داخل حلقه‌ی رندر (مثل پایان مرحله).
+     * جمع‌آوری پیشرفت و ساخت DTO روی همین ترد انجام می‌شود (سریع و بدون race)،
+     * ولی ارسال شبکه به ترد پس‌زمینه می‌رود تا با کند/قطع‌بودن سرور، بازی فریز نشود.
+     */
+    public void persistCurrentPlayerAsync() {
+        final Player player = GeneralApp.getCurrentPlayer();
+        if (player == null) return;
+        collectProgress(player);
+        final com.workshop.ObjectDTO.PlayerDTO dto = PlayerSaveMapper.toDTO(player);
+        Thread saveThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ServerApi.saveProgress(dto);
+                } catch (Exception exception) {
+                    System.err.println("[NET] async save failed: " + exception.getMessage());
+                }
+            }
+        }, "player-save");
+        saveThread.setDaemon(true);
+        saveThread.start();
     }
 
     /** @deprecated سازگاری با فراخوانی‌های قدیمی؛ همان سیوِ پیشرفت است. */
@@ -126,9 +152,17 @@ public class PlayerSessionService {
     }
 
     public void clearSavedGame(Player player, String chapterName, int level) {
+        clearSavedGame(player, chapterName, level, true);
+    }
+
+    /**
+     * persist=false یعنی فقط اسنپ‌شات حذف شود و سیو به عهده‌ی صدازننده باشد؛
+     * برای جلوگیری از دو سیوِ پشت‌سرهم (و دو انتظارِ شبکه روی ترد رندر) در پایان مرحله.
+     */
+    public void clearSavedGame(Player player, String chapterName, int level, boolean persist) {
         if (player == null) return;
         if (player.getRamApp() != null) player.getRamApp().removeActiveGameSave(chapterName, level);
-        savePlayerProgress();
+        if (persist) savePlayerProgress();
     }
 
     /** خروج از حساب: اول سیو روی سرور، بعد اطلاع خروج به سرور، بعد پاک‌کردن سشن محلی. */
@@ -142,16 +176,17 @@ public class PlayerSessionService {
         GeneralApp.getInstance().setCurrentGameData(null);
     }
 
-    /** لیدربورد: لیست همه‌ی کاربران را از سرور می‌گیرد. */
-    public List<Player> loadAllPlayers() {
-        List<PlayerDTO> dtos = ServerApi.fetchAllPlayers();
-        List<Player> players = new ArrayList<>();
-        for (PlayerDTO dto : dtos) {
-            Player player = PlayerSaveMapper.fromDTO(dto);
-            if (player != null) players.add(player);
-        }
-        players.sort(Comparator.comparing(Player::getUsername, String.CASE_INSENSITIVE_ORDER));
-        return players;
+    /**
+     * لیدربورد: لیست «امن» همه‌ی کاربران را از سرور می‌گیرد.
+     * باگ‌فیکس امنیتی: به‌جای Player کامل (با هش رمز و جواب سؤال امنیتی)،
+     * فقط LeaderboardEntry بدون داده‌ی حساس از سرور می‌آید.
+     */
+    public List<com.workshop.net.payload.LeaderboardEntry> loadLeaderboard() {
+        List<com.workshop.net.payload.LeaderboardEntry> entries =
+                new ArrayList<>(ServerApi.fetchLeaderboard());
+        entries.sort(Comparator.comparing(entry -> entry.username == null ? "" : entry.username,
+                String.CASE_INSENSITIVE_ORDER));
+        return entries;
     }
 
     private void unlockSeenObjects(Player player, CurrentGameData data) {

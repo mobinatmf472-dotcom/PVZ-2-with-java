@@ -59,6 +59,9 @@ public class Main extends Game {
     @Override
     public void render() {
         PamAssets.update();
+        // سیستم انتخاب رقیب: پیام‌های پوشِ سرور (دعوت ورودی، نتیجه‌ی دعوت، شکل‌گرفتن مسابقه)
+        // باید در هر فریم و در هر منویی خوانده شوند
+        com.workshop.views.multiplayer.MultiplayerUi.update();
         // لازمهٔ فیدِ نرمِ موسیقی هنگام عوض شدنِ منو/مرحله؛ اگر صدا زده نشود،
         // AudioManager خودکار به تعویضِ لحظه‌ای برمی‌گردد و صدا هیچ‌وقت قطع نمی‌ماند
 //        AudioManager.update(Gdx.graphics.getDeltaTime());

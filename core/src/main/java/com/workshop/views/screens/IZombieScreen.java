@@ -68,6 +68,9 @@ public class IZombieScreen implements Screen {
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
 
+        // تا پاپ‌آپ‌های شبکه‌ای (مثل دعوت به بازی) روی همین صفحه‌ی بازی هم دیده شوند
+        Uimanager.setCurrentStage(gameView.getStage());
+
         addZombieHandRow();
         addExitButton();
 
@@ -160,7 +163,7 @@ public class IZombieScreen implements Screen {
             ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
             : "I, ZOMBIE";
 
-        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, false, (content, close) -> {
             Label titleLabel = new Label(title, skin(), "medium");
             titleLabel.setAlignment(Align.center);
             content.add(titleLabel).padBottom(14).row();
@@ -187,7 +190,7 @@ public class IZombieScreen implements Screen {
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        Uimanager.showOverlay(gameView.getStage(), "GAME PAUSED", 420, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), "GAME PAUSED", 420, false, (content, close) -> {
             TextButton resumeBtn = new TextButton("RESUME", skin(), "green");
             resumeBtn.addListener(new ClickListener() {
                 @Override
@@ -251,7 +254,7 @@ public class IZombieScreen implements Screen {
             ? "You destroyed the plants and ate the brains!"
             : "You ran out of sun and zombies...";
 
-        Uimanager.showOverlay(gameView.getStage(), title, 440, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), title, 440, false, (content, close) -> {
             Label bodyLabel = new Label(bodyText, skin(), "default");
             bodyLabel.setWrap(true);
             bodyLabel.setAlignment(Align.center);
@@ -332,6 +335,12 @@ public class IZombieScreen implements Screen {
 
     @Override
     public void hide() {
+        // اگر در یک مسابقه‌ی دونفره بودیم، با خروج از صفحه به سرور خبر می‌دهیم تا
+        // هر دو بازیکن آزاد شوند و بتوانند دوباره دعوت کنند یا وارد صف شوند
+        if (com.workshop.models.multiplayer.MatchSession.isInMatch()) {
+            com.workshop.net.ServerApi.leaveMatch();
+            com.workshop.models.multiplayer.MatchSession.clearCurrent();
+        }
         Gdx.input.setInputProcessor(null);
     }
 

@@ -19,6 +19,8 @@ public class PlayerDTO {
     public int gamesPlayed;
     public int levelsPassed;
     public int highestMewpoint;
+    // بازی امتیازی تحت شبکه: false یعنی هنوز MioPoint بازی نکرده و نباید امتیازی در ستون My Point داشته باشد
+    public boolean mioPointPlayed = false;
     public int passedMinigames;
     public int lastCompletedChapter;
     public int lastCompletedLevel;
