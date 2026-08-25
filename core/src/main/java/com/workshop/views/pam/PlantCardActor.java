@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Align;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.views.ui.CardFrameDrawable;
 import com.workshop.views.ui.UiAssets;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫سند فاز دو: «چون گیاهان کلکسیون و لیست گیاهان انتخاب‌شده حین بازی شباهت زیادی دارند، انتطار می‌رود‬
@@ -42,7 +43,7 @@ public class PlantCardActor extends Table {
 
         if (topBadge != null) {
             Label badge = new Label(topBadge, skin, "medium_outline");
-            badge.setFontScale(0.6f);
+            badge.setFontScale(UiFonts.scale(0.6f));
             badge.setColor(1f, 0.87f, 0.38f, 1f);
             add(badge).top().right().expandX().row();
         }
@@ -53,7 +54,7 @@ public class PlantCardActor extends Table {
                 add(lock).size(38f, 51f).expand().center().row();
             } else {
                 Label locked = new Label("LOCKED", skin, "secondary");
-                locked.setFontScale(0.7f);
+                locked.setFontScale(UiFonts.scale(0.7f));
                 locked.setColor(Color.SCARLET);
                 add(locked).expand().center().row();
             }
@@ -78,7 +79,7 @@ public class PlantCardActor extends Table {
     private Label nameLabel(Skin skin, String text) {
         Label label = new Label(text, skin, "secondary");
         label.setWrap(true);
-        label.setFontScale(0.55f);
+        label.setFontScale(UiFonts.scale(0.55f));
         label.setAlignment(Align.center);
         label.setColor(0.92f, 0.94f, 0.98f, 1f);
         return label;

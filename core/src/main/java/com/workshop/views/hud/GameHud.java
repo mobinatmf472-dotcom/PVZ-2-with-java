@@ -33,6 +33,7 @@ import pvz.skin.PvzSkin;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * HUD صفحه‌ی بازی — تمام UI اسکین‌دار (Scene2D) اینجا ساخته و مدیریت می‌شود تا
@@ -257,7 +258,7 @@ public class GameHud {
         sunStyle.downFontColor = new Color(1f, 0.6f, 0.1f, 1f);
 
         sunCheatButton = new TextButton("+", sunStyle);
-        sunCheatButton.getLabel().setFontScale(1.8f);
+        sunCheatButton.getLabel().setFontScale(UiFonts.scale(1.8f));
         sunCheatButton.setBounds(SEED_BAR_X + SUN_ICON_SIZE + 5.0f,
                 worldHeight - SUN_ICON_Y_FROM_TOP + 14f, CHEAT_BUTTON_SIZE, CHEAT_BUTTON_SIZE);
         sunCheatButton.addListener(new ClickListener() {
@@ -278,7 +279,7 @@ public class GameHud {
         foodStyle.downFontColor = new Color(0.2f, 0.8f, 0.2f, 1f);
 
         plantFoodCheatButton = new TextButton("+", foodStyle);
-        plantFoodCheatButton.getLabel().setFontScale(1.8f);
+        plantFoodCheatButton.getLabel().setFontScale(UiFonts.scale(1.8f));
         plantFoodCheatButton.setBounds(PLANT_FOOD_X + PLANT_FOOD_SIZE + 8f,
                 PLANT_FOOD_Y + 26f, CHEAT_BUTTON_SIZE, CHEAT_BUTTON_SIZE);
         plantFoodCheatButton.addListener(new ClickListener() {

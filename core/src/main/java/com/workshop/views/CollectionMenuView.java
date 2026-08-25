@@ -32,6 +32,7 @@ import com.workshop.views.ui.UiAssets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫منوی کلکسیون (آلماناک) - بازسازیِ دقیقِ دو تصویر مرجع:‬
@@ -276,7 +277,7 @@ public class CollectionMenuView implements Screen {
                 solid(0f, 0f, 0f, 0.6f)));
         Image icon = UiAssets.image(atlasHint, iconName);
         if (icon != null) counter.add(icon).size(26f).padLeft(6f);
-        valueLabel.setFontScale(0.85f);
+        valueLabel.setFontScale(UiFonts.scale(0.85f));
         counter.add(valueLabel).padLeft(6f).padRight(10f);
         return counter;
     }
@@ -361,7 +362,7 @@ public class CollectionMenuView implements Screen {
             header.add().size(16f).left();
         }
         Label levelLabel = new Label(owned ? "LVL " + level : "", skin, "medium_outline");
-        levelLabel.setFontScale(0.45f);
+        levelLabel.setFontScale(UiFonts.scale(0.45f));
         levelLabel.setColor(1f, 0.87f, 0.38f, 1f);
         header.add(levelLabel).expandX().right();
         if (owned && level >= 4) {
@@ -388,7 +389,7 @@ public class CollectionMenuView implements Screen {
                 overlay.add(lock).size(38f, 51f);
             } else {
                 Label locked = new Label("LOCKED", skin, "secondary");
-                locked.setFontScale(0.6f);
+                locked.setFontScale(UiFonts.scale(0.6f));
                 locked.setColor(Color.SCARLET);
                 overlay.add(locked);
             }
@@ -422,7 +423,7 @@ public class CollectionMenuView implements Screen {
         if (coin != null) front.add(coin).size(13f).padLeft(2f);
 
         Label text = new Label(maxed ? "MAX" : seeds + "/" + needed, skin, "secondary");
-        text.setFontScale(0.5f);
+        text.setFontScale(UiFonts.scale(0.5f));
         text.setColor(1f, 1f, 1f, 1f);
         text.setAlignment(Align.center);
         front.add(text).expandX().center().padRight(4f);
@@ -448,7 +449,7 @@ public class CollectionMenuView implements Screen {
             } else {
                 Label nameLabel = new Label(zombie.getZombieName(), skin, "secondary");
                 nameLabel.setWrap(true);
-                nameLabel.setFontScale(0.6f);
+                nameLabel.setFontScale(UiFonts.scale(0.6f));
                 nameLabel.setAlignment(Align.center);
                 nameLabel.setColor(0.92f, 0.94f, 0.98f, 1f);
                 card.add(nameLabel).grow().row();
@@ -468,7 +469,7 @@ public class CollectionMenuView implements Screen {
         }
         Label nameLabel = new Label(plant.getPlantName(), skin, "secondary");
         nameLabel.setWrap(true);
-        nameLabel.setFontScale(0.55f);
+        nameLabel.setFontScale(UiFonts.scale(0.55f));
         nameLabel.setAlignment(Align.center);
         nameLabel.setColor(0.92f, 0.94f, 0.98f, 1f);
         return nameLabel;
@@ -604,7 +605,7 @@ public class CollectionMenuView implements Screen {
     private void addStatCell(Table grid, String label, String value) {
         Table cell = new Table();
         Label labelWidget = new Label(label, skin, "secondary");
-        labelWidget.setFontScale(0.8f);
+        labelWidget.setFontScale(UiFonts.scale(0.8f));
         Label valueWidget = new Label(value, skin, "medium");
         cell.add(labelWidget).row();
         cell.add(valueWidget).row();

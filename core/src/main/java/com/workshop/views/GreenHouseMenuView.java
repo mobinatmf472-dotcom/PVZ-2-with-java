@@ -29,6 +29,7 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiButton;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫منوی گلخانه با طراحیِ باغِ زنِ PvZ2: هر خانه یک گلدانِ تصویری،‬
@@ -100,11 +101,11 @@ public class GreenHouseMenuView implements Screen {
         root.add(buildHeader()).growX().padTop(10f).padLeft(14f).padRight(14f).row();
 
         Label title = new Label("GREEN HOUSE", skin, "big_outline");
-        title.setFontScale(0.8f);
+        title.setFontScale(UiFonts.scale(0.8f));
         root.add(title).padTop(2f).row();
 
         Label subtitle = new Label("Water your sprouts and collect grown plants", skin, "secondary");
-        subtitle.setFontScale(0.9f);
+        subtitle.setFontScale(UiFonts.scale(0.9f));
         root.add(subtitle).padBottom(8f).row();
 
         Table grid = new Table();
@@ -142,7 +143,7 @@ public class GreenHouseMenuView implements Screen {
         }
         if (backButton == null) {
             TextButton fallback = new TextButton("BACK", skin, "brown");
-            fallback.getLabel().setFontScale(0.34f);
+            fallback.getLabel().setFontScale(UiFonts.scale(0.34f));
             fallback.addListener(clickHandler(back));
             backButton = fallback;
         }
@@ -170,7 +171,7 @@ public class GreenHouseMenuView implements Screen {
             pill.add(icon).size(30f, 28f).padLeft(8f).padRight(4f);
         }
         Label value = new Label(String.valueOf(amount), skin, "medium_outline");
-        value.setFontScale(0.42f);
+        value.setFontScale(UiFonts.scale(0.42f));
         pill.add(value).padRight(12f).padLeft(icon == null ? 12f : 0f);
         return pill;
     }
@@ -220,7 +221,7 @@ public class GreenHouseMenuView implements Screen {
 
             Label coords = new Label("(" + x + "," + y + ")", skin, "secondary");
             coords.setColor(new Color(1f, 1f, 1f, 0.7f));
-            coords.setFontScale(0.7f);
+            coords.setFontScale(UiFonts.scale(0.7f));
             add(coords).padTop(4f).row();
 
             // ‫لایه‌های گلدان: هاله ← گلدان ← گیاه ← قفل/آب.‬
@@ -277,7 +278,7 @@ public class GreenHouseMenuView implements Screen {
             statusLabel = new Label("Checking...", skin, "medium_outline");
             statusLabel.setAlignment(Align.center);
             statusLabel.setWrap(true);
-            statusLabel.setFontScale(0.26f);
+            statusLabel.setFontScale(UiFonts.scale(0.26f));
             Table statusHolder = new Table();
             statusHolder.add(statusLabel).width(CELL_W - 34f).expand().center();
             statusRow.add(statusHolder);
@@ -295,7 +296,7 @@ public class GreenHouseMenuView implements Screen {
                     "", "medium_outline", 0.26f, "green", action);
             actionLabel = findLabel(actionButton);
             if (actionLabel == null && actionButton instanceof TextButton) {
-                ((TextButton) actionButton).getLabel().setFontScale(0.3f);
+                ((TextButton) actionButton).getLabel().setFontScale(UiFonts.scale(0.3f));
             }
             add(actionButton).width(CELL_W - 40f).height(40f).padTop(2f).padBottom(6f);
         }

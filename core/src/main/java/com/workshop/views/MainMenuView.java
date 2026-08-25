@@ -18,6 +18,7 @@ import com.workshop.controllers.menues.MainMenuController;
 import com.workshop.controllers.menues.NewsMenuController;
 import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiButton;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫منوی اصلی. ظاهر کاملاً با است‌های خودِ بازی ساخته می‌شود:‬
@@ -150,7 +151,9 @@ public class MainMenuView implements Screen {
 
     private Actor buildNewsBanner() {
         java.util.List<String> allNews = newsController.getAllNews();
-        int unreadCount = newsController.getUnreadNews() != null ? newsController.getUnreadNews().size() : 0;
+        // ‫قبلا اینجا getUnreadNews() صدا زده می‌شد که خودش لیستِ خوانده‌نشده‌ها را پاک می‌کرد؛‬
+        // ‫پس علامتِ تعجب می‌آمد ولی خبر دیگر هیچ‌جا دیده نمی‌شد. این فقط شمارش می‌کند.‬
+        int unreadCount = newsController.getUnreadCount();
         String bannerText = (allNews != null && !allNews.isEmpty()) ? allNews.get(0) : "No news at the moment.";
 
         Stack stack = new Stack();
@@ -174,14 +177,14 @@ public class MainMenuView implements Screen {
 
         Table textColumn = new Table();
         Label heading = new Label("NEWS", skin, "medium_outline");
-        heading.setFontScale(0.34f);
+        heading.setFontScale(UiFonts.scale(0.34f));
         heading.setColor(new Color(1f, 0.92f, 0.55f, 1f));
         textColumn.add(heading).left().row();
 
         Label bannerLabel = new Label(bannerText, skin, "secondary");
         bannerLabel.setWrap(true);
         bannerLabel.setAlignment(Align.left);
-        bannerLabel.setFontScale(0.85f);
+        bannerLabel.setFontScale(UiFonts.scale(0.85f));
         textColumn.add(bannerLabel).width(430f).left().padTop(4f);
         content.add(textColumn).expandX().left();
 
@@ -204,7 +207,7 @@ public class MainMenuView implements Screen {
             }
             Table badgeText = new Table();
             Label badgeLabel = new Label(String.valueOf(unreadCount), skin, "medium_outline");
-            badgeLabel.setFontScale(0.3f);
+            badgeLabel.setFontScale(UiFonts.scale(0.3f));
             badgeText.add(badgeLabel).expand().center();
             badge.add(badgeText);
             badgeCorner.add(badge).size(56f, 34f);
@@ -215,6 +218,8 @@ public class MainMenuView implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 NewsMenuView.open(stage);
+                // ‫بعد از دیدنِ خبرها، بجِ خوانده‌نشده باید برود؛ پس بنر بازساخته می‌شود.‬
+                rebuild();
             }
         });
         return stack;
@@ -284,11 +289,11 @@ public class MainMenuView implements Screen {
         if (icon != null) {
             icon.setScaling(Scaling.fit);
             content.add(icon).size(40f, 40f).padLeft(10f).padRight(6f);
-            label.setFontScale(0.26f);
+            label.setFontScale(UiFonts.scale(0.26f));
             content.add(label).expandX().center().padRight(10f);
         } else {
             // ‫استِ هم‌معنا پیدا نشد → فقط نامِ دکمه، وسط‌چین و کمی بزرگ‌تر.‬
-            label.setFontScale(0.3f);
+            label.setFontScale(UiFonts.scale(0.3f));
             content.add(label).expand().center().pad(6f);
         }
         stack.add(content);
@@ -414,7 +419,7 @@ public class MainMenuView implements Screen {
             Table controlsRow = new Table();
 
             TextButton fieldBtn = new TextButton("Sort: " + displayNames[0], skin, "brown");
-            fieldBtn.getLabel().setFontScale(0.9f);
+            fieldBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
             fieldBtn.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -425,7 +430,7 @@ public class MainMenuView implements Screen {
             });
 
             TextButton orderBtn = new TextButton("Order: Desc", skin, "brown");
-            orderBtn.getLabel().setFontScale(0.9f);
+            orderBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
             orderBtn.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -461,7 +466,7 @@ public class MainMenuView implements Screen {
 
     private TextButton skinTextButton(String text, String style, Runnable action) {
         TextButton button = new TextButton(text, skin, style);
-        button.getLabel().setFontScale(0.85f);
+        button.getLabel().setFontScale(UiFonts.scale(0.85f));
         button.addListener(clickHandler(action));
         return button;
     }

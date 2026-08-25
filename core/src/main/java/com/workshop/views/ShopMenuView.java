@@ -26,6 +26,7 @@ import com.workshop.views.ui.UiButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫منوی فروشگاه با طراحیِ PvZ2: زبانه‌بندی (Featured / Daily / Plants / Upgrades)،‬
@@ -132,7 +133,7 @@ public class ShopMenuView implements Screen {
         }
         if (back == null) {
             TextButton fallback = new TextButton("BACK", skin, "brown");
-            fallback.getLabel().setFontScale(0.34f);
+            fallback.getLabel().setFontScale(UiFonts.scale(0.34f));
             fallback.addListener(clickHandler(new Runnable() {
                 @Override
                 public void run() {
@@ -169,7 +170,7 @@ public class ShopMenuView implements Screen {
             pill.add(icon).size(30f, 28f).padLeft(8f).padRight(4f);
         }
         Label value = new Label(String.valueOf(amount), skin, "medium_outline");
-        value.setFontScale(0.42f);
+        value.setFontScale(UiFonts.scale(0.42f));
         pill.add(value).padRight(12f).padLeft(icon == null ? 12f : 0f);
         return pill;
     }
@@ -201,7 +202,7 @@ public class ShopMenuView implements Screen {
                 selected ? "medium_outline" : "medium", 0.34f, "brown", action);
         if (button == null) {
             TextButton fallback = new TextButton(text, skin, selected ? "green" : "brown");
-            fallback.getLabel().setFontScale(0.34f);
+            fallback.getLabel().setFontScale(UiFonts.scale(0.34f));
             fallback.addListener(clickHandler(action));
             button = fallback;
         }
@@ -250,11 +251,11 @@ public class ShopMenuView implements Screen {
         daily.top();
 
         Label heading = new Label("DAILY DEALS", skin, "big_outline");
-        heading.setFontScale(0.62f);
+        heading.setFontScale(UiFonts.scale(0.62f));
         daily.add(heading).colspan(3).padTop(4f).padBottom(2f).row();
 
         Label subtitle = new Label("Resets every day - come back tomorrow!", skin, "secondary");
-        subtitle.setFontScale(0.9f);
+        subtitle.setFontScale(UiFonts.scale(0.9f));
         daily.add(subtitle).colspan(3).padBottom(10f).row();
 
         Product offer = controller.getDailyOffer();
@@ -281,7 +282,7 @@ public class ShopMenuView implements Screen {
         if (frame != null) tile.setBackground(frame);
 
         Label label = new Label(title, skin, "medium_outline");
-        label.setFontScale(0.34f);
+        label.setFontScale(UiFonts.scale(0.34f));
         label.setAlignment(Align.center);
         tile.add(label).growX().padTop(14f).row();
 
@@ -295,7 +296,7 @@ public class ShopMenuView implements Screen {
 
         Label note = new Label(hint, skin, "secondary");
         note.setWrap(true);
-        note.setFontScale(0.85f);
+        note.setFontScale(UiFonts.scale(0.85f));
         note.setAlignment(Align.center);
         tile.add(note).width(160f).expandY().bottom().padBottom(16f);
         return tile;
@@ -357,7 +358,7 @@ public class ShopMenuView implements Screen {
         }
         Table bannerText = new Table();
         Label name = new Label(capitalize(product.getType()), skin, "medium_outline");
-        name.setFontScale(0.32f);
+        name.setFontScale(UiFonts.scale(0.32f));
         name.setAlignment(Align.center);
         bannerText.add(name).growX();
         banner.add(bannerText);
@@ -417,7 +418,7 @@ public class ShopMenuView implements Screen {
         Table textHolder = new Table();
         Label description = new Label(product.getDescription(), skin, "secondary");
         description.setWrap(true);
-        description.setFontScale(0.85f);
+        description.setFontScale(UiFonts.scale(0.85f));
         description.setAlignment(Align.center);
         textHolder.add(description).width(CARD_W - 74f).pad(4f);
         textRow.add(textHolder);
@@ -441,7 +442,7 @@ public class ShopMenuView implements Screen {
         Table buyRow = new Table();
         if (soldOut) {
             Label sold = new Label("SOLD OUT", skin, "medium_outline");
-            sold.setFontScale(0.34f);
+            sold.setFontScale(UiFonts.scale(0.34f));
             buyRow.add(sold);
             Image lock = uiImage(UiAssets.UNCOMPRESSED, "lock_medium");
             if (lock != null) {
@@ -454,7 +455,7 @@ public class ShopMenuView implements Screen {
             if (product.getGemCost() > 0) price.add(priceChip("gem", product.getGemCost()));
             if (product.getCoinCost() <= 0 && product.getGemCost() <= 0) {
                 Label free = new Label("FREE", skin, "medium_outline");
-                free.setFontScale(0.32f);
+                free.setFontScale(UiFonts.scale(0.32f));
                 price.add(free);
             }
             // ‫قیمت روی نوارِ وضعیت.‬
@@ -482,7 +483,7 @@ public class ShopMenuView implements Screen {
                     "BUY", "medium_outline", 0.34f, "green", buy);
             if (buyButton == null) {
                 TextButton fallback = new TextButton("BUY", skin, "green");
-                fallback.getLabel().setFontScale(0.34f);
+                fallback.getLabel().setFontScale(UiFonts.scale(0.34f));
                 fallback.addListener(clickHandler(buy));
                 buyButton = fallback;
             }
@@ -503,7 +504,7 @@ public class ShopMenuView implements Screen {
             }
             Table badgeText = new Table();
             Label count = new Label("x" + product.getCountOfProducts(), skin, "medium_outline");
-            count.setFontScale(0.3f);
+            count.setFontScale(UiFonts.scale(0.3f));
             count.setAlignment(Align.center);
             badgeText.add(count).grow();
             badge.add(badgeText);
@@ -539,7 +540,7 @@ public class ShopMenuView implements Screen {
             chip.add(icon).size(24f, 22f).padRight(4f);
         }
         Label label = new Label(String.valueOf(amount), skin, "medium_outline");
-        label.setFontScale(0.32f);
+        label.setFontScale(UiFonts.scale(0.32f));
         chip.add(label);
         return chip;
     }
@@ -617,7 +618,7 @@ public class ShopMenuView implements Screen {
         if (costText.isEmpty()) costText = "Free";
 
         Label titleLabel = new Label("CONFIRM PURCHASE", skin, "medium_outline");
-        titleLabel.setFontScale(0.4f);
+        titleLabel.setFontScale(UiFonts.scale(0.4f));
         titleLabel.setAlignment(Align.center);
         dialogBox.add(titleLabel).padBottom(18f).row();
 

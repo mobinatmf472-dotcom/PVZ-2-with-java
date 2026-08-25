@@ -25,6 +25,7 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 public class VaseBreakerScreen implements Screen {
 
@@ -115,7 +116,7 @@ public class VaseBreakerScreen implements Screen {
                 card.add(new PamActor(ref.path, ref.clip)).size(48, 48);
             } else {
                 Label l = new Label(plant.getPlantName(), skin, "default");
-                l.setFontScale(0.55f);
+                l.setFontScale(UiFonts.scale(0.55f));
                 card.add(l).width(60);
             }
             card.addListener(new ClickListener() {

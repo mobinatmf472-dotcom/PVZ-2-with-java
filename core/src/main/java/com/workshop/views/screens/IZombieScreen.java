@@ -23,6 +23,7 @@ import com.workshop.views.inputHandlers.GameInputHandler;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * نسخه‌ی «I, Zombie» از صفحه‌ی گیم‌پلی اصلی با پشتیبانی از منوهای توقف، برد و باخت.
@@ -116,7 +117,7 @@ public class IZombieScreen implements Screen {
                 card.add(new PamActor(ref.path, ref.clip)).size(48, 48).row();
             } else {
                 Label l = new Label(zombie.name(), skin, "default");
-                l.setFontScale(0.55f);
+                l.setFontScale(UiFonts.scale(0.55f));
                 card.add(l).width(60).row();
             }
             Label priceLabel = new Label(String.valueOf(price), skin, "secondary");

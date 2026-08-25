@@ -30,6 +30,7 @@ import com.workshop.views.pam.PamAssets;
 import com.workshop.views.pam.VaseAssets;
 
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫نسخه‌ی گرافیکی مینی‌گیم Vase Breaker: زمین بازی زنده (با تیک واقعی GameEngine هر فریم)، کوزه‌های‬
@@ -114,7 +115,7 @@ public class VaseBreakerView implements Screen {
                 card.add(new PamActor(ref.path, ref.clip)).size(50, 50);
             } else {
                 Label l = new Label(plant.getPlantName(), skin, "default");
-                l.setFontScale(0.6f);
+                l.setFontScale(UiFonts.scale(0.6f));
                 card.add(l).width(60);
             }
             card.addListener(clickHandler(() -> {
@@ -156,7 +157,7 @@ public class VaseBreakerView implements Screen {
                 cell.add(new PamActor(VaseAssets.pathFor(vase.getType()), "idle")).grow();
             } else {
                 Label l = new Label("VASE", skin, "secondary");
-                l.setFontScale(0.5f);
+                l.setFontScale(UiFonts.scale(0.5f));
                 cell.add(l).grow();
             }
             cell.addListener(clickHandler(() -> {
@@ -175,7 +176,7 @@ public class VaseBreakerView implements Screen {
                 cell.add(new PamActor(ref.path, ref.clip)).grow();
             } else {
                 Label l = new Label(plant.getPlantType().getPlantName(), skin, "default");
-                l.setFontScale(0.5f);
+                l.setFontScale(UiFonts.scale(0.5f));
                 cell.add(l).grow();
             }
         }

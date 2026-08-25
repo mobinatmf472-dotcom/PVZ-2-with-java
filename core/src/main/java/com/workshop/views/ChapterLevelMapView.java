@@ -32,6 +32,7 @@ import com.workshop.views.ui.CurvedBand;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫نقشه‌ی مراحلِ یک فصل — بازسازیِ تصویرِ ۳ (مسیرِ جزیره‌های شناور در فضای تاریک).‬
@@ -171,7 +172,7 @@ public class ChapterLevelMapView implements Screen {
         Table box = new Table();
 
         Label name = new Label(chapter.getChapterName(), skin, "big_outline");
-        name.setFontScale(0.62f);
+        name.setFontScale(UiFonts.scale(0.62f));
         name.setAlignment(Align.center);
         box.add(name).row();
 
@@ -185,7 +186,7 @@ public class ChapterLevelMapView implements Screen {
         Table textLayer = new Table();
         Label progress = new Label(chapter.getCompletedLevels() + "/" + Chapter.IMPLEMENTED_LEVELS,
                 skin, "medium_outline");
-        progress.setFontScale(0.5f);
+        progress.setFontScale(UiFonts.scale(0.5f));
         progress.setAlignment(Align.center);
         textLayer.add(progress).expand().center();
         counterStack.add(textLayer);
@@ -214,7 +215,7 @@ public class ChapterLevelMapView implements Screen {
         }
         if (button == null) {
             TextButton fallback = new TextButton(fallbackText, skin, "brown");
-            fallback.getLabel().setFontScale(0.34f);
+            fallback.getLabel().setFontScale(UiFonts.scale(0.34f));
             fallback.addListener(clickHandler(action));
             button = fallback;
         }
@@ -229,7 +230,7 @@ public class ChapterLevelMapView implements Screen {
             box.add(icon).size(26f, 24f).padRight(4f);
         }
         Label label = new Label(value, skin, "medium_outline");
-        label.setFontScale(0.55f);
+        label.setFontScale(UiFonts.scale(0.55f));
         box.add(label);
         return box;
     }
@@ -515,7 +516,7 @@ public class ChapterLevelMapView implements Screen {
         }
 
         Label timer = new Label("11h 33m 11s", skin, "medium_outline");
-        timer.setFontScale(0.52f);
+        timer.setFontScale(UiFonts.scale(0.52f));
         banner.add(timer).padRight(10f);
 
         banner.add(UiButton.textButton(skin, UiAssets.ALWAYS_LOADED_2,
@@ -526,10 +527,10 @@ public class ChapterLevelMapView implements Screen {
         Table texts = new Table();
         texts.left();
         Label line1 = new Label("The limited-time fall Food Fight is on!", skin, "medium");
-        line1.setFontScale(0.5f);
+        line1.setFontScale(UiFonts.scale(0.5f));
         line1.setColor(1f, 0.93f, 0.35f, 1f);
         Label line2 = new Label("Edibles on the attack. Prizes to win. Messes to make.", skin, "secondary");
-        line2.setFontScale(0.46f);
+        line2.setFontScale(UiFonts.scale(0.46f));
         texts.add(line1).left().row();
         texts.add(line2).left();
         banner.add(texts).left().expandX();

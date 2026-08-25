@@ -18,6 +18,8 @@ import com.workshop.Main;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
 import com.workshop.views.audio.AudioManager;
+import com.workshop.views.ui.CurrencyBox;
+import com.workshop.views.ui.UiFonts;
 import pvz.skin.PvzSkin;
 
 /**
@@ -45,12 +47,15 @@ public class Uimanager {
         Uimanager.main = main;
         if (skin == null) {
             skin = buildSkin();
+            UiFonts.apply(skin);
         }
     }
 
     public static Skin getSkin() {
         if (skin == null) {
             skin = buildSkin();
+            // ‫فونتِ همهٔ متن‌های منوها یک‌بار برای همیشه بزرگ می‌شود (دکمه‌ها بیشتر از بقیه).‬
+            UiFonts.apply(skin);
         }
         return skin;
     }
@@ -72,18 +77,21 @@ public class Uimanager {
         Table bar = new Table();
         bar.left();
 
-        Label coinsLabel = new Label("", skin, "medium");
-        Label diamondsLabel = new Label("", skin, "medium");
+        // ‫درخواستِ کاربر: در همهٔ منوها همان باکسِ گرافیکیِ منوی ادونچر دیده شود،‬
+        // ‫نه نوشتهٔ خالیِ «Coins: 0 / Gems: 0». پس همان ویجتِ CurrencyBox بازسازی می‌شود.‬
+        Table walletHolder = new Table();
 
         Runnable refresh = () -> {
-            Player player = GeneralApp.getCurrentPlayer();
-            coinsLabel.setText("Coins: " + (player != null ? player.getCoins() : 0));
-            diamondsLabel.setText("Gems: " + (player != null ? player.getDiamonds() : 0));
+            Player current = GeneralApp.getCurrentPlayer();
+            walletHolder.clearChildren();
+            walletHolder.add(CurrencyBox.wallet(skin,
+                    current != null ? current.getDiamonds() : 0,
+                    current != null ? current.getCoins() : 0,
+                    () -> setScreen(new ShopMenuView())));
         };
         refresh.run();
 
-        bar.add(coinsLabel).padRight(20);
-        bar.add(diamondsLabel).padRight(20);
+        bar.add(walletHolder).padRight(16);
 
         Player player = GeneralApp.getCurrentPlayer();
         boolean debugOn = player != null && player.getRamApp() != null && player.getRamApp().isDebugMode();
@@ -266,7 +274,7 @@ public class Uimanager {
         listStyle.font = skin1.getFont("ASHLEYSCRIPTMTSTD"); // استفاده از فونتی که در JSON شماست
         listStyle.fontColorSelected = Color.WHITE;
         listStyle.fontColorUnselected = Color.LIGHT_GRAY;
-        listStyle.selection = bgDrawable; // رنگ پس‌زمینه وقتی موس روی آیتم می‌رود
+        listStyle.selection = bgDrawable; // رنگ پس‌زمینه وقتی م��س روی آیتم می‌رود
         listStyle.background = listBgDrawable; // رنگ پس‌زمینه کل لیست
 
 // ۳. ساخت استایل اسکرول

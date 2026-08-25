@@ -6,17 +6,17 @@
   "gender": "Male",
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
-  "coins": 125,
-  "diamonds": 1543,
+  "coins": 925,
+  "diamonds": 1676,
   "pots": 16,
   "foodEffectsHave": 0,
-  "gamesPlayed": 18258,
-  "levelsPassed": 13729,
+  "gamesPlayed": 18260,
+  "levelsPassed": 13731,
   "highestMewpoint": 125,
-  "passedMinigames": 1144,
+  "passedMinigames": 1145,
   "lastCompletedChapter": 2,
-  "lastCompletedLevel": 3,
-  "dailyQuestsDone": 35,
+  "lastCompletedLevel": 1,
+  "dailyQuestsDone": 41,
   "otherQuestsDone": 9,
   "hardness": 3,
   "openedPlants": [
@@ -164,11 +164,21 @@
     "SQUASH",
     "TALL_NUT",
     "TALL_NUT",
-    "EXPLODE_O_NUT"
+    "EXPLODE_O_NUT",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH"
   ],
   "plantLevels": {
-    "PEASHOOTER": 3,
-    "SUNFLOWER": 3
+    "SUNFLOWER": 3,
+    "PEASHOOTER": 3
   },
   "activeGameSaves": [],
   "chapterProgress": {
@@ -182,7 +192,7 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 27
+      "killedZombies": 73
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
@@ -194,7 +204,7 @@
       "chapterName": "Big Wave Beach",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 20
+      "killedZombies": 29
     }
   },
   "miniGameProgress": {
@@ -205,7 +215,7 @@
     "Zombotany": 2
   },
   "gameSpeed": 1,
-  "showGrid": true,
+  "showGrid": false,
   "debugMode": false,
   "questProgress": [
     {
@@ -252,15 +262,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 40,
+      "targetAmount": 50,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 0,
-      "targetAmount": 3000,
+      "progress": 2650,
+      "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
     },
@@ -307,10 +317,10 @@
     {
       "questName": "Blooming in Limits",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Win after Win",
@@ -331,43 +341,43 @@
     {
       "questName": "No OCD",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Cloudy Day",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "One Column Less",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Defenseless Row",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Defenseless Cross",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     }
   ],
-  "questDailyDate": "2026-08-23"
+  "questDailyDate": "2026-08-24"
 }

@@ -31,6 +31,7 @@ import com.workshop.views.ui.UiButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫منوی ماجراجویی (انتخاب دنیا) - بازسازیِ تصویرِ مرجعِ خودِ بازی.‬
@@ -216,7 +217,7 @@ public class GameChapterMenuView implements Screen {
             badge.add(circle);
         }
         Label count = new Label(text, skin, "secondary");
-        count.setFontScale(0.45f);
+        count.setFontScale(UiFonts.scale(0.45f));
         count.setAlignment(Align.center);
         badge.add(count);
 
@@ -242,7 +243,7 @@ public class GameChapterMenuView implements Screen {
                 UiAssets.ninePatch(UiAssets.ALWAYS_LOADED, "timer_label", 16, 16, 12, 12),
                 solid(0f, 0f, 0f, 0.55f)));
         Label timeLabel = new Label(timerText, skin, "secondary");
-        timeLabel.setFontScale(0.42f);
+        timeLabel.setFontScale(UiFonts.scale(0.42f));
         timeLabel.setColor(urgent ? new Color(1f, 0.85f, 0.35f, 1f) : Color.WHITE);
         timer.add(timeLabel).pad(1f, 4f, 1f, 4f);
         tile.add(timer).height(16f).padTop(1f).row();
@@ -258,7 +259,7 @@ public class GameChapterMenuView implements Screen {
         if (icon != null) counter.add(icon).size(30f);
 
         Label label = new Label(value, skin, "secondary");
-        label.setFontScale(0.75f);
+        label.setFontScale(UiFonts.scale(0.75f));
         label.setColor(Color.WHITE);
         counter.add(label).padLeft(5f);
 
@@ -327,7 +328,7 @@ public class GameChapterMenuView implements Screen {
 
         if (!focused) {
             Label sideName = new Label(shortName(chapter), skin, "secondary");
-            sideName.setFontScale(0.5f);
+            sideName.setFontScale(UiFonts.scale(0.5f));
             sideName.setAlignment(Align.center);
             sideName.setColor(0.78f, 0.85f, 0.92f, 0.9f);
             island.add(sideName).padTop(2f).row();
@@ -339,7 +340,7 @@ public class GameChapterMenuView implements Screen {
         }
 
         Label name = new Label(chapter.getChapterName(), skin, "big_outline");
-        name.setFontScale(0.72f);
+        name.setFontScale(UiFonts.scale(0.72f));
         name.setAlignment(Align.center);
         island.add(name).padTop(2f).row();
 
@@ -354,12 +355,12 @@ public class GameChapterMenuView implements Screen {
                     .size(118f, 38f).padTop(5f).row();
         } else {
             Label locked = new Label("Coming Soon", skin, "secondary");
-            locked.setFontScale(0.55f);
+            locked.setFontScale(UiFonts.scale(0.55f));
             locked.setColor(0.85f, 0.88f, 0.92f, 1f);
             island.add(locked).padTop(4f).row();
 
             Label hint = new Label("Finish the previous world to unlock", skin, "secondary");
-            hint.setFontScale(0.42f);
+            hint.setFontScale(UiFonts.scale(0.42f));
             hint.setColor(0.70f, 0.76f, 0.82f, 1f);
             island.add(hint).padTop(2f).row();
         }
@@ -444,7 +445,7 @@ public class GameChapterMenuView implements Screen {
         Table row = new Table();
 
         Label caption = new Label("Difficulty", skin, "secondary");
-        caption.setFontScale(0.48f);
+        caption.setFontScale(UiFonts.scale(0.48f));
         caption.setColor(0.92f, 0.94f, 0.98f, 1f);
         row.add(caption).padRight(5f);
 
@@ -465,7 +466,7 @@ public class GameChapterMenuView implements Screen {
                 row.add(pepper).size(11f, 17f).padRight(1f);
             } else {
                 Label star = new Label(i < tier ? "*" : ".", skin, "secondary");
-                star.setFontScale(0.5f);
+                star.setFontScale(UiFonts.scale(0.5f));
                 row.add(star).padRight(1f);
             }
         }
@@ -484,7 +485,7 @@ public class GameChapterMenuView implements Screen {
 
         Label progress = new Label(
                 chapter.getCompletedLevels() + "/" + Chapter.IMPLEMENTED_LEVELS, skin, "secondary");
-        progress.setFontScale(0.55f);
+        progress.setFontScale(UiFonts.scale(0.55f));
         progress.setColor(Color.WHITE);
         badge.add(progress).padLeft(4f).padRight(8f);
         return badge;
@@ -509,7 +510,7 @@ public class GameChapterMenuView implements Screen {
                 dots.add(dot).size(11f).padLeft(3f).padRight(3f);
             } else {
                 Label bullet = new Label(active ? "o" : ".", skin, "secondary");
-                bullet.setFontScale(0.6f);
+                bullet.setFontScale(UiFonts.scale(0.6f));
                 dots.add(bullet).padLeft(3f).padRight(3f);
             }
         }

@@ -29,6 +29,7 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 public class WallNutBowlingScreen implements Screen {
 
@@ -85,7 +86,7 @@ public class WallNutBowlingScreen implements Screen {
 
         addExitButton();
         addConveyorBelt();
-//        addBowlingLegend();
+        addBowlingLegend();
 
         // نمایش منوی اهداف در شروع مینی‌گیم
         showLevelStartOverlay();
@@ -274,7 +275,7 @@ public class WallNutBowlingScreen implements Screen {
                     nut instanceof BigWallNut ? 60 : 48).row();
             } else {
                 Label l = new Label(nut.getClass().getSimpleName().replace("Bowling", ""), skin, "default");
-                l.setFontScale(0.55f);
+                l.setFontScale(UiFonts.scale(0.55f));
                 card.add(l).width(80).row();
             }
 
@@ -297,48 +298,48 @@ public class WallNutBowlingScreen implements Screen {
         }
     }
 
-//    // ---------------- کارت راهنمای منطق حرکت گردوها (پایین-چپ) ----------------
-//    private void addBowlingLegend() {
-//        Table legend = new Table();
-//        legend.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-//        legend.defaults().left();
-//
-//        Label title = new Label("WALL-NUT BOWLING", skin, "medium_outline");
-//        title.setFontScale(0.34f);
-//        legend.add(title).padBottom(8).row();
-//
-//        legend.add(legendRow("Bowling Wall-nut",
-//            "Rolls straight. First zombie hit turns it 45 deg, every next hit turns it 90 deg, and it bounces off the top/bottom edge.",
-//            new com.badlogic.gdx.graphics.Color(0.95f, 0.97f, 1f, 1f))).padBottom(6).row();
-//        legend.add(legendRow("Explode O' Nut",
-//            "Rolls perfectly straight, then blows up a 3x3 area on the first zombie it touches (cherry bomb damage).",
-//            new com.badlogic.gdx.graphics.Color(1f, 0.55f, 0.3f, 1f))).padBottom(6).row();
-//        legend.add(legendRow("Big Wall-nut",
-//            "Never turns. It squashes every zombie it touches and keeps rolling forward.",
-//            new com.badlogic.gdx.graphics.Color(1f, 0.86f, 0.35f, 1f))).row();
-//
-//        Table wrapper = new Table();
-//        wrapper.setFillParent(true);
-//        wrapper.bottom().left();
-//        wrapper.add(legend).pad(12).padBottom(132).width(340);
-//        gameView.getStage().addActor(wrapper);
-//    }
+    // ---------------- کارت راهنمای منطق حرکت گردوها (پایین-چپ) ----------------
+    private void addBowlingLegend() {
+        Table legend = new Table();
+        legend.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        legend.defaults().left();
+
+        Label title = new Label("WALL-NUT BOWLING", skin, "medium_outline");
+        title.setFontScale(UiFonts.scale(0.34f));
+        legend.add(title).padBottom(8).row();
+
+        legend.add(legendRow("Bowling Wall-nut",
+            "Rolls straight. First zombie hit turns it 45 deg, every next hit turns it 90 deg, and it bounces off the top/bottom edge.",
+            new com.badlogic.gdx.graphics.Color(0.95f, 0.97f, 1f, 1f))).padBottom(6).row();
+        legend.add(legendRow("Explode O' Nut",
+            "Rolls perfectly straight, then blows up a 3x3 area on the first zombie it touches (cherry bomb damage).",
+            new com.badlogic.gdx.graphics.Color(1f, 0.55f, 0.3f, 1f))).padBottom(6).row();
+        legend.add(legendRow("Big Wall-nut",
+            "Never turns. It squashes every zombie it touches and keeps rolling forward.",
+            new com.badlogic.gdx.graphics.Color(1f, 0.86f, 0.35f, 1f))).row();
+
+        Table wrapper = new Table();
+        wrapper.setFillParent(true);
+        wrapper.bottom().left();
+        wrapper.add(legend).pad(12).padBottom(132).width(340);
+        gameView.getStage().addActor(wrapper);
+    }
 
     private Table legendRow(String name, String rule, com.badlogic.gdx.graphics.Color color) {
         Table row = new Table();
 
         Label bullet = new Label("\u25CF", skin, "default");
         bullet.setColor(color);
-        bullet.setFontScale(0.6f);
+        bullet.setFontScale(UiFonts.scale(0.6f));
         row.add(bullet).top().padRight(7).padTop(2);
 
         Label nameLabel = new Label(name, skin, "secondary");
         nameLabel.setColor(color);
-        nameLabel.setFontScale(0.56f);
+        nameLabel.setFontScale(UiFonts.scale(0.56f));
 
         Label ruleLabel = new Label(rule, skin, "secondary");
         ruleLabel.setWrap(true);
-        ruleLabel.setFontScale(0.48f);
+        ruleLabel.setFontScale(UiFonts.scale(0.48f));
 
         Table text = new Table();
         text.add(nameLabel).left().row();

@@ -39,6 +39,9 @@ public final class UiButton {
             return fallback;
         }
 
+        // ‫متنِ دکمه‌ها از یک نقطه بزرگ می‌شود؛ چون هر جا setFontScale صدا زده شود،‬
+        // ‫مقیاسِ سراسریِ UiFonts.apply نادیده گرفته می‌شود.‬
+
         Button.ButtonStyle style = new Button.ButtonStyle();
         style.up = up;
         style.down = pressed != null ? pressed : up;
@@ -46,7 +49,7 @@ public final class UiButton {
 
         if (text != null && !text.isEmpty()) {
             Label label = new Label(text, skin, labelStyle);
-            label.setFontScale(fontScale);
+            label.setFontScale(UiFonts.buttonScale(fontScale));
             label.setTouchable(Touchable.disabled);
             button.add(label);
         }

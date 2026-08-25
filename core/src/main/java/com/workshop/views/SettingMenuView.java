@@ -20,6 +20,7 @@ import com.workshop.controllers.menues.SettingsMenuController;
 import com.workshop.views.audio.AudioManager;
 import com.workshop.views.ui.PauseMenu;
 import com.workshop.views.ui.UiAssets;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫منوی تنظیمات: پاپ‌آپی روی همان صفحه‌ای که از آن باز شده، با همان زبانِ گرافیکیِ‬
@@ -93,7 +94,7 @@ public class SettingMenuView {
         Table gameGroup = section(skin, "GAMEPLAY");
 
         final Label difficultyLabel = new Label("Difficulty (" + controller.getCurrentDifficulty() + ")", skin, "medium_outline");
-        difficultyLabel.setFontScale(0.32f);
+        difficultyLabel.setFontScale(UiFonts.scale(0.32f));
         difficultyLabel.setAlignment(Align.right);
         final Slider difficultySlider = new Slider(1, 5, 1, false, skin);
         difficultySlider.setValue(controller.getCurrentDifficulty());
@@ -111,7 +112,7 @@ public class SettingMenuView {
         gameGroup.add(difficultyRow).padBottom(8f).row();
 
         final Label speedLabel = new Label("Game Speed (" + controller.getGameSpeed() + ")", skin, "medium_outline");
-        speedLabel.setFontScale(0.32f);
+        speedLabel.setFontScale(UiFonts.scale(0.32f));
         speedLabel.setAlignment(Align.right);
         final Slider speedSlider = new Slider(1, 3, 1, false, skin);
         speedSlider.setValue(controller.getGameSpeed());
@@ -146,7 +147,7 @@ public class SettingMenuView {
 
         // ---------------------------------------------------------- دکمه‌ی بستن
         TextButton doneBtn = new TextButton("DONE", skin, "green");
-        doneBtn.getLabel().setFontScale(0.9f);
+        doneBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
         doneBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -190,7 +191,7 @@ public class SettingMenuView {
         group.pad(14f);
 
         Label label = new Label(caption, skin, "medium_outline");
-        label.setFontScale(0.3f);
+        label.setFontScale(UiFonts.scale(0.3f));
         group.add(label).left().padLeft(6f).padBottom(10f).row();
         return group;
     }
@@ -216,7 +217,7 @@ public class SettingMenuView {
     private static Table toggleRow(Skin skin, String caption, boolean initial, final BoolSetter setter) {
         Table row = new Table();
         Label label = new Label(caption, skin, "medium_outline");
-        label.setFontScale(0.32f);
+        label.setFontScale(UiFonts.scale(0.32f));
         label.setAlignment(Align.right);
         row.add(label).width(220f).right().padRight(12f);
         row.add(checkbox(skin, caption, initial, setter)).size(230f, 40f).left();
@@ -244,7 +245,7 @@ public class SettingMenuView {
 
         final boolean[] state = {initial};
         final Label stateLabel = new Label(state[0] ? "ON" : "OFF", skin, "medium_outline");
-        stateLabel.setFontScale(0.3f);
+        stateLabel.setFontScale(UiFonts.scale(0.3f));
 
         Stack box = new Stack();
         box.add(off);

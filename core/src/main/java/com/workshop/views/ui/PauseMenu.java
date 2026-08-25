@@ -170,7 +170,7 @@ public final class PauseMenu {
         }
         Label label = new Label(text, skin, "medium_outline");
         label.setWrap(true);
-        label.setFontScale(0.34f);
+        label.setFontScale(UiFonts.scale(0.34f));
         label.setAlignment(Align.left);
         content.add(label).width(340f).expandX().left().padRight(24f);
         stack.add(content);
@@ -181,7 +181,7 @@ public final class PauseMenu {
     public static Table volumeRow(Skin skin, String caption, boolean music) {
         Table row = new Table();
         Label label = new Label(caption, skin, "medium_outline");
-        label.setFontScale(0.32f);
+        label.setFontScale(UiFonts.scale(0.32f));
         label.setAlignment(Align.right);
         row.add(label).width(150f).right().padRight(12f);
         row.add(new VolumeBar(music)).size(230f, 34f);
@@ -191,7 +191,7 @@ public final class PauseMenu {
     private static TextButton button(Skin skin, String text, String style,
                                      final Runnable close, final Runnable action) {
         TextButton button = new TextButton(text, skin, style);
-        button.getLabel().setFontScale(0.9f);
+        button.getLabel().setFontScale(UiFonts.scale(0.9f));
         button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
