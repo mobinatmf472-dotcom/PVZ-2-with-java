@@ -39,9 +39,13 @@ public class Zombie extends CombatLivings implements Moveable {
 
     private CombatLivings target = null;
 
-    private ZombieState previousState;
-    private float hitDurationSeconds = 1.0f; // was hitDurationTicks = 10
-    private float currentHitSeconds = 0f; // was currentHitTick
+    // طبق اصلاحِ منطق: ضربه‌خوردن دیگر یک استیتِ جداگانه (ZombieState.HIT) نیست، چون دو استیت
+    // نمی‌توانند هم‌زمان روی یک موجودیت باشند و این با USING_ABILITY/ATTACKING/... تداخل پیدا
+    // می‌کرد (مثلاً وسطِ کارِ خاص ضربه می‌خورد و کارش قطع می‌شد). حالا zombieState همیشه همان کارِ
+    // واقعی (حرکت/حمله/کارِ خاص/...) را نشان می‌دهد و با ضربه‌خوردن عوض نمی‌شود؛ این تایمر فقط
+    // یک جلوه‌ی بصریِ مستقل (روشن‌شدنِ رنگ در انیمیتور) را کنترل می‌کند.
+    private static final float HIT_FLASH_DURATION_SECONDS = 0.15f;
+    private float hitFlashSecondsRemaining = 0f;
 
     private ArrayList<ArmorType> armors;
     private ArrayList<Integer> armorsHp;
@@ -149,14 +153,14 @@ public class Zombie extends CombatLivings implements Moveable {
             this.hp -= remainingDamage;
         }
 
-        checkOrHit();
+        triggerHitFlash();
     }
 
     public void takeDamageDirectly(int damage) {
         if (isDeadOrDying()) return;
 
         this.hp -= damage;
-        checkOrHit();
+        triggerHitFlash();
     }
 
     // Damage dealt by an explosion: if this kills the zombie, it turns to powder
@@ -172,13 +176,10 @@ public class Zombie extends CombatLivings implements Moveable {
         takeDamageDirectly(decreasing);
     }
 
-    private void checkOrHit() {
-
-            if (this.zombieState != ZombieState.HIT) {
-                this.previousState = this.zombieState;
-            }
-            this.zombieState = ZombieState.HIT;
-            this.currentHitSeconds = 0;
+    // فقط تایمرِ جلوه‌ی روشن‌شدنِ رنگ را ریست می‌کند؛ zombieState دست‌نخورده می‌ماند تا هر کاری
+    // (حرکت/حمله/کارِ خاص/...) که در حال انجام بود بدونِ وقفه ادامه پیدا کند
+    private void triggerHitFlash() {
+        this.hitFlashSecondsRemaining = HIT_FLASH_DURATION_SECONDS;
     }
 
     // مرگ زامبی را پردازش می‌کند: جایزه، پیام مرگ و حذف از بازی
@@ -265,18 +266,10 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    private void updateHit(float delta) {
-        if (zombieState == ZombieState.HIT) {
-            currentHitSeconds += delta;
-
-            if (currentHitSeconds >= hitDurationSeconds) {
-                if (previousState != null) {
-                    zombieState = previousState;
-                } else {
-                    zombieState = ZombieState.MOVING;
-                }
-                currentHitSeconds = 0f;
-            }
+    // فقط تایمرِ فلشِ رنگی را جلو می‌برد؛ دیگر هیچ استیتی را عوض نمی‌کند
+    private void updateHitFlash(float delta) {
+        if (hitFlashSecondsRemaining > 0f) {
+            hitFlashSecondsRemaining = Math.max(0f, hitFlashSecondsRemaining - delta);
         }
     }
 
@@ -305,11 +298,19 @@ public class Zombie extends CombatLivings implements Moveable {
             return;
         }
 
+        if (tornadoDelaySeconds > 0f) {
+            // هنوز داخلِ گردباد معلق است: نه حرکت می‌کند، نه حمله می‌کند؛ فقط تایمر جلو می‌رود.
+            // بدنه‌ی زامبی هم طبق GameView.renderRowZombies در همین حالت متوقف نشان داده می‌شود و
+            // انیمیشنِ گردبادِ جداگانه (ZombieAnimator.drawTornadoEffect) رویش پخش می‌شود.
+            tornadoDelaySeconds -= delta;
+            return;
+        }
+
         if (movementStrategy != null) {
             movementStrategy.updateStrategies(this, CurrentGameData.getCurrentGameData());
             movementStrategy.applyMovement(this, delta);
         }
-        updateHit(delta);
+        updateHitFlash(delta);
 
         boolean frozenSolid = isFrozenSolid();
 
@@ -442,8 +443,29 @@ public class Zombie extends CombatLivings implements Moveable {
     public ZombieState getZombieState() { return zombieState; }
     public void setZombieState(ZombieState zombieState) { this.zombieState = zombieState; }
 
+    // انیمیتور با این متد می‌فهمد آیا همین الان باید جلوه‌ی روشن‌شدنِ رنگِ ضربه رویِ انیمیشنِ
+    // واقعیِ در حال پخش (هرچه که باشد) اعمال شود یا نه؛ خودِ zombieState/انیمیشن دست‌نخورده می‌ماند
+    public boolean isHit() { return hitFlashSecondsRemaining > 0f; }
+
     public int getRow() { return row; }
     public void setRow(int row) { this.row = row; }
+
+    // =================================================================
+    // گردباد (فصل مصر باستان): وقتی AncientEgyptStrategy.onZombieEntering زامبی را چند خانه
+    // جلوتر می‌اندازد، این تایمر برای مدتی (پیش‌فرض AncientEgyptChapter.TORNADO_DELAY_SECONDS)
+    // حرکتِ زامبی را کاملاً متوقف می‌کند تا انیمیشنِ گردباد رویش پخش شود؛ بعد از اتمامِ آن،
+    // زامبی طبیعی شروع به حرکت می‌کند. GameView از isInTornado() برای رسمِ جلوه‌ی گردباد
+    // (به‌صورت یک پاسِ جداگانه، روی همه‌چیزِ دیگرِ صفحه) استفاده می‌کند.
+    // =================================================================
+    private float tornadoDelaySeconds = 0f;
+
+    public boolean isInTornado() {
+        return tornadoDelaySeconds > 0f;
+    }
+
+    public void startTornadoDelay(float durationSeconds) {
+        this.tornadoDelaySeconds = Math.max(this.tornadoDelaySeconds, durationSeconds);
+    }
 
     public ZombieType getType() { return type; }
 

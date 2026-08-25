@@ -16,6 +16,7 @@ import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.views.pam.PlantCardActor;
 
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * ‫منوی انتخاب گیاهان (فاز دو): طبق تصویر مرجع - فهرست گیاهان قابل‌دسترس (باز شده و مجاز در این‬
@@ -83,7 +84,7 @@ public class ChoosePlantView implements Screen {
 
         // ---------------- دکمه‌ی شروع بازی ----------------
         TextButton startButton = new TextButton("LET'S ROCK!", skin, "green");
-        startButton.getLabel().setFontScale(1.2f);
+        startButton.getLabel().setFontScale(UiFonts.scale(1.2f));
         startButton.addListener(clickHandler(this::handleStartGame));
         root.add(startButton).width(240).height(60).padTop(16).row();
 
@@ -138,7 +139,7 @@ public class ChoosePlantView implements Screen {
             if (locker != null && !isSelected) {
                 Label lockedInfo = new Label("Family taken by\n" + locker.getPlantName(), skin, "secondary");
                 lockedInfo.setColor(Color.SCARLET);
-                lockedInfo.setFontScale(0.6f);
+                lockedInfo.setFontScale(UiFonts.scale(0.6f));
                 lockedInfo.setAlignment(Align.center);
                 card.add(lockedInfo).padTop(2);
             }
@@ -151,7 +152,7 @@ public class ChoosePlantView implements Screen {
                 Table boostCorner = new Table();
                 boostCorner.bottom().right();
                 TextButton boostBtn = new TextButton("Boost", skin, "purple");
-                boostBtn.getLabel().setFontScale(0.6f);
+                boostBtn.getLabel().setFontScale(UiFonts.scale(0.6f));
                 boostBtn.addListener(clickHandler(() -> {
                     String result = controller.boostPlant(plant.getPlantName());
                     Uimanager.showToast(stage, result, result.toLowerCase().contains("error")

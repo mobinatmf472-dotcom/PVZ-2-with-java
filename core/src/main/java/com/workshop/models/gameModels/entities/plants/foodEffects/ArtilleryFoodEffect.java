@@ -1,6 +1,7 @@
 package com.workshop.models.gameModels.entities.plants.foodEffects;
 
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.plants.actions.ShootAction;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
@@ -47,8 +48,8 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
         for (int index = 0; index < targetsToHit; index++) {
             Zombie target = validTargets.get(index);
             Vector2 homingSpeed = calculateHomingSpeed(startTile, target);
-            // برای سفارشی‌کردن نقطه‌ی شلیک این پرتاب خاص، به‌جای DEFAULT_MOUTH_OFFSET یک Vector2 دلخواه بدهید
-            Vector2 mouthOffset = PlantProjectile.DEFAULT_MOUTH_OFFSET;
+            // طبق درخواست کاربر: همان الگوی ShootAction — دقیقاً همان عددهایی که توی شوت عادی هم هستند
+            Vector2 mouthOffset = ShootAction.getMouthOffsetForPlant(plant.getPlantType());
             PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, homingSpeed, mouthOffset);
         }
     }

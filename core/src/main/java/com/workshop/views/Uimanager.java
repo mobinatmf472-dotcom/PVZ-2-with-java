@@ -17,6 +17,9 @@ import com.badlogic.gdx.utils.Align;
 import com.workshop.Main;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
+import com.workshop.views.audio.AudioManager;
+import com.workshop.views.ui.CurrencyBox;
+import com.workshop.views.ui.UiFonts;
 import pvz.skin.PvzSkin;
 
 /**
@@ -40,16 +43,33 @@ public class Uimanager {
     private static Main main;
     private static Skin skin;
 
+    /**
+     * استیج فعالِ فعلی. لازم است تا پیام‌های شبکه‌ای (مانند دعوت به بازی)
+     * هر جای بازی که باشیم بتوانند پاپ‌آپ نشان دهند.
+     */
+    private static Stage currentStage;
+
+    public static void setCurrentStage(Stage stage) {
+        currentStage = stage;
+    }
+
+    public static Stage getCurrentStage() {
+        return currentStage;
+    }
+
     public static void init(Main main) {
         Uimanager.main = main;
         if (skin == null) {
             skin = buildSkin();
+            UiFonts.apply(skin);
         }
     }
 
     public static Skin getSkin() {
         if (skin == null) {
             skin = buildSkin();
+            // ‫فونتِ همهٔ متن‌های منوها یک‌بار برای همیشه بزرگ می‌شود (دکمه‌ها بیشتر از بقیه).‬
+            UiFonts.apply(skin);
         }
         return skin;
     }
@@ -58,6 +78,7 @@ public class Uimanager {
         if (main == null) {
             throw new IllegalStateException("Uimanager.init(Main) must be called before setScreen(...)");
         }
+        AudioManager.playMenuMusic();
         main.setScreen(screen);
     }
 
@@ -70,18 +91,21 @@ public class Uimanager {
         Table bar = new Table();
         bar.left();
 
-        Label coinsLabel = new Label("", skin, "medium");
-        Label diamondsLabel = new Label("", skin, "medium");
+        // ‫درخواستِ کاربر: در همهٔ منوها همان باکسِ گرافیکیِ منوی ادونچر دیده شود،‬
+        // ‫نه نوشتهٔ خالیِ «Coins: 0 / Gems: 0». پس همان ویجتِ CurrencyBox بازسازی می‌شود.‬
+        Table walletHolder = new Table();
 
         Runnable refresh = () -> {
-            Player player = GeneralApp.getCurrentPlayer();
-            coinsLabel.setText("Coins: " + (player != null ? player.getCoins() : 0));
-            diamondsLabel.setText("Gems: " + (player != null ? player.getDiamonds() : 0));
+            Player current = GeneralApp.getCurrentPlayer();
+            walletHolder.clearChildren();
+            walletHolder.add(CurrencyBox.wallet(skin,
+                    current != null ? current.getDiamonds() : 0,
+                    current != null ? current.getCoins() : 0,
+                    () -> setScreen(new ShopMenuView())));
         };
         refresh.run();
 
-        bar.add(coinsLabel).padRight(20);
-        bar.add(diamondsLabel).padRight(20);
+        bar.add(walletHolder).padRight(16);
 
         Player player = GeneralApp.getCurrentPlayer();
         boolean debugOn = player != null && player.getRamApp() != null && player.getRamApp().isDebugMode();
@@ -117,6 +141,7 @@ public class Uimanager {
      * ‫سند فاز دو: «پیشنهاد می‌شود برای نمایش خطاها (در تمامی منوها) از اعلان‌های موقت استفاده کنید.»‬
      */
     public static void showToast(Stage stage, String message, boolean isError) {
+        setCurrentStage(stage);
         Skin skin = getSkin();
         Label label = new Label(message, skin, "default");
         label.setColor(isError ? Color.SCARLET : Color.WHITE);
@@ -154,6 +179,17 @@ public class Uimanager {
     }
 
     public static void showOverlay(Stage stage, String title, float width, OverlayContent contentBuilder) {
+        showOverlay(stage, title, width, true, contentBuilder);
+    }
+
+    /**
+     * ‫نسخه‌ی کامل با کنترل «بستن با کلیک بیرون / دکمه‌ی ضربدر».‬
+     * ‫dismissible=false برای پاپ‌آپ‌هایی که بستنِ بدونِ دکمه‌شان بازی را در حالت توقف گیر می‌اندازد‬
+     * ‫(اهداف مرحله، منوی توقف، پایان مرحله، دعوت و شروع مسابقه)؛ با این حالت کاربر مجبور است‬
+     * ‫یکی از دکمه‌ها را بزند تا منطقِ مربوط به آن (مثل paused=false) حتماً اجرا شود.‬
+     */
+    public static void showOverlay(Stage stage, String title, float width, boolean dismissible, OverlayContent contentBuilder) {
+        setCurrentStage(stage);
         Skin skin = getSkin();
 
         Table dimTable = new Table();
@@ -177,16 +213,18 @@ public class Uimanager {
 
         if (title != null && !title.isEmpty()) {
             Table header = new Table();
-            ImageButton closeBtn = new ImageButton(skin, "generic_close");
-            closeBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                }
-            });
             Label titleLabel = new Label(title, skin, "big");
             header.add(titleLabel).expandX().center();
-            header.add(closeBtn).size(36).right();
+            if (dismissible) {
+                ImageButton closeBtn = new ImageButton(skin, "generic_close");
+                closeBtn.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        close.run();
+                    }
+                });
+                header.add(closeBtn).size(36).right();
+            }
             panel.add(header).fillX().padBottom(16).row();
         }
 
@@ -194,12 +232,14 @@ public class Uimanager {
         panel.add(content).row();
         contentBuilder.build(content, close);
 
-        dimTable.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                close.run();
-            }
-        });
+        if (dismissible) {
+            dimTable.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                }
+            });
+        }
     }
 
     /** خط اتصال ساده بین گره‌های سطح در نقشه‌ی مراحل - رنگ ساده، نه دارایی گرافیکی اسکین. */
@@ -264,7 +304,7 @@ public class Uimanager {
         listStyle.font = skin1.getFont("ASHLEYSCRIPTMTSTD"); // استفاده از فونتی که در JSON شماست
         listStyle.fontColorSelected = Color.WHITE;
         listStyle.fontColorUnselected = Color.LIGHT_GRAY;
-        listStyle.selection = bgDrawable; // رنگ پس‌زمینه وقتی موس روی آیتم می‌رود
+        listStyle.selection = bgDrawable; // رنگ پس‌زمینه وقتی م��س روی آیتم می‌رود
         listStyle.background = listBgDrawable; // رنگ پس‌زمینه کل لیست
 
 // ۳. ساخت استایل اسکرول

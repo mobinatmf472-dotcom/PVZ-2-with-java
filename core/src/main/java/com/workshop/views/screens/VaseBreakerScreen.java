@@ -6,11 +6,17 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
 import com.workshop.Main;
 import com.workshop.controllers.GameEngine;
+import com.workshop.controllers.menues.GameChaptersMenuController;
 import com.workshop.controllers.menues.GameController;
+import com.workshop.models.Game;
+import com.workshop.models.gameChapters.AdventureManager;
+import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.views.GameChapterMenuView;
 import com.workshop.views.GameView;
 import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
@@ -19,19 +25,8 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
-/**
- * ‫نسخه‌ی «Vase Breaker» از صفحه‌ی گیم‌پلی اصلی — دقیقاً همون GameScreen/GameView/GameHud/‬
- * ‫GameInputHandler تیمی (زمین بازی، دوربین، پس‌زمینه‌ی Tiled واقعی، گیاه/زامبی) به‌علاوه‌ی یک‬
- * ‫نوار اضافه («دست کوزه») چون این مینی‌گیم به‌جای پاکت‌های همیشگی، گیاه‌هاش رو موقتاً و رایگان‬
- * ‫از شکستن کوزه به‌دست میاره (که با نوار پاکت‌های ثابت GameHud قابل‌نمایش نبود).‬
- * ‫شکستن خودِ کوزه‌ها مستقیم داخل GameInputHandler اضافه شده (کلیک روی خونه‌ی کوزه‌دار، فارغ از‬
- * ‫حالت فعلی، همیشه اول کوزه رو می‌شکنه) - نیازی به هندلر جدا نبود.‬
- *
- * ‫برای باز کردن این صفحه، هر جایی که می‌خوای مینی‌گیم شروع بشه:‬
- * ‫  new MiniGamePageController().startVaseBreakerMiniGame(level);‬
- * ‫  Uimanager.setScreen(new VaseBreakerScreen(Uimanager.getMain()));‬
- */
 public class VaseBreakerScreen implements Screen {
 
     private final Main mainGame;
@@ -46,6 +41,10 @@ public class VaseBreakerScreen implements Screen {
     private float handRefreshTimer = 0f;
     private static final float HAND_REFRESH_INTERVAL = 0.5f;
 
+    // متغیرهای کنترل وضعیت
+    private boolean paused = true;
+    private boolean levelEnded = false;
+
     public VaseBreakerScreen(Main main) {
         mainGame = main;
     }
@@ -59,6 +58,9 @@ public class VaseBreakerScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
+        // دکمه‌ی استانداردِ توقفِ HUD (بالا-راست) به منوی پازِ این مینی‌گیم وصل می‌شود
+        gameView.setPauseClickListener(this::showPauseOverlay);
+
         if (gameData != null && gameData.getCurrGame() != null) {
             gameEngine = new GameEngine(gameData.getCurrGame());
             gameController.setGameEngine(gameEngine);
@@ -71,6 +73,9 @@ public class VaseBreakerScreen implements Screen {
 
         addVaseHandRow();
         addExitButton();
+
+        // نمایش منوی شروع مرحله در زمان لود
+        showLevelStartOverlay();
     }
 
     // ---------------- نوار «دست کوزه» (پایین صفحه) ----------------
@@ -89,28 +94,37 @@ public class VaseBreakerScreen implements Screen {
         vaseHandRow.clearChildren();
         Skin skin = Uimanager.getSkin();
         List<PlantType> hand = gameData.getVaseHand();
+
         if (hand.isEmpty()) {
             Label emptyLabel = new Label("Break a green vase to find a plant!", skin, "secondary");
             vaseHandRow.add(emptyLabel);
             return;
         }
+
         for (PlantType plant : hand) {
             boolean selected = inputHandler.getMode() == GameInputHandler.Mode.VASE_HAND
-                    && inputHandler.getSelectedPlantType() == plant;
+                && inputHandler.getSelectedPlantType() == plant;
+
             Table card = new Table();
             card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+            if (selected) {
+                card.setColor(new com.badlogic.gdx.graphics.Color(0.8f, 1f, 0.8f, 1f));
+            }
+
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
             if (PamAssets.isEnabled() && ref != null) {
                 card.add(new PamActor(ref.path, ref.clip)).size(48, 48);
             } else {
                 Label l = new Label(plant.getPlantName(), skin, "default");
-                l.setFontScale(0.55f);
+                l.setFontScale(UiFonts.scale(0.55f));
                 card.add(l).width(60);
             }
             card.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    inputHandler.selectVaseHandPlant(plant);
+                    if (!paused && !levelEnded) {
+                        inputHandler.selectVaseHandPlant(plant);
+                    }
                 }
             });
             vaseHandRow.add(card).size(60, 60).pad(4);
@@ -127,36 +141,161 @@ public class VaseBreakerScreen implements Screen {
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println(gameController.exitGameMenu());
-                Uimanager.setScreen(new com.workshop.views.GameChapterMenuView());
+                // نمایش منوی Pause به جای خروج ناگهانی
+                showPauseOverlay();
             }
         });
         Table headerRow = new Table();
         headerRow.add(exitButton).size(56).left().pad(16);
         headerRow.add(new Label("VASE BREAKER", skin, "big_outline")).expandX().center();
-        headerRow.add().width(56 + 32); // برای بالانس عنوان وسط، هم‌عرض دکمه‌ی خروج
+        headerRow.add().width(56 + 32);
         wrapper.add(headerRow).fillX();
         gameView.getStage().addActor(wrapper);
+    }
+
+    // ---------------- منوی شروع مرحله ----------------
+    private void showLevelStartOverlay() {
+        paused = true;
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        Game currGame = gameData != null ? gameData.getCurrGame() : null;
+
+        String title = (chapter != null)
+            ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
+            : "VASE BREAKER";
+
+        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, (content, close) -> {
+            Label titleLabel = new Label(title, skin(), "medium");
+            titleLabel.setAlignment(Align.center);
+            content.add(titleLabel).padBottom(14).row();
+
+            String objective = "Break all the vases! Green vases contain plants, but normal vases might contain Zombies. Defeat them all to win.";
+            Label objectiveLabel = new Label(objective, skin(), "default");
+            objectiveLabel.setWrap(true);
+            objectiveLabel.setAlignment(Align.center);
+            content.add(objectiveLabel).width(380).padBottom(20).row();
+
+            TextButton continueBtn = new TextButton("SMASH VASES", skin(), "green");
+            continueBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    paused = false;
+                }
+            });
+            content.add(continueBtn).width(240).height(50);
+        });
+    }
+
+    // ---------------- منوی توقف (Pause) ----------------
+    private void showPauseOverlay() {
+        if (levelEnded) return;
+        paused = true;
+        // ‫منوی توقفِ گرافیکی با است‌های UI_PAUSEMENU.‬
+        com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
+                "Break every vase to clear the level",
+                () -> paused = false,
+                this::restartLevel,
+                this::saveAndExit);
+    }
+
+    private void restartLevel() {
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        Game currGame = gameData != null ? gameData.getCurrGame() : null;
+        if (chapter == null || currGame == null) {
+            Uimanager.setScreen(new GameChapterMenuView());
+            return;
+        }
+        String command = "menu enter chapter -c " + chapter.getChapterName() + " -l " + currGame.getChapterLevel();
+        new GameChaptersMenuController().enterChapter(command);
+        Uimanager.setScreen(new VaseBreakerScreen(mainGame));
+    }
+
+    private void saveAndExit() {
+        gameController.saveGame();
+        Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+        Uimanager.setScreen(chapter != null
+            ? new com.workshop.views.ChapterLevelMapView(chapter)
+            : new GameChapterMenuView());
+    }
+
+    // ---------------- منوی پایان بازی (برد/باخت) ----------------
+    private void showEndOfLevelOverlay(boolean won) {
+        levelEnded = true;
+        paused = true;
+
+        String title = won ? "LEVEL COMPLETE!" : "GAME OVER";
+        String bodyText = won
+            ? "All vases are broken and zombies defeated!"
+            : "The zombies ate your brains!";
+
+        Uimanager.showOverlay(gameView.getStage(), title, 440, (content, close) -> {
+            Label bodyLabel = new Label(bodyText, skin(), "default");
+            bodyLabel.setWrap(true);
+            bodyLabel.setAlignment(Align.center);
+            content.add(bodyLabel).width(380).padBottom(20).row();
+
+            TextButton continueBtn = new TextButton(won ? "CONTINUE" : "BACK TO MAP", skin(), "green");
+            continueBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
+                    Uimanager.setScreen(chapter != null
+                        ? new com.workshop.views.ChapterLevelMapView(chapter)
+                        : new GameChapterMenuView());
+                }
+            });
+            content.add(continueBtn).width(240).height(50).row();
+
+            TextButton retryBtn = new TextButton("RETRY", skin(), "brown");
+            retryBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                    restartLevel();
+                }
+            });
+            content.add(retryBtn).width(240).height(46).padTop(10);
+        });
+    }
+
+    private Skin skin() {
+        return Uimanager.getSkin();
     }
 
     @Override
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-        if (gameEngine != null) {
+        // اجرای منطق اصلی بازی فقط زمانی که Pause یا پایان‌یافته نیست
+        if (gameEngine != null && !paused && !levelEnded) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
                 gameView.showMessage(frameMessages.trim());
+                String lower = frameMessages.toLowerCase();
+                if (lower.contains("you won")) {
+                    showEndOfLevelOverlay(true);
+                } else if (lower.contains("you lose")) {
+                    showEndOfLevelOverlay(false);
+                }
             }
         }
 
-        handRefreshTimer += delta;
+        // متوقف کردن انیمیشن‌های داخلی و اکشن‌ها هنگام پاز
+        float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
+
+        // Stage همچنان آپدیت می‌شود تا دکمه‌های منو کار کنند
+        if (paused || levelEnded) {
+            gameView.getStage().act(clampedDelta);
+        }
+
+        handRefreshTimer += gameDelta;
         if (handRefreshTimer >= HAND_REFRESH_INTERVAL) {
             handRefreshTimer = 0f;
             refreshVaseHandRow();
         }
 
-        gameView.render(gameData, clampedDelta);
+        gameView.render(gameData, gameDelta);
     }
 
     @Override

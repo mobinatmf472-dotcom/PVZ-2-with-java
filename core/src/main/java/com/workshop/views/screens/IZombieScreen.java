@@ -23,6 +23,7 @@ import com.workshop.views.inputHandlers.GameInputHandler;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * نسخه‌ی «I, Zombie» از صفحه‌ی گیم‌پلی اصلی با پشتیبانی از منوهای توقف، برد و باخت.
@@ -58,6 +59,12 @@ public class IZombieScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
+        // دکمه‌ی استانداردِ توقفِ HUD (بالا-راست) به همان منوی پازِ این مینی‌گیم وصل می‌شود
+        gameView.setPauseClickListener(this::showPauseOverlay);
+
+        // در I, Zombie هیچ گیاهی کاشته نمی‌شود؛ پس بیل و غذای گیاه از HUD برداشته می‌شوند
+        gameView.setToolButtonsVisible(false);
+
         if (gameData != null && gameData.getCurrGame() != null) {
             gameEngine = new GameEngine(gameData.getCurrGame());
             gameController.setGameEngine(gameEngine);
@@ -67,6 +74,9 @@ public class IZombieScreen implements Screen {
         multiplexer.addProcessor(gameView.getStage());
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
+
+        // تا پاپ‌آپ‌های شبکه‌ای (مثل دعوت به بازی) روی همین صفحه‌ی بازی هم دیده شوند
+        Uimanager.setCurrentStage(gameView.getStage());
 
         addZombieHandRow();
         addExitButton();
@@ -160,7 +170,7 @@ public class IZombieScreen implements Screen {
             ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
             : "I, ZOMBIE";
 
-        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, false, (content, close) -> {
             Label titleLabel = new Label(title, skin(), "medium");
             titleLabel.setAlignment(Align.center);
             content.add(titleLabel).padBottom(14).row();
@@ -187,36 +197,12 @@ public class IZombieScreen implements Screen {
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        Uimanager.showOverlay(gameView.getStage(), "GAME PAUSED", 420, (content, close) -> {
-            TextButton resumeBtn = new TextButton("RESUME", skin(), "green");
-            resumeBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    paused = false;
-                }
-            });
-            TextButton restartBtn = new TextButton("RESTART", skin(), "brown");
-            restartBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    restartLevel();
-                }
-            });
-            TextButton saveExitBtn = new TextButton("SAVE AND EXIT", skin(), "purple");
-            saveExitBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    saveAndExit();
-                }
-            });
-
-            content.add(resumeBtn).width(260).height(48).padBottom(10).row();
-            content.add(restartBtn).width(260).height(48).padBottom(10).row();
-            content.add(saveExitBtn).width(260).height(48);
-        });
+        // ‫همان منوی توقفِ گرافیکیِ بازیِ اصلی، با است‌های UI_PAUSEMENU.‬
+        com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
+                "Plant the zombies and eat all the brains",
+                () -> paused = false,
+                this::restartLevel,
+                this::saveAndExit);
     }
 
     private void restartLevel() {
@@ -251,7 +237,7 @@ public class IZombieScreen implements Screen {
             ? "You destroyed the plants and ate the brains!"
             : "You ran out of sun and zombies...";
 
-        Uimanager.showOverlay(gameView.getStage(), title, 440, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), title, 440, false, (content, close) -> {
             Label bodyLabel = new Label(bodyText, skin(), "default");
             bodyLabel.setWrap(true);
             bodyLabel.setAlignment(Align.center);
@@ -319,7 +305,19 @@ public class IZombieScreen implements Screen {
             refreshZombieHandRow();
         }
 
+        // وضعیت مغز هر ردیف هر فریم از خود استراتژی خوانده می‌شود تا مغز/ضربدر درست رسم شود
+        updateBrainIndicators();
+
         gameView.render(gameData, gameDelta);
+    }
+
+    // مغزهای سمت چپ زمین: یکی برای هر ردیف؛ خورده‌شده‌ها با علامت ضربدر نشان داده می‌شوند
+    private void updateBrainIndicators() {
+        if (gameView == null || gameData == null || gameData.getCurrGame() == null) return;
+        if (gameData.getCurrGame().getGameStrategy()
+                instanceof com.workshop.models.gameStrategies.miniGames.IZombie strategy) {
+            gameView.setBrainRowStates(strategy.getBrainsEaten());
+        }
     }
 
     @Override
@@ -332,6 +330,12 @@ public class IZombieScreen implements Screen {
 
     @Override
     public void hide() {
+        // اگر در یک مسابقه‌ی دونفره بودیم، با خروج از صفحه به سرور خبر می‌دهیم تا
+        // هر دو بازیکن آزاد شوند و بتوانند دوباره دعوت کنند یا وارد صف شوند
+        if (com.workshop.models.multiplayer.MatchSession.isInMatch()) {
+            com.workshop.net.ServerApi.leaveMatch();
+            com.workshop.models.multiplayer.MatchSession.clearCurrent();
+        }
         Gdx.input.setInputProcessor(null);
     }
 

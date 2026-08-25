@@ -4,10 +4,17 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.CollectionMenuController;
@@ -18,26 +25,75 @@ import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
-import com.workshop.views.pam.PlantCardActor;
+import com.workshop.views.ui.CardFrameDrawable;
+import com.workshop.views.ui.ProgressStrip;
+import com.workshop.views.ui.UiAssets;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
- * ‫منوی کلکسیون (فاز دو): طبق تصاویر مرجع - فهرست گیاهان/زامبی‌ها به‌صورت گرید کارت،‬
- * ‫نماد قفل روی مواردی که هنوز به‌دست نیامده‌اند، سطح (Level) و نوار پیشرفت روی کارت‌های باز،‬
- * ‫و با کلیک روی هر کارت یک پاپ‌آپ جزئیات (آمار گیاه/زامبی) باز می‌شود.‬
+ * ‫منوی کلکسیون (آلماناک) - بازسازیِ دقیقِ دو تصویر مرجع:‬
+ * ‫۱) تب گیاهان: گریدِ ۱۰ستونی از کارت‌های کرم‌رنگ (plant_card) با آیکن خانواده گوشه‌ی بالا-چپ،‬
+ * ‫   برچسب LVL n بالا-راست، انیمیشن PAM وسط، و نوار پیشرفتِ بذر (سکه + ۵۸/۲۰۰) پایین؛‬
+ * ‫   کارت‌های قفل با قفلِ فلزی (lock_medium) رویشان.‬
+ * ‫۲) تب زامبی‌ها: ردیف‌های کارتِ سرمه‌ای (zombie_card)؛ دیده‌شده‌ها تصویر دارند و بقیه خالی‌اند.‬
+ * <p>
+ * ‫همه‌ی اسپرایت‌ها از همان پوشه‌ی Exports خودت خوانده می‌شوند (از طریق UiAssets)؛ اگر پوشه‬
+ * ‫لود نشود ویو می‌شکند نه، فقط به رنگ‌های ساده‌ی معادل برمی‌گردد.‬
  */
 public class CollectionMenuView implements Screen {
 
-    private enum Tab { PLANTS, ZOMBIES }
+    private enum Tab {PLANTS, ZOMBIES, UPGRADES}
+
+    private enum Filter {
+        ALL("Show All Plants"), OWNED("Owned Only"), LOCKED("Locked Only");
+        final String label;
+
+        Filter(String label) {
+            this.label = label;
+        }
+    }
+
+    private enum Sort {
+        DEFAULT("Default"), NAME("Name"), LEVEL("Level"), SUN("Sun Cost");
+        final String label;
+
+        Sort(String label) {
+            this.label = label;
+        }
+    }
+
+    // ‫اندازه‌ها طوری انتخاب شدند که در عرضِ پنل ۱۰ کارت (گیاه) و ۹ کارت (زامبی) جا شود، مثل تصویر.‬
+    private static final int PLANT_COLUMNS = 10;
+    private static final int ZOMBIE_COLUMNS = 9;
+    private static final float PLANT_CARD_W = 92f;
+    private static final float PLANT_CARD_H = 106f;
+    private static final float ZOMBIE_CARD_W = 100f;
+    private static final float ZOMBIE_CARD_H = 96f;
+
+    /** ‫تعداد بذری که برای رفتن از هر سطح به سطح بعد لازم است (معادل نوار ۵۸/۲۰۰ در تصویر).‬ */
+    private static final int[] SEEDS_FOR_LEVEL = {50, 200, 500, 0};
 
     private final Stage stage;
     private final Skin skin;
     private final CollectionMenuController controller = new CollectionMenuController();
+    private final List<Texture> ownedTextures = new ArrayList<>();
 
     private Tab activeTab = Tab.PLANTS;
+    private Filter filter = Filter.ALL;
+    private Sort sort = Sort.DEFAULT;
+    private boolean ascending = true;
+
     private Table gridTable;
     private Label countLabel;
+    private Label filterLabel;
+    private Label sortLabel;
+    private Label coinLabel;
+    private Label gemLabel;
+    private Label sproutLabel;
 
     public CollectionMenuView() {
         this.skin = Uimanager.getSkin();
@@ -50,46 +106,162 @@ public class CollectionMenuView implements Screen {
         rebuild();
     }
 
+    // ------------------------------------------------------------------ layout
+
     private void rebuild() {
         stage.clear();
 
         Table root = new Table();
         root.setFillParent(true);
-        root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        root.top();
+        root.setBackground(solid(0.05f, 0.06f, 0.07f, 1f));
         stage.addActor(root);
 
-        Table header = new Table();
-        ImageButton backButton = new ImageButton(skin, "previous");
-        backButton.addListener(clickHandler(() -> {
-            controller.exit();
-            Uimanager.setScreen(new MainMenuView());
-        }));
-        header.add(backButton).size(50).left().pad(10);
-        header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
-        root.add(header).fillX().row();
+        Table window = new Table();
+        window.setBackground(orElse(
+                UiAssets.ninePatch(UiAssets.ALWAYS_LOADED, "content_well", 34, 34, 34, 34),
+                solid(0.30f, 0.17f, 0.08f, 1f)));
+        root.add(window).grow().pad(8f);
 
-        root.add(new Label("COLLECTION", skin, "big_outline")).padTop(6).padBottom(10).row();
-
-        Table tabs = new Table();
-        tabs.add(tabButton("Plants", Tab.PLANTS)).pad(4);
-        tabs.add(tabButton("Zombies", Tab.ZOMBIES)).pad(4);
-        root.add(tabs).row();
-
-        countLabel = new Label("", skin, "secondary");
-        root.add(countLabel).padTop(6).padBottom(10).row();
-
-        gridTable = new Table();
-        gridTable.top();
-        ScrollPane scrollPane = new ScrollPane(gridTable, skin);
-        scrollPane.setFadeScrollBars(false);
-        root.add(scrollPane).width(760).height(430).row();
+        window.add(buildTopBar()).growX().height(64f).padTop(3f).padLeft(3f).padRight(3f).row();
+        window.add(buildBody()).grow().padLeft(6f).padRight(6f).row();
+        window.add(buildBottomBar()).growX().height(46f).pad(4f).row();
 
         refreshGrid();
     }
 
-    private TextButton tabButton(String text, Tab tab) {
-        TextButton button = new TextButton(text, skin, activeTab == tab ? "green" : "brown");
+    /** ‫نوار بالا: سه تبِ آیکونی چپ، شمارنده‌های سکه/الماس/جوانه راست، و ضربدرِ قرمز انتها.‬ */
+    private Table buildTopBar() {
+        Table bar = new Table();
+        bar.setBackground(solid(0.04f, 0.05f, 0.07f, 0.92f));
+        bar.left();
+
+        bar.add(tabButton(Tab.PLANTS, "plants")).size(74f, 58f).padLeft(6f);
+        bar.add(tabButton(Tab.ZOMBIES, "zombies")).size(74f, 58f).padLeft(2f);
+        bar.add(tabButton(Tab.UPGRADES, "upgrades")).size(74f, 58f).padLeft(2f);
+
+        Player player = GeneralApp.getCurrentPlayer();
+        sproutLabel = new Label(String.valueOf(player == null ? 0 : player.getPots()), skin, "secondary");
+        gemLabel = new Label(formatAmount(player == null ? 0 : player.getDiamonds()), skin, "secondary");
+        coinLabel = new Label(formatAmount(player == null ? 0 : player.getCoins()), skin, "secondary");
+
+        bar.add().expandX();
+        bar.add(counter(UiAssets.ALWAYS_LOADED, "sprout_icon", sproutLabel)).height(38f).padRight(8f);
+        bar.add(counter(UiAssets.ALWAYS_LOADED_2, "gem", gemLabel)).height(38f).padRight(8f);
+        bar.add(counter(UiAssets.ALWAYS_LOADED_2, "coin", coinLabel)).height(38f).padRight(10f);
+
+        Actor close = imageAction(UiAssets.ALMANAC, "close_tab", () -> {
+            controller.exit();
+            Uimanager.setScreen(new MainMenuView());
+        });
+        if (close == null) {
+            TextButton fallback = new TextButton("X", skin, "brown");
+            fallback.addListener(clickHandler(() -> {
+                controller.exit();
+                Uimanager.setScreen(new MainMenuView());
+            }));
+            close = fallback;
+        }
+        bar.add(close).size(46f, 42f).padRight(8f);
+        return bar;
+    }
+
+    /** ‫بدنه‌ی چوبی با گریدِ اسکرول‌شونده.‬ */
+    private Table buildBody() {
+        Table body = new Table();
+        body.setBackground(orElse(
+                UiAssets.tiled(UiAssets.UNCOMPRESSED, "dialogtexture"),
+                solid(0.42f, 0.26f, 0.13f, 1f)));
+
+        gridTable = new Table();
+        gridTable.top().left();
+        gridTable.defaults().pad(3f);
+
+        ScrollPane scrollPane = new ScrollPane(gridTable);
+        scrollPane.setFadeScrollBars(false);
+        scrollPane.setScrollingDisabled(true, false);
+        scrollPane.setOverscroll(false, false);
+
+        Drawable knob = UiAssets.ninePatch(UiAssets.ALMANAC, "scrollbar", 6, 6, 10, 10);
+        Drawable track = UiAssets.ninePatch(UiAssets.ALMANAC, "scrollbar_bkgd", 5, 5, 8, 8);
+        if (knob != null && track != null) {
+            ScrollPane.ScrollPaneStyle style = new ScrollPane.ScrollPaneStyle();
+            style.vScrollKnob = knob;
+            style.vScroll = track;
+            scrollPane.setStyle(style);
+        }
+
+        body.add(scrollPane).grow().pad(8f);
+        return body;
+    }
+
+    /** ‫نوار پایینیِ کرم‌رنگ: دکمه‌ی فیلتر، دکمه‌ی مرتب‌سازی و شمارشِ راست.‬ */
+    private Table buildBottomBar() {
+        Table bar = new Table();
+        bar.setBackground(orElse(
+                UiAssets.ninePatch(UiAssets.ALMANAC_STATICONS, "almanac_stat_background", 26, 26, 26, 26),
+                solid(0.94f, 0.90f, 0.76f, 1f)));
+        bar.left().pad(4f);
+
+        filterLabel = new Label(filter.label, skin, "secondary");
+        filterLabel.setColor(Color.BLACK);
+        Actor filterButton = imageAction(UiAssets.ALMANAC, "filter_button_up", this::cycleFilter);
+        if (filterButton != null) bar.add(filterButton).size(34f).padLeft(6f);
+        bar.add(filterLabel).padLeft(6f);
+        filterLabel.addListener(clickHandler(this::cycleFilter));
+
+        sortLabel = new Label(sort.label, skin, "secondary");
+        sortLabel.setColor(Color.BLACK);
+        sortLabel.addListener(clickHandler(this::cycleSort));
+        Actor sortButton = imageAction(UiAssets.ALMANAC, "sort_button_up", this::cycleSort);
+        if (sortButton != null) bar.add(sortButton).size(34f).padLeft(24f);
+        bar.add(sortLabel).padLeft(6f);
+
+        Actor direction = imageAction(UiAssets.ALMANAC,
+                ascending ? "sort_ascending_up" : "sort_descending_up", () -> {
+                    ascending = !ascending;
+                    rebuild();
+                });
+        if (direction != null) bar.add(direction).size(28f).padLeft(8f);
+
+        countLabel = new Label("", skin, "secondary");
+        countLabel.setColor(Color.BLACK);
+        countLabel.setAlignment(Align.right);
+        bar.add(countLabel).expandX().right().padRight(14f);
+
+        return bar;
+    }
+
+    private void cycleFilter() {
+        Filter[] values = Filter.values();
+        filter = values[(filter.ordinal() + 1) % values.length];
+        rebuild();
+    }
+
+    private void cycleSort() {
+        Sort[] values = Sort.values();
+        sort = values[(sort.ordinal() + 1) % values.length];
+        rebuild();
+    }
+
+    /** ‫تبِ آیکونی: زمینه‌ی _active وقتی انتخاب است و _down وقتی نیست، دقیقا مانند آلماناکِ بازی.‬ */
+    private Table tabButton(Tab tab, String iconName) {
+        boolean selected = activeTab == tab;
+        Table button = new Table();
+        Drawable background = UiAssets.drawable(UiAssets.ALMANAC, iconName + (selected ? "_active" : "_down"));
+        if (background != null) {
+            button.setBackground(background);
+        } else {
+            button.setBackground(solid(selected ? 0.45f : 0.25f, selected ? 0.65f : 0.3f, 0.2f, 1f));
+        }
+
+        Image icon = UiAssets.image(UiAssets.COMMON_TABS, iconName);
+        if (icon != null) {
+            button.add(icon).size(42f).padTop(selected ? 2f : 0f);
+        } else {
+            Label fallback = new Label(iconName.substring(0, 1).toUpperCase(), skin, "medium");
+            button.add(fallback);
+        }
+
         button.addListener(clickHandler(() -> {
             activeTab = tab;
             rebuild();
@@ -97,90 +269,214 @@ public class CollectionMenuView implements Screen {
         return button;
     }
 
+    /** ‫شمارنده‌ی بالای صفحه: پیلِ مشکی (counter_bg) + آیکون + عدد.‬ */
+    private Table counter(String atlasHint, String iconName, Label valueLabel) {
+        Table counter = new Table();
+        counter.setBackground(orElse(
+                UiAssets.ninePatch(UiAssets.ALWAYS_LOADED_2, "counter_bg", 18, 18, 14, 14),
+                solid(0f, 0f, 0f, 0.6f)));
+        Image icon = UiAssets.image(atlasHint, iconName);
+        if (icon != null) counter.add(icon).size(26f).padLeft(6f);
+        valueLabel.setFontScale(UiFonts.scale(0.85f));
+        counter.add(valueLabel).padLeft(6f).padRight(10f);
+        return counter;
+    }
+
+    // -------------------------------------------------------------------- grid
+
     private void refreshGrid() {
         gridTable.clearChildren();
         Player player = GeneralApp.getCurrentPlayer();
 
-        if (activeTab == Tab.PLANTS) {
-            List<PlantType> allPlants = controller.getAllGamePlants();
-            List<PlantType> owned = controller.getOwnedPlants();
-            countLabel.setText("Plants Collected: " + owned.size() + " of " + allPlants.size());
-
-            int columns = 6;
-            int count = 0;
-            for (PlantType plant : allPlants) {
-                boolean isOwned = owned.contains(plant);
-                int level = (player != null && isOwned) ? Math.max(1, player.getPlantLevel(plant)) : 0;
-                gridTable.add(buildPlantCard(plant, isOwned, level)).width(112).height(122).pad(6);
-                count++;
-                if (count % columns == 0) gridTable.row();
-            }
-        } else {
+        if (activeTab == Tab.ZOMBIES) {
             List<ZombieType> allZombies = controller.getAllGameZombies();
             List<ZombieType> seen = controller.getSeenZombies();
             countLabel.setText("Zombies Seen: " + seen.size() + " of " + allZombies.size());
 
-            int columns = 6;
             int count = 0;
             for (ZombieType zombie : allZombies) {
                 boolean isSeen = seen.contains(zombie);
-                gridTable.add(buildZombieCard(zombie, isSeen)).width(112).height(122).pad(6);
-                count++;
-                if (count % columns == 0) gridTable.row();
+                if (filter == Filter.OWNED && !isSeen) continue;
+                if (filter == Filter.LOCKED && isSeen) continue;
+                gridTable.add(buildZombieCard(zombie, isSeen)).size(ZOMBIE_CARD_W, ZOMBIE_CARD_H);
+                if (++count % ZOMBIE_COLUMNS == 0) gridTable.row();
             }
+            return;
+        }
+
+        List<PlantType> allPlants = controller.getAllGamePlants();
+        List<PlantType> owned = controller.getOwnedPlants();
+        countLabel.setText("Plants Collected: " + owned.size() + " of " + allPlants.size());
+
+        List<PlantType> plants = new ArrayList<>(allPlants);
+        if (filter == Filter.OWNED) plants.removeIf(plant -> !owned.contains(plant));
+        if (filter == Filter.LOCKED) plants.removeIf(owned::contains);
+        sortPlants(plants, player, owned);
+
+        int count = 0;
+        for (PlantType plant : plants) {
+            boolean isOwned = owned.contains(plant);
+            int level = (player != null && isOwned) ? Math.max(1, player.getPlantLevel(plant)) : 0;
+            gridTable.add(buildPlantCard(plant, isOwned, level)).size(PLANT_CARD_W, PLANT_CARD_H);
+            if (++count % PLANT_COLUMNS == 0) gridTable.row();
         }
     }
 
-    private Table buildPlantCard(PlantType plant, boolean owned, int level) {
-        PlantCardActor card = new PlantCardActor(skin, plant, owned,
-                owned ? "Lv " + level : null, owned ? null : plant.getPlantName(), false);
+    private void sortPlants(List<PlantType> plants, Player player, List<PlantType> owned) {
+        Comparator<PlantType> comparator;
+        switch (sort) {
+            case NAME:
+                comparator = Comparator.comparing(PlantType::getPlantName);
+                break;
+            case LEVEL:
+                comparator = Comparator.comparingInt(plant ->
+                        (player != null && owned.contains(plant)) ? player.getPlantLevel(plant) : 0);
+                break;
+            case SUN:
+                comparator = Comparator.comparingInt(PlantType::getSunCost);
+                break;
+            default:
+                if (!ascending) {
+                    java.util.Collections.reverse(plants);
+                }
+                return;
+        }
+        plants.sort(ascending ? comparator : comparator.reversed());
+    }
+
+    /**
+     * ‫کارتِ گیاه دقیقا مطابق تصویر مرجع: قاب plant_card، آیکون خانواده، LVL n، انیمیشن گیاه،‬
+     * ‫و در پایین نوارِ پیشرفتِ بذر با سکه و متن "تعداد/لازم".‬
+     */
+    private Actor buildPlantCard(PlantType plant, boolean owned, int level) {
+        Table card = new Table();
+        card.setBackground(orElse(owned ? CardFrameDrawable.plant() : CardFrameDrawable.locked(),
+                solid(0.15f, 0.23f, 0.36f, 1f)));
+        card.pad(4f, 5f, 4f, 5f);
+
+        Table header = new Table();
+        Image family = UiAssets.image(UiAssets.ALMANAC_STATICONS, "almanac_stat_icon_family");
+        if (family != null) {
+            header.add(family).size(16f).left();
+        } else {
+            header.add().size(16f).left();
+        }
+        Label levelLabel = new Label(owned ? "LVL " + level : "", skin, "medium_outline");
+        levelLabel.setFontScale(UiFonts.scale(0.45f));
+        levelLabel.setColor(1f, 0.87f, 0.38f, 1f);
+        header.add(levelLabel).expandX().right();
+        if (owned && level >= 4) {
+            Image star = UiAssets.image(UiAssets.ALWAYS_LOADED_2, "star-icon");
+            if (star != null) header.add(star).size(14f).padLeft(2f);
+        }
+        card.add(header).growX().row();
+
+        card.add(creatureActor(plant, owned)).grow().center().row();
 
         if (owned) {
-            ProgressBar progressBar = new ProgressBar(0, 4, 1, false, skin, "xp_green");
-            progressBar.setValue(level);
-            progressBar.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
-            card.add(progressBar).width(90).padBottom(6);
-        }
-
-        card.addListener(clickHandler(() -> showPlantDetails(plant, owned, level)));
-        return card;
-    }
-
-    private Table buildZombieCard(ZombieType zombie, boolean seen) {
-        Table card = new Table();
-//        card.setBackground(skin.getDrawable("image_ui_almanac_plant_card_10"));
-
-        if (!seen) {
-            Label lock = new Label("???", skin, "secondary");
-            lock.setColor(Color.SCARLET);
-            card.add(lock).expand().center().row();
-            card.addListener(clickHandler(() -> showZombieDetails(zombie, false)));
-            return card;
-        }
-
-        CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie);
-        if (PamAssets.isEnabled() && ref != null) {
-            PamActor actor = new PamActor(ref.path, ref.clip);
-            card.add(actor).size(84, 84).expand().padTop(6).row();
+            card.add(seedProgress(plant, level)).growX().height(15f);
         } else {
-            Label nameLabel = new Label(zombie.getZombieName(), skin, "default");
-            nameLabel.setWrap(true);
-            nameLabel.setFontScale(0.7f);
-            nameLabel.setAlignment(Align.center);
-            card.add(nameLabel).expand().width(100).pad(6).row();
+            card.add().height(15f);
         }
 
-        Label caption = new Label(zombie.getZombieName(), skin, "secondary");
-        caption.setWrap(true);
-        caption.setFontScale(0.6f);
-        caption.setAlignment(Align.center);
-        card.add(caption).width(100).padBottom(4);
+        Stack stack = new Stack();
+        stack.add(card);
+        if (!owned) {
+            Table overlay = new Table();
+            Image lock = UiAssets.image(UiAssets.UNCOMPRESSED, "lock_medium");
+            if (lock == null) lock = UiAssets.image(UiAssets.ALWAYS_LOADED_2, "lock_small");
+            if (lock != null) {
+                overlay.add(lock).size(38f, 51f);
+            } else {
+                Label locked = new Label("LOCKED", skin, "secondary");
+                locked.setFontScale(UiFonts.scale(0.6f));
+                locked.setColor(Color.SCARLET);
+                overlay.add(locked);
+            }
+            stack.add(overlay);
+        }
+        stack.addListener(clickHandler(() -> showPlantDetails(plant, owned, level)));
+        return stack;
+    }
 
-        card.addListener(clickHandler(() -> showZombieDetails(zombie, true)));
+    /** ‫نوار بذر زیر هر کارت: زمینه + پرشدگی سبز + سکه و عدد روی آن.‬ */
+    private Actor seedProgress(PlantType plant, int level) {
+        Player player = GeneralApp.getCurrentPlayer();
+        int seeds = player == null ? 0 : player.countSeedPackets(plant);
+        int needed = SEEDS_FOR_LEVEL[Math.max(0, Math.min(SEEDS_FOR_LEVEL.length - 1, level - 1))];
+
+        boolean maxed = needed <= 0;
+        float value = maxed ? 1f : Math.min(1f, seeds / (float) needed);
+
+        ProgressStrip strip = new ProgressStrip(
+                orElse(UiAssets.ninePatch(UiAssets.ALMANAC, "plant_fuelbar", 5, 5, 4, 4),
+                        solid(0.12f, 0.16f, 0.24f, 1f)),
+                orElse(UiAssets.ninePatch(UiAssets.ALMANAC, "fuelbar_fill", 5, 5, 4, 4),
+                        solid(1f, 0.82f, 0.24f, 1f)),
+                value);
+        strip.setPadding(2f, 2f);
+        strip.setTouchable(Touchable.disabled);
+
+        Table front = new Table();
+        Image coin = UiAssets.image(UiAssets.ALWAYS_LOADED_2, "coin_icon_small");
+        if (coin == null) coin = UiAssets.image(UiAssets.ALWAYS_LOADED_2, "coin");
+        if (coin != null) front.add(coin).size(13f).padLeft(2f);
+
+        Label text = new Label(maxed ? "MAX" : seeds + "/" + needed, skin, "secondary");
+        text.setFontScale(UiFonts.scale(0.5f));
+        text.setColor(1f, 1f, 1f, 1f);
+        text.setAlignment(Align.center);
+        front.add(text).expandX().center().padRight(4f);
+        front.setTouchable(Touchable.disabled);
+
+        Stack stack = new Stack();
+        stack.add(strip);
+        stack.add(front);
+        return stack;
+    }
+
+    /** ‫کارتِ زامبی: دیده‌شده‌ها تصویر دارند، بقیه دقیقا مانند تصویر مرجع کاملا خالی‌اند.‬ */
+    private Actor buildZombieCard(ZombieType zombie, boolean seen) {
+        Table card = new Table();
+        card.setBackground(orElse(seen ? CardFrameDrawable.zombie() : CardFrameDrawable.locked(),
+                solid(0.36f, 0.42f, 0.51f, 1f)));
+        card.pad(4f);
+
+        if (seen) {
+            CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie);
+            if (PamAssets.isEnabled() && ref != null) {
+                card.add(new PamActor(ref.path, ref.clip)).grow().row();
+            } else {
+                Label nameLabel = new Label(zombie.getZombieName(), skin, "secondary");
+                nameLabel.setWrap(true);
+                nameLabel.setFontScale(UiFonts.scale(0.6f));
+                nameLabel.setAlignment(Align.center);
+                nameLabel.setColor(0.92f, 0.94f, 0.98f, 1f);
+                card.add(nameLabel).grow().row();
+            }
+        } else {
+            card.add().grow().row();
+        }
+
+        card.addListener(clickHandler(() -> showZombieDetails(zombie, seen)));
         return card;
     }
 
-    // ---------------- پاپ‌آپ جزئیات گیاه (شبیه تصویر مرجع Kernel-pult) ----------------
+    private Actor creatureActor(PlantType plant, boolean owned) {
+        CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
+        if (owned && PamAssets.isEnabled() && ref != null) {
+            return new PamActor(ref.path, ref.clip);
+        }
+        Label nameLabel = new Label(plant.getPlantName(), skin, "secondary");
+        nameLabel.setWrap(true);
+        nameLabel.setFontScale(UiFonts.scale(0.55f));
+        nameLabel.setAlignment(Align.center);
+        nameLabel.setColor(0.92f, 0.94f, 0.98f, 1f);
+        return nameLabel;
+    }
+
+    // ------------------------------------------------------- ‫پاپ‌آپ جزئیات‬
+
     private void showPlantDetails(PlantType plant, boolean owned, int level) {
         List<PlantType> allPlants = controller.getAllGamePlants();
         int index = allPlants.indexOf(plant);
@@ -199,7 +495,6 @@ public class CollectionMenuView implements Screen {
                 content.add(notUnlocked).colspan(2).padBottom(14).row();
             }
 
-            // ---- شبکه‌ی دوستونه‌ی آمار (مثل تصویر مرجع: Sun Cost | Recharge, Toughness | Family) ----
             Table statsGrid = new Table();
             addStatCell(statsGrid, "SUN COST", String.valueOf(plant.getSunCost()));
             addStatCell(statsGrid, "RECHARGE", plant.getRechargeSeconds() + "s");
@@ -215,7 +510,7 @@ public class CollectionMenuView implements Screen {
                     String result = controller.upgradePlant(plant.getPlantName());
                     close.run();
                     Uimanager.showToast(stage, result, result.toLowerCase().contains("error"));
-                    refreshGrid();
+                    rebuild();
                 }));
                 content.add(upgradeBtn).colspan(2).padTop(4).width(200).height(45).row();
             } else if (!owned) {
@@ -224,12 +519,11 @@ public class CollectionMenuView implements Screen {
                     String result = controller.purchasePlant(plant.getPlantName());
                     close.run();
                     Uimanager.showToast(stage, result, result.toLowerCase().contains("error"));
-                    refreshGrid();
+                    rebuild();
                 }));
                 content.add(buyBtn).colspan(2).padTop(4).width(260).height(45).row();
             }
 
-            // ---- پیکان قبلی/بعدی (مثل تصویر مرجع، پایین چپ/راست کارت) ----
             if (!allPlants.isEmpty()) {
                 Table navRow = new Table();
                 ImageButton prevBtn = new ImageButton(skin, "previous");
@@ -259,7 +553,6 @@ public class CollectionMenuView implements Screen {
         });
     }
 
-    // ---------------- پاپ‌آپ جزئیات زامبی (شبیه تصویر مرجع Conehead Zombie) ----------------
     private void showZombieDetails(ZombieType zombie, boolean seen) {
         List<ZombieType> allZombies = controller.getAllGameZombies();
         int index = allZombies.indexOf(zombie);
@@ -308,15 +601,44 @@ public class CollectionMenuView implements Screen {
         });
     }
 
-    /** یک خانه‌ی آمار تو شبکه‌ی دوستونه (اسم کوچیک بالا + مقدار درشت‌تر پایین)، مثل کارت‌های مرجع. */
+    /** ‫یک خانه‌ی آمار تو شبکه‌ی دوستونه (اسم کوچیک بالا + مقدار درشت‌تر پایین).‬ */
     private void addStatCell(Table grid, String label, String value) {
         Table cell = new Table();
         Label labelWidget = new Label(label, skin, "secondary");
-        labelWidget.setFontScale(0.8f);
+        labelWidget.setFontScale(UiFonts.scale(0.8f));
         Label valueWidget = new Label(value, skin, "medium");
         cell.add(labelWidget).row();
         cell.add(valueWidget).row();
         grid.add(cell).width(190).pad(6);
+    }
+
+    // ----------------------------------------------------------------- helpers
+
+    /** ‫تصویرِ کلیک‌پذیر (دکمه‌های UI بازی اسپرایتِ تکی دارند، پس ImageButton لازم نیست).‬ */
+    private Actor imageAction(String atlasHint, String name, Runnable action) {
+        Image image = UiAssets.image(atlasHint, name);
+        if (image == null) return null;
+        image.addListener(clickHandler(action));
+        return image;
+    }
+
+    private Drawable orElse(Drawable preferred, Drawable fallback) {
+        return preferred != null ? preferred : fallback;
+    }
+
+    /** ‫رنگ ساده به‌عنوان Drawable جایگزین (وقتی پوشه‌ی Exports در دسترس نیست).‬ */
+    private Drawable solid(float r, float g, float b, float a) {
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(r, g, b, a);
+        pixmap.fill();
+        Texture texture = new Texture(pixmap);
+        pixmap.dispose();
+        ownedTextures.add(texture);
+        return new TextureRegionDrawable(new TextureRegion(texture));
+    }
+
+    private String formatAmount(int amount) {
+        return String.format("%,d", amount);
     }
 
     private ClickListener clickHandler(Runnable action) {
@@ -330,8 +652,8 @@ public class CollectionMenuView implements Screen {
 
     @Override
     public void render(float delta) {
-        com.workshop.views.pam.PamAssets.update();
-        Gdx.gl.glClearColor(0.08f, 0.08f, 0.1f, 1);
+        PamAssets.update();
+        Gdx.gl.glClearColor(0.05f, 0.05f, 0.07f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
         stage.draw();
@@ -342,12 +664,24 @@ public class CollectionMenuView implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
 
     @Override
     public void dispose() {
         stage.dispose();
+        for (Texture texture : ownedTextures) {
+            texture.dispose();
+        }
+        ownedTextures.clear();
     }
 }

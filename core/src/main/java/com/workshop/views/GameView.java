@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
@@ -16,11 +17,14 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.Vec2;
 import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
 import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.bowlingWallNut.BigWallNut;
 import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
+import com.workshop.models.gameModels.entities.bowlingWallNut.ExplotionalWallNut;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -28,25 +32,36 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.Vase;
 import com.workshop.services.HandleMapServices;
 import com.workshop.services.SettingsService;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.LawnMoverAnimator;
 import com.workshop.views.animators.ObstacleAnimator;
+import com.workshop.views.animators.VaseAnimator;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.animators.BoardAnimator;
 import com.workshop.views.animators.ProjectileAnimator;
 import com.workshop.views.animators.ZombieAnimator;
+import com.workshop.views.animators.IceWindAnimator;
+import com.workshop.models.gameModels.entities.IceWind;
+import com.workshop.views.audio.AudioManager;
 import com.workshop.views.hud.GameHud;
 import com.workshop.views.inputHandlers.GameInputHandler;
+import com.workshop.views.pam.CreatureAssets;
+import com.workshop.views.pam.PamAssets;
+import com.workshop.views.ui.UiAssets;
 import pvz.libpvz.pam.PamPlayer;
 import pvz.libpvz.textures.TextureBank;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import com.badlogic.gdx.math.Vector2;
 
 /**
@@ -80,9 +95,14 @@ public class GameView {
     // ارتفاع تایل) لنگر را بالا می‌برد تا زامبی داخل ردیف بنشیند — اگر روی نقشه‌ی شما هنوز کمی
     // بالا/پایین بود، فقط همین عدد را کم/زیاد کنید
     private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.35f;
+    // جلوه‌ی گردباد طبق درخواستِ کاربر کمی بالاتر از لنگرِ معمولیِ زامبی رسم می‌شود؛ ۰.۵ یعنی
+    // دقیقاً از اواسطِ تایلِ زامبی شروع می‌شود (نه از پایینش مثلِ ZOMBIE_ANCHOR_LIFT_TILES)
+    private static final float TORNADO_EFFECT_ANCHOR_LIFT_TILES = 0.5f;
     // قبر: تصویر PAM قبر طوری لنگر می‌شود که لبه‌ی پایینِ آن روی خط پایین تایل می‌افتد،
     // نه وسط تایل؛ برای همین مثل زامبی، لنگرِ y کمی بالا برده می‌شود تا قبر داخل تایل بنشیند
     private static final float GRAVE_ANCHOR_LIFT_TILES = 0.15f;
+    // کوزه هم مثل قبر کمی بالاتر از مرکز خانه می‌نشیند تا ته‌اش روی خطِ تایل نباشد
+    private static final float VASE_ANCHOR_LIFT_TILES = 0.12f;
 
     // اندازه‌ی هر tile (طول/عرض) و نقطه‌ی شروع صفحه‌ی شطرنجی دیگر هاردکد نیستند؛ این‌ها هر بار با
     // بار کردن نقشه از روی مستطیل type="game play" محاسبه می‌شوند (نگاه کنید به HandleMapServices):
@@ -90,7 +110,7 @@ public class GameView {
     private final HandleMapServices mapServices = new HandleMapServices();
 
     // هر یک از ۴ فصل (چپتر) ماجراجویی نقشه‌ی Tiled خودش را دارد: assets/maps/<نام‌چپتر>.tmx
-    // (طبق فرضِ داده‌شده نیازی به نوشتنِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
+    // (طبق فرضِ داده‌شده نیازی به نوش��نِ خودِ فایل‌های نقشه نیست؛ فقط نامِ فایل باید دقیقاً برابرِ
     // Chapter.getChapterName() باشد، یعنی "Ancient Egypt.tmx"، "Frozen Caves.tmx"،
     // "Big Wave Beach.tmx" و "Dark Ages.tmx"؛ هرکدام باید یک مستطیل با پراپرتی type="game play"
     // داشته ب��شند - مستطیل‌های دیگر با type متفاوت نادیده گرفته می‌شوند، نگاه کنید به HandleMapServices)
@@ -99,12 +119,28 @@ public class GameView {
     // اگر فصل جاری در AdventureManager هنوز مشخص نشده باشد از این فصل به‌عنوان جایگزین استفاده می‌شود
     private static final String FALLBACK_CHAPTER_NAME = "Ancient Egypt";
 
+    // آدرس نقشه‌ی Tiled بازی امتیازی (Score Game)؛ این حالت هیچ Chapter‌ای ندارد، برای همین از
+    // قرارداد assets/maps/<chapterName>.tmx مستقل است. سیستم مستطیل type="game play"، اندازه‌ی
+    // تایل و نقطه‌ی شروع صفحه‌ی شطرنجی و... کاملاً مثل بقیه‌ی نقشه‌ها از همین فایل محاسبه می‌شود؛
+    // فقط بک‌گراند این نقشه فرق دارد
+    private static final String SCORE_GAME_MAP_PATH = "maps/score game.tmx"; //to do: آدرس فایل tmx بازی امتیازی را اینجا بگذارید
+
     // ------------------------------------------------------------------
     // مسیر اسیت‌های نماد کنار موس (اسکین این بخش را پوشش نمی‌دهد)
     //to do: آدرس فایل‌ها را با اسیت‌های خودتان پر کنید
     // ------------------------------------------------------------------
     private static final String SHOVEL_CURSOR_PATH = "Exports/shovel.png";       //to do — نماد بیلچه کنار موس
     private static final String PLANT_FOOD_CURSOR_PATH = "Exports/plantfood.png";   //to do — نماد برگ کنار موس
+
+    // ------------------------------------------------------------------
+    // مغزهای مینی‌گیم I, Zombie: یک مغز در لبه چپ هر ردیف. اگر مغز آن ردیف خورده شود
+    // محو می‌شود و علامت ضربدر (red_X از اطلس DANGERROOM) رویش کشیده می‌شود.
+    // ------------------------------------------------------------------
+    private static final String BRAIN_IMAGE_PATH = "brain.png";
+    private static final String RED_X_IMAGE_NAME = "red_X.png";
+    private static final float BRAIN_SIZE_TILES = 0.9f;
+    private static final float BRAIN_LEFT_OFFSET_FACTOR = 0.95f;
+    private static final Color BRAIN_EATEN_TINT = new Color(1f, 1f, 1f, 0.35f);
 
     private final SpriteBatch batch;
     private final ShapeRenderer shapeRenderer;
@@ -125,28 +161,46 @@ public class GameView {
     // CurrentGameData ثبت و آپدیت می‌شد، هیچ‌وقت روی صفحه دیده نمی‌شد
     private final LawnMoverAnimator lawnMoverAnimator;
     private final ObstacleAnimator obstacleAnimator;       // قبرها و بشکه‌ها (بعد از مرج برگردانده شد)
+    // کوزه‌های مینی‌گیم Vase Breaker — قبلاً هیچ انیمیتوری برایشان نبود و برای همین رندر نمی‌شدند
+    private final VaseAnimator vaseAnimator;
     // کلیاتِ صفحه (آبِ روی زمین/خطِ ساحلی در Big Wave Beach + انیمیشنِ تایل‌های خاص): GameView دیگر
     // مستقیماً با TileAnimator کاری ندارد — سیم‌کشی‌اش داخلِ BoardAnimator است
     private final BoardAnimator boardAnimator;
+    // انیمیتورِ اختصاصیِ باد یخی (غارهای یخی)؛ رسمش در یک پاسِ جداگانه‌ی بالاترین لایه انجام می‌شود
+    private final IceWindAnimator iceWindAnimator;
 
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
     private final SettingsService settingsService = new SettingsService();
 
-    // هندلر ورودی — ویو فقط حالت تعامل را از آن می‌خواند (نشانگر موس و هایلایت)
+    // هندلر ور��دی — ویو فقط حالت تعامل را از آن می‌خواند (نشانگر موس و هایلایت)
     private GameInputHandler inputHandler;
 
     // stateTime جدا برای هر موجودیت تا انیمیشن‌ها با هم قاطی نشوند و هنگام تعویض حالت ریست شوند
     private final Map<Object, Float> stateTimes = new HashMap<>();
     private final Map<Object, String> lastStates = new HashMap<>();
+    // stateTimeِ مستقلِ جلوه‌ی گردباد روی هر زامبی (جدا از stateTimeِ بدنه‌ی زامبی که در
+    // renderRowZombies موقعِ isInTornado عمداً pause می‌شود؛ برای همین نمی‌تواند از همان نقشه‌ی
+    // stateTimes با کلیدِ خودِ زامبی استفاده کند، چون کلیدها تصادم می‌کنند)
+    private final Map<Zombie, Float> tornadoEffectStateTimes = new HashMap<>();
 
     // تکسچرهای نماد کنار موس (با فالبک امن اگر فایل هنوز گذاشته نشده باشد)
     private Texture shovelCursorTexture;
     private Texture plantFoodCursorTexture;
 
+    // وضعیت مغز هر ردیف؛ null یعنی این بازی مغز ندارد و هیچ چیزی رسم نمی‌شود
+    private boolean[] brainRowStates;
+    private Texture brainTexture;
+    private boolean brainTextureTried = false;
+
     private float cursorAnimTime = 0f;
 
     public GameView() {
+        // موسیقیِ بازی: خودِ GameView (نه Main) مسئولِ این تصمیم است. هر بار این ویو ساخته‬
+        // ‫می‌شود (یعنی واقعاً وارد بازی شده‌ایم)، موسیقیِ بازی جایگزینِ موسیقیِ پیش‌فرضِ منو‬
+        // ‫می‌شود که Uimanager.setScreen پیش از ساختنِ همین GameView پخش کرده بود.‬
+        AudioManager.playGameMusic();
+
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 
@@ -159,7 +213,7 @@ public class GameView {
 
         // نقشه را قبل از ساختِ دوربین لود می‌کنیم تا اندازه‌ی واقعیِ پیکسلیِ خودِ نقشه
         // (mapServices.getMapPixelWidth/Height) در دسترس باشد؛ قبلاً یک دنیای مجازیِ ثابتِ
-        // ۱۶۰۰×۹۰۰ برای دوربین استفاده می‌شد که با اندازه‌ی واقعیِ نقشه یکی نبود، برای همین
+        // ۱۶۰۰×۹۰۰ برای دوربین استفاده می‌شد که با اندازه‌ی واقعیِ نقشه یکی نبود، برای ��مین
         // FitViewport به‌جای چسباندنِ دقیقِ لبه‌ها به لبه‌های نقشه، فضای سبزِ اضافه‌ای دورِ
         // نقشه نشان می‌داد و دوربین گوشه‌های نقشه را درست تنظیم نمی‌کرد
         loadMap(resolveMapPathForCurrentChapter());
@@ -174,9 +228,9 @@ public class GameView {
         viewport.apply(true);
 
         // --- راه‌اندازی libPVZ طبق README ---
-        // بسته به کانفیگ اجرای پروژه، ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
+        // بسته به کانفیگ اجرای پروژه�� ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
         // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحا�� می‌کنیم و اگر
-        // RESOURCES.json آنجا نبود، ریشه‌ی internal و سپس مسیر local را امتحان می‌کنیم
+        // RESOURCES.json آنجا نبو��، ریشه‌ی internal و سپس مسیر local را امتحان می‌کنیم
         // تا خطای File not found: assets/RESOURCES.json رخ ندهد
         FileHandle assetsFolder = Gdx.files.internal("assets");
         if (!assetsFolder.child("RESOURCES.json").exists()) {
@@ -190,15 +244,20 @@ public class GameView {
         textureBank = new TextureBank("768", assetsFolder);
         pamPlayer = new PamPlayer(textureBank, assetsFolder);
 
-        plantAnimator = new PlantAnimator(pamPlayer);
-        zombieAnimator = new ZombieAnimator(pamPlayer);
+        // mapServices هم به هرکدام پاس داده می‌شود تا خودِ هر انیمیتور اسکیلِ رسمِ موجودیت را
+        // متناسب با اندازه‌ی واقعیِ تایل حساب کند (HandleMapServices.getEntityScaleX/Y) — دیگر
+        // هیچ‌جای دیگری (GameView و غیره) عددِ ثابتِ ۱۰۰ را برای اسکیلِ بصریِ موجودیت‌ها نمی‌خواند
+        plantAnimator = new PlantAnimator(pamPlayer, mapServices);
+        zombieAnimator = new ZombieAnimator(pamPlayer, mapServices);
         // این دو انیمیتر قبلاً هیچ‌جا ساخته نمی‌شدند و به همین دلیل خورشید و تیر هرگز رندر
         // نمی‌شدند — باگ منطقیِ ناپدیدشدن آن‌ها همین نبودِ سیم‌کشی بود (نه فقط مسیر PAM)
-        collectibleAnimator = new CollectibleAnimator(pamPlayer);
-        projectileAnimator = new ProjectileAnimator(pamPlayer);
-        lawnMoverAnimator = new LawnMoverAnimator(pamPlayer);
-        obstacleAnimator = new ObstacleAnimator(pamPlayer);
+        collectibleAnimator = new CollectibleAnimator(pamPlayer, mapServices);
+        projectileAnimator = new ProjectileAnimator(pamPlayer, mapServices);
+        lawnMoverAnimator = new LawnMoverAnimator(pamPlayer, mapServices);
+        obstacleAnimator = new ObstacleAnimator(pamPlayer, mapServices);
+        vaseAnimator = new VaseAnimator(pamPlayer, mapServices);
         boardAnimator = new BoardAnimator(pamPlayer);
+        iceWindAnimator = new IceWindAnimator(pamPlayer, mapServices);
 
         shovelCursorTexture = tryLoadTexture(SHOVEL_CURSOR_PATH);
         plantFoodCursorTexture = tryLoadTexture(PLANT_FOOD_CURSOR_PATH);
@@ -220,13 +279,33 @@ public class GameView {
         hud.setPauseClickListener(onPauseClicked);
     }
 
+    // مینی‌گیم‌هایی که گیاه کاشته نمی‌شود (I, Zombie / Wall-nut Bowling) با این متد دکمه‌ی
+    // بیل و غذای گیاه را از HUD برمی‌دارند
+    public void setToolButtonsVisible(boolean visible) {
+        hud.setToolButtonsVisible(visible);
+    }
+
+    /**
+     * مینی‌گیم I, Zombie وضعیت مغز هر ردیف را از اینجا می‌دهد (طول آرایه = تعداد ردیف‌ها).
+     * اگر null بماند، ستون مغزها اصلا رسم نمی‌شود، پس بقیه بازی‌ها دست‌نخورده می‌مانند.
+     */
+    public void setBrainRowStates(boolean[] brainRowStates) {
+        this.brainRowStates = brainRowStates;
+    }
+
     // GameScreen این Stage را همراه GameInputHandler در InputMultiplexer ثبت می‌کند
     public Stage getStage() {
         return hud.getStage();
     }
 
+    // دیالوگ NPCها (views.npc.NpcDialogueView) برای کشیدن انیمیشن پنی و کریزی دیو به همین
+    // PamPlayer نیاز دارد؛ GameScreen آن را از اینجا می‌گیرد تا GameView شلوغ نشود
+    public PamPlayer getPamPlayer() {
+        return pamPlayer;
+    }
+
     // جایی برای گذاشتن نقشه‌ی بازی (بک‌گرا��د + مستطیل type="game play")؛ با عوض‌کردن فصل این متد
-    // را با مسیر نقشه‌ی همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
+    // را با مسیر نقشه‌�� همان فصل صدا بزنید. اندازه‌ی tile و نقطه‌ی شروع صفحه هم از همینجا (از روی
     // مستطیل داخل نقشه) دوباره محاسبه می‌شوند — دیگر هیچ عدد هاردکدی برای آن‌ها نیست.
     public void loadMap(String internalPath) {
         mapServices.loadMap(internalPath, batch);
@@ -235,6 +314,13 @@ public class GameView {
     // مسیرِ نقشه‌ی فصل جاری را طبق قرارداد assets/maps/<نام‌چپتر>.tmx می‌سازد؛ اگر فصل جاری در
     // AdventureManager در دسترس نبود، به اولین فصلِ موجود و در نهایت به FALLBACK_CHAPTER_NAME برمی‌گردد
     private String resolveMapPathForCurrentChapter() {
+        // بازی امتیازی (Score Game) هیچ Chapter‌ای ندارد؛ اگر بازیِ جاری امتیازی باشد و آدرسِ
+        // نقشه‌ی مخصوصش تنظیم شده باشد، همان به‌عنوان بک‌گراند بارگذاری می‌شود
+        CurrentGameData activeGameData = CurrentGameData.getCurrentGameData();
+        if (activeGameData != null && activeGameData.getCurrGame() != null
+                && activeGameData.getCurrGame().isScoreGame() && SCORE_GAME_MAP_PATH != null) {
+            return SCORE_GAME_MAP_PATH;
+        }
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         if (chapter == null && !AdventureManager.getInstance().getChapters().isEmpty()) {
             chapter = AdventureManager.getInstance().getChapters().get(0);
@@ -266,23 +352,73 @@ public class GameView {
         return null;
     }
 
-    private void renderTileBowlingWallNuts(Tile tile, float delta) {
+    private void renderTileBowlingWallNuts(Tile tile, CurrentGameData gameData, float delta) {
         if (tile.getBowlingWallNuts() == null) return;
 
         for (BowlingWallNut walnut : tile.getBowlingWallNuts()) {
-            // محاسبه موقعیت X و Y بر اساس موقعیت گردو
-            // فرض بر این است که گردو متدهای getPosition() یا getX()/getY() دارد
-            // اگر موقعیتش پیوسته است (چون قل می‌خورد):
-            float x = walnut.getPosition().x;
-            float y = boardYForRow(tile.getRow());
+            Vector2 position = walnut.getPosition();
+            if (position == null) continue;
 
-             Texture bowlingTex = new Texture("Exports/plantfood.png");
-             batch.draw(bowlingTex, x, y, 100, 100);
+            // همون فرمول رسم زامبی‌ها (خط ۴۲۲ همین فایل): مختصات مدل (۱۰۰ واحد به‌ازای هر تایل)
+            // رو به مختصات واقعی دنیای رندر تبدیل می‌کنیم - قبلاً اینجا مستقیم walnut.getPosition().x
+            // به‌عنوان مختصات دنیا استفاده می‌شد که کاملاً غلط بود (گردو یه‌جای اشتباه رسم می‌شد).
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            // مهم: گردوی بولینگ برخلاف زامبی/گیاه روی محور Y هم حرکت می‌کند، پس باید از فرمولِ
+            // پیوسته (boardYForModelY) استفاده کند، نه از ترکیبِ «ردیفِ تایل + افستِ داخلِ تایل».
+            float y = boardYForModelY(position.y);
+
+            if (!PamAssets.isEnabled()) continue;
+
+            // نوع گردو -> نزدیک‌ترین گیاه واقعی بازی (چون asset اختصاصی «گردوی بولینگ» وجود نداره):
+            // معمولی=Wall-nut، بزرگ=Tall-nut، منفجرشونده=Wall-nut با رنگ قرمز/نارنجی
+            PlantType visualType = (walnut instanceof BigWallNut) ? PlantType.TALL_NUT : PlantType.WALL_NUT;
+            CreatureAssets.PamRef ref = CreatureAssets.forPlant(visualType);
+            if (ref == null) continue;
+
+            var clip = PamAssets.player().getClip(ref.path, ref.clip);
+            if (clip == null) continue;
+            var bounds = PamAssets.player().bounds(ref.path, ref.clip);
+
+            float tileSize = mapServices.getTileWidth();
+            float scale = 1f;
+            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
+                scale = Math.min(tileSize * 0.8f / bounds.width, tileSize * 0.8f / bounds.height);
+            }
+
+            // چرخش پیوسته با گذر زمان - همون حس «داره می‌غلته» که خواسته شده بود
+            float rotationDegrees = (walnut.getPosition().x + walnut.getPosition().y) * 1.5f;
+
+            Color oldColor = batch.getColor().cpy();
+            if (walnut instanceof ExplotionalWallNut) {
+                batch.setColor(1f, 0.55f, 0.35f, 1f);
+            }
+
+            Matrix4 oldTransform = batch.getTransformMatrix().cpy();
+            Matrix4 newTransform = oldTransform.cpy();
+            newTransform.translate(x + tileSize / 2f, y + tileSize / 2f - 30, 0);
+            newTransform.rotate(0, 0, 1, rotationDegrees);
+            newTransform.scale(scale, scale, 1f);
+            batch.setTransformMatrix(newTransform);
+
+            PamAssets.player().draw(batch, clip, gameData.getElapsedTime(), 0, 0, true);
+
+            batch.setTransformMatrix(oldTransform);
+            batch.setColor(oldColor);
         }
     }
 
     public void showMessage(String text) {
         hud.showMessage(text);
+    }
+
+    public void showMessage(String text, Color color) {
+        hud.showMessage(text, color);
+    }
+
+    // اعلان‌ها طبق داک فاز ۲ (مثل اعلامِ موج جدید) با همان مکانیزمِ پیام بالا نشان داده می‌شوند،
+    // فقط وسط و بالای صفحه (نگاه کنید به GameHud.showAnnouncement)
+    public void showAnnouncement(String text) {
+        hud.showAnnouncement(text);
     }
 
     public void render(CurrentGameData gameData, float delta) {
@@ -312,6 +448,13 @@ public class GameView {
         if (gameData != null) {
             boardAnimator.drawBoard(batch, gameData, mapServices, viewport, delta);
             renderBoard(gameData, delta);
+            // طبق درخواستِ صریح: باد یخی و جلوه‌ی گردباد باید روی همه‌چیزِ دیگرِ صفحه (تایل‌ها،
+            // گیاهان، زامبی‌ها، پرتابه‌ها، خورشیدها و...) کشیده شوند؛ برای همین این دو پاسِ رسم،
+            // بعد از renderBoard و قبل از هر چیز دیگری (حتی نمادِ کنار موس) صدا زده می‌شوند
+            renderIceWinds(gameData, delta);
+            renderTornadoEffects(gameData, delta);
+            // مغزهای مینی‌گیم I, Zombie (ستون سمت چپ زمین) + علامت ضربدر خورده‌شدن
+            renderBrainColumn();
             renderCursorAttachment(delta);
         }
         batch.end();
@@ -320,6 +463,8 @@ public class GameView {
         if (gameData != null) {
             hud.update(gameData, delta);
         }
+        // ‫راهنمای مسیر گردوهای بولینگ: روی زمین و زیر HUD رسم می‌شود تا منطق حرکتشان دیده شود.‬
+        if (gameData != null) renderBowlingGuides(gameData);
         renderRedLine();
         hud.render(delta);
     }
@@ -328,6 +473,10 @@ public class GameView {
     private void renderBoard(CurrentGameData gameData, float delta) {
         Tile[][] board = gameData.getGamePlay();
 
+        // ‫قبل از حلقه‌ی ردیف‌ها، همه‌ی زامبی‌ها بر اساس موقعیت واقعی‌شان سطربندی می‌شوند تا هیچ
+        //  زامبی‌ای از قلم نیفتد (توضیح کامل بالای groupZombiesByRenderRow).‬
+        groupZombiesByRenderRow(gameData);
+
         for (int row = 0; row < Game.ROWS; row++) {
             // ۱) گیاهان این ردیف
             for (int col = 0; col < Game.TOTAL_COLS; col++) {
@@ -335,11 +484,11 @@ public class GameView {
                 if (tile == null) continue;
                 renderTileObstacles(tile, delta); // قبر و بشکه زیر گیاهان رسم می‌شوند
                 renderTilePlants(tile, delta);
-                renderTileBowlingWallNuts(tile, delta);
+                renderTileBowlingWallNuts(tile, CurrentGameData.getCurrentGameData(), delta);
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
             renderRowZombies(gameData, row, delta);
-            // ۲.۵) چمن‌زنِ این ردیف (روی زامبی‌ها رسم می‌شود، مثل بازیِ اصلی)
+            // ۲.۵) چمن‌زنِ این ردیف (روی زامبی‌ها رسم می‌شود�� مثل بازیِ اصلی)
             renderRowLawnMower(gameData, row, delta);
             // ۳) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
             renderRowProjectiles(gameData, row, delta);
@@ -382,28 +531,22 @@ public class GameView {
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    // موانع ثابت تایل (قبر و بشکه) — روی مرکز تایل و با همان سینک اندازه با تایل (مثل گیاهان)
+    // موانع ثابت تایل (قبر، بشکه و کوزه) — روی مرکز تایل و با همان سینک اندازه با تایل (مثل گیاهان)
     private void renderTileObstacles(Tile tile, float delta) {
-        if (!tile.hasGrave() && !tile.hasBarrel()) return;
+        // مهم: کوزه هم در این شرط حساب می‌شود؛ قبلاً فقط قبر/بشکه چک می‌شد و در مینی‌گیم
+        // Vase Breaker همین return اولیه باعث می‌شد هرگز به رسمِ کوزه نرسیم
+        Vase vase = tile.getVase();
+        if (!tile.hasGrave() && !tile.hasBarrel() && vase == null) return;
 
         float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
         float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
 
-        float scaleX = mapServices.getTileWidth() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        float scaleY = mapServices.getTileHeight() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
-
-        Matrix4 oldTransform = null;
-        if (needsScale) {
-            oldTransform = batch.getTransformMatrix().cpy();
-            batch.setTransformMatrix(oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(scaleX, scaleY, 1f)
-                    .translate(-x, -y, 0));
-        }
-
         Grave grave = tile.getGrave();
         if (grave != null) {
+            // فلشِ روشنِ ضربه‌خوردنِ قبر خودش آپدیت نمی‌شود (قبر در حلقه‌ی اصلی آپدیت نمی‌شود)، پس
+            // همین‌جا هر فریم جلو برده می‌شود؛ کلیدِ stateTime هم همیشه ثابت "idle" است، بنابراین با
+            // روشن‌شدنِ رنگ حینِ ضربه، تایمرِ انیمیشن هرگز صفر نمی‌شود (انیمیشن از اول پخش نمی‌شود)
+            grave.updateHitFlash(delta);
             float stateTime = nextStateTime(grave, "idle", delta);
             float graveY = y + mapServices.getTileHeight() * GRAVE_ANCHOR_LIFT_TILES;
             obstacleAnimator.drawGrave(batch, grave, "idle", stateTime, x, graveY);
@@ -413,9 +556,11 @@ public class GameView {
             float stateTime = nextStateTime(barrel, "idle", delta);
             obstacleAnimator.drawBarrel(batch, barrel, "idle", stateTime, x, y);
         }
-
-        if (needsScale) {
-            batch.setTransformMatrix(oldTransform);
+        // کوزه‌ی مینی‌گیم Vase Breaker — روی قبر/بشکه‌ی همان خانه کشیده می‌شود
+        if (vase != null) {
+            float stateTime = nextStateTime(vase, "idle", delta);
+            float vaseY = y + mapServices.getTileHeight() * VASE_ANCHOR_LIFT_TILES;
+            vaseAnimator.drawVase(batch, vase, stateTime, x, vaseY);
         }
     }
 
@@ -433,30 +578,20 @@ public class GameView {
         float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
         float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
 
-        // سینک اندازه‌ی اسپرایت با منطق تایل‌بندی: واحد داخلی مدل ۱۰۰ به‌ازای هر تایل است
-        // (HandleMapServices.MODEL_UNITS_PER_TILE)؛ اگر اندازه‌ی واقعی تایل روی نقشه با این
-        // قرارداد فرق داشته باشد، گیاه به همان نسبت دورِ مرکز تایل بزرگ/کوچک می‌شود تا همیشه
-        // متناسب با تایل دیده شود (همان تکنیک مقیاس‌دهی CollectibleAnimator)
-        float scaleX = mapServices.getTileWidth() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        float scaleY = mapServices.getTileHeight() / HandleMapServices.MODEL_UNITS_PER_TILE;
-        boolean needsScale = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
-
-        Matrix4 oldTransform = null;
-        if (needsScale) {
-            oldTransform = batch.getTransformMatrix().cpy();
-            batch.setTransformMatrix(oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(scaleX, scaleY, 1f)
-                    .translate(-x, -y, 0));
-        }
-
+        // سینک اندازه‌ی اسپرایت با اندازه‌ی واقعیِ تایل دیگر اینجا با Matrix4 دستی انجام نمی‌شود؛
+        // خودِ PlantAnimator (که حالا mapServices را دارد) این اسکیل را مستقیماً به pamPlayer.draw
+        // می‌دهد، همان‌طور که ZombieAnimator/ObstacleAnimator/CollectibleAnimator/ProjectileAnimator/
+        // LawnMoverAnimator/IceWindAnimator هم همین‌کار را می‌کنند — این تنها راهِ مرکزیِ اسکیل است
         for (Plant plant : plants) {
-            float stateTime = nextStateTime(plant, plant.getState().name(), delta);
+            // وقتی گیاه کاملاً یخ‌زده است (isFullyFrozen)، delta صفر داده می‌شود تا stateTime دیگر
+            // جلو نرود — یعنی هر انیمیشنی که آن لحظه پخش می‌شد (idle/شلیک/...) دقیقاً روی همان
+            // فریم متوقف (pause) می‌ماند، نه اینکه فقط دیده نشود یا کندتر اجرا شود
+            float effectiveDelta = plant.isFullyFrozen() ? 0f : delta;
+            // کلیدِ stateTime از resolveAnimStateKey گرفته می‌شود (نه مستقیم plant.getState())، چون
+            // حینِ ضربه‌خوردن هم کلیپِ نمایشی idle است؛ اگر مستقیم "HIT" کلید می‌شد، تایمر با ورود/
+            // خروج به HIT صفر می‌شد و انیمیشنِ idle از اول پخش می‌شد (خلافِ درخواستِ کاربر)
+            float stateTime = nextStateTime(plant, plantAnimator.resolveAnimStateKey(plant), effectiveDelta);
             plantAnimator.drawPlant(batch, plant, stateTime, x, y);
-        }
-
-        if (needsScale) {
-            batch.setTransformMatrix(oldTransform);
         }
     }
 
@@ -467,19 +602,127 @@ public class GameView {
         return 1;
     }
 
-    private void renderRowZombies(CurrentGameData gameData, int row, float delta) {
+    // ==================================================================
+    //  ‫سطربندی زامبی‌ها برای رسم.
+    //
+    //  باگی که کاربر دید: در حلقه‌ی رسم، شرط «zombie.getRow() != row» روی فیلدِ کش‌شده‌ی row
+    //  کار می‌کرد. این فیلد فقط یک‌بار در سازنده/اسپاون از y ساخته می‌شود و بعد از هر جابه‌جایی
+    //  ردیف، بازیابی سِیو یا اسپاونِ مینی‌گیم‌ها می‌توانست با position.y ناهمخوان شود. هر زامبی که
+    //  فیلد row‌ش بیرون بازه‌ی ۰..۴ می‌افتاد یا با ردیف واقعی‌اش یکی نبود، در هیچ‌کدام از ۵ ردیف
+    //  رسم نمی‌شد (بیشتر روی ردیف ۰ دیده می‌شد) و تازه نزدیک خط پایان که ردیفش دوباره سینک
+    //  می‌شد، ناگهان ظاهر می‌شد.
+    //
+    //  حالا ردیفِ رسم از خودِ position.y گرفته می‌شود و اگر بیرون از زمین بود، به نزدیک‌ترین ردیف
+    //  معتبر کلمپ می‌شود؛ پس هر زامبی دقیقاً یک‌بار و همیشه رسم می‌شود.‬
+    // ==================================================================
+    private final Map<Integer, List<Zombie>> zombiesByRenderRow = new HashMap<>();
+
+    private void groupZombiesByRenderRow(CurrentGameData gameData) {
+        for (List<Zombie> bucket : zombiesByRenderRow.values()) {
+            bucket.clear();
+        }
         for (Zombie zombie : gameData.getZombies()) {
+            if (zombie == null || zombie.getPosition() == null) continue;
+            int row = renderRowOf(zombie);
+            List<Zombie> bucket = zombiesByRenderRow.get(row);
+            if (bucket == null) {
+                bucket = new ArrayList<>();
+                zombiesByRenderRow.put(row, bucket);
+            }
+            bucket.add(zombie);
+        }
+    }
+
+    private int renderRowOf(Zombie zombie) {
+        Vector2 position = zombie.getPosition();
+        int row = (int) Math.floor(position.y / HandleMapServices.MODEL_UNITS_PER_TILE);
+        if (row < 0 || row >= Game.ROWS) row = zombie.getRow();
+        if (row < 0) row = 0;
+        if (row >= Game.ROWS) row = Game.ROWS - 1;
+        return row;
+    }
+
+    private void renderRowZombies(CurrentGameData gameData, int row, float delta) {
+        List<Zombie> rowZombies = zombiesByRenderRow.get(row);
+        if (rowZombies == null || rowZombies.isEmpty()) return;
+
+        for (Zombie zombie : rowZombies) {
             Vector2 position = zombie.getPosition();
-            if (position == null || zombie.getRow() != row) continue;
+            if (position == null) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
             float y = boardYForRow(row)
                     + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
                     + mapServices.getTileHeight() * ZOMBIE_ANCHOR_LIFT_TILES; // بالا بردن لنگر تا زامبی داخل ردیف بنشیند، نه روی خط
 
-            float stateTime = nextStateTime(zombie, zombie.getZombieState().name(), delta);
+            // زامبیِ یخ‌زده (isFrozenSolid) هم دقیقاً مثلِ گیاه: delta صفر می‌شود تا انیمیشنش
+            // (راه‌رفتن/idle/...) روی همان فریمِ فعلی pause بماند، نه فقط کندتر شود؛ همین کار برای
+            // زامبیِ داخلِ گردباد (isInTornado) هم انجام می‌شود چون آ�� هم موقتاً کاملا�� بی‌حرکت
+            // است — جلوه‌ی گردباد خودش جدا و پیوسته در renderTornadoEffects رسم/پخش می‌شود
+            float effectiveDelta = (zombie.isFrozenSolid() || zombie.isInTornado()) ? 0f : delta;
+            // کلیدِ stateTime از resolveAnimStateKey گرفته می‌شود (نه مستقیم zombie.getZombieState())،
+            // چون حینِ ضربه‌خوردن انیمیشنِ قبل از ضربه ادامه پید�� می‌کند؛ اگر مستقیم "HIT" کلید
+            // می‌شد، تایمر با ورود/خروج به HIT صفر می‌شد و انیمیشن از اول پخش می‌شد
+            float stateTime = nextStateTime(zombie, zombieAnimator.resolveAnimStateKey(zombie), effectiveDelta);
             zombieAnimator.drawZombie(batch, zombie, stateTime, x, y);
         }
+    }
+
+    // ==================================================================
+    //  باد یخی (غارهای یخی) — طبق درخواستِ کاربر، روی کل صفحه و بالاترین لایه رسم می‌شود؛ به همین
+    //  دلیل برخلافِ بقیه‌ی renderRowXxx، این متد به‌ازای هر ردیف صدا زده نمی‌شود، بلکه یک‌بار برای
+    //  همه‌ی IceWindهای فعال، مستقیماً از render() (بعد از renderBoard) صدا می‌شود
+    // ==================================================================
+    private void renderIceWinds(CurrentGameData gameData, float delta) {
+        for (IceWind iceWind : gameData.getIceWinds()) {
+            if (iceWind == null || iceWind.isDestroyed()) continue;
+
+            Vector2 position = iceWind.getPosition();
+            if (position == null) continue;
+
+            int row = iceWind.getRow();
+            // برخلافِ نسخه‌ی قبلی (که ثابت وسطِ ردیف می‌ماند)، الان دقیقاً روی موقعیتِ لحظه‌ایِ
+            // خودِ بادِ یخی رسم می‌شود — چون این جلوه با آن حرکت می‌کند، نه اینکه کشیده شود
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(row) + mapServices.getTileHeight() / 2f;
+
+            float stateTime = nextStateTime(iceWind, "moving", delta);
+            iceWindAnimator.drawIceWind(batch, iceWind, stateTime, x, y);
+        }
+    }
+
+    // ==================================================================
+    //  گردباد (مصر باستان) — جلوه‌ای که روی زامبی‌های هنوز داخلِ تاخیرِ گردباد (Zombie.isInTornado)
+    //  رسم می‌شود؛ همین‌طور طبق درخواستِ کاربر در بالاترین لایه، بعد از renderBoard، و برای همه‌ی
+    //  ردیف‌ها یک‌جا (نه داخلِ حلقه‌ی هر ردیف) صدا زده می‌شود
+    // ==================================================================
+    private void renderTornadoEffects(CurrentGameData gameData, float delta) {
+        Set<Zombie> stillInTornado = new HashSet<>();
+
+        for (Zombie zombie : gameData.getZombies()) {
+            if (!zombie.isInTornado()) continue;
+            stillInTornado.add(zombie);
+
+            Vector2 position = zombie.getPosition();
+            if (position == null) continue;
+
+            int row = zombie.getRow();
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float y = boardYForRow(row)
+                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
+                    + mapServices.getTileHeight() * TORNADO_EFFECT_ANCHOR_LIFT_TILES;
+
+            // این stateTime عمداً از نقشه‌ی مشترکِ stateTimes/nextStateTime استفاده نمی‌کند (چون
+            // کلیدش همان زامبی است که در renderRowZombies با یک stateKeyِ دیگر pause می‌شود)؛ اینجا
+            // مستقل و پیوسته جلو می‌رود تا خودِ انیمیشنِ گردباد کامل پخش شود
+            float stateTime = tornadoEffectStateTimes.getOrDefault(zombie, 0f) + delta;
+            tornadoEffectStateTimes.put(zombie, stateTime);
+
+            zombieAnimator.drawTornadoEffect(batch, stateTime, x, y);
+        }
+
+        // زامبی‌هایی که دیگر داخلِ گردباد نیستند از این نقشه حذف می‌شوند تا حافظه بی‌دلیل انباشته نشود
+        tornadoEffectStateTimes.keySet().retainAll(stillInTornado);
     }
 
     // چمن‌زنِ این ردیف — قبلاً LawnMoverAnimator اصلاً در GameView ساخته و صدا زده نمی‌شد،
@@ -515,7 +758,7 @@ public class GameView {
     }
 
     // خورشیدهای این ردیف — روی مرکز تایل. خورشید در‌حال‌سقوط: position.y مدل «مسافت طی‌شده از
-    // آسمان» است (۰ تا row*100)، پس هرقدر کمتر افتاده باشد بالاتر رسم می‌شود تا دقیقاً روی مرکز
+    // آسمان» است (۰ تا row*100)، پس هرقدر کمتر افتاده باشد بالاتر رسم می‌شود تا دقیقاً روی مر��ز
     // تایل فرود بیاید؛ خورشیدِ تولیدشده توسط گل آفتابگردان مستقیم روی مرکز تایل ظاهر می‌شود
     private void renderRowSuns(CurrentGameData gameData, int row, float delta) {
         for (Sun sun : gameData.getSunsOnFloor()) {
@@ -554,7 +797,7 @@ public class GameView {
 
         // کل سطر و ستون خانه‌ی هدف، سفیدِ کم‌رنگ
         shapeRenderer.setColor(1f, 1f, 1f, 0.15f);
-        // فقط داخل مستطیل اصلی ۹×۵ رسم می‌شود؛ ستون اسپاونِ فرضی جزو صفحه‌ی رسم‌شده نیست
+        // فقط داخل مستطیل اصلی ۹×۵ رسم می‌شود؛ ست��ن اسپاونِ فرضی جزو صفحه‌ی رسم‌شده نیست
         shapeRenderer.rect(mapServices.getBoardOriginX(), boardYForRow(row), mapServices.getBoardWidth(), mapServices.getTileHeight());        // سطر
         shapeRenderer.rect(mapServices.xForCol(col), mapServices.getBoardOriginY(), mapServices.getTileWidth(), mapServices.getBoardHeight());   // ستون
 
@@ -582,10 +825,21 @@ public class GameView {
             case PLANT: {
                 PlantType selected = inputHandler.getSelectedPlantType();
                 if (selected != null) {
-                    // پی��‌نمایش گیاه دقیقاً روی نشانگر با همان لنگرِ مرکزیِ رسم روی تایل؛
+                    // پی��‌نمایش گیاه دقیقاً روی نشانگر با همان ل��گرِ مرکزیِ رسم روی تایل؛
                     // آفست‌های هاردکدِ -50/-30 مربوط به تایلِ فرضیِ ۱۰۰ واحدی بودند و با
                     // اندازه‌ی واقعی تایل (خوانده‌شده از نقشه) سازگار نبودند
                     plantAnimator.drawPlant(batch, selected, "idle", cursorAnimTime,
+                            mouse.x, mouse.y);
+                }
+                break;
+            }
+            // مینی‌گیم I, Zombie: وقتی زامبی انتخاب شده و داریم می‌کاریم، همان انیمیشن idleِ خودِ
+            // زامبی کنار موس نشان داده می‌شود (دقیقاً مثل پیش‌نمایشِ گیاه در حالت PLANT).
+            // قبلاً ZOMBIE_HAND به default می‌افتاد و هیچ چیزی کنار موس دیده نمی‌شد
+            case ZOMBIE_HAND: {
+                ZombieType selectedZombie = inputHandler.getSelectedZombieType();
+                if (selectedZombie != null) {
+                    zombieAnimator.drawZombie(batch, selectedZombie, "idle", cursorAnimTime,
                             mouse.x, mouse.y);
                 }
                 break;
@@ -664,11 +918,107 @@ public class GameView {
     // ==================================================================
 
     // ردیف ۰ بالاترین ردیف صفحه است (محور y به سمت بالا)
+    // ==================================================================
+    //  ‫راهنمای بصری گردوهای بولینگ: یک خط‌چینِ رنگی در جهت حرکت هر گردو + هاله‌ای زیر آن.
+    //  رنگ‌ها با کارت‌های نوار نقاله و کارتِ راهنمای مینی‌گیم یکی است:
+    //    سفید = گردوی معمولی (اولین برخورد ۴۵ درجه، بعدی‌ها ۹۰ درجه)
+    //    نارنجی = گردوی انفجاری (مستقیم، انفجار ۳×۳)
+    //    زرد = گردوی بزرگ (همیشه مستقیم و لِه‌کننده)
+    //  طولِ خط‌چین با تعداد برخوردها کم می‌شود تا «چند بار خورده» هم از روی صفحه معلوم باشد.‬
+    // ==================================================================
+    private void renderBowlingGuides(CurrentGameData gameData) {
+        Tile[][] board = gameData.getGamePlay();
+        if (board == null) return;
+
+        List<BowlingWallNut> nuts = new ArrayList<>();
+        List<Integer> nutRows = new ArrayList<>();
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board[row].length; col++) {
+                Tile tile = board[row][col];
+                if (tile == null || tile.getBowlingWallNuts() == null) continue;
+                for (BowlingWallNut nut : tile.getBowlingWallNuts()) {
+                    if (nut == null || nut.getPosition() == null) continue;
+                    nuts.add(nut);
+                    nutRows.add(tile.getRow()); // فقط برای دیباگ/ترتیب؛ مختصات رسم از خود position می‌آید
+                }
+            }
+        }
+        if (nuts.isEmpty()) return;
+
+        float tileSize = mapServices.getTileWidth();
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        for (int index = 0; index < nuts.size(); index++) {
+            BowlingWallNut nut = nuts.get(index);
+            Vector2 position = nut.getPosition();
+
+            float centerX = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x) + tileSize / 2f;
+            float centerY = boardYForModelY(position.y) + tileSize / 2f - 30f;
+
+            Color guideColor;
+            if (nut instanceof ExplotionalWallNut) {
+                guideColor = new Color(1f, 0.55f, 0.3f, 1f);
+            } else if (nut instanceof BigWallNut) {
+                guideColor = new Color(1f, 0.86f, 0.35f, 1f);
+            } else {
+                guideColor = new Color(0.95f, 0.97f, 1f, 1f);
+            }
+
+            // هاله‌ی زیر گردو
+            shapeRenderer.setColor(guideColor.r, guideColor.g, guideColor.b, 0.20f);
+            shapeRenderer.circle(centerX, centerY - tileSize * 0.18f, tileSize * 0.30f, 24);
+
+            float dirX = nut.getVelocityX();
+            float dirY = nut.getVelocityY();
+            float length = (float) Math.sqrt(dirX * dirX + dirY * dirY);
+            if (length < 0.001f) continue;
+            dirX /= length;
+            dirY /= length;
+
+            // خط‌چین جهت حرکت (در واحد دنیای رسم، مقیاسِ افقی و عمودی تایل جدا اعمال می‌شود)
+            float stepX = mapServices.scaleModelXToWorld(dirX * 22f);
+            // علامتِ منفی: در مدل، y بزرگتر = ردیفِ پایین‌تر، ولی در صفحه y بزرگتر = بالاتر
+            float stepY = -mapServices.scaleModelYToWorld(dirY * 22f);
+            int dashes = Math.max(3, 7 - nut.getHitCount());
+            for (int dash = 0; dash < dashes; dash++) {
+                float startX = centerX + stepX * (dash + 0.6f);
+                float startY = centerY + stepY * (dash + 0.6f);
+                float endX = centerX + stepX * (dash + 1.15f);
+                float endY = centerY + stepY * (dash + 1.15f);
+                float alpha = 0.75f * (1f - (float) dash / dashes);
+                shapeRenderer.setColor(guideColor.r, guideColor.g, guideColor.b, alpha);
+                shapeRenderer.rectLine(startX, startY, endX, endY, Math.max(3f, tileSize * 0.045f));
+            }
+        }
+
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
     private float boardYForRow(int row) {
         return mapServices.getBoardOriginY() + (Game.ROWS - 1 - row) * mapServices.getTileHeight();
     }
 
-    // stateTime هر موجودیت را جدا جلو می‌برد و با تعویض حالت منطقی، صفرش می‌کند
+    /**
+     * ‏��بدیلِ پیوسته‌ی مختصاتِ y در مدل (۱۰۰ واحد به‌ازای هر ردیف، ردیف ۰ بالا) به y دنیای رسم.
+     *
+     * فرمولِ قدیمی که برای موجودیت‌هایِ فقط-افقی استفاده می‌شود
+     * (boardYForRow(row) + scale(y - row*100)) برای چیزی که روی محور Y حرکت می‌کند ناپیو��ته است:
+     * داخلِ یک تایل، افزایشِ y روبه‌بالا جمع می‌شد اما با ردِ شدن از مرزِ ردیف، جمله‌ی ردیف
+     * یک تایلِ کامل در جهتِ مخالف می‌پرید — دقیقاً همان «جهش به بالا، بعد سرازیری، باز جهش».
+     * این فرمول در مرکزِ ردیف‌ها دقیقاً همان مقدارِ قبلی را می‌دهد، ولی کاملاً پیوسته است.
+     */
+    private float boardYForModelY(float modelY) {
+        return mapServices.getBoardOriginY()
+                + Game.ROWS * mapServices.getTileHeight()
+                - mapServices.scaleModelYToWorld(modelY);
+    }
+
+    // stateTime هر موجودیت را جدا جلو می‌برد و با تعویض حالت منطقی، صفرش می‌ک��د
     private float nextStateTime(Object entity, String stateKey, float delta) {
         String lastState = lastStates.get(entity);
         if (lastState == null || !lastState.equals(stateKey)) {
@@ -681,6 +1031,52 @@ public class GameView {
         return stateTime;
     }
 
+    // ------------------------------------------------------------------
+    // ستون مغزها (فقط در I, Zombie): برای هر ردیف یک مغز در لبه چپ زمین؛ اگر خورده شده
+    // باشد مغز کم‌رنگ می‌شود و علامت ضربدر روی آن کشیده می‌شود.
+    // ------------------------------------------------------------------
+    private void renderBrainColumn() {
+        if (brainRowStates == null) return;
+
+        Texture brain = brainTexture();
+        TextureRegion cross = UiAssets.region(UiAssets.DANGER_ROOM, RED_X_IMAGE_NAME);
+        if (brain == null && cross == null) return;
+
+        float tileWidth = mapServices.getTileWidth();
+        float tileHeight = mapServices.getTileHeight();
+        float size = Math.min(tileWidth, tileHeight) * BRAIN_SIZE_TILES;
+        float x = mapServices.getBoardOriginX() - size * BRAIN_LEFT_OFFSET_FACTOR;
+
+        int rows = Math.min(Game.ROWS, brainRowStates.length);
+        for (int row = 0; row < rows; row++) {
+            float y = boardYForRow(row) + (tileHeight - size) / 2f;
+            boolean eaten = brainRowStates[row];
+
+            if (brain != null) {
+                batch.setColor(eaten ? BRAIN_EATEN_TINT : Color.WHITE);
+                batch.draw(brain, x, y, size, size);
+                batch.setColor(Color.WHITE);
+            }
+            if (eaten && cross != null) {
+                float crossSize = size * 0.78f;
+                batch.draw(cross, x + (size - crossSize) / 2f, y + (size - crossSize) / 2f, crossSize, crossSize);
+            }
+        }
+    }
+
+    // تصویر مغز فقط یک بار تلاش می‌شود (هر دو مسیر ممکن internal) تا هر فریم لود ناموفق تکرار نشود
+    private Texture brainTexture() {
+        if (!brainTextureTried) {
+            brainTextureTried = true;
+            brainTexture = tryLoadTexture(BRAIN_IMAGE_PATH);
+            if (brainTexture == null) brainTexture = tryLoadTexture("assets/" + BRAIN_IMAGE_PATH);
+            if (brainTexture == null) {
+                System.out.println("GameView: brain art not found (" + BRAIN_IMAGE_PATH + ")");
+            }
+        }
+        return brainTexture;
+    }
+
     public void resize(int width, int height) {
         viewport.update(width, height, true); // stage هم روی همین viewport است و خودش به‌روز می‌شود
     }
@@ -691,6 +1087,8 @@ public class GameView {
         shapeRenderer.dispose();
         whitePixel.dispose();
         mapServices.dispose();
+        vaseAnimator.dispose();
+        if (brainTexture != null) brainTexture.dispose();
         if (shovelCursorTexture != null) shovelCursorTexture.dispose();
         if (plantFoodCursorTexture != null) plantFoodCursorTexture.dispose();
         stateTimes.clear();

@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -72,9 +73,11 @@ public class ProjectileAnimator {
     private final Map<ZombieProjectileType, LoadedProjectileVisual> zombieProjAnimations = new HashMap<>();
 
     private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
 
-    public ProjectileAnimator(PamPlayer pamPlayer) {
+    public ProjectileAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllAnimations();
     }
 
@@ -185,14 +188,16 @@ public class ProjectileAnimator {
         if (impacting) {
             if (loaded.hasOwnImpactClip) {
                 // این پرتابه پمِ برخورد اختصاصیِ خودش را دارد
-                pamPlayer.draw(batch, loaded.impactClip, stateTime, x, y, true, null);
+                pamPlayer.draw(batch, loaded.impactClip, stateTime, x, y,
+                        mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
                 return;
             }
             if (loaded.idleClip != null) {
                 // پمِ برخورد ندارد → همان idle پخش می‌شود ولی چشمک‌زن: فقط یکی‌درمیانِ
                 // فریم‌های واقعیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
                 if (Gdx.graphics.getFrameId() % BLINK_EVERY_N_FRAMES == 0) {
-                    pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y, true, null);
+                    pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
+                            mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
                 }
                 return;
             }
@@ -202,7 +207,8 @@ public class ProjectileAnimator {
 
         // حالتِ عادی/پرواز
         if (loaded.idleClip != null) {
-            pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y, true, null);
+            pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
+                    mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
         } else {
             drawFallbackProjectile(batch, x, y);
         }

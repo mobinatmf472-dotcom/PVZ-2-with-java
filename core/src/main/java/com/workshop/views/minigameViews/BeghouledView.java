@@ -25,6 +25,7 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 
 import java.util.Map;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * نسخه‌ی گرافیکی مینی‌گیم Beghouled: زمین بازی زنده با آپدیت‌های GameEngine،
@@ -188,7 +189,7 @@ public class BeghouledView implements Screen {
                 cell.add(new PamActor(ref.path, ref.clip)).grow();
             } else {
                 Label l = new Label(plant.getPlantType().getPlantName(), skin, "default");
-                l.setFontScale(0.5f);
+                l.setFontScale(UiFonts.scale(0.5f));
                 cell.add(l).grow();
             }
         }

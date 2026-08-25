@@ -13,7 +13,6 @@ import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.services.*;
 
-
 public class GameEngine {
     private Game game;
     private CollisionService collisionService;
@@ -59,9 +58,6 @@ public class GameEngine {
         }
 
         StringBuilder result = new StringBuilder();
-        if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
-            result.append(getTimedWarStatus());
-        }
         if (gameStrategy instanceof IZombie) {
             String zombieResult = checkIZombieResult((IZombie) gameStrategy, result);
             if (zombieResult != null) return zombieResult;
@@ -76,6 +72,13 @@ public class GameEngine {
 
     public void setGame(Game game) { this.game = game; this.collisionService = new CollisionService(game); }
 
+    // طبق داک فاز ۲ (بخش «امتیازی»): پیام‌های میوپوینت (کشتن سریع/همزمان/کامبو...، یا
+    // گزارشِ پایانیِ بازی امتیازی) از پیام‌های موج/برد/باخت جدا هستند و همیشه باید روی
+    // وسط-بالای صفحه بروند؛ GameScreen هر فریم این را می‌خواند
+    public String consumeScoreAnnouncement() {
+        return com.workshop.services.MioPointService.consumeAnnouncement();
+    }
+
     private void finishLevelWithoutSavingGame() {
         try {
             Player player = GeneralApp.getCurrentPlayer();
@@ -85,7 +88,9 @@ public class GameEngine {
                 if (player != null) player.increaseGamesPlayed();
             }
             else if (player != null && chapter != null && game != null) {
-                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel());
+                // persist=false: سیوِ نهایی همین‌پایین (به‌صورت غیرهم‌زمان) انجام می‌شود؛
+                // دو سیوِ پشت‌سرهم یعنی دو انتظارِ شبکه روی ترد رندر و فریزِ موقت بازی
+                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel(), false);
                 player.increaseGamesPlayed();
                 if (!game.isGameOver()) {
                     player.increaseLevelsPassed();
@@ -104,7 +109,9 @@ public class GameEngine {
             }
             // 🌟 باگ‌فیکس سیو: بلوکِ تکراری حذف شد؛ قبلا gamesPlayed دو برابر می‌شد
             // و پیشرفت دو بار نوشته می‌شد. این یک فراخوانی، پیشرفتِ کاملِ بازیکن را سیو می‌کند.
-            new PlayerSessionService().persistCurrentPlayer();
+            // نسخه‌ی Async: این متد از داخل حلقه‌ی رندر صدا زده می‌شود و انتظارِ شبکه
+            // روی ترد رندر یعنی فریز چندثانیه‌ای بازی هنگام کند/قطع‌بودن سرور
+            new PlayerSessionService().persistCurrentPlayerAsync();
         } catch (Exception exception) {
             System.err.println("[Warning] Failed to persist player after level finished: " + exception.getMessage());
         }
@@ -132,7 +139,12 @@ public class GameEngine {
         CurrentGameData gameData = (game != null) ? game.getCurrentGameData() : null;
 
         if (gameData != null) {
-            if (gameData.getSunAmount() < 50 && gameData.getZombies().isEmpty()) {
+            // شرط باخت این مینی‌گیم داخل خود استراتژی است (خورشید کم + هیچ زامبی و هیچ
+            // تولیدکننده خورشید زنده‌ای نمانده)؛ قبلا اینجا زامبی‌های تولیدکننده خورشید هم
+            // به‌عنوان زامبی روی زمین شمرده می‌شدند
+            String loseReason = ((GameStrategy) iZombie).checkLosing();
+            if (loseReason != null) {
+                result.append(loseReason).append("\n");
                 result.append("you lose\n");
                 com.workshop.services.QuestService.onLevelLost();
                 finishLevelWithoutSavingGame();
@@ -141,28 +153,15 @@ public class GameEngine {
         }
         return null;
     }
-
     private void advanceElapsedTime(float delta) {
-        // جلوگیری از کرش کردن در زمان پاکسازی دیتای بازی (Null Check)
-        if (game == null || game.getCurrentGameData() == null) return;
-
-        CurrentGameData gameData = game.getCurrentGameData();
-        gameData.cleanupDeadEntities();
-        gameData.setElapsedTime(gameData.getElapsedTime() + delta);
-    }
-
-    private int lastReportedWholeSecond = -1;
-
-    private String getTimedWarStatus() {
-        CurrentGameData timedData = GeneralApp.getInstance().getCurrentGameData();
-        if (timedData == null) return "";
-        int wholeSecond = (int) timedData.getElapsedTime();
-        if (wholeSecond == lastReportedWholeSecond) return "";
-        lastReportedWholeSecond = wholeSecond;
-        float remainingSeconds = Math.max(0f, game.getTimedWarDurationSeconds() - timedData.getElapsedTime());
-        return "[Timed War] killed: " + timedData.getKilledZombies()
-                + "/" + game.getTimedWarTargetKills()
-                + " | time left: " + (int) remainingSeconds + "s\n";
+        // همیشه از dataیِ متعلق به همینِ game استفاده کن، نه از سینگلتونِ استاتیکِ سراسری؛
+        // در غیر این صورت اگر جایی دیگر یک CurrentGameData تازه ساخته شده باشد (مثلاً در طول
+        // ذخیره/بازیابی)، این متد ممکن است روی آبجکتِ اشتباهی زمان را جلو ببرد و کول‌دون/شلیک
+        // برای بازیِ در حال اجرا اصلاً پیش نرود.
+        CurrentGameData currentGameData = game.getCurrentGameData();
+        if (currentGameData == null) return;
+        currentGameData.cleanupDeadEntities();
+        currentGameData.setElapsedTime(currentGameData.getElapsedTime() + delta);
     }
 
     /**

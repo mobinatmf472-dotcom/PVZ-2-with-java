@@ -95,12 +95,34 @@ public class WallNutBowling implements GameStrategy {
             return;
         }
 
-        int index = (int) (Math.random() * 100) % currentWave.getZombies().size();
+        int index = (int) (Math.random() * currentWave.getZombies().size());
+        if (index >= currentWave.getZombies().size()) index = currentWave.getZombies().size() - 1;
 
         Zombie zombie = currentWave.getZombies().get(index);
         currentWave.getZombies().remove(zombie);
 
+        normalizeSpawnPosition(zombie);
         this.game.getCurrentGameData().spawnZombie(zombie);
+    }
+
+    // تور ایمنی: هر زامبی از هر جایی که ساخته شده باشد، دقیقاً لبه‌ی راستِ زمین و در مرکزِ
+    // ردیفِ خودش قرار می‌گیرد؛ این دقیقاً همان چیزی است که رندر و تایل برای دیدنِ زامبی لازم دارند.
+    private void normalizeSpawnPosition(Zombie zombie) {
+        if (zombie == null || zombie.getPosition() == null) return;
+
+        int row = zombie.getRow();
+        if (zombie.getPosition().y >= 0 && zombie.getPosition().y < Game.ROWS * 100f) {
+            row = (int) (zombie.getPosition().y / 100f);
+        }
+        if (row < 0) row = 0;
+        if (row > Game.ROWS - 1) row = Game.ROWS - 1;
+
+        float spawnX = 9 * 100f + 50f;
+        if (zombie.getPosition().x < 100f || zombie.getPosition().x > spawnX) {
+            zombie.getPosition().x = spawnX;
+        }
+        zombie.getPosition().y = row * 100f + 50f;
+        zombie.setRow(row);
     }
 
     @Override

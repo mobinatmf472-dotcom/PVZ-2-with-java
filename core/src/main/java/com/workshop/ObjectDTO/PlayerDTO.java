@@ -19,6 +19,8 @@ public class PlayerDTO {
     public int gamesPlayed;
     public int levelsPassed;
     public int highestMewpoint;
+    // بازی امتیازی تحت شبکه: false یعنی هنوز MioPoint بازی نکرده و نباید امتیازی در ستون My Point داشته باشد
+    public boolean mioPointPlayed = false;
     public int passedMinigames;
     public int lastCompletedChapter;
     public int lastCompletedLevel;
@@ -38,6 +40,7 @@ public class PlayerDTO {
     public int gameSpeed = 1;
     public boolean showGrid = false;
     public boolean debugMode = false;
-    public List<QuestProgressDTO> questProgress = new ArrayList<>();
+    public List<com.workshop.ObjectDTO.QuestProgressDTO> questProgress = new ArrayList<>();
     public String questDailyDate;
+
 }

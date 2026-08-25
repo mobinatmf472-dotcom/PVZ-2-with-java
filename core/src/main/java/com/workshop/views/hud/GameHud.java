@@ -20,8 +20,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.services.GameMechanismServices;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.PlantAnimator;
@@ -31,6 +33,7 @@ import pvz.skin.PvzSkin;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * HUD صفحه‌ی بازی — تمام UI اسکین‌دار (Scene2D) اینجا ساخته و مدیریت می‌شود تا
@@ -75,6 +78,26 @@ public class GameHud {
     private static final float MESSAGE_HEIGHT = 60f;
     private static final float MESSAGE_Y = 140f;
     private static final float MESSAGE_DURATION = 2.5f;
+    // اعلان‌ها (طبق داک فاز ۲؛ مثل اعلامِ موج جدید) همان مکانیزم پیامِ بالا را دارند (استایل،
+    // تایمر و مخفی‌شدنِ خودکار) ولی طبق درخواستِ کاربر وسط و بالای صفحه نشان داده می‌شوند
+    private static final float ANNOUNCEMENT_WIDTH = 600f;
+    private static final float ANNOUNCEMENT_HEIGHT = 60f;
+    private static final float ANNOUNCEMENT_Y_FROM_TOP = 40f; //to do: فاصله از سقف صفحه؛ اگر لازم بود کم/زیاد کنید
+    private static final float ANNOUNCEMENT_DURATION = 2.5f;
+    // شمارنده‌ی مرحله‌ی خاصِ "Love Your Plants" (طبقِ درخواستِ کاربر): همان فونت/سیستمِ برچسب‌های
+    // بالای صفحه (استایل "big_outline")، ولی برخلافِ announcementLabel که موقتی و خودکار مخفی می‌شود،
+    // این یکی دائمی است (تا وقتی مرحله از نوعِ LOVE_YOUR_PLANTS است) و کمی پایین‌تر از آن جا گرفته
+    // می‌شود تا با اعلان‌های موج جدید همپوشانی نداشته باشند
+    private static final float LOVE_YOUR_PLANTS_LABEL_WIDTH = 600f;
+    private static final float LOVE_YOUR_PLANTS_LABEL_HEIGHT = 50f;
+    private static final float LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP = 105f; //to do: فاصله از سقف صفحه
+    // شمارنده‌ی مرحله‌ی ویژه‌ی "Timed War" (همان الگوی loveYourPlantsLabel، دائمی و بالای صفحه):
+    // «x/5 (you need to kill y zombies)» که x تعدادِ زامبیِ کشته‌شده در ۱۰ ثانیه‌ی اخیر (پنجره‌ی
+    // رولینگ) است و هر لحظه می‌تواند کم/زیاد شود؛ وقتی ماموریت یک‌بار کامل شد، برای همیشه ثابت
+    // (x=هدف, y=۰) و زرد می‌ماند
+    private static final float TIMED_WAR_LABEL_WIDTH = 600f;
+    private static final float TIMED_WAR_LABEL_HEIGHT = 50f;
+    private static final float TIMED_WAR_LABEL_Y_FROM_TOP = 105f;
     private static final float SEED_BAR_BOTTOM_MARGIN = 150f;    // پایین نوار پاکت‌ها، بالای دکمه‌ی غذای گیاه
     private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;   // عرض اسکرول‌بار عمودی نوار پاکت‌ها
 
@@ -118,6 +141,9 @@ public class GameHud {
     private Runnable onPauseClicked; // GameScreen اینجا showPauseOverlay خودرا وصل می‌کند
     private Label plantFoodCountLabel;
     private Label messageLabel;
+    private Label announcementLabel;      // اعلان‌های وسط و بالای صفحه (طبق داک فاز ۲)
+    private Label loveYourPlantsLabel;    // شمارنده‌ی دائمیِ تعدادِ گیاهانی که هنوز می‌توان ازدست داد (فقط مرحله‌ی LOVE_YOUR_PLANTS)
+    private Label timedWarLabel;          // شمارنده‌ی دائمیِ ماموریتِ Timed War (فقط مرحله‌ی TIMED_WAR)
     private Label sunCountLabel;          // تعداد خورشید، زیر آیکون خورشید
     private SunIconActor sunIconActor;    // آیکون متحرک خورشید (بالا-چپ)
     private float sunIconAnimTime = 0f;
@@ -128,6 +154,7 @@ public class GameHud {
     private GameInputHandler inputHandler;
 
     private float messageTimer = 0f;
+    private float announcementTimer = 0f;
 
     public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight,
                    PlantAnimator plantAnimator, CollectibleAnimator collectibleAnimator) {
@@ -156,6 +183,9 @@ public class GameHud {
         buildPlantFoodButton();
         buildPauseButton();
         buildMessageLabel();
+        buildAnnouncementLabel();
+        buildLoveYourPlantsLabel();
+        buildTimedWarLabel();
         buildSeedBar();
         buildSunCounter();
         buildCheatButtons();
@@ -228,7 +258,7 @@ public class GameHud {
         sunStyle.downFontColor = new Color(1f, 0.6f, 0.1f, 1f);
 
         sunCheatButton = new TextButton("+", sunStyle);
-        sunCheatButton.getLabel().setFontScale(1.8f);
+        sunCheatButton.getLabel().setFontScale(UiFonts.scale(1.8f));
         sunCheatButton.setBounds(SEED_BAR_X + SUN_ICON_SIZE + 5.0f,
                 worldHeight - SUN_ICON_Y_FROM_TOP + 14f, CHEAT_BUTTON_SIZE, CHEAT_BUTTON_SIZE);
         sunCheatButton.addListener(new ClickListener() {
@@ -249,7 +279,7 @@ public class GameHud {
         foodStyle.downFontColor = new Color(0.2f, 0.8f, 0.2f, 1f);
 
         plantFoodCheatButton = new TextButton("+", foodStyle);
-        plantFoodCheatButton.getLabel().setFontScale(1.8f);
+        plantFoodCheatButton.getLabel().setFontScale(UiFonts.scale(1.8f));
         plantFoodCheatButton.setBounds(PLANT_FOOD_X + PLANT_FOOD_SIZE + 8f,
                 PLANT_FOOD_Y + 26f, CHEAT_BUTTON_SIZE, CHEAT_BUTTON_SIZE);
         plantFoodCheatButton.addListener(new ClickListener() {
@@ -268,7 +298,7 @@ public class GameHud {
     //  ساخت ویجت‌ها
     // ==================================================================
 
-    // دکمه‌ی بیل (پایین سمت راست) — استایل آماده‌ی "ingame_shovel" از اسکین
+    // دکم��‌ی بیل (پایین سمت راست) — استایل آماده‌ی "ingame_shovel" از اسکین
     private void buildShovelButton() {
         shovelButton = new ImageButton(skin, "ingame_shovel");
         shovelButton.setPosition(worldWidth - SHOVEL_X_MARGIN, SHOVEL_Y);
@@ -327,6 +357,44 @@ public class GameHud {
         stage.addActor(messageLabel);
     }
 
+    // برچسبِ اعلان‌ها (طبق داک فاز ۲؛ مثل اعلامِ موج جدید) — همان استایل «big_outline»، ولی
+    // وسط و بالای صفحه (نه پایین مثل messageLabel)
+    private void buildAnnouncementLabel() {
+        announcementLabel = new Label("", skin, "big_outline");
+        announcementLabel.setAlignment(Align.center);
+        announcementLabel.setBounds(worldWidth / 2f - ANNOUNCEMENT_WIDTH / 2f,
+                worldHeight - ANNOUNCEMENT_Y_FROM_TOP - ANNOUNCEMENT_HEIGHT,
+                ANNOUNCEMENT_WIDTH, ANNOUNCEMENT_HEIGHT);
+        announcementLabel.setVisible(false);
+        stage.addActor(announcementLabel);
+    }
+
+    // برچسب‌ی دائمیِ مرحله‌ی "Love Your Plants" (بالای صفحه، همان استایل "big_outline")؛
+    // برخلافِ announcementLabel خودکار مخفی نمی‌شود، وضعیتش هر فریم در update() از رویِ
+    // SpecialLevelType تعیین می‌شود
+    private void buildLoveYourPlantsLabel() {
+        loveYourPlantsLabel = new Label("", skin, "big_outline");
+        loveYourPlantsLabel.setAlignment(Align.center);
+        loveYourPlantsLabel.setBounds(worldWidth / 2f - LOVE_YOUR_PLANTS_LABEL_WIDTH / 2f,
+                worldHeight - LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP - LOVE_YOUR_PLANTS_LABEL_HEIGHT,
+                LOVE_YOUR_PLANTS_LABEL_WIDTH, LOVE_YOUR_PLANTS_LABEL_HEIGHT);
+        loveYourPlantsLabel.setVisible(false);
+        stage.addActor(loveYourPlantsLabel);
+    }
+
+    // برچسب‌ی دائمیِ مرحله‌ی "Timed War" (بالای صفحه، همان استایل "big_outline")؛ برخلافِ
+    // announcementLabel خودکار مخفی نمی‌شود، وضعیتش هر فریم در update() از رویِ SpecialLevelType
+    // تعیین می‌شود
+    private void buildTimedWarLabel() {
+        timedWarLabel = new Label("", skin, "big_outline");
+        timedWarLabel.setAlignment(Align.center);
+        timedWarLabel.setBounds(worldWidth / 2f - TIMED_WAR_LABEL_WIDTH / 2f,
+                worldHeight - TIMED_WAR_LABEL_Y_FROM_TOP - TIMED_WAR_LABEL_HEIGHT,
+                TIMED_WAR_LABEL_WIDTH, TIMED_WAR_LABEL_HEIGHT);
+        timedWarLabel.setVisible(false);
+        stage.addActor(timedWarLabel);
+    }
+
     // اگر لیست گیاهان انتخاب‌شده عوض شده باشد، محتوای جدول پاکت‌ها از نو ساخته می‌شود؛
     // چیدمان دیگر دستی نیست — Table داخل ScrollPane خودش پاکت‌ها را زیر هم می‌چیند
     private void ensureSeedBarBuilt(CurrentGameData gameData) {
@@ -375,6 +443,54 @@ public class GameHud {
                 messageLabel.setVisible(false);
             }
         }
+
+        if (announcementTimer > 0f) {
+            announcementTimer -= delta;
+            if (announcementTimer <= 0f) {
+                announcementLabel.setVisible(false);
+            }
+        }
+
+        updateLoveYourPlantsLabel(gameData);
+        updateTimedWarLabel(gameData);
+    }
+
+    // فقط در مرحله‌ی LOVE_YOUR_PLANTS فعال می‌شود: تعدادِ قابل‌قبولِ باقی‌مانده‌ی ازدست
+    // دادنِ گیاه (maxPlantLosses منهای plantsLostCount) هر فریم دوباره محاسبه و روی
+    // برچسب‌ی دائمی نوشته می‌شود
+    private void updateLoveYourPlantsLabel(CurrentGameData gameData) {
+        Game currentGame = gameData.getCurrGame();
+        if (currentGame == null || currentGame.getSpecialLevelType() != SpecialLevelType.LOVE_YOUR_PLANTS) {
+            loveYourPlantsLabel.setVisible(false);
+            return;
+        }
+
+        int remaining = Math.max(0, currentGame.getMaxPlantLosses() - gameData.getPlantsLostCount());
+        loveYourPlantsLabel.setText("Plants you can still lose: " + remaining);
+        loveYourPlantsLabel.setVisible(true);
+    }
+
+    // فقط در مرحله‌ی TIMED_WAR فعال می‌شود: هر فریم تعدادِ زامبیِ کشته‌شده در پنجره‌ی رولینگِ
+    // اخیر (مثلاً ۱۰ ثانیه) دوباره حساب و روی برچسبِ دائمی نوشته می‌شود («x/هدف
+    // (you need to kill y zombies)»). وقتی ماموریت یک‌بار کامل شد، برای همیشه روی
+    // هدف/صفر ثابت می‌ماند و رنگش زرد می‌شود (SELECTED_TINT).
+    private void updateTimedWarLabel(CurrentGameData gameData) {
+        Game currentGame = gameData.getCurrGame();
+        if (currentGame == null || currentGame.getSpecialLevelType() != SpecialLevelType.TIMED_WAR) {
+            timedWarLabel.setVisible(false);
+            return;
+        }
+
+        int target = currentGame.getTimedWarTargetKills();
+        boolean missionCompleted = gameData.isTimedWarMissionCompleted();
+        int recentKills = missionCompleted
+                ? target
+                : Math.min(target, gameData.getZombiesKilledInLastSeconds(currentGame.getTimedWarDurationSeconds()));
+        int remaining = target - recentKills;
+
+        timedWarLabel.setText(recentKills + "/" + target + " (you need to kill " + remaining + " zombies)");
+        timedWarLabel.setColor(missionCompleted ? SELECTED_TINT : Color.WHITE);
+        timedWarLabel.setVisible(true);
     }
 
     public void render(float delta) {
@@ -382,7 +498,7 @@ public class GameHud {
         stage.draw();
         // باگ رنگ صفحه: پاکت‌ها (SeedPacketWidget) و دکمه‌های بیل/غذا رنگ خودشان را با
         // setColor روی همین Batch مشترک با GameView تغییر می‌دهند (تیره=کول‌داون، زرد=انتخاب).
-        // چون این Batch بین Stage این HUD و رسم دنیای بازی در GameView مشترک است، هر رنگی
+        // چون این Batch بین Stage این HUD و رسم دنیای بازی در GameView مشترک ��ست، هر رنگی
         // که آخرین ویجت رسم‌شده باقی گذاشته برای فریم بعد هم باقی می‌ماند و پس‌زمینه/زمین/گیاه‌ها
         // را ناخواسته تیره یا رنگی می‌کند. برای همین بعد از رسم HUD رنگ Batch را صریحاً به سفید برمی‌گردانیم.
         stage.getBatch().setColor(Color.WHITE);
@@ -422,16 +538,45 @@ public class GameHud {
         this.onPauseClicked = onPauseClicked;
     }
 
+    /**
+     * ‏نمایش/مخفی‌کردنِ ابزارهایِ باغبانی (بیل و غذای گیاه + شمارنده‌اش و دکمه‌ی چیتِ غذا).
+     *
+     * در مینی‌گیم‌هایی مثل I, Zombie و Wall-nut Bowling اصلاً گیاهی کاشته نمی‌شود که بخواهیم با بیل
+     * بکنیم یا بهش غذای گیاه بدهیم، پس این دو دکمه فقط جا می‌گرفتند و گمراه‌کننده بودند.
+     */
+    public void setToolButtonsVisible(boolean visible) {
+        if (shovelButton != null) shovelButton.setVisible(visible);
+        if (plantFoodButton != null) plantFoodButton.setVisible(visible);
+        if (plantFoodCountLabel != null) plantFoodCountLabel.setVisible(visible);
+        if (plantFoodCheatButton != null) plantFoodCheatButton.setVisible(visible);
+    }
+
     // توسط ClickListener ویجت پاکت صدا زده می‌شود
     public void notifySeedPacketClicked(PlantType type) {
         if (inputHandler != null) inputHandler.selectPlant(type);
     }
 
     public void showMessage(String text) {
+        showMessage(text, Color.WHITE);
+    }
+
+    // اعلان‌های «موج/زامبی داره میاد» با رنگِ دلخواه (طبق درخواستِ کاربر: قرمز) نشان داده
+    // می‌شوند؛ سایرِ پیام‌ها همچنان با رنگِ پیش‌فرض (سفید) نشان داده می‌شوند
+    public void showMessage(String text, Color color) {
         if (text == null || text.isEmpty()) return;
         messageTimer = MESSAGE_DURATION;
         messageLabel.setText(text);
+        messageLabel.setColor(color);
         messageLabel.setVisible(true);
+    }
+
+    // اعلان‌ها طبق داک فاز ۲ (مثل اعلامِ موج جدید) — همان مکانیزمِ showMessage، فقط روی برچسبِ
+    // وسط-بالای صفحه
+    public void showAnnouncement(String text) {
+        if (text == null || text.isEmpty()) return;
+        announcementTimer = ANNOUNCEMENT_DURATION;
+        announcementLabel.setText(text);
+        announcementLabel.setVisible(true);
     }
 
     // ==================================================================

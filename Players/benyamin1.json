@@ -6,18 +6,19 @@
   "gender": "Male",
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
-  "coins": 5840,
-  "diamonds": 1391,
-  "pots": 10,
+  "coins": 1775,
+  "diamonds": 1837,
+  "pots": 18,
   "foodEffectsHave": 0,
-  "gamesPlayed": 12526,
-  "levelsPassed": 8007,
-  "highestMewpoint": 0,
-  "passedMinigames": 1142,
+  "gamesPlayed": 18261,
+  "levelsPassed": 13732,
+  "highestMewpoint": 125,
+  "mioPointPlayed": false,
+  "passedMinigames": 1146,
   "lastCompletedChapter": 2,
-  "lastCompletedLevel": 3,
-  "dailyQuestsDone": 29,
-  "otherQuestsDone": 8,
+  "lastCompletedLevel": 1,
+  "dailyQuestsDone": 47,
+  "otherQuestsDone": 9,
   "hardness": 3,
   "openedPlants": [
     "SUNFLOWER",
@@ -65,7 +66,10 @@
     "PRIMAL_POTATO_MINE",
     "CHOMPER",
     "CITRON",
-    "SWEET_POTATO"
+    "SWEET_POTATO",
+    "PUFF_SHROOM",
+    "IMITATER",
+    "FIRE_PEASHOOTER"
   ],
   "openedZombies": [
     "DEFAULT",
@@ -89,42 +93,19 @@
     "JUGGLER",
     "IMP_DRAGON",
     "PROSPECTOR",
-    "HUNTER"
+    "HUNTER",
+    "JALAPENO_ZOMBIE",
+    "KING",
+    "SQUASH_ZOMBIE",
+    "ARCADE",
+    "NEWS_PAPER"
   ],
   "seedPackets": [
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "SUNFLOWER",
-    "PEASHOOTER",
-    "SUNFLOWER",
-    "PEASHOOTER",
-    "SUNFLOWER",
-    "PEASHOOTER",
-    "SUNFLOWER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "SUNFLOWER",
-    "SUNFLOWER",
-    "PEASHOOTER",
-    "PEASHOOTER",
-    "SUNFLOWER",
     "ELECTRIC_BLUEBERRY",
     "KERNEL_PULT",
     "SPLIT_PEA",
-    "SUNFLOWER",
     "TALL_NUT",
     "CAT_TAIL",
-    "PEASHOOTER",
     "ICEBERG_LETTUCE",
     "CACTUS",
     "HYPNO_SHROOM",
@@ -136,10 +117,69 @@
     "ICEBERG_LETTUCE",
     "PEA_POD",
     "SPLIT_PEA",
-    "TALL_NUT"
+    "TALL_NUT",
+    "MAGNET_SHROOM",
+    "PRIMAL_POTATO_MINE",
+    "TALL_NUT",
+    "THREEPEATER",
+    "BOWLING_BULB",
+    "CHOMPER",
+    "SWEET_POTATO",
+    "STARFRUIT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "TALL_NUT",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "STARFRUIT",
+    "SQUASH",
+    "TALL_NUT",
+    "TALL_NUT",
+    "EXPLODE_O_NUT",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH",
+    "SQUASH"
   ],
   "plantLevels": {
-    "SUNFLOWER": 2
+    "PEASHOOTER": 3,
+    "SUNFLOWER": 3
   },
   "activeGameSaves": [],
   "chapterProgress": {
@@ -153,26 +193,27 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 27
+      "killedZombies": 73
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 203
+      "killedZombies": 347
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 20
+      "killedZombies": 32
     }
   },
   "miniGameProgress": {
     "Vase Breaker": 2,
     "I, Zombie": 2,
     "Beghouled": 2,
-    "Wall-nut Bowling": 2
+    "Wall-nut Bowling": 2,
+    "Zombotany": 2
   },
   "gameSpeed": 1,
   "showGrid": false,
@@ -181,10 +222,10 @@
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 32,
+      "progress": 50,
       "targetAmount": 50,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Economic Herbivore",
@@ -222,15 +263,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 50,
+      "targetAmount": 30,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 0,
-      "targetAmount": 5000,
+      "progress": 125,
+      "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
     },
@@ -293,7 +334,7 @@
     {
       "questName": "Almost Winner",
       "category": "DAILY",
-      "progress": 2,
+      "progress": 0,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -339,5 +380,5 @@
       "rewardApplied": true
     }
   ],
-  "questDailyDate": "2026-08-18"
+  "questDailyDate": "2026-08-25"
 }

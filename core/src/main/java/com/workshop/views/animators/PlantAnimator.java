@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.workshop.services.HandleMapServices;
 import com.workshop.models.gameModels.effects.PlantFrozen;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.enums.PlantState;
@@ -8,6 +9,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
@@ -24,30 +26,116 @@ public class PlantAnimator {
     private static final String CLIP_PLANT_FOOD = "plantfood";  // اجباری: انیمیشن غذای گیاه که خود گیاه اجرا می‌کند
 
 
-    // سطح ۱ و ۲ = لایه‌های یخ روی گیاه | سطح ۳ = گیاه کاملاً داخل بلوک یخ
-    //to do
-    private static final String[] FROZEN_PARTS = {"plant_frozen_1", "plant_frozen_2", "plant_frozen_3"};
-    // اجباری: اختاپوسی که روی گیاه قرار گرفته (مثل یخ روی گیاهان یخ‌زده نمایش داده می‌شود)
-    //to do
-    private static final String OCTOPUS_PART = "plant_octopus";
+    // =================================================================
+    // TODO (کاربر تکمیل می‌کند): آدرس فایلِ PAM (که سطح ۱ و سطح ۲ در آن مشترک هستند) و نامِ کلیپِ
+    // مخصوصِ هرکدام از این دو سطح — با پر شدنِ این‌ها، به‌جای تغییرِ رنگِ گیاه، همین افکتِ خودِ
+    // کاربر (زیرِ گیاه) نمایش داده می‌شود
+    // =================================================================
+    private static final String ICE_EFFECT_LEVEL_1_2_PAM_PATH = "768/FULL/EFFECTS/FROSTBITE_CHILL_PLANT/FROSTBITE_CHILL_PLANT.PAM"; // to do
+    private static final String ICE_EFFECT_LEVEL_1_CLIP_NAME = "chill_stage1"; // to do
+    private static final String ICE_EFFECT_LEVEL_2_CLIP_NAME = "chill_stage2"; // to do
 
+    // =================================================================
+    // TODO (کاربر تکمیل می‌کند): آدرس فایلِ PAM (جدا از فایلِ بالا) و نامِ کلیپِ افکتِ سطح ۳
+    // (یخ‌زدگیِ کامل)
+    // =================================================================
+    private static final String ICE_EFFECT_LEVEL_3_PAM_PATH = "768/FULL/EFFECTS/FROSTBITE_ICE_BLOCK_PLANT/FROSTBITE_ICE_BLOCK_PLANT.PAM"; // to do
+    private static final String ICE_EFFECT_LEVEL_3_CLIP_NAME = "freeze_idle"; // to do
 
-    // تینت آبی تدریجی برای سه سطح یخ‌زدگی — حتی قبل از وصل‌کردن نام اجزا، سطح یخ‌زدگی مشخص باشد
-    private static final Color[] FROZEN_TINTS = {
-            new Color(0.75f, 0.85f, 1f, 1f),  // سطح ۱
-            new Color(0.6f, 0.75f, 1f, 1f),   // سطح ۲
-            new Color(0.45f, 0.65f, 1f, 1f),  // سطح ۳ (یخ‌زدگی کامل)
-    };
-    private static final Color HIT_FLASH_TINT = new Color(1.6f, 1.6f, 1.6f, 1f); // زیبایی: روشن‌شدن لحظه‌ی آسیب
+    // هر سه کلیپِ افکتِ یخ را بعد از لود اینجا نگه می‌داریم (اندیس ۰=سطح۱, ۱=سطح۲, ۲=سطح۳)
+    private final ClipRef[] iceEffectClips = new ClipRef[3];
+    // اندازه‌ی واقعیِ بومِ همین سه کلیپ (به همان دلیلِ plantBounds بالا)
+    private final Rectangle[] iceEffectBounds = new Rectangle[3];
+
+    // =================================================================
+    // TODO (کاربر تکمیل می‌کند): آدرس فایلِ PAM و نامِ کلیپِ افکتِ اختاپوسی که روی گیاه نمایش
+    // داده می‌شود (به‌جای تغییرِ رنگِ گیاه)
+    // =================================================================
+    private static final String OCTOPUS_EFFECT_PAM_PATH = "768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM"; // to do
+    private static final String OCTOPUS_EFFECT_CLIP_NAME ="animation3"; // to do
+
+    private ClipRef octopusEffectClip;
+    // اندازه‌ی واقعیِ بومِ کلیپِ افکتِ اختاپوس (به همان دلیلِ plantBounds بالا)
+    private Rectangle octopusEffectBounds;
 
     // مپ اصلی
     private final Map<PlantType, Map<String, ClipRef>> plantAnimations = new HashMap<>();
 
-    private final PamPlayer pamPlayer;
+    // اندازه‌ی واقعیِ بوم (bounds) هر گیاه — طبقِ همان idle که در پایین لود می‌شود؛ چون بومِ هر
+    // PAM با بومِ بقیه فرق دارد، همین اندازه برای محاسبه‌ی اسکیلِ دقیقِ «کل کادرِ گیاه = یک
+    // تایل» استفاده می‌شود، نه فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE که برای موجودیت‌هایی
+    // با بومِ همسان (زامبی، خورشید، ...) کافی بود ولی برای گیاهان درست از آب در نیامد
+    private final Map<PlantType, Rectangle> plantBounds = new HashMap<>();
 
-    public PlantAnimator(PamPlayer pamPlayer) {
+    private final PamPlayer pamPlayer;
+    private final HandleMapServices mapServices;
+
+    public PlantAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
+        this.mapServices = mapServices;
         loadAllPlantAnimations();
+        loadIceEffectClips();
+        loadOctopusEffectClip();
+    }
+
+    // لود امنِ هر سه کلیپِ افکتِ یخ؛ تا وقتی TODOهای بالا پر نشده باشند، هرکدام که مسیر/نامِ کلیپش
+    // null بماند بارگذاری نمی‌شود و drawIceEffect برای همان سطح بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadIceEffectClips() {
+        loadIceEffectClip(0, ICE_EFFECT_LEVEL_1_2_PAM_PATH, ICE_EFFECT_LEVEL_1_CLIP_NAME);
+        loadIceEffectClip(1, ICE_EFFECT_LEVEL_1_2_PAM_PATH, ICE_EFFECT_LEVEL_2_CLIP_NAME);
+        loadIceEffectClip(2, ICE_EFFECT_LEVEL_3_PAM_PATH, ICE_EFFECT_LEVEL_3_CLIP_NAME);
+    }
+
+    private void loadIceEffectClip(int index, String pamPath, String clipName) {
+        if (pamPath == null || clipName == null) return;
+        try {
+            pamPlayer.loadSync(pamPath);
+            iceEffectClips[index] = pamPlayer.getClip(pamPath, clipName);
+            // اندازه‌ی واقعیِ بومِ این افکت را هم می‌خوانیم — این افکت‌ها (که در اصل مالِ زامبی
+            // هستند) بومِ متفاوتی از خودِ گیاه دارند، پس اسکیلِ خودشان باید مستقل حساب شود
+            iceEffectBounds[index] = pamPlayer.bounds(pamPath, clipName);
+        } catch (Exception e) {
+            Gdx.app.error("PlantAnimator", "Could not load ice effect PAM: " + pamPath, e);
+        }
+    }
+
+    // لود امنِ کلیپِ افکتِ اختاپوس؛ تا وقتی TODO بالا پر نشده، بارگذاری نمی‌شود و drawOctopusEffect
+    // بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadOctopusEffectClip() {
+        if (OCTOPUS_EFFECT_PAM_PATH == null || OCTOPUS_EFFECT_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(OCTOPUS_EFFECT_PAM_PATH);
+            octopusEffectClip = pamPlayer.getClip(OCTOPUS_EFFECT_PAM_PATH, OCTOPUS_EFFECT_CLIP_NAME);
+            octopusEffectBounds = pamPlayer.bounds(OCTOPUS_EFFECT_PAM_PATH, OCTOPUS_EFFECT_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("PlantAnimator", "Could not load octopus effect PAM: " + OCTOPUS_EFFECT_PAM_PATH, e);
+        }
+    }
+
+    // رسمِ افکتِ یخِ متناسب با سطحِ یخ‌زدگی (۱ تا ۳) دقیقاً با همان stateTimeِ گیاه (که وقتی گیاه
+    // کاملاً یخ‌زده باشد، طبق فیکسِ GameView.nextStateTime دیگر جلو نمی‌رود)؛ یعنی این افکت هم
+    // مثلِ بقیه‌ی گیاه کاملاً ثابت/pause می‌ماند، نه اینکه جدا و پیوسته در حالِ پخش باشد — طبقِ
+    // درخواستِ کاربر، بدونِ هیچ تغییرِ رنگی روی خودِ گیاه (این سه افکتِ خودِ کاربر جای تینتِ آبیِ
+    // قبلی را می‌گیرند)
+    private void drawIceEffect(int frozenLevel, Batch batch, float stateTime, float x, float y) {
+        if (frozenLevel < 1 || frozenLevel > iceEffectClips.length) return;
+        ClipRef clip = iceEffectClips[frozenLevel - 1];
+        if (clip == null) return;
+        // اسکیل بر اساسِ بومِ واقعیِ همینِ کلیپِ افکت (نه بومِ فرضیِ ۱۰۰ واحدی)
+        Rectangle bounds = iceEffectBounds[frozenLevel - 1];
+        float scaleX = (bounds != null && bounds.width > 0) ? mapServices.getTileWidth() / bounds.width : mapServices.getEntityScaleX();
+        float scaleY = (bounds != null && bounds.height > 0) ? mapServices.getTileHeight() / bounds.height : mapServices.getEntityScaleY();
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
+    }
+
+    // رسمِ افکتِ اختاپوس روی گیاه — بدونِ هیچ تغییرِ رنگی، فقط خودِ افکتِ کاربر روی گیاه نمایش
+    // داده می‌شود
+    private void drawOctopusEffect(Batch batch, float stateTime, float x, float y) {
+        if (octopusEffectClip == null) return;
+        // اسکیل بر اساسِ بومِ واقعیِ کلیپِ افکتِ اختاپوس (نه بومِ فرضیِ ۱۰۰ واحدی)
+        float scaleX = (octopusEffectBounds != null && octopusEffectBounds.width > 0) ? mapServices.getTileWidth() / octopusEffectBounds.width : mapServices.getEntityScaleX();
+        float scaleY = (octopusEffectBounds != null && octopusEffectBounds.height > 0) ? mapServices.getTileHeight() / octopusEffectBounds.height : mapServices.getEntityScaleY();
+        pamPlayer.draw(batch, octopusEffectClip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
     // بارگذاری اولیه تمام انیمیشن‌ها در ابتدای بازی (ایده‌آل برای جلوگیری از افت فریم در حین بازی)
@@ -56,7 +144,7 @@ public class PlantAnimator {
             Map<String, ClipRef> clips = new HashMap<>();
 
             // اول مسیر صریحِ مپ دستی؛ اگر null بود، با نامِ نرمال‌شده‌ی enum — حذف اندرلاین و
-            // بدون حساسیت به حروف — چند مسیر کاندید در فولدرهای PLANT امتحان می‌شود تا فایل پیدا شود
+            // بدون حس��سیت به حروف — چند مسیر کاندید در فولدرهای PLANT امتحان می‌شود تا فایل پیدا شود
             String pamPath = getPamPathForPlant(type);
             if (pamPath == null) pamPath = findPamPathByNormalizedName(type);
 
@@ -74,7 +162,21 @@ public class PlantAnimator {
                 // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد —
                 // مثلاً گل آفتابگردان کلیپ shoot ندارد (کلیپ‌هایش: idle, special, plantfood, ...)
                 ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
-                if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
+                if (idleClip != null) {
+                    clips.put(CLIP_IDLE, idleClip);
+                    // اندازه‌ی واقعیِ بومِ این گیاه (نه فرضِ ثابتِ ۱۰۰ واحد) — چون بومِ هر PAM با
+                    // بقیه فرق دارد، همین اندازه برای اسکیلِ دقیقِ گیاه در drawPlantInternal
+                    // استفاده می‌شود؛ اگر نامعتبر بود، فرمولِ عمومیِ
+                    // tileWidth/MODEL_UNITS_PER_TILE به‌عنوان فالبک باقی می‌ماند
+                    try {
+                        Rectangle idleBounds = pamPlayer.bounds(pamPath, CLIP_IDLE);
+                        if (idleBounds != null && idleBounds.width > 0 && idleBounds.height > 0) {
+                            plantBounds.put(type, idleBounds);
+                        }
+                    } catch (Exception e) {
+                        Gdx.app.error("PlantAnimator", "Could not read bounds for " + type + ": " + pamPath, e);
+                    }
+                }
 
                 // کلیپ انیمیشن غذای گیاه
                 ClipRef plantFoodClip = tryGetClip(pamPath, CLIP_PLANT_FOOD);
@@ -133,16 +235,20 @@ public class PlantAnimator {
 
     //  نسخه‌ی مقیاس‌دار: بزرگ/کوچک‌نمایی دورِ نقطه‌ی لنگر (x,y) — برای آیکون پاکت در HUD
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale) {
+        // این نسخه فقط برای آیکون‌های HUD (پاکت بذر) است؛ برخلافِ نسخه‌ی ۶-پارامتریِ زیر که برای
+        // پیش‌نمایشِ روی زمینِ بازی (نشانگر موس) اسکیلِ تایل را هم اعمال می‌کند، اینجا فقط همان
+        // scaleِ ورودی (اندازه‌ی خودِ آیکون) اعمال می‌شود — آیکونِ HUD صریحاً از اسکیلِ تایلِ زمینِ
+        // بازی معاف است، وگرنه اشتباهاً با اندازه‌ی تایل هم ضرب می‌شد
         if (Math.abs(scale - 1f) > 0.001f) {
             Matrix4 oldTransform = batch.getTransformMatrix().cpy();
             batch.setTransformMatrix(oldTransform.cpy()
-                    .translate(x, y, 0)
-                    .scale(scale, scale, 1f)
-                    .translate(-x, -y, 0));
-            drawPlant(batch, type, state, stateTime, x, y);
+                .translate(x, y, 0)
+                .scale(scale, scale, 1f)
+                .translate(-x, -y, 0));
+            drawPlantInternal(batch, type, state, stateTime, x, y, false, false);
             batch.setTransformMatrix(oldTransform);
         } else {
-            drawPlant(batch, type, state, stateTime, x, y);
+            drawPlantInternal(batch, type, state, stateTime, x, y, false, false);
         }
     }
 
@@ -158,7 +264,7 @@ public class PlantAnimator {
 
     //  نسخه‌ی ساده (همان کلیات سمپل): بدون یخ‌زدگی، اختاپوس و جلوه آسیب
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y) {
-        drawPlantInternal(batch, type, state, stateTime, x, y, 0, false, null);
+        drawPlantInternal(batch, type, state, stateTime, x, y, false, true);
     }
 
     //  نسخه‌ی کامل: همه‌ی جزئیات بصری از روی موجودیت گیاه استخراج می‌شود
@@ -168,25 +274,31 @@ public class PlantAnimator {
     }
 
     // نسخه‌ی کامل با حالت دلخواه: اگر خواستید حالت انیمیشن را دستی بدهید ولی
-    // جزئیات بصری (یخ‌زدگی، اختاپوس، رنگ) همچنان خودکار از روی موجودیت حساب شود
+    // جزئیات بصری (یخ‌زدگی، اختاپوس) همچنان خودکار از روی موجودیت حساب می‌شود
     public void drawPlant(Batch batch, Plant plant, String state, float stateTime, float x, float y) {
-        // اجباری: سطح یخ‌زدگی گیاه (۰ تا ۳ طبق فاز یک)
+        // اجباری: سطح یخ‌زدگی گیاه (۰ تا ۳)
         int frozenLevel = 0;
         PlantFrozen frozenEffect = plant.getFrozenEffect();
         if (frozenEffect != null) {
             frozenLevel = frozenEffect.getLevel();
         }
 
-        // اولویت رنگ: یخ‌زدگی (وضعیت ماندگارِ اجباری) > فلش آسیب (جلوه‌ی لحظه‌ایِ زیبایی)
-        Color tint = null;
+        // طبقِ درخواستِ کاربر: یخ‌زدگی هیچ تغییرِ رنگی روی گیاه ایجاد نمی‌کند؛ فقط فلشِ سفیدِ آسیب
+        // (جلوه‌ی لحظه‌ایِ زیبایی، با شیدرِ سفیدکننده) همچنان مثلِ قبل کار می‌کند — به‌جز وقتی گیاه
+        // یخ‌زده است، طبقِ همان اولویتِ قبلی، تا این دو جلوه با هم تداخل نکنند
+        boolean hitFlash = frozenLevel == 0 && plant.getState() == PlantState.HIT;
+
+        // یخ (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر متناسب با سطح) باید اول (زیرِ گیاه) کشیده شود
         if (frozenLevel > 0) {
-            tint = FROZEN_TINTS[Math.min(frozenLevel, FROZEN_TINTS.length) - 1];
-        } else if (plant.getState() == PlantState.HIT) {
-            tint = HIT_FLASH_TINT;
+            drawIceEffect(frozenLevel, batch, stateTime, x, y);
         }
 
-        drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y,
-                frozenLevel, plant.isOctopused(), tint);
+        drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true);
+
+        // اختاپوس (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر) روی گیاه، بعد از خودِ گیاه کشیده می‌شود
+        if (plant.isOctopused()) {
+            drawOctopusEffect(batch, stateTime, x, y);
+        }
     }
 
     // نگاشت وضعیت منطقی گیاه به نام کلیپ انیمیشن
@@ -196,7 +308,7 @@ public class PlantAnimator {
                 // اجباری: انیمیشن غذای گیاه که خود گیاه اجرا می‌کند
                 return CLIP_PLANT_FOOD;
             case ACTIONING:
-                // هر گیاه با اولین کلیپ اکشنی که دارد اجرا می‌شود:
+                // هر گیاه با اولین کلیپ اکشنی ��ه دارد اجرا می‌شود:
                 // تیراندازها "shoot"، تن‌به‌تن‌ها "attack"، انفجاری‌ها "explode"
                 Map<String, ClipRef> clips = plantAnimations.get(plant.getPlantType());
                 if (clips != null) {
@@ -204,7 +316,7 @@ public class PlantAnimator {
                     if (clips.containsKey(CLIP_ATTACK)) return CLIP_ATTACK;
                     if (clips.containsKey(CLIP_EXPLODE)) return CLIP_EXPLODE;
                     // تولیدکننده‌های خورشید کلیپ اکشن ندارند؛ انیمیشن «special» همان انیمیشن
-                    // تولید خورشید است — قبلاً لود نمی‌شد و گیاه همیشه idle دیده می‌شد، برای همین
+                    // تولید خورشید است — قبلاً لود ��می‌شد و گیاه همیشه idle دیده می‌شد، برای همین
                     // به‌نظر می‌رسید گیاه هرگز وارد حالت تولید نمی‌شود
                     if (clips.containsKey(CLIP_SPECIAL)) return CLIP_SPECIAL;
                 }
@@ -218,9 +330,18 @@ public class PlantAnimator {
         }
     }
 
-    //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند
+    // برای GameView: کلیدِ استیت‌تایمی که با کلیپِ واقعاً رسم‌شده (idle حینِ ضربه) هم‌خوان است — طبق
+    // درخواست کاربر حینِ ضربه‌خوردن نباید تایمرِ انیمیشن صفر شود؛ چون در این حالت هم کلیپِ نمایشی
+    // idle است، اگر گیاه از قبل idle بوده شمارنده‌ی فریمش ادامه پیدا می‌کند و انیمیشن از اول پخش نمی‌شود
+    public String resolveAnimStateKey(Plant plant) {
+        return plant.getState() == PlantState.HIT ? PlantState.IDLE.name() : plant.getState().name();
+    }
+
+    //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند — طبقِ درخواستِ کاربر دیگر هیچ
+    //  تغییرِ رنگی (نه برای یخ‌زدگی، نه برای اختاپوس) اینجا اعمال نمی‌شود؛ آن دو جلوه با
+    //  drawIceEffect/drawOctopusEffect جدا و روی همین گیاه رسم می‌شوند
     private void drawPlantInternal(Batch batch, PlantType type, String state, float stateTime, float x, float y,
-                                   int frozenLevel, boolean octopused, Color tint) {
+                                   boolean hitFlash, boolean applyTileScale) {
         Map<String, ClipRef> clips = plantAnimations.get(type);
 
         if (clips == null) return;
@@ -229,40 +350,30 @@ public class PlantAnimator {
         ClipRef clip = clips.getOrDefault(state, clips.get(CLIP_IDLE));
         if (clip == null) return;
 
-        Map<String, Boolean> visibilityMap = buildVisibilityMap(frozenLevel, octopused);
+        // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
+        if (hitFlash) HitFlashShader.begin(batch);
 
-        // تغییر رنگ موقت بچ برای جلوه‌ها و برگرداندن آن بعد از رسم
-        Color oldColor = null;
-        if (tint != null) {
-            oldColor = new Color(batch.getColor());
-            batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
+        // applyTileScale فقط برای رسمِ واقعیِ گیاه روی زمینِ بازی true است (چه گیاهِ کاشته‌شده، چه
+        // پیش‌نمایشِ کنارِ نشانگرِ موس)؛ برای آیکونِ HUD (پاکتِ بذر) false است چون آن آیکون اندازه‌ی
+        // خودش را دارد و نباید با اندازه‌ی تایلِ زمینِ بازی ضرب شود.
+        // وقتی applyTileScale صادق است، به‌جای فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE، از
+        // اندازه‌ی واقعیِ بومِ همینِ گیاه (plantBounds) استفاده می‌شود تا کادرِ واقعیِ اسپرایت
+        // دقیقاً به اندازه‌ی یک تایل دربیاید؛ چون بومِ گیاهان با بومِ زامبی/خورشید/... یکسان نیست
+        float scaleX = 1f;
+        float scaleY = 1f;
+        if (applyTileScale) {
+            Rectangle bounds = plantBounds.get(type);
+            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
+                scaleX = mapServices.getTileWidth() / bounds.width;
+                scaleY = mapServices.getTileHeight() / bounds.height;
+            } else {
+                scaleX = mapServices.getEntityScaleX();
+                scaleY = mapServices.getEntityScaleY();
+            }
         }
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
 
-        pamPlayer.draw(batch, clip, stateTime, x, y, true, visibilityMap);
-
-        if (oldColor != null) {
-            batch.setColor(oldColor);
-        }
-    }
-
-    // ساخت هش‌مپ visibility (طبق README کتابخانه):
-    //  - اجباری: جزء یخ متناسب با سطح یخ‌زدگی نمایش داده می‌شود
-    //    (سطح ۳ = گیاه کاملاً داخل بلوک یخ، طبق خواسته‌ی داک برای فصل غارهای یخی)
-    //  - اجباری: اختاپوس روی گیاه نمایش داده می‌شود
-
-    private Map<String, Boolean> buildVisibilityMap(int frozenLevel, boolean octopused) {
-        Map<String, Boolean> visibilityMap = new HashMap<>();
-
-        if (frozenLevel > 0) {
-            int index = Math.min(frozenLevel, FROZEN_PARTS.length) - 1;
-            visibilityMap.put(FROZEN_PARTS[index], true);
-        }
-
-        if (octopused) {
-            visibilityMap.put(OCTOPUS_PART, true);
-        }
-
-        return visibilityMap;
+        if (hitFlash) HitFlashShader.end(batch);
     }
 
     private String getPamPathForPlant(PlantType type) {
