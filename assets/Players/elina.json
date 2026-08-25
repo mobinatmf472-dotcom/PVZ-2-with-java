@@ -120,13 +120,13 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 34
+      "killedZombies": 36
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 123
+      "killedZombies": 136
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -143,7 +143,7 @@
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 29,
+      "progress": 33,
       "targetAmount": 50,
       "completed": false,
       "rewardApplied": false
@@ -191,8 +191,8 @@
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1250,
-      "targetAmount": 3000,
+      "progress": 100,
+      "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
     },
@@ -301,5 +301,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-24"
+  "questDailyDate": "2026-08-25"
 }

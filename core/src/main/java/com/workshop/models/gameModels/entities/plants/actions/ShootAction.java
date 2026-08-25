@@ -48,7 +48,7 @@ public class ShootAction implements PlantAction {
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.GOO_PEASHOOTER, new Vector2(76.0f, 23.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MEGA_GATLING_PEA, new Vector2(48.0f, 21.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SEA_SHROOM, new Vector2(39.0f, 14.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(-25.0f, 19.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(21.0f, -20.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FUME_SHROOM, new Vector2(73.0f, 37.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CABBAGE_PULT, new Vector2(75.0f, 107.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.KERNEL_PULT, new Vector2(53.0f, 143.0f));
@@ -81,6 +81,13 @@ public class ShootAction implements PlantAction {
     private float burstDelaySeconds;
     private float burstSecondsTimer = 0;
     private int shotsFired = 0;
+
+    // طبقِ درخواستِ کاربر: زمانِ کلِ سپری‌شده در وضعیتِ ACTIONING (بر خلافِ burstSecondsTimer،
+    // این مقدار بینِ شلیک‌های یک برست ریست نمی‌شود)؛ برای این نگه داشته می‌شود که وقتی
+    // withProjectileLaunchDelay زودتر از animationDurationSeconds پرتابه را شلیک می‌کند،
+    // گیاه بلافاصله بعدِ شلیک به IDLE برنگردد و انیمیشنِ شلیک تا انتهای مسیرِ خودش
+    // (animationDurationSeconds) ادامه پیدا کند؛ فقط بعد از آن IDLE می‌شود
+    private float actioningElapsedSeconds = 0;
 
     // طبقِ درخواستِ کاربر: مشخص می‌کند در همین چرخهِ شلیکِ SplitPea، آیا جلو و/یا عقبِ گیاه
     // هدف وجود دارد؛ این دو فقط یک‌بار در لحظهِ شروعِ ACTIONING محاسبه و ثابت نگه داشته می‌شوند
@@ -193,8 +200,8 @@ public class ShootAction implements PlantAction {
     // پرتابهِ شلیکِ اول باید واقعاً پرتاب شود؛ اگر صدا زده نشود، رفتار دقیقاً مثلِ قبل می‌ماند
     // (پرتابه در انتهای animationDurationSeconds/انیمیشن پرتاب می‌شود). فراخوانیِ این متد بعد از
     // ساختِ new ShootAction(...) در PlantActionType انجام می‌شود
-    public ShootAction withProjectileLaunchDelay(float launchDelayTicks) {
-        this.projectileLaunchDelaySeconds = launchDelayTicks / 10f;
+    public ShootAction withProjectileLaunchDelay(float launchDelaySeconds) {
+        this.projectileLaunchDelaySeconds = launchDelaySeconds;
         return this;
     }
 
@@ -230,6 +237,7 @@ public class ShootAction implements PlantAction {
         switch (plant.getState()) {
             case ACTIONING:
                 burstSecondsTimer += delta;
+                actioningElapsedSeconds += delta;
 
                 // شلیک اول باید به اندازه‌ی animationDurationSeconds صبر کند تا انیمیشن
                 // shoot/attack واقعاً روی صفحه پخش شود (قبلاً این مقدار اصلاً استفاده نمی‌شد
@@ -237,15 +245,26 @@ public class ShootAction implements PlantAction {
                 // در همان فریمِ ورود به ACTIONING انجام و بلافاصله به IDLE برمی‌گشت و عملاً
                 // انیمیشن حمله دیده نمی‌شد)
                 float requiredDelaySeconds = (shotsFired == 0) ? getFirstShotDelaySeconds() : burstDelaySeconds;
-                if (burstSecondsTimer >= requiredDelaySeconds) {
+                if (shotsFired < burstCount && burstSecondsTimer >= requiredDelaySeconds) {
                     executeAction(plant);
                     shotsFired++;
                     burstSecondsTimer = 0;
+                }
 
-                    if (shotsFired >= burstCount) {
-                        shotsFired = 0;
-                        plant.setState(PlantState.IDLE);
-                    }
+                // فیکسِ باگ: وقتی withProjectileLaunchDelay زودتر از animationDurationSeconds
+                // مقداردهی شده باشد (مثلاً Cabbage Pult)، قبلاً همین که آخرین پرتابه شلیک می‌شد
+                // (shotsFired >= burstCount) بلافاصله وضعیت IDLE می‌شد و بقیه‌ی مسیرِ انیمیشنِ
+                // شلیک هرگز پخش نمی‌شد (قطع می‌شد). حالا صرفِ شلیکِ همه‌ی پرتابه‌های این چرخه کافی
+                // نیست؛ باید حداقل به اندازه‌ی animationDurationSeconds هم در ACTIONING مانده باشیم
+                // (یا اگر برستِ چندتایی از این هم بیشتر طول می‌کشد، به اندازه‌ی زمانِ شلیکِ آخرین
+                // پرتابه‌ی همان برست) تا انیمیشن کامل مسیرش را طی کند و بعد IDLE شود
+                float lastShotSeconds = getFirstShotDelaySeconds()
+                        + Math.max(0, burstCount - 1) * burstDelaySeconds;
+                float minimumActioningSeconds = Math.max(animationDurationSeconds, lastShotSeconds);
+                if (shotsFired >= burstCount && actioningElapsedSeconds >= minimumActioningSeconds) {
+                    shotsFired = 0;
+                    actioningElapsedSeconds = 0;
+                    plant.setState(PlantState.IDLE);
                 }
                 break;
 
@@ -263,6 +282,7 @@ public class ShootAction implements PlantAction {
                     if (currentSeconds >= coolDownSeconds) {
                         currentSeconds = 0;
                         burstSecondsTimer = 0;
+                        actioningElapsedSeconds = 0;
                         plant.setState(PlantState.ACTIONING);
                         // طبقِ درخواستِ کاربر: جهتِ شلیکِ SplitPea (جلو/عقب/هردو) دقیقاً همین‌جا،
                         // در لحظهِ شروعِ اکشن، یک‌بار مشخص و تا پایانِ همین اکشن ثابت می‌ماند

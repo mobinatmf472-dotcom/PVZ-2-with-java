@@ -316,8 +316,18 @@ public class CollisionService {
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (projectile == null || projectile.isDestroyed() || projectile.isImpacting()) continue;
 
-            boolean movesTowardPlants = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile
-                    || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0);
+            // فیکسِ باگ: پرتابه‌هایی که از خودِ یک گیاه به چند جهت هم‌زمان شلیک می‌شوند (مثلاً شلیکِ
+            // عقبِ Split Pea یا شلیک‌های عمودی/مورب Starfruit و Rotobaga) دقیقاً از همان تایلِ گیاهِ
+            // شلیک‌کننده شروع می‌شوند؛ قبلاً همین پرتابه‌ها بلافاصله توسطِ همین متد به‌عنوانِ برخورد
+            // با «یک گیاه» (خودِ گیاهِ شلیک‌کننده) شناسایی و به آن آسیب می‌زدند. این پرتابه‌ها هرگز
+            // نباید بتوانند گیاهی را آسیب بزنند (هدفِ آن‌ها فقط زامبی‌هاست)، پس اصلاً وارد این بررسی نمی‌شوند
+            boolean isMultiDirectionalOwnPlantShot = projectile instanceof PlantProjectile
+                    && (((PlantProjectile) projectile).getType() == PlantProjectileType.SPLIT_PEA
+                        || ((PlantProjectile) projectile).getType() == PlantProjectileType.STAR
+                        || ((PlantProjectile) projectile).getType() == PlantProjectileType.DIAGONAL_PEA);
+            boolean movesTowardPlants = !isMultiDirectionalOwnPlantShot
+                    && (projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile
+                    || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0));
             if (!movesTowardPlants) continue;
 
             // after being show it deal damage
