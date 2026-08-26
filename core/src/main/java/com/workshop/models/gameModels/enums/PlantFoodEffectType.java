@@ -48,15 +48,16 @@ public enum PlantFoodEffectType {
     FUME_SHROOM { @Override public PlantFoodEffect createEffect() { return new GatlingShootFoodEffect(30, 2,
             PlantProjectileType.FUME, 20, null); } },
 
-    CABBAGE_PULT { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(5,
-            PlantProjectileType.CABBAGE, 40, 10); } },
-    KERNEL_PULT { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(5,
-            PlantProjectileType.KERNEL, 40, 10); } },
-    MELON_PULT { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(5,
-            PlantProjectileType.MELON, 80, 10); } },
-    WINTER_MELON { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(5,
-            PlantProjectileType.WINTER_MELON, 80, 10); } },
-    PEPPER_PULT { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(5,
+    CABBAGE_PULT { @Override public PlantFoodEffect createEffect() {
+            return ArtilleryFoodEffect.randomFourOrFive(PlantProjectileType.CABBAGE, 40, 10); } },
+    KERNEL_PULT { @Override public PlantFoodEffect createEffect() {
+            return ArtilleryFoodEffect.allZombies(PlantProjectileType.KERNEL, 20, 10)
+                    .withAlt(PlantProjectileType.BUTTER, 40, 25); } },
+    MELON_PULT { @Override public PlantFoodEffect createEffect() {
+            return ArtilleryFoodEffect.randomFourOrFive(PlantProjectileType.MELON, 80, 10); } },
+    WINTER_MELON { @Override public PlantFoodEffect createEffect() {
+            return ArtilleryFoodEffect.randomFourOrFive(PlantProjectileType.WINTER_MELON, 80, 10); } },
+    PEPPER_PULT { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(3,
             PlantProjectileType.PEPPER, 50, 10); } },
 
     POTATO_MINE { @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 10); } },

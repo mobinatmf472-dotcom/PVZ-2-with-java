@@ -43,7 +43,7 @@ public abstract class Projectile extends Entity implements Moveable {
         }
     }
 
-    protected static final int TILE_SIZE = 100;
+    public static final int TILE_SIZE = 100;
     public static final float Z_GROUND = 100f;
     // فیکسِ باگ: مقدارِ قبلی (0.6f) باعث می‌شد یک شلیکِ منجنیقی (کلم‌پرت و بقیه‌ی pult ها) حدودِ
     // ۴ ثانیه در هوا بماند و کاملاً اسلوموشن به‌نظر برسد. نسبتِ سرعتِ افقی/عمودی طبقِ همین ثابت و

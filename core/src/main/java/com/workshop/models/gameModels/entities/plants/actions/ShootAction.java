@@ -3,6 +3,7 @@ import com.workshop.models.gameModels.entities.plants.UpgradeSpec;
 
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
@@ -31,10 +32,10 @@ public class ShootAction implements PlantAction {
     // استفاده می‌کند. فعلاً همه‌ی مقادیر (0,0) هستند؛ بعداً برحسب نیاز مقداردهی می‌شوند.
     private static final Map<PlantType, Vector2> DEFAULT_CASE_MOUTH_OFFSETS = new HashMap<>();
     static {
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEASHOOTER, new Vector2(48.0f, 21.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.REPEATER, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEASHOOTER, new Vector2(50.0f, 28.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.REPEATER, new Vector2(50.0f, 28.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.THREEPEATER, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SNOW_PEA, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SNOW_PEA, new Vector2(50.0f, 28.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ROTOBAGA, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEA_POD, new Vector2(27.0f, 26.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SPLIT_PEA, new Vector2(0f, 0f));
@@ -43,12 +44,12 @@ public class ShootAction implements PlantAction {
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ELECTRIC_BLUEBERRY, new Vector2(20.0f, 35.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.BOWLING_BULB, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CACTUS, new Vector2(40.0f, 53.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FIRE_PEASHOOTER, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FIRE_PEASHOOTER, new Vector2(50.0f, 28.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.STARFRUIT, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.GOO_PEASHOOTER, new Vector2(76.0f, 23.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MEGA_GATLING_PEA, new Vector2(48.0f, 21.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MEGA_GATLING_PEA, new Vector2(50.0f, 28.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SEA_SHROOM, new Vector2(39.0f, 14.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(21.0f, -20.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(17.0f, 5.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FUME_SHROOM, new Vector2(73.0f, 37.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CABBAGE_PULT, new Vector2(75.0f, 107.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.KERNEL_PULT, new Vector2(53.0f, 143.0f));
@@ -69,8 +70,8 @@ public class ShootAction implements PlantAction {
     // طبقِ درخواستِ کاربر: نقطهِ پرتاب (آفستِ دهن) برای شلیکِ SplitPea به جلو و به عقب جداگانه
     // قابل‌تنظیم است (به‌جای استفادهِ مشترک از PlantProjectile.DEFAULT_MOUTH_OFFSET برای هر دو
     // جهت)؛ فعلاً هر دو صفرند — خودتان بعداً با آزمون‌وخطا مقداردهی کنید
-    private static final Vector2 SPLIT_PEA_FRONT_MOUTH_OFFSET = new Vector2(0f, 0f);
-    private static final Vector2 SPLIT_PEA_BACK_MOUTH_OFFSET = new Vector2(0f, 0f);
+    private static final Vector2 SPLIT_PEA_FRONT_MOUTH_OFFSET = new Vector2(65.0f, 13.0f);
+    private static final Vector2 SPLIT_PEA_BACK_MOUTH_OFFSET = new Vector2(-52.0f, 31.0f);
 
     private float coolDownSeconds;
     private float animationDurationSeconds;
@@ -96,9 +97,14 @@ public class ShootAction implements PlantAction {
     private boolean splitPeaFrontActive = false;
     private boolean splitPeaBackActive = false;
 
+    // طبقِ درخواستِ کاربر: Kernel-pult دو کلیپِ شلیک دارد (attack = ذرت، attack2 = کره).
+    // انتخابِ نوع پرتابه باید دقیقاً در لحظهِ ورود به ACTIONING قفل شود — نه لحظهِ spawn —
+    // چون انیمیشن از همان فریم اول اکشن پخش می‌شود و پرتابه با withProjectileLaunchDelay دیرتر می‌آید.
+    private boolean pendingShootAlt = false;
+
     // طبقِ درخواستِ کاربر: چند ثانیه بعد از شروعِ اکشن، پرتابهِ شلیکِ اول واقعاً باید پرتاب شود؛
     // مقدارِ ‌۱- یعنی هنوز سفارشی نشده و طبقِ رفتارِ قبلی همان animationDurationSeconds
-    // (یعنی دقیقاً انتهای انیمیشن) استفاده می‌شود. برای تنظیمِ دستی هر گیاه، در PlantActionType
+    // (یعنی دقیقاً انتهای انی میشن) استفاده می‌شود. برای تنظیمِ دستی هر گیاه، در PlantActionType
     // بعد از new ShootAction(...) متدِ withProjectileLaunchDelay(ticks) را صدا بزنید
     private float projectileLaunchDelaySeconds = -1f;
 
@@ -219,6 +225,11 @@ public class ShootAction implements PlantAction {
         return splitPeaBackActive;
     }
 
+    // PlantAnimator از این برای انتخاب کلیپ شلیک Kernel-pult (ذرت / کره) استفاده می‌کند
+    public boolean isShootingAltProjectile() {
+        return pendingShootAlt;
+    }
+
     @Override
     // هر فریم آماده‌بودن شلیک گیاه را بررسی می‌کند و در صورت وجود هدف شلیک می‌کند
     public void update(Plant plant, float delta) {
@@ -289,8 +300,14 @@ public class ShootAction implements PlantAction {
                         if (plantProjectileType == PlantProjectileType.SPLIT_PEA) {
                             Tile centerTile = plant.getTile();
                             TiledService tiledService = TiledService.getInstance();
-                            splitPeaFrontActive = hasEnemyInTiles(tiledService.getTilesAheadInRow(centerTile));
-                            splitPeaBackActive = hasEnemyInTiles(tiledService.getTilesBehindInRow(centerTile));
+                            splitPeaFrontActive = hasShootTargetInTiles(tiledService.getTilesAheadInRow(centerTile));
+                            splitPeaBackActive = hasShootTargetInTiles(tiledService.getTilesBehindInRow(centerTile));
+                        }
+                        // Kernel-pult (و هر گیاه دیگری با پرتابهِ جایگزین): نوع پرتابه همین‌جا یک‌بار
+                        // رول می‌شود تا انیمیشن و پرتابهِ واقعی در کل این اکشن یکی باشند
+                        pendingShootAlt = false;
+                        if (this.altProjectileType != null && this.altProbability > 0) {
+                            pendingShootAlt = new Random().nextInt(100) < this.altProbability;
                         }
                     }
                 } else if (currentSeconds < coolDownSeconds) {
@@ -414,12 +431,9 @@ public class ShootAction implements PlantAction {
         PlantProjectileType typeToShoot = this.plantProjectileType;
         int damageToDeal = this.damage;
 
-        if (this.altProjectileType != null) {
-            int rand = new Random().nextInt(100);
-            if (rand < this.altProbability) {
-                typeToShoot = this.altProjectileType;
-                damageToDeal = this.altDamage;
-            }
+        if (this.altProjectileType != null && pendingShootAlt) {
+            typeToShoot = this.altProjectileType;
+            damageToDeal = this.altDamage;
         }
 
         Vector2 offsetToUse = mouthOffset != null ? mouthOffset : PlantProjectile.DEFAULT_MOUTH_OFFSET;
@@ -457,13 +471,14 @@ public class ShootAction implements PlantAction {
         for (Tile tile : aheadTiles) {
             for (Zombie zombie : tile.getZombies()) {
                 if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
-                    return tile.getCol() * 100f + 50f;
+                    if (zombie.getPosition() != null) return zombie.getPosition().x;
+                    return tile.getCol() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
                 }
             }
         }
         for (Tile tile : aheadTiles) {
             if (tile.hasGrave()) {
-                return tile.getCol() * 100f + 50f;
+                return tile.getCol() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
             }
         }
         return null;
@@ -477,51 +492,44 @@ public class ShootAction implements PlantAction {
 
         switch (plantProjectileType) {
             case LIGHTNING:
-            case HOMING_SPIKE:
                 return hasEnemyInTiles(service.getAllTiles());
+
+            case HOMING_SPIKE:
+                return hasShootTargetInTiles(service.getAllTiles());
 
             case MAGIC:
                 if (damage > 0) return hasEnemyInTiles(service.getAllTiles());
                 return findMetalArmoredZombieNearTile(centerTile) != null;
 
             case SPLIT_PEA:
-                return hasEnemyInTiles(service.getTilesAheadInRow(centerTile)) ||
-                        hasEnemyInTiles(service.getTilesBehindInRow(centerTile));
+                return hasShootTargetInTiles(service.getTilesAheadInRow(centerTile)) ||
+                        hasShootTargetInTiles(service.getTilesBehindInRow(centerTile));
 
             case THREE_PEA:
                 combinedSight.addAll(service.getThreeRowsTiles(centerTile));
-                return hasEnemyInTiles(combinedSight);
+                return hasShootTargetInTiles(combinedSight);
 
             case STAR:
                 combinedSight.addAll(service.getStarPatternTiles(centerTile));
-                return hasEnemyInTiles(combinedSight);
+                return hasShootTargetInTiles(combinedSight);
 
             case DIAGONAL_PEA:
                 combinedSight.addAll(service.getDiagonalTiles(centerTile));
-                return hasEnemyInTiles(combinedSight);
+                return hasShootTargetInTiles(combinedSight);
 
             default:
                 List<Tile> aheadTiles = service.getTilesAheadInRow(centerTile);
                 if (rangeInTiles > 0 && aheadTiles.size() > rangeInTiles) {
                     aheadTiles = aheadTiles.subList(0, rangeInTiles);
                 }
-                if (hasEnemyInTiles(aheadTiles)) return true;
-                // فیکسِ باگ: قبلاً فقط SHOOTER اجازه‌ی شلیک به قبرِ خالی (بدونِ زامبی) را داشت،
-                // پس منجنیقی‌ها (LOBBER) وقتی فقط قبر جلوشان بود اصلاً شلیک نمی‌کردند. حالا
-                // LOBBER هم مثلِ SHOOTER این اجازه را دارد.
-                com.workshop.models.gameModels.enums.PlantCategory family = plant.getPlantType().getFamily();
-                if (family == com.workshop.models.gameModels.enums.PlantCategory.SHOOTER
-                        || family == com.workshop.models.gameModels.enums.PlantCategory.LOBBER) {
-                    for (Tile t : aheadTiles) {
-                        if (t.hasGrave()) return true;
-                    }
-                }
-                return false;
+                return hasShootTargetInTiles(aheadTiles);
         }
     }
 
     private boolean hasEnemyInTiles(List<Tile> tiles) {
+        if (tiles == null) return false;
         for (Tile tile : tiles) {
+            if (tile == null) continue;
             for (Zombie zombie : tile.getZombies()) {
                 if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
                     return true;
@@ -529,6 +537,19 @@ public class ShootAction implements PlantAction {
             }
         }
         return false;
+    }
+
+    private boolean hasGraveInTiles(List<Tile> tiles) {
+        if (tiles == null) return false;
+        for (Tile tile : tiles) {
+            if (tile != null && tile.hasGrave()) return true;
+        }
+        return false;
+    }
+
+    // زامبی یا قبرِ خالی در همان محدوده‌ی دید، هر دو هدفِ شلیک‌اند
+    private boolean hasShootTargetInTiles(List<Tile> tiles) {
+        return hasEnemyInTiles(tiles) || hasGraveInTiles(tiles);
     }
 
     private List<Zombie> getAllEnemiesOnBoard() {

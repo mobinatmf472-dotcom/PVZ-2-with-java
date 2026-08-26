@@ -21,6 +21,7 @@ import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
 import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
@@ -82,7 +83,14 @@ public class GameView {
     // وسط تایل، پاها وارد ردیف پایین می‌شد و زامبی «روی خط‌ها» راه می‌رفت. این آفست (به واحد
     // ارتفاع تایل) لنگر را بالا می‌برد تا زامبی داخل ردیف بنشیند — اگر روی نقشه‌ی شما هنوز کمی
     // بالا/پایین بود، فقط همین عدد را کم/زیاد کنید
-    private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.35f;
+    private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.25f;
+    // محل فرود بصریِ فودافکت lobber روی بدن زامبی (واحد: ارتفاع تایل).
+    // بزرگ‌تر = بالاتر به سمت سر | کوچک‌تر = پایین‌تر به سمت پا.
+    // الان ۰.۵۵ حدود شانه است؛ برای سر حدود ۰.۷ تا ۰.۸ را امتحان کنید.
+    private static final float LOBBER_FOOD_LANDING_LIFT_TILES = 0.85f;
+    // شوت معمولی lobber: وقتی روی هدف می‌ایستد این مقدار از Y رسم کم می‌شود تا کمی پایین‌تر از قوس فرود بیاید.
+    // بزرگ‌تر = فرود پایین‌تر. با آزمون‌وخطا عوض کنید (مثلاً 0.15 تا 0.35).
+    private static final float NORMAL_LOB_LANDING_DROP_TILES = 0.2f;
     // جلوه‌ی گردباد طبق درخواستِ کاربر کمی بالاتر از لنگرِ معمولیِ زامبی رسم می‌شود؛ ۰.۵ یعنی
     // دقیقاً از اواسطِ تایلِ زامبی شروع می‌شود (نه از پایینش مثلِ ZOMBIE_ANCHOR_LIFT_TILES)
     private static final float TORNADO_EFFECT_ANCHOR_LIFT_TILES = 0.5f;
@@ -217,7 +225,7 @@ public class GameView {
         pamPlayer = new PamPlayer(textureBank, assetsFolder);
 
         // mapServices هم به هرکدام پاس داده می‌شود تا خودِ هر انیمیتور اسکیلِ رسمِ موجودیت را
-        // متناسب با اندازه‌ی واق��یِ تایل حساب کند (HandleMapServices.getEntityScaleX/Y) — دیگر
+        // متناسب با اندازه‌ی واق����یِ تایل حساب کند (HandleMapServices.getEntityScaleX/Y) — دیگر
         // هیچ‌جای دیگری (GameView و غیره) عددِ ثابتِ ۱۰۰ را برای اسکیلِ بصریِ موجودیت‌ها نمی‌خواند
         plantAnimator = new PlantAnimator(pamPlayer, mapServices);
         zombieAnimator = new ZombieAnimator(pamPlayer, mapServices);
@@ -559,11 +567,30 @@ public class GameView {
             // فیکسِ باگ: قوسِ منجنیقیِ پرتابه‌های lobbed (کلم‌پرت و بقیه‌ی pult ها) قبلاً هیچ‌وقت
             // روی صفحه دیده نمی‌شد چون z (ارتفاعِ فرضی) فقط در فیزیکِ مدل حساب می‌شد ولی به رسم
             // راه پیدا نمی‌کرد؛ حالا با همان مقیاسِ scaleModelYToWorld، ارتفاعِ لحظه‌ای هم اضافه
-            // می‌شود تا واقعاً بالا برود و درست روی هدف (نزدیکِ لبهٰی بالاییِ تایلش) فرود بیاید
+            // می‌شود تا واقعاً بالا برود و درس�� روی هدف (نزدیکِ لبهٰی بالاییِ تایلش) فرود بیاید
             float heightOffset = mapServices.scaleModelYToWorld(projectile.getHeightAboveGround());
-            float y = boardYForRow(row)
-                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
-                    + heightOffset;
+            float y;
+            // ردیف ۰ بالای صفحه است، پس y مدلِ بزرگ‌تر باید پایین‌تر رسم شود. اگر با
+            // boardYForRow گسسته جمع شود، وقتی تیر یک ردیف جابه‌جا می‌شود قوس تکه می‌شود.
+            if (projectile instanceof PlantProjectile && ((PlantProjectile) projectile).isCrossRowLob()) {
+                y = mapServices.getBoardOriginY()
+                        + Game.ROWS * mapServices.getTileHeight()
+                        - mapServices.scaleModelYToWorld(position.y)
+                        + heightOffset
+                        + mapServices.getTileHeight() * LOBBER_FOOD_LANDING_LIFT_TILES;
+            } else {
+                y = boardYForRow(row)
+                        + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
+                        + heightOffset;
+                if (projectile.isLobbed() && projectile.hasLanded()) {
+                    y -= mapServices.getTileHeight() * NORMAL_LOB_LANDING_DROP_TILES;
+                }
+            }
+            // گیاه به اندازه‌ی PLANT_Y_OFFSET_PIXELS بالاتر از مرکز تایل رسم می‌شود؛
+            // پرتابه‌ی گیاه هم باید همان‌قدر بالا برود تا از دهنِ جابه‌جاشده خارج شود
+            if (projectile instanceof PlantProjectile) {
+                y += PLANT_Y_OFFSET_PIXELS;
+            }
 
             float stateTime = nextStateTime(projectile, projectile.getProjectileState().name(), delta);
             projectileAnimator.drawProjectile(batch, projectile, stateTime, x, y);
@@ -682,8 +709,8 @@ public class GameView {
     //
     // نکته‌ی مهم: قبلاً اینجا از کست مستقیم (int) استفاده می‌شد که برای مقادیر منفی به‌جای
     // گرد کردن به سمت پایین (floor)، به سمت صفر رند می‌کند (مثلاً (int)(-0.3) == 0، نه -1).
-    // همین باعث می‌شد کلیک‌های کمی پایین‌تر/چپ‌تر از لبه‌ی صفحه (یک tile کامل کمتر از عرض/
-    // ارتفاع هر خانه) به‌اشتباه به آخرین ردیف/ستونِ معتبر نگاشت شوند و «بیرون از جدول»
+    // همین باعث م��‌شد کلیک‌های کمی پایین‌تر/چپ‌تر از لبه‌ی صفحه (یک tile کامل کمتر از عرض/
+    // ارتفاع هر خانه) به‌اشتباه به آخرین ردیف/ستون�� معتبر نگاشت شوند و «بیرون از جدول»
     // تشخیص داده نشوند؛ چون کلیک‌بالای صفحه هیچ‌وقت مقدار منفی برای rowFromBottom نمی‌سازد،
     // این باگ فقط پایین/چپِ صفحه را نشان می‌داد، نه بالا را. MathUtils.floor همیشه به سمت
     // پایین گرد می‌کند و این عدم‌تقارن را برطرف می‌کند.

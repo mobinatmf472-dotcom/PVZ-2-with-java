@@ -22,6 +22,9 @@ public class PlantProjectile extends Projectile {
     private int splashDamage = 0;
     private float effectDurationSeconds = 0;
     private final Set<Object> hitTargets = new HashSet<>();
+    // وقتی زامبیِ منعکس‌کننده (مثل Juggler) جهت تیر را برمی‌گرداند true می‌شود؛
+    // تیرِ برگشتی باید به گیاه آسیب بزند، نه دوباره به زامبی
+    private boolean reflected = false;
 
     // طبقِ درخواستِ کاربر: پرتابه‌های موربِ Threepeater فقط تا رسیدن به وسطِ ردیفِ بالایی/پایینی
     // مورب می‌روند؛ بعد از آن سرعتِ y صفر می‌شود و فقط مستقیم ادامه می‌دهد
@@ -73,9 +76,50 @@ public class PlantProjectile extends Projectile {
     // بقیه‌ی pult ها) پیاده‌سازی می‌کند: وقتی پرتابه به targetX می‌رسد، همان‌جا «فرود» می‌آید
     // (z=Z_GROUND) و می‌ایستد تا برخورد واقعی پردازش شود.
     private float targetX = -1;
+    private float targetY = -1;
+    private int lockedTargetRow = -1;
+    // فودافکت lobberها زامبی تصادفی در هر ردیفی را هدف می‌گیرند؛ نباید وسط پرواز
+    // به زامبیِ دیگری در ردیفِ گیاه سوییچ کنند یا به‌خاطر خالی بودنِ همان ردیف منفجر شوند
+    private boolean freezeTarget = false;
 
     public void setTargetX(float targetX) {
         this.targetX = targetX;
+    }
+
+    public void setTargetPoint(float targetX, float targetY) {
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.lockedTargetRow = targetY >= 0f ? (int) (targetY / TILE_SIZE) : -1;
+        this.freezeTarget = true;
+    }
+
+    // قوس بین‌ردیفی باید با مختصات مطلق مدل رسم شود، نه با boardYForRow گسسته
+    public boolean isCrossRowLob() {
+        return freezeTarget && targetY >= 0f;
+    }
+
+    public boolean isTargetLocked() {
+        return freezeTarget && lockedTargetRow >= 0 && targetX >= 0f;
+    }
+
+    public int getLockedTargetRow() {
+        return lockedTargetRow;
+    }
+
+    public int getLockedTargetCol() {
+        return targetX >= 0f ? (int) (targetX / TILE_SIZE) : -1;
+    }
+
+    // فودافکت lobber فقط روی تایلِ قفل‌شده برخورد می‌کند.
+    // شوت معمولی قفل ردیف/ستون ندارد و بعد از فرود مثل قبل با زامبی/قبر همان ردیف برخورد می‌کند.
+    public boolean isReadyToHitGroundTarget() {
+        if (!isLobbed()) return true;
+        if (!hasLanded()) return false;
+        if (!isTargetLocked()) return true;
+        if (getPosition() == null) return false;
+        int col = (int) (getPosition().x / TILE_SIZE);
+        int row = (int) (getPosition().y / TILE_SIZE);
+        return row == lockedTargetRow && col == getLockedTargetCol();
     }
 
     public float getTargetX() {
@@ -116,17 +160,31 @@ public class PlantProjectile extends Projectile {
                 if (!targetStillValid()) {
                     onHit();
                 } else {
-                    retargetIfCloserZombieAppeared();
+                    if (!freezeTarget) retargetIfCloserZombieAppeared();
                     aimHorizontalSpeedAtTarget();
+                    aimVerticalSpeedAtTarget();
                 }
             } else {
                 // بعد از فرودِ طبیعی، دقیقاً سرِ جایش بی‌حرکت می‌ماند تا برخوردِ واقعی پردازش شود
                 speed.x = 0f;
+                speed.y = 0f;
                 getPosition().x = targetX;
+                if (targetY >= 0f) {
+                    getPosition().y = targetY;
+                    if (lockedTargetRow >= 0) this.row = lockedTargetRow;
+                }
             }
         }
 
         updatePhysics(delta);
+
+        if (freezeTarget && hasLanded() && getPosition() != null && targetX >= 0f) {
+            getPosition().x = targetX;
+            if (targetY >= 0f) getPosition().y = targetY;
+            if (lockedTargetRow >= 0) this.row = lockedTargetRow;
+            speed.x = 0f;
+            speed.y = 0f;
+        }
     }
 
     // بررسی می‌کند آیا هنوز در تایلِ هدف (targetX) یک زامبیِ زنده‌ی غیرِهیپنوتیزم‌شده یا یک قبر
@@ -137,7 +195,7 @@ public class PlantProjectile extends Projectile {
         if (gameData == null || gameData.getGamePlay() == null) return true;
         Tile[][] tiles = gameData.getGamePlay();
         int col = (int) (targetX / TILE_SIZE);
-        int currentRow = getRow();
+        int currentRow = lockedTargetRow >= 0 ? lockedTargetRow : getRow();
         if (currentRow < 0 || currentRow >= tiles.length || col < 0 || col >= tiles[currentRow].length) return true;
         Tile tile = tiles[currentRow][col];
         if (tile == null) return true;
@@ -174,27 +232,51 @@ public class PlantProjectile extends Projectile {
     // هر فریم سرعتِ افقی را طوری تنظیم می‌کند که دقیقاً هم‌زمان با فرودِ طبیعیِ ارتفاع (z) به
     // targetX برسد — با حلِ همان معادله‌ی فیزیکیِ سقوطِ Projectile.updatePhysics برای زمانِ
     // باقی‌مانده: 0.5*GRAVITY*t^2 + speedZ*t + (z - Z_GROUND) = 0
-    private void aimHorizontalSpeedAtTarget() {
-        float remainingDistance = targetX - getPosition().x;
-        if (remainingDistance <= 0f) {
-            speed.x = 0f;
-            return;
-        }
-
+    private float remainingFlightTicks() {
         float a = 0.5f * GRAVITY;
         float b = speedZ;
         float c = z - Z_GROUND;
         float discriminant = b * b - 4f * a * c;
-        if (discriminant < 0f || a <= 0f) return;
+        if (discriminant < 0f || a <= 0f) return -1f;
+        return (-b + (float) Math.sqrt(discriminant)) / (2f * a);
+    }
 
-        float remainingTicks = (-b + (float) Math.sqrt(discriminant)) / (2f * a);
-        if (remainingTicks <= 0.01f) return;
+    private void aimHorizontalSpeedAtTarget() {
+        float remainingTicks = remainingFlightTicks();
+        if (remainingTicks <= 0.01f) {
+            getPosition().x = targetX;
+            speed.x = 0f;
+            return;
+        }
+        speed.x = (targetX - getPosition().x) / remainingTicks;
+    }
 
-        speed.x = remainingDistance / remainingTicks;
+    // فودافکت lobber باید از دهن گیاه به ردیفِ زامبیِ هدف برود، نه اینکه روی ردیفِ خودش منفجر شود
+    private void aimVerticalSpeedAtTarget() {
+        if (targetY < 0f) {
+            speed.y = 0f;
+            return;
+        }
+        float remainingTicks = remainingFlightTicks();
+        if (remainingTicks <= 0.01f) {
+            getPosition().y = targetY;
+            speed.y = 0f;
+            if (lockedTargetRow >= 0) this.row = lockedTargetRow;
+            return;
+        }
+        speed.y = (targetY - getPosition().y) / remainingTicks;
     }
 
     public PlantProjectileType getType() {
         return type;
+    }
+
+    public boolean isReflected() {
+        return reflected;
+    }
+
+    public void setReflected(boolean reflected) {
+        this.reflected = reflected;
     }
 
     public void setType(PlantProjectileType type) {

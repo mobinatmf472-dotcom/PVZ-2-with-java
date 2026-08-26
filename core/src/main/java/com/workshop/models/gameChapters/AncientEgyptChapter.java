@@ -80,7 +80,8 @@ public class AncientEgyptChapter extends Chapter {
             PlantType.MELON_PULT,
             PlantType.WINTER_MELON,
             PlantType.CITRON,
-            PlantType.SPLIT_PEA
+            PlantType.SPLIT_PEA,
+            PlantType.PEASHOOTER
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.SUNFLOWER,

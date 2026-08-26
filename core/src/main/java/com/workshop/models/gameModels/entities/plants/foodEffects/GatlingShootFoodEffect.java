@@ -4,10 +4,7 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.plants.actions.ShootAction;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
-import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
-import com.workshop.services.TiledService;
-import java.util.List;
 import com.badlogic.gdx.math.Vector2;
 
 public class GatlingShootFoodEffect implements PlantFoodEffect {
@@ -38,6 +35,8 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
         this.projectileType = type;
         this.damage = damage;
         this.customSpeed = customSpeed;
+        // شلیک اول همان فریم اول فودافکت انجام شود، نه بعد از یک فاصله‌ی خالی
+        this.currentSeconds = this.secondsBetweenShots;
     }
 
     @Override
@@ -94,39 +93,20 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
         }
     }
 
-    // معادل executeSplitPea در ShootAction: هر طرف (جلو/عقب) فقط وقتی زامبی اونطرف هست شلیک می‌کند
-    // (تفاوت: اینجا محدودیت خاص شلیک اول بارست (shotsFired == 0) وجود ندارد چون فود افکت برست مجزا ندارد،
-    // برای همین هر شلیک فود افکت هم اگر جلو زامبی باشد شلیک می‌رود)
+    // فودافکت Split Pea باید از هر دو دهن شلیک کند، حتی اگر آن طرف هدفی نباشد؛
+    // قبلاً بدون زامبی/قبر هیچ پرتابه‌ای ساخته نمی‌شد و فقط انیمیشن پخش می‌شد
     private void executeSplitPea(Tile startTile, float baseSpeed, Vector2 mouthOffset) {
-        boolean zombieAhead = hasEnemyInTiles(TiledService.getInstance().getTilesAheadInRow(startTile));
-        boolean zombieBehind = hasEnemyInTiles(TiledService.getInstance().getTilesBehindInRow(startTile));
-
-        if (zombieAhead) {
-            spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f), mouthOffset);
-        }
-        if (zombieBehind) {
-            spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), mouthOffset);
-        }
-    }
-
-    private boolean hasEnemyInTiles(List<Tile> tiles) {
-        for (Tile tile : tiles) {
-            for (Zombie zombie : tile.getZombies()) {
-                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f), mouthOffset);
+        spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), mouthOffset);
     }
 
     private void spawnGatlingProjectile(Tile startTile, Vector2 speed, Vector2 mouthOffset) {
-        PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, speed, mouthOffset);
+        new PlantProjectile(startTile, projectileType, damage, speed, mouthOffset);
     }
 
     @Override
     public void reset() {
-        this.currentSeconds = 0;
+        this.currentSeconds = this.secondsBetweenShots;
         this.projectilesShot = 0;
         this.finished = false;
     }

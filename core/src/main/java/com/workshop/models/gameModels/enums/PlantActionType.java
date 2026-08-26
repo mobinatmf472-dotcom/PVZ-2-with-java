@@ -15,7 +15,7 @@ public enum PlantActionType {
     PEASHOOTER { @Override public PlantAction createAction() { return new ShootAction(15, 5, PlantProjectileType.PEA,
             20); } },
     REPEATER { @Override public PlantAction createAction() { return new ShootAction(15, 5, PlantProjectileType.PEA, 20,
-            2, 5); } },
+            2, 5).withProjectileLaunchDelay(0.63f); } },
     THREEPEATER { @Override public PlantAction createAction() { return new ShootAction(15, 5,
             PlantProjectileType.THREE_PEA, 20); } },
     SNOW_PEA { @Override public PlantAction createAction() { return new ShootAction(15, 5, PlantProjectileType.SNOW_PEA,

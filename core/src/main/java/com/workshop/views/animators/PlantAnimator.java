@@ -42,7 +42,7 @@ public class PlantAnimator {
     // لیستِ نامِ کاندید برای هر حالت — نامِ رایج همیشه اول است؛ هر نامِ خاصِ یک گیاهِ خاص را
     // به‌عنوان آیتِ بعدی (با اولویتِ کمتر) همین‌جا اضافه کنید (مثال: Arrays.asList(CLIP_IDLE, "idle_alt"))
     private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(CLIP_IDLE, "idle_stage1");
-    private static final List<String> CLIP_SHOOT_NAMES = Arrays.asList(CLIP_SHOOT);
+    private static final List<String> CLIP_SHOOT_NAMES = Arrays.asList(CLIP_SHOOT,"special_stage1");
     private static final List<String> CLIP_ATTACK_NAMES = Arrays.asList(CLIP_ATTACK);
     private static final List<String> CLIP_EXPLODE_NAMES = Arrays.asList(CLIP_EXPLODE);
     private static final List<String> CLIP_SPECIAL_NAMES = Arrays.asList(CLIP_SPECIAL,"special_stage1");
@@ -60,6 +60,13 @@ public class PlantAnimator {
     private static final List<String> CLIP_SPLIT_PEA_FRONT_NAMES = Arrays.asList(CLIP_SPLIT_PEA_FRONT); // to do
     private static final List<String> CLIP_SPLIT_PEA_BACK_NAMES = Arrays.asList(CLIP_SPLIT_PEA_BACK);   // to do
     private static final List<String> CLIP_SPLIT_PEA_BOTH_NAMES = Arrays.asList(CLIP_SPLIT_PEA_BOTH);   // to do
+
+    // طبقِ درخواستِ کاربر: Kernel-pult دو کلیپِ شلیک جدا دارد — ذرت = attack، کره = attack2
+    // کلیدِ مپ عمداً با نامِ PAM یکی نیست تا با کلیپ‌های SplitPea تداخل نکند
+    private static final String CLIP_KERNEL_PULT_KERNEL = "kernel_pult_attack";
+    private static final String CLIP_KERNEL_PULT_BUTTER = "kernel_pult_attack2";
+    private static final List<String> CLIP_KERNEL_PULT_KERNEL_NAMES = Arrays.asList("attack");
+    private static final List<String> CLIP_KERNEL_PULT_BUTTER_NAMES = Arrays.asList("attack2");
 
 
     // =================================================================
@@ -201,7 +208,7 @@ public class PlantAnimator {
                 if (idleMatch != null) {
                     clips.put(CLIP_IDLE, idleMatch.clip);
                     // اندازه‌ی واقعیِ بومِ این گیاه (نه فرضِ ثابتِ ۱۰۰ واحد) — بومِ هر PAM با
-                    // بقیه فرق دارد، همین اندازه برای اسکیلِ دقیقِ گیاه در drawPlantInternal
+                    // بق��ه فرق دارد، همین اندازه برای اسکیلِ دقیقِ گیاه در drawPlantInternal
                     // استفاده می‌شود؛ اگر نامعتبر بود، فرمولِ عمومیِ
                     // tileWidth/MODEL_UNITS_PER_TILE به‌عنوان فالبک باقی می‌ماند؛ نکته: bounds() حتماً
                     // باید با همان نامی بخوانده شود که واقعاً پیدا شد (idleMatch.matchedName)، نه لزوماً اولین نامِ لیست
@@ -252,6 +259,13 @@ public class PlantAnimator {
 
                 MatchedClip splitPeaBothMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPLIT_PEA_BOTH_NAMES);
                 if (splitPeaBothMatch != null) clips.put(CLIP_SPLIT_PEA_BOTH, splitPeaBothMatch.clip);
+
+                // طبقِ درخواستِ کاربر: دو کلیپِ شلیکِ Kernel-pult (ذرت / کره)
+                MatchedClip kernelPultKernelMatch = tryGetFirstMatchingClip(pamPath, CLIP_KERNEL_PULT_KERNEL_NAMES);
+                if (kernelPultKernelMatch != null) clips.put(CLIP_KERNEL_PULT_KERNEL, kernelPultKernelMatch.clip);
+
+                MatchedClip kernelPultButterMatch = tryGetFirstMatchingClip(pamPath, CLIP_KERNEL_PULT_BUTTER_NAMES);
+                if (kernelPultButterMatch != null) clips.put(CLIP_KERNEL_PULT_BUTTER, kernelPultButterMatch.clip);
 
                 plantAnimations.put(type, clips);
             }
@@ -413,6 +427,23 @@ public class PlantAnimator {
                         if (splitFront && splitBack && clips.containsKey(CLIP_SPLIT_PEA_BOTH)) return CLIP_SPLIT_PEA_BOTH;
                         if (splitFront && !splitBack && clips.containsKey(CLIP_SPLIT_PEA_FRONT)) return CLIP_SPLIT_PEA_FRONT;
                         if (splitBack && !splitFront && clips.containsKey(CLIP_SPLIT_PEA_BACK)) return CLIP_SPLIT_PEA_BACK;
+                    }
+                }
+
+                // طبقِ درخواستِ کاربر: Kernel-pult بسته به نوع پرتابهِ همین اکشن
+                // (ذرت = attack، کره = attack2) کلیپ جدا می‌گیرد
+                if (plant.getPlantType() == PlantType.KERNEL_PULT && clips != null) {
+                    com.workshop.models.gameModels.entities.plants.actions.PlantAction kernelPultAction = plant.getNormalAction();
+                    if (kernelPultAction instanceof com.workshop.models.gameModels.entities.plants.actions.ShootAction) {
+                        com.workshop.models.gameModels.entities.plants.actions.ShootAction kernelPultShootAction =
+                                (com.workshop.models.gameModels.entities.plants.actions.ShootAction) kernelPultAction;
+                        if (kernelPultShootAction.isShootingAltProjectile()
+                                && clips.containsKey(CLIP_KERNEL_PULT_BUTTER)) {
+                            return CLIP_KERNEL_PULT_BUTTER;
+                        }
+                        if (clips.containsKey(CLIP_KERNEL_PULT_KERNEL)) {
+                            return CLIP_KERNEL_PULT_KERNEL;
+                        }
                     }
                 }
 
