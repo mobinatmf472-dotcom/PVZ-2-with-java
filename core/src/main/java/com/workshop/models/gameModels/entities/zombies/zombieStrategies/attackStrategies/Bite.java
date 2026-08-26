@@ -37,10 +37,23 @@ public class Bite implements AttackStrategy {
                 com.workshop.models.gameModels.CurrentGameData.postMessage("A zombie bit "
                         + plant.getPlantType().getPlantName()
                         + " at (" + plant.getColumn() + ", " + plant.getRow() + ")! (-" + damagePerBite + " HP)");
+                com.workshop.models.gameModels.entities.plants.actions.PlantAction action = plant.getNormalAction();
+                if (action != null) {
+                    action.onBitten(plant, findAttacker(plant));
+                }
             }
 
             elapsedSeconds = 0f;
         }
+    }
+
+    private Zombie findAttacker(Plant plant) {
+        if (plant.getTile() == null) return null;
+        for (Zombie zombie : plant.getTile().getZombies()) {
+            if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
+            if (zombie.getTarget() == plant) return zombie;
+        }
+        return null;
     }
 
     public float getCooldownSeconds() { return cooldownSeconds; }

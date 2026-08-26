@@ -6,9 +6,9 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 800,
+  "coins": 850,
   "diamonds": 1,
-  "pots": 1,
+  "pots": 2,
   "foodEffectsHave": 0,
   "gamesPlayed": 1,
   "levelsPassed": 0,
@@ -126,7 +126,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 148
+      "killedZombies": 159
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -143,7 +143,7 @@
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 41,
+      "progress": 42,
       "targetAmount": 50,
       "completed": false,
       "rewardApplied": false
@@ -184,14 +184,14 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 10,
+      "targetAmount": 20,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1350,
+      "progress": 2490,
       "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false

@@ -32,10 +32,10 @@ public class ShootAction implements PlantAction {
     // استفاده می‌کند. فعلاً همه‌ی مقادیر (0,0) هستند؛ بعداً برحسب نیاز مقداردهی می‌شوند.
     private static final Map<PlantType, Vector2> DEFAULT_CASE_MOUTH_OFFSETS = new HashMap<>();
     static {
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEASHOOTER, new Vector2(50.0f, 28.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.REPEATER, new Vector2(50.0f, 28.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEASHOOTER, new Vector2(50.0f, 19.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.REPEATER, new Vector2(50.0f, 19.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.THREEPEATER, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SNOW_PEA, new Vector2(50.0f, 28.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SNOW_PEA, new Vector2(50.0f, 19.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ROTOBAGA, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEA_POD, new Vector2(27.0f, 26.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SPLIT_PEA, new Vector2(0f, 0f));
@@ -44,12 +44,12 @@ public class ShootAction implements PlantAction {
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ELECTRIC_BLUEBERRY, new Vector2(20.0f, 35.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.BOWLING_BULB, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CACTUS, new Vector2(40.0f, 53.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FIRE_PEASHOOTER, new Vector2(50.0f, 28.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FIRE_PEASHOOTER, new Vector2(50.0f, 19.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.STARFRUIT, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.GOO_PEASHOOTER, new Vector2(76.0f, 23.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MEGA_GATLING_PEA, new Vector2(50.0f, 28.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MEGA_GATLING_PEA, new Vector2(50.0f, 19.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SEA_SHROOM, new Vector2(39.0f, 14.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(17.0f, 5.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(26.0f, -6.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FUME_SHROOM, new Vector2(73.0f, 37.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CABBAGE_PULT, new Vector2(75.0f, 107.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.KERNEL_PULT, new Vector2(53.0f, 143.0f));
@@ -71,7 +71,7 @@ public class ShootAction implements PlantAction {
     // قابل‌تنظیم است (به‌جای استفادهِ مشترک از PlantProjectile.DEFAULT_MOUTH_OFFSET برای هر دو
     // جهت)؛ فعلاً هر دو صفرند — خودتان بعداً با آزمون‌وخطا مقداردهی کنید
     private static final Vector2 SPLIT_PEA_FRONT_MOUTH_OFFSET = new Vector2(65.0f, 13.0f);
-    private static final Vector2 SPLIT_PEA_BACK_MOUTH_OFFSET = new Vector2(-52.0f, 31.0f);
+    private static final Vector2 SPLIT_PEA_BACK_MOUTH_OFFSET = new Vector2(-60.0f, 23.0f);
 
     private float coolDownSeconds;
     private float animationDurationSeconds;

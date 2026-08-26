@@ -71,16 +71,26 @@ public class Plant extends CombatLivings implements GridObject {
         this.armorPoints += armorValue;
     }
 
+    public int getArmorPoints() {
+        return armorPoints;
+    }
+
+    public boolean hasArmor() {
+        return armorPoints > 0;
+    }
+
     // آسیب واردشده به گیاه را اعمال و در صورت مرگ پردازش می‌کند
     public void takeDamage(int damage) {
         if (state != null && state == PlantState.DEAD) {
             return;
         }
 
+        boolean armorBroke = false;
         if (this.armorPoints > 0) {
             if (damage >= this.armorPoints) {
                 damage -= this.armorPoints;
                 this.armorPoints = 0;
+                armorBroke = true;
             } else {
                 this.armorPoints -= damage;
                 damage = 0;
@@ -93,13 +103,22 @@ public class Plant extends CombatLivings implements GridObject {
 
         if (this.hp <= 0) {
             return;
-        } else {
-            if (this.state != PlantState.HIT) {
-                this.previousState = this.state;
-            }
-            this.state = PlantState.HIT;
-            this.currentHitSeconds = 0;
         }
+
+        if (armorBroke && action != null) {
+            action.onArmorBroken(this, null);
+        }
+
+        // فودافکت نباید با فلش HIT قطع شود؛ وگرنه انیمیشن plantfood نیمه می‌ماند و زره اعمال نمی‌شود
+        if (this.state == PlantState.FOOD_EFFECTING) {
+            return;
+        }
+
+        if (this.state != PlantState.HIT) {
+            this.previousState = this.state;
+        }
+        this.state = PlantState.HIT;
+        this.currentHitSeconds = 0;
     }
     public void dying() {
         die();
@@ -243,7 +262,8 @@ public class Plant extends CombatLivings implements GridObject {
         }
         else if (this.state == PlantState.HIT) {
             if (action instanceof com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction
-                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
+                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction
+                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.WallNutAction) {
                 action.update(this, delta);
             }
         }

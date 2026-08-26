@@ -63,7 +63,8 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
         // باید در فود افکت هم همون چند نقطه را بزنند، نه یک پروجکتایل تکی مستقیم
         switch (projectileType) {
             case SPLIT_PEA:
-                executeSplitPea(startTile, baseSpeed, mouthOffset);
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f),new Vector2(65.0f,13.0f) );
+                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), new Vector2(-60.0f,23.0f));
                 break;
 
             case THREE_PEA:
@@ -93,12 +94,6 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
         }
     }
 
-    // فودافکت Split Pea باید از هر دو دهن شلیک کند، حتی اگر آن طرف هدفی نباشد؛
-    // قبلاً بدون زامبی/قبر هیچ پرتابه‌ای ساخته نمی‌شد و فقط انیمیشن پخش می‌شد
-    private void executeSplitPea(Tile startTile, float baseSpeed, Vector2 mouthOffset) {
-        spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f), mouthOffset);
-        spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), mouthOffset);
-    }
 
     private void spawnGatlingProjectile(Tile startTile, Vector2 speed, Vector2 mouthOffset) {
         new PlantProjectile(startTile, projectileType, damage, speed, mouthOffset);
