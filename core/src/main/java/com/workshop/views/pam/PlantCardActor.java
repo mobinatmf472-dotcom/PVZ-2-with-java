@@ -66,7 +66,7 @@ public class PlantCardActor extends Table {
 
         CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
         if (PamAssets.isEnabled() && ref != null) {
-            add(new PamActor(ref.path, ref.clip)).grow().center().row();
+            add(new PamActor(ref)).grow().center().row();
         } else {
             add(nameLabel(skin, plant.getPlantName())).grow().row();
         }

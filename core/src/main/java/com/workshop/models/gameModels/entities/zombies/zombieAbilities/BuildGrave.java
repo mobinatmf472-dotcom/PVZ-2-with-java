@@ -77,6 +77,12 @@ public class BuildGrave implements ZombieAbility {
                 isCasting = true;
                 castCounter = 0;
                 lastCastSeconds = currentSeconds;
+                // فیکسِ باگ: قبلاً هیچ‌جا zombieState به USING_ABILITY تغییر نمی‌کرد، پس انیماتور
+                // هیچ‌وقت کلیپِ "power" (طبقِ SPECIAL_ABILITY_CLIP_NAMES برای TOMB_RAISER) را
+                // پخش نمی‌کرد — قبر ساخته می‌شد ولی بدون انیمیشنِ ساختن. حالا دقیقاً هم‌زمان با
+                // شروعِ کست (که CAST_DURATION_SECONDS طول می‌کشد)، انیمیشنِ کارِ خاص برای همان مدت
+                // رزرو می‌شود تا زامبی در طولِ کستینگ در حالِ «ساختن» دیده شود
+                self.triggerAbilityAnimation(CAST_DURATION_SECONDS);
             }
             return;
         }

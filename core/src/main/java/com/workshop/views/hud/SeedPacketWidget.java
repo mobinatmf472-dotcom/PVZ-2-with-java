@@ -2,6 +2,7 @@ package com.workshop.views.hud;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
@@ -33,13 +34,23 @@ public class SeedPacketWidget extends Button {
     private static final float COST_LABEL_HEIGHT = 24f;
     private static final float BOOST_LABEL_SIZE = 24f;
 
-    //to do: اگر آیکون PAM روی پاکت کوچک/بزرگ به نظر رسید، همین عدد را کم/زیاد کنید
+    //to do: اگر آیکون PAM روی پاکت کوچک/بزرگ به نظر رسید، همین عدد را کم/زیاد کنید — فقط وقتی
+    // بومِ گیاه ثبت نشده باشد به‌عنوانِ فالبک استفاده می‌شود (پایین را ببینید)
     private static final float PACKET_ICON_SCALE = 0.55f;
+
+    // فیکسِ باگ: قبلاً همین یک ضریبِ ثابت برای «بومِ خامِ» PAM همه‌ی گیاهان اعمال می‌شد، ولی بومِ
+    // خامِ هر PAM اندازه‌ی متفاوتی دارد (آیکونِ پاکت برخلافِ خودِ گیاهِ روی زمینِ بازی هیچ
+    // نرمالایزیِ تایل‌محوری ندارد)، پس بعضی گیاهانِ با بومِ بزرگ‌تر از پاکت بیرون می‌زدند. حالا
+    // اسکیلِ هر پاکت بر اساسِ بومِ واقعیِ idle همان گیاه (PlantAnimator.getPlantBounds) محاسبه
+    // می‌شود تا داخلِ کادرِ آیکون (با درنظرگرفتنِ فضای لیبلِ هزینه‌ی خورشید در پایین) جا شود
+    private static final float ICON_TARGET_PADDING = 8f;
+    private static final float MAX_ICON_SCALE = 1f;
 
     private final PlantType type;
     private final GameHud hud;
     private final PlantAnimator plantAnimator;
     private final boolean usePamIcon;   // آیا PAM این گیاه لود شده و آیکون متحرک رسم شود؟
+    private final float iconScale;      // اسکیلِ مخصوصِ همینِ گیاه، طوری که داخلِ کادرِ آیکون جا شود
     private float iconAnimTime = 0f;    // زمان انیمیشن idle آیکون، جدا برای هر پاکت
     private final Label costLabel;
     private final Label cooldownLabel;
@@ -59,6 +70,7 @@ public class SeedPacketWidget extends Button {
         // (ترتیب رسم فرزندها = ترتیب افزودن)؛ اگر PAM گیاه لود نشده باشد، نام گیاه فالبک است
         plantAnimator = hud.getPlantAnimator();
         usePamIcon = plantAnimator != null && plantAnimator.hasAnimationFor(type);
+        iconScale = computeIconScale(size);
         if (usePamIcon) {
             PamIconActor iconActor = new PamIconActor();
             iconActor.setBounds(0, 0, size, size);
@@ -98,6 +110,22 @@ public class SeedPacketWidget extends Button {
         });
     }
 
+    // اسکیلِ آیکونِ این گیاهِ خاص را طوری حساب می‌کند که اندازه‌ی واقعیِ بومِ idle آن (که برای هر
+    // گیاه فرق دارد) دقیقاً داخلِ کادرِ آیکونِ پاکت جا شود؛ فضای لیبلِ هزینه‌ی خورشید در پایینِ پاکت
+    // از ارتفاعِ کادر کم می‌شود تا آیکون رویش نیفتد
+    private float computeIconScale(float size) {
+        if (plantAnimator == null) return PACKET_ICON_SCALE;
+
+        Rectangle bounds = plantAnimator.getPlantBounds(type);
+        if (bounds == null || bounds.width <= 0 || bounds.height <= 0) return PACKET_ICON_SCALE;
+
+        float targetWidth = size - ICON_TARGET_PADDING * 2f;
+        float targetHeight = size - COST_LABEL_HEIGHT - ICON_TARGET_PADDING;
+
+        float fitScale = Math.min(targetWidth / bounds.width, targetHeight / bounds.height);
+        return Math.min(fitScale, MAX_ICON_SCALE);
+    }
+
     // استایل پاکت: فقط پس‌زمینه از اسکین — static تا بتوان در آرگومان super صدایش زد
     private static ButtonStyle buildStyle(Skin skin, Drawable fallbackBackground) {
         ButtonStyle style = new ButtonStyle();
@@ -131,7 +159,7 @@ public class SeedPacketWidget extends Button {
             Color c = SeedPacketWidget.this.getColor();
             batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
             plantAnimator.drawPlant(batch, type, "idle", iconAnimTime,
-                    getX() + getWidth() / 2f, getY() + getHeight() * 0.58f, PACKET_ICON_SCALE);
+                    getX() + getWidth() / 2f, getY() + getHeight() * 0.58f, iconScale);
             batch.setColor(Color.WHITE);
         }
     }

@@ -401,7 +401,7 @@ public class GreenHouseMenuView implements Screen {
             if (type == null) return;
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(type);
             if (ref == null) return;
-            PamActor plant = new PamActor(ref.path, ref.clip);
+            PamActor plant = new PamActor(ref);
             plantSlot.add(plant).size(PLANT_SIZE, PLANT_SIZE).expand().bottom();
         }
 

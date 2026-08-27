@@ -60,6 +60,7 @@ public class IZombie implements GameStrategy {
         generatorSeconds.clear();
 
         gameData.setSunAmount(150);
+        gameData.setInitialSunAmount(150);
 
         List<PlantType> plantTypes = this.giveIZombiePlants();
         if (plantTypes.isEmpty()) return;

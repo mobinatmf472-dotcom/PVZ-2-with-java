@@ -47,6 +47,17 @@ public class Zombie extends CombatLivings implements Moveable {
     private static final float HIT_FLASH_DURATION_SECONDS = 0.15f;
     private float hitFlashSecondsRemaining = 0f;
 
+    // فیکسِ باگ: moveWhenNoTarget() هر فریمِ بدونِ targetِ نبرد، zombieState را به MOVING/FLYING
+    // برمی‌گرداند؛ توانایی‌های خاص (دزدیدنِ خورشید، پرتابِ ایمپ/پرتابه و ...) هیچ راهی نداشتند که
+    // حالتِ USING_ABILITY را حتی برای یک فریم زنده نگه دارند تا انیماتور کلیپِ کارِ خاص را پخش
+    // کند. این تایمر همان «رزروِ» حالت است: توانایی‌ها هر وقت کارِ خاصشان را انجام می‌دهند
+    // triggerAbilityAnimation را صدا می‌زنند (به‌جای ست‌کردنِ مستقیمِ zombieState).
+    private float abilityAnimationSecondsRemaining = 0f;
+
+    public void triggerAbilityAnimation(float durationSeconds) {
+        this.abilityAnimationSecondsRemaining = Math.max(this.abilityAnimationSecondsRemaining, durationSeconds);
+    }
+
     private ArrayList<ArmorType> armors;
     private ArrayList<Integer> armorsHp;
 
@@ -320,6 +331,11 @@ public class Zombie extends CombatLivings implements Moveable {
             }
         }
 
+        if (abilityAnimationSecondsRemaining > 0f) {
+            abilityAnimationSecondsRemaining = Math.max(0f, abilityAnimationSecondsRemaining - delta);
+            zombieState = ZombieState.USING_ABILITY;
+        }
+
         updateEffects(delta);
 
         releaseFinishedTarget();
@@ -360,7 +376,16 @@ public class Zombie extends CombatLivings implements Moveable {
                     && position.x <= (Game.PLAYABLE_COLS - 1) * 100f) {
                 speed.x = 0;
             }
-            zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
+            // فیکسِ باگ: تا وقتی تایمرِ USING_ABILITY تمام نشده این‌جا حالت را برنگردان — وگرنه
+            // همان فریمی که یک توانایی حالت را به USING_ABILITY تغییر می‌داد، همین‌جا (چون target
+            // معمولاً null است) بلافاصله دوباره MOVING می‌شد و انیماتور هرگز کلیپِ کارِ خاص را نمی‌دید
+            if (abilityAnimationSecondsRemaining <= 0f) {
+                zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
+            } else {
+                // فیکسِ باگ: زامبی وقتی در حالِ انجامِ یک توانایی خاص (USING_ABILITY) است باید
+                // کاملاً بی‌حرکت بماند، نه اینکه همچنان طبقِ speed جلو برود
+                return;
+            }
             // `speed` keeps its old per-tick meaning; scale by delta * TICKS_PER_SECOND
             // so continuous movement matches the previous per-tick pace.
             float ticksElapsed = delta * Game.TICKS_PER_SECOND;

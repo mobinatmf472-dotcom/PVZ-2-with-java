@@ -263,7 +263,7 @@ public class IZombieVersusScreen implements Screen {
         else if (!affordable) card.setColor(new Color(0.5f, 0.5f, 0.5f, 1f));
 
         if (PamAssets.isEnabled() && ref != null) {
-            card.add(new PamActor(ref.path, ref.clip)).size(48, 48).row();
+            card.add(new PamActor(ref)).size(48, 48).row();
         } else {
             Label nameLabel = new Label(fallbackName, skin, "default");
             nameLabel.setFontScale(0.5f);

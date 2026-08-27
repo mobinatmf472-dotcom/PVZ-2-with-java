@@ -41,10 +41,17 @@ public class NpcDialogueView {
     private static final float NPC_SIDE_MARGIN = 10f;
     private static final float NPC_BOTTOM_MARGIN = 0f;
 
-    //to do: اندازه‌ی باکس دیالوگ (پایین-وسط صفحه، بین دو NPC)
-    private static final float DIALOGUE_BOX_WIDTH = 640f;
-    private static final float DIALOGUE_BOX_HEIGHT = 180f;
-    private static final float DIALOGUE_BOX_BOTTOM_MARGIN = 25f;
+    //to do: اسکیلِ دستیِ هر NPC — جدا از فیت‌شدنِ خودکار داخل کادرِ NPC_SIZE، در همین ضرب می‌شود؛
+    //       ۱ یعنی همان اندازه‌ی خودکار؛ هرکدام را جدا کم/زیاد کنید تا اندازه‌ی همان کاراکتر عوض شود
+    private static final float PENNY_MANUAL_SCALE = 1.6f;
+    private static final float CRAZY_DAVE_MANUAL_SCALE = 1.6f;
+
+    //to do: متنِ گفتگو پایین صفحه (بدون کادر) — عرض/ارتفاع/حاشیه‌ی پایین
+    private static final float DIALOGUE_TEXT_WIDTH = 900f;
+    private static final float DIALOGUE_TEXT_HEIGHT = 100f;
+    private static final float DIALOGUE_TEXT_BOTTOM_MARGIN = 30f;
+    //to do: اندازه‌ی فونتِ متن نسبت به فونتِ اصلیِ پیام‌های بازی (استایل "big_outline")؛ کمتر از ۱ = کوچک‌تر
+    private static final float DIALOGUE_TEXT_FONT_SCALE = 0.6f;
 
     //to do: اگر انیمیشنی که انتخاب کردید خلافِ جهتِ وسط صفحه ایستاد، فلیپِ همان NPC را true کنید
     private static final boolean PENNY_FLIP_X = false;
@@ -54,18 +61,13 @@ public class NpcDialogueView {
     private static final Color SPEAKING_TINT = new Color(1f, 1f, 1f, 1f);
     private static final Color SILENT_TINT = new Color(0.45f, 0.45f, 0.45f, 0.8f);
 
-    //to do: متن راهنمای پایین باکس (شمارنده‌ی i/4 خودش اضافه می‌شود)
-    private static final String HINT_TEXT = "Press ENTER";
-
     private final Stage stage;
     private final Group root;
     private final NpcActor pennyActor;
     private final NpcActor crazyDaveActor;
     private final Label pennyPlaceholder;
     private final Label davePlaceholder;
-    private final Label speakerLabel;
     private final Label textLabel;
-    private final Label hintLabel;
     private boolean showing = false;
 
     public NpcDialogueView(PamPlayer pamPlayer) {
@@ -85,12 +87,12 @@ public class NpcDialogueView {
 
         // کریزی دیو: پایین-چپ | پنی: پایین-راست
         crazyDaveActor = new NpcActor(pamPlayer,
-                NpcDialogues.CRAZY_DAVE_PAM_PATH, NpcDialogues.CRAZY_DAVE_CLIP_NAME, CRAZY_DAVE_FLIP_X);
+                NpcDialogues.CRAZY_DAVE_PAM_PATH, NpcDialogues.CRAZY_DAVE_CLIP_NAME, CRAZY_DAVE_FLIP_X, CRAZY_DAVE_MANUAL_SCALE);
         crazyDaveActor.setBounds(NPC_SIDE_MARGIN, NPC_BOTTOM_MARGIN, NPC_SIZE, NPC_SIZE);
         root.addActor(crazyDaveActor);
 
         pennyActor = new NpcActor(pamPlayer,
-                NpcDialogues.PENNY_PAM_PATH, NpcDialogues.PENNY_CLIP_NAME, PENNY_FLIP_X);
+                NpcDialogues.PENNY_PAM_PATH, NpcDialogues.PENNY_CLIP_NAME, PENNY_FLIP_X, PENNY_MANUAL_SCALE);
         pennyActor.setBounds(WORLD_WIDTH - NPC_SIDE_MARGIN - NPC_SIZE, NPC_BOTTOM_MARGIN, NPC_SIZE, NPC_SIZE);
         root.addActor(pennyActor);
 
@@ -106,25 +108,15 @@ public class NpcDialogueView {
         pennyPlaceholder.setBounds(WORLD_WIDTH - NPC_SIDE_MARGIN - NPC_SIZE, NPC_BOTTOM_MARGIN + NPC_SIZE / 2f - 20f, NPC_SIZE, 40f);
         root.addActor(pennyPlaceholder);
 
-        // باکس دیالوگ (با همان drawable پاپ‌آپ‌های اسکین pvz-skin)
-        Table box = new Table();
-        box.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        box.top();
-        box.pad(16);
-        box.setBounds((WORLD_WIDTH - DIALOGUE_BOX_WIDTH) / 2f, DIALOGUE_BOX_BOTTOM_MARGIN,
-                DIALOGUE_BOX_WIDTH, DIALOGUE_BOX_HEIGHT);
-
-        speakerLabel = new Label("", skin, "medium_outline");
-        textLabel = new Label("", skin, "default");
+        // بدون کادر/پس‌زمینه — فقط متنِ حرفِ NPC، با همان فونتِ پیام‌های بازی (استایل "big_outline")
+        // ولی کوچک‌تر (DIALOGUE_TEXT_FONT_SCALE)، پایین-وسط صفحه، بین دو NPC؛ بدون نام گوینده و بدون راهنما
+        textLabel = new Label("", skin, "big_outline");
         textLabel.setWrap(true);
-        textLabel.setAlignment(Align.left);
-        hintLabel = new Label("", skin, "secondary");
-        hintLabel.setAlignment(Align.right);
-
-        box.add(speakerLabel).left().padBottom(8).row();
-        box.add(textLabel).width(DIALOGUE_BOX_WIDTH - 32f).left().padBottom(10).row();
-        box.add(hintLabel).right();
-        root.addActor(box);
+        textLabel.setAlignment(Align.center);
+        textLabel.setFontScale(DIALOGUE_TEXT_FONT_SCALE);
+        textLabel.setBounds((WORLD_WIDTH - DIALOGUE_TEXT_WIDTH) / 2f, DIALOGUE_TEXT_BOTTOM_MARGIN,
+                DIALOGUE_TEXT_WIDTH, DIALOGUE_TEXT_HEIGHT);
+        root.addActor(textLabel);
     }
 
     // ==================================================================
@@ -144,17 +136,11 @@ public class NpcDialogueView {
         return showing;
     }
 
-    /** نمایش یک خط دیالوگ: نام گوینده + متن؛ گوینده روشن و NPC دیگر تیره می‌شود. */
+    /** نمایش یک خط دیالوگ: فقط متنِ حرفِ NPC (بدون نام/کادر/راهنما)؛ گوینده روشن و NPC دیگر تیره می‌شود. */
     public void setLine(NpcDialogues.Speaker speaker, String text) {
-        speakerLabel.setText(speaker.displayName() + ":");
         textLabel.setText(text);
         pennyActor.setColor(speaker == NpcDialogues.Speaker.PENNY ? SPEAKING_TINT : SILENT_TINT);
         crazyDaveActor.setColor(speaker == NpcDialogues.Speaker.CRAZY_DAVE ? SPEAKING_TINT : SILENT_TINT);
-    }
-
-    /** راهنمای پایین باکس: «Press ENTER (1/4)». */
-    public void setProgress(int current, int total) {
-        hintLabel.setText(HINT_TEXT + "  (" + current + "/" + total + ")");
     }
 
     /** GameScreen هر فریم بعد از gameView.render این را صدا می‌زند. وقتی گفتگو فعال نیست هزینه‌ای ندارد. */
@@ -183,17 +169,19 @@ public class NpcDialogueView {
         private final String pamPath;
         private final String clipName;
         private final boolean flipX;
+        private final float manualScale;
 
         private ClipRef clip;
         private Rectangle clipBounds;
         private float stateTime = 0f;
         private boolean loadAttempted = false;
 
-        NpcActor(PamPlayer player, String pamPath, String clipName, boolean flipX) {
+        NpcActor(PamPlayer player, String pamPath, String clipName, boolean flipX, float manualScale) {
             this.player = player;
             this.pamPath = pamPath;
             this.clipName = clipName;
             this.flipX = flipX;
+            this.manualScale = manualScale;
         }
 
         boolean hasClip() {
@@ -230,12 +218,14 @@ public class NpcDialogueView {
             float cellW = getWidth();
             float cellH = getHeight();
 
-            // مقیاس طوری که کل انیمیشن (bounds واقعی‌اش) با کمی حاشیه داخل کادرِ actor جا شود
+            // مقیاس طوری که کل انیمیشن (bounds واقعی‌اش) با کمی حاشیه داخل کادرِ actor جا شود،
+            // سپس اسکیلِ دستیِ همین NPC (manualScale) هم ضرب می‌شود تا بشود اندازه‌ی هرکدام را جدا تنظیم کرد
             float scale = 1f;
             if (clipBounds != null && clipBounds.width > 0 && clipBounds.height > 0) {
                 float margin = 0.9f;
                 scale = Math.min(cellW * margin / clipBounds.width, cellH * margin / clipBounds.height);
             }
+            scale *= manualScale;
 
             Matrix4 oldTransform = batch.getTransformMatrix().cpy();
             Matrix4 newTransform = oldTransform.cpy();

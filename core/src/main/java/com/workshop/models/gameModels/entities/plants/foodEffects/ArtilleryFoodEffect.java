@@ -1,69 +1,157 @@
 package com.workshop.models.gameModels.entities.plants.foodEffects;
 
+import com.workshop.models.Game;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.plants.actions.ShootAction;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
-import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.services.TiledService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import com.badlogic.gdx.math.Vector2;
 
 public class ArtilleryFoodEffect implements PlantFoodEffect {
+    public enum Targeting {
+        FIXED,
+        RANDOM_4_OR_5,
+        ALL
+    }
+
+    private Targeting targeting = Targeting.FIXED;
     private int targetsCount;
     private PlantProjectileType projectileType;
     private int damage;
+    private PlantProjectileType altProjectileType = null;
+    private int altDamage = 0;
+    private int altProbability = 0;
     private float delaySeconds;
     private float currentSeconds = 0;
+    private boolean launched = false;
     private boolean finished = false;
+    private final Random random = new Random();
 
     public ArtilleryFoodEffect(int targetsCount, PlantProjectileType projectileType, int damage, float delaySeconds) {
         this.targetsCount = targetsCount;
         this.projectileType = projectileType;
         this.damage = damage;
-        this.delaySeconds = delaySeconds;
+        this.targeting = Targeting.FIXED;
+        this.delaySeconds = delaySeconds / 10f;
+    }
+
+    public static ArtilleryFoodEffect randomFourOrFive(PlantProjectileType projectileType, int damage,
+            float delaySeconds) {
+        ArtilleryFoodEffect effect = new ArtilleryFoodEffect(5, projectileType, damage, delaySeconds);
+        effect.targeting = Targeting.RANDOM_4_OR_5;
+        return effect;
+    }
+
+    public static ArtilleryFoodEffect allZombies(PlantProjectileType projectileType, int damage, float delaySeconds) {
+        ArtilleryFoodEffect effect = new ArtilleryFoodEffect(Integer.MAX_VALUE, projectileType, damage, delaySeconds);
+        effect.targeting = Targeting.ALL;
+        return effect;
+    }
+
+    public ArtilleryFoodEffect withAlt(PlantProjectileType altType, int altDamage, int altProbability) {
+        this.altProjectileType = altType;
+        this.altDamage = altDamage;
+        this.altProbability = altProbability;
+        return this;
     }
 
     @Override
     public void update(Plant plant, float delta) {
         if (finished) return;
         currentSeconds += delta;
-        if (currentSeconds >= delaySeconds) {
+        if (!launched && currentSeconds >= delaySeconds) {
             executeEffect(plant);
+            launched = true;
+        }
+        if (launched && currentSeconds >= Math.max(delaySeconds, 1.0f)) {
             finished = true;
         }
     }
 
     @Override
     public void executeEffect(Plant plant) {
-        List<Zombie> validTargets = getValidEnemies();
-        Collections.shuffle(validTargets);
-        int targetsToHit = Math.min(targetsCount, validTargets.size());
         Tile startTile = plant.getTile();
+        if (startTile == null) return;
 
-        for (int index = 0; index < targetsToHit; index++) {
+        List<Zombie> validTargets = getValidEnemies();
+        if (validTargets.isEmpty()) return;
+
+        int shotCount = resolveShotCount(validTargets.size());
+        if (shotCount <= 0) return;
+
+        Collections.shuffle(validTargets);
+        Vector2 mouthOffset = ShootAction.getMouthOffsetForPlant(plant.getPlantType());
+        // فقط آفست افقی دهن؛ y بزرگِ lobberها (۹۳ تا ۱۴۳) تیر را چند ردیف بالاتر از زمین می‌سازد
+        Vector2 spawnOffset = new Vector2(mouthOffset != null ? mouthOffset.x : 0f, 0f);
+        for (int index = 0; index < shotCount; index++) {
             Zombie target = validTargets.get(index);
-            Vector2 homingSpeed = calculateHomingSpeed(startTile, target);
-            // طبق درخواست کاربر: همان الگوی ShootAction — دقیقاً همان عددهایی که توی شوت عادی هم هستند
-            Vector2 mouthOffset = ShootAction.getMouthOffsetForPlant(plant.getPlantType());
-            PlantProjectile newProjectile = new PlantProjectile(startTile, projectileType, damage, homingSpeed, mouthOffset);
+            spawnArtilleryProjectile(startTile, spawnOffset, target);
         }
     }
 
-    private Vector2 calculateHomingSpeed(Tile startTile, Zombie target) {
-        float dx = 0, dy = 0;
-        if (target.getTile() != null && target.getTile().getPosition() != null && startTile.getPosition() != null) {
-            dx = target.getTile().getPosition().x - startTile.getPosition().x;
-            dy = target.getTile().getPosition().y - startTile.getPosition().y;
+    private int resolveShotCount(int zombieCount) {
+        if (zombieCount <= 0) return 0;
+        switch (targeting) {
+            case ALL:
+                return zombieCount;
+            case RANDOM_4_OR_5:
+                if (zombieCount >= 5) return random.nextBoolean() ? 5 : 4;
+                return zombieCount;
+            case FIXED:
+            default:
+                return Math.min(targetsCount, zombieCount);
         }
-        float distance = (float) Math.sqrt(dx * dx + dy * dy);
-        float baseSpeed = 12f;
-        if (distance > 0) return new Vector2((dx / distance) * baseSpeed, (dy / distance) * baseSpeed);
-        return new Vector2(baseSpeed, 0f);
+    }
+
+    private void spawnArtilleryProjectile(Tile startTile, Vector2 mouthOffset, Zombie target) {
+        PlantProjectileType typeToShoot = this.projectileType;
+        int damageToDeal = this.damage;
+        if (altProjectileType != null && altProbability > 0 && random.nextInt(100) < altProbability) {
+            typeToShoot = altProjectileType;
+            damageToDeal = altDamage;
+        }
+
+        PlantProjectile projectile = new PlantProjectile(startTile, typeToShoot, damageToDeal, null, mouthOffset);
+        if (typeToShoot == PlantProjectileType.MELON
+                || typeToShoot == PlantProjectileType.WINTER_MELON) {
+            projectile.setSplashDamage(40);
+        }
+        if (typeToShoot == PlantProjectileType.SNOW_PEA
+                || typeToShoot == PlantProjectileType.WINTER_MELON) {
+            projectile.setEffectDurationSeconds(5.0f);
+        }
+        if (typeToShoot.isLobbed()) {
+            projectile.setTargetPoint(targetXForZombie(target), targetYForZombie(target));
+        }
+    }
+
+    private float targetXForZombie(Zombie target) {
+        if (target.getPosition() != null) return target.getPosition().x;
+        if (target.getTile() != null) {
+            return target.getTile().getCol() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
+        }
+        return Game.PLAYABLE_COLS * Projectile.TILE_SIZE - Projectile.TILE_SIZE / 2f;
+    }
+
+    private float targetYForZombie(Zombie target) {
+        // y مدل همان مرکز تایل/لنگر زامبی است؛ بالا بردنِ بصریِ سر در GameView انجام می‌شود
+        // تا فیزیک برخورد روی پای زامبی قفل نشود
+        if (target.getPosition() != null) return target.getPosition().y;
+        if (target.getTile() != null) {
+            return target.getTile().getRow() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
+        }
+        if (target.getRow() >= 0) {
+            return target.getRow() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
+        }
+        return Projectile.TILE_SIZE / 2f;
     }
 
     private List<Zombie> getValidEnemies() {
@@ -81,6 +169,7 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
     @Override
     public void reset() {
         this.currentSeconds = 0;
+        this.launched = false;
         this.finished = false;
     }
 

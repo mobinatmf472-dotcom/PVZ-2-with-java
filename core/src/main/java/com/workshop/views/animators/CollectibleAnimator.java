@@ -1,5 +1,6 @@
 package com.workshop.views.animators;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -51,9 +52,12 @@ public class CollectibleAnimator {
     // کش انیمیشنِ خورشید — چون هر ۳ نوع از یک فایل PAM مشترک استفاده می‌کنند، دیگر نیازی به Map جدا
     // به تفکیکِ SunType نیست (برخلاف نسخه‌ی قبلی)
     private final Map<String, ClipRef> sunAnimations = new HashMap<>();
+    // اندازه‌ی واقعیِ بومِ هرکدام از کلیپ‌های بالا — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
+    private final Map<String, Rectangle> sunBounds = new HashMap<>();
 
     // کش کردن انیمیشن غذای گیاه (چون فقط یک نوع است، نیازی به Map تودرتو نیست)
     private final Map<String, ClipRef> plantFoodAnimations = new HashMap<>();
+    private final Map<String, Rectangle> plantFoodBounds = new HashMap<>();
 
     // ردیابیِ لحظه‌ی گذارِ رادیواکتیو -> عادی به تفکیکِ هر موجودیتِ خورشید (برای گذارِ نرمِ رنگ/اندازه).
     // چون Sun اکوالز/هش‌کدِ خودش را اورراید نمی‌کند، مقایسه بر اساسِ آیدنتیتیِ خودِ آبجکت (رفتار پیش‌فرض HashMap) درست است.
@@ -77,11 +81,17 @@ public class CollectibleAnimator {
                 pamPlayer.loadSync(sunPamPath);
 
                 // نام کلیپ در PAM خورشید ممکن است «spawn»/«idle» نباشد — چند نام رایج امتحان می‌شود
-                ClipRef fallClip = tryGetClipAny(sunPamPath, CLIP_FALL, "fall", "falling", "drop", "idle");
-                if (fallClip != null) sunAnimations.put(CLIP_FALL, fallClip);
+                ClipMatch fallMatch = tryGetClipAnyWithName(sunPamPath, CLIP_FALL, "fall", "falling", "drop", "idle");
+                if (fallMatch != null) {
+                    sunAnimations.put(CLIP_FALL, fallMatch.clip);
+                    cacheBounds(sunBounds, sunPamPath, CLIP_FALL, fallMatch.clipName);
+                }
 
-                ClipRef idleClip = tryGetClipAny(sunPamPath, CLIP_IDLE, "main", "animation", "spawn");
-                if (idleClip != null) sunAnimations.put(CLIP_IDLE, idleClip);
+                ClipMatch idleMatch = tryGetClipAnyWithName(sunPamPath, CLIP_IDLE, "main", "animation", "spawn");
+                if (idleMatch != null) {
+                    sunAnimations.put(CLIP_IDLE, idleMatch.clip);
+                    cacheBounds(sunBounds, sunPamPath, CLIP_IDLE, idleMatch.clipName);
+                }
             } catch (Exception e) {
                 Gdx.app.error("CollectibleAnimator", "Could not load PAM for SUN", e);
             }
@@ -93,14 +103,51 @@ public class CollectibleAnimator {
             try {
                 pamPlayer.loadSync(foodPamPath);
 
-                ClipRef fallClip = tryGetClipAny(foodPamPath, CLIP_FALL, "fall", "falling", "drop", "idle");
-                if (fallClip != null) plantFoodAnimations.put(CLIP_FALL, fallClip);
+                ClipMatch fallMatch = tryGetClipAnyWithName(foodPamPath, CLIP_FALL, "fall", "falling", "drop", "idle");
+                if (fallMatch != null) {
+                    plantFoodAnimations.put(CLIP_FALL, fallMatch.clip);
+                    cacheBounds(plantFoodBounds, foodPamPath, CLIP_FALL, fallMatch.clipName);
+                }
 
-                ClipRef idleClip = tryGetClipAny(foodPamPath, CLIP_IDLE, "main", "animation", "spawn");
-                if (idleClip != null) plantFoodAnimations.put(CLIP_IDLE, idleClip);
+                ClipMatch idleMatch = tryGetClipAnyWithName(foodPamPath, CLIP_IDLE, "main", "animation", "spawn");
+                if (idleMatch != null) {
+                    plantFoodAnimations.put(CLIP_IDLE, idleMatch.clip);
+                    cacheBounds(plantFoodBounds, foodPamPath, CLIP_IDLE, idleMatch.clipName);
+                }
             } catch (Exception e) {
                 Gdx.app.error("CollectibleAnimator", "Could not load PAM for PLANT_FOOD", e);
             }
+        }
+    }
+
+    // جفتِ یک کلیپِ پیداشده به‌همراهِ نامِ واقعی‌ای که در PAM پیدا شد
+    private static final class ClipMatch {
+        final String clipName;
+        final ClipRef clip;
+
+        ClipMatch(String clipName, ClipRef clip) {
+            this.clipName = clipName;
+            this.clip = clip;
+        }
+    }
+
+    private ClipMatch tryGetClipAnyWithName(String pamPath, String... clipNames) {
+        for (String name : clipNames) {
+            ClipRef clip = tryGetClip(pamPath, name);
+            if (clip != null) return new ClipMatch(name, clip);
+        }
+        return null;
+    }
+
+    // اندازه‌ی واقعیِ بومِ همان کلیپِ واقعیرا می‌خواند و کش می‌کند — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
+    private void cacheBounds(Map<String, Rectangle> boundsMap, String pamPath, String canonicalKey, String actualClipName) {
+        try {
+            Rectangle bounds = pamPlayer.bounds(pamPath, actualClipName);
+            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
+                boundsMap.put(canonicalKey, bounds);
+            }
+        } catch (Exception e) {
+            Gdx.app.error("CollectibleAnimator", "Could not read bounds for " + actualClipName + ": " + pamPath, e);
         }
     }
 
@@ -150,7 +197,9 @@ public class CollectibleAnimator {
             return;
         }
 
-        drawTintedAndScaled(batch, clip, stateTime, x, y, tint, scale, true);
+        String usedClipKey = sunAnimations.containsKey(clipKey) ? clipKey : CLIP_IDLE;
+        Rectangle bounds = sunBounds.get(usedClipKey);
+        drawTintedAndScaled(batch, clip, bounds, stateTime, x, y, tint, scale, true);
     }
 
     // اندازه‌ی خورشید بر اساسِ نوعش تعیین می‌شود (نوع = ردهٔ مقدارِ خورشید)؛ اگر همین الان از رادیواکتیو
@@ -242,17 +291,21 @@ public class CollectibleAnimator {
         batch.setColor(oldColor);
     }
 
-    // رسم با تینتِ رنگِ موقت و مقیاس (بزرگ/کوچک‌نماییِ دورِ نقطه‌ی لنگرِ x,y).
+    // رسم با تینتِ رنگِ موقت و مقیاس (بزرگ/کوچ����‌نماییِ دورِ نقطه‌ی لنگرِ x,y).
     // applyTileScale=true فقط برای رسمِ خورشیدِ روی زمینِ بازی (drawSun) است — اسکیلِ تایل با اسکیلِ
     // نسبیِ نوعِ خورشید (scale) ضرب می‌شود. برای آیکونِ HUD (drawSunIcon) این پارامتر false است، چون
     // آن آیکون اندازه‌ی خودش را دارد و به اندازه‌ی تایلِ زمینِ بازی ربطی ندارد
-    private void drawTintedAndScaled(Batch batch, ClipRef clip, float stateTime, float x, float y, Color tint,
+    private void drawTintedAndScaled(Batch batch, ClipRef clip, Rectangle bounds, float stateTime, float x, float y, Color tint,
                                       float scale, boolean applyTileScale) {
         Color oldColor = new Color(batch.getColor());
         batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
 
-        float scaleX = applyTileScale ? mapServices.getEntityScaleX() * scale : scale;
-        float scaleY = applyTileScale ? mapServices.getEntityScaleY() * scale : scale;
+        // اسکیلِ پایه دیگر از فرمولِ ثابتِ mapServices.getEntityScale نمی‌آید، بلکه دقیقاً مثلِ PlantAnimator
+        // از رویِ اندازه‌ی واقعیِ بومِ همینِ کلیپ حساب می‌شود؛ ضریبِ نسبیِ نوعِ خورشید (scale) دست‌نخورده روی همان اسکیلِ پایه ضرب می‌شود
+        float baseScaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        float baseScaleY = UniversalPamScale.scaleY(pamPlayer, mapServices);
+        float scaleX = applyTileScale ? baseScaleX * scale : scale;
+        float scaleY = applyTileScale ? baseScaleY * scale : scale;
         pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
 
         batch.setColor(oldColor);
@@ -268,7 +321,7 @@ public class CollectibleAnimator {
             drawFallbackSun(batch, x, y, NORMAL_SUN_TINT, scale);
             return;
         }
-        drawTintedAndScaled(batch, clip, stateTime, x, y, NORMAL_SUN_TINT, scale, false);
+        drawTintedAndScaled(batch, clip, sunBounds.get(CLIP_IDLE), stateTime, x, y, NORMAL_SUN_TINT, scale, false);
     }
 
     /**
@@ -282,8 +335,11 @@ public class CollectibleAnimator {
         ClipRef clip = plantFoodAnimations.getOrDefault(clipKey, plantFoodAnimations.get(CLIP_IDLE));
         if (clip == null) return;
 
-        pamPlayer.draw(batch, clip, stateTime, x, y,
-                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+        String usedClipKey = plantFoodAnimations.containsKey(clipKey) ? clipKey : CLIP_IDLE;
+        Rectangle bounds = plantFoodBounds.get(usedClipKey);
+        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        float scaleY = UniversalPamScale.scaleY(pamPlayer, mapServices);
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
     // =================================================================

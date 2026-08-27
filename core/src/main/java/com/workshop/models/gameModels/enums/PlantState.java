@@ -5,5 +5,8 @@ public enum PlantState {
     ACTIONING,
     HIT,
     FOOD_EFFECTING,
+    // حالتِ کوتاهِ نمایشِ انیمیشنِ ورود (intro) بلافاصله بعد از کاشته‌شدنِ مینت‌ها؛ بعد از اتمامِ
+    // مدتِ INTRO خودش به IDLE برمی‌گردد (نگاه کنید به Plant.updateStateAction)
+    INTRO,
     IDLE;
 }

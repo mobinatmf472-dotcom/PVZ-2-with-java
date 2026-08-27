@@ -40,7 +40,9 @@ public class CollisionService {
             if (!(projectile instanceof PlantProjectile)) continue;
             PlantProjectile plantProj = (PlantProjectile) projectile;
             if (plantProj.isDestroyed() || plantProj.isImpacting()) continue;
-            if (plantProj.getSpeed() != null && plantProj.getSpeed().x < 0 && plantProj.getSpeed().y == 0) continue;
+            // تیرِ برگشتیِ زامبیِ منعکس‌کننده به سمت گیاهان می‌رود؛ نباید دوباره به زامبی بخورد.
+            // تیرِ عقبِ Split Pea منعکس نشده، پس همین‌جا از برخورد با زامبی رد نمی‌شود.
+            if (plantProj.isReflected()) continue;
             if (plantProj.getType() == PlantProjectileType.FUME) {
                 for (Zombie zombie : zombies) {
                     if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
@@ -53,10 +55,36 @@ public class CollisionService {
                 }
                 continue;
             }
+            // فیکسِ باگ: زامبیِ چتری (Parasol) در برابرِ پرتابه‌های منجنیقی (Lobber) مصون است؛
+            // قبلاً این مصونیت با «رد شدنِ کامل» از findHitTarget پیاده شده بود، پس وقتی پرتابه‬
+            // دقیقاً روی سرِ همین زامبی فرود می‌آمد، هیچ‌وقت هیچ برخوردی برایش ثبت نمی‌شد و درست
+            // مثلِ باگِ «هدف مرده»، تا ابد همان‌جا معلق می‌ماند. حالا وقتی یک پرتابه‌ی فرودآمده به
+            // این زامبی می‌خورد، دقیقاً مثلِ برخورد با چترش نابود می‌شود؛ ولی چون چتر جلویش را
+            // می‌گیرد، هیچ آسیبی به خودِ زامبی وارد نمی‌شود (و طبقِ رفتارِ چترش، مانعِ رسیدنِ‬
+            // پرتابه به زامبیِ پشتش هم می‌شود)
+            Zombie parasolBlocker = findParasolBlockingLobbedShot(plantProj, zombies);
+            if (parasolBlocker != null) {
+                plantProj.markHit(parasolBlocker);
+                if (!plantProj.consumePierce()) plantProj.onHit();
+                continue;
+            }
+
             // normal -> damage to the closest one
             Zombie hitTarget = findHitTarget(plantProj, zombies);
             if (hitTarget != null) applyProjectileHit(plantProj, hitTarget, zombies);
         }
+    }
+
+    // آیا این زامبیِ چتری (Parasol) جلوی همین شلیکِ منجنیقیِ فرودآمده را می‌گیرد؟
+    private Zombie findParasolBlockingLobbedShot(PlantProjectile plantProj, List<Zombie> zombies) {
+        if (!plantProj.isLobbed() || !plantProj.isReadyToHitGroundTarget()) return null;
+        for (Zombie zombie : zombies) {
+            if (zombie.getType() != com.workshop.models.gameModels.enums.ZombieType.PARASOL) continue;
+            if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
+            if (plantProj.getRow() != zombie.getRow() || plantProj.hasAlreadyHit(zombie)) continue;
+            if (isHitting(plantProj, zombie)) return zombie;
+        }
+        return null;
     }
 
     private void checkProjectilesWithGrave() {
@@ -68,10 +96,14 @@ public class CollisionService {
             PlantProjectile plantProj = (PlantProjectile) projectile;
 
             if (plantProj.isDestroyed() || plantProj.isImpacting()) continue;
-            if (plantProj.isLobbed()) continue;
+            // فیکسِ باگ: قبلاً پرتابه‌های منجنیقی (کلم‌پرت و بقیه‌ی pult ها) کلاً از این تابع رد
+            // می‌شدند و هیچ‌وقت به قبرها آسیب نمی‌زدند؛ حالا فقط تا زمانی که هنوز در هوا هستند
+            // (hasLanded()==false) رد می‌شوند و پس از «فرود» دقیقاً مثلِ شلیکِ مستقیم آسیب می‌زنند
+            if (plantProj.isLobbed() && !plantProj.isReadyToHitGroundTarget()) continue;
 
-            int row = plantProj.getRow();
-            int col = (int) (plantProj.getPosition().x / TILE_WIDTH);
+            int row = plantProj.isTargetLocked() ? plantProj.getLockedTargetRow() : plantProj.getRow();
+            int col = plantProj.isTargetLocked() ? plantProj.getLockedTargetCol()
+                    : (int) (plantProj.getPosition().x / TILE_WIDTH);
 
             if (isValidTileCoordinate(col, row, tiles)) {
                 Tile currentTile = tiles[row][col];
@@ -137,6 +169,11 @@ public class CollisionService {
     }
 
     private boolean isHitting(Projectile projectile, Zombie zombie) {
+        if (projectile.getPosition() == null || zombie.getPosition() == null) return false;
+        // تیرِ روبه‌جلو وقتی از چپ به زامبی رسیده؛ تیرِ روبه‌عقب وقتی از راست به زامبی رسیده
+        if (projectile.getSpeed() != null && projectile.getSpeed().x < 0) {
+            return projectile.getPosition().x <= zombie.getPosition().x;
+        }
         return projectile.getPosition().x >= zombie.getPosition().x;
     }
 
@@ -287,8 +324,22 @@ public class CollisionService {
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (projectile == null || projectile.isDestroyed() || projectile.isImpacting()) continue;
 
-            boolean movesTowardPlants = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile
-                    || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0);
+            // فیکسِ باگ: پرتابه‌هایی که از خودِ یک گیاه به چند جهت هم‌زمان شلیک می‌شوند (مثلاً شلی��ِ
+            // عقبِ Split Pea یا شلیک‌های عمودی/مورب Starfruit و Rotobaga) دقیقاً از همان تایلِ گیاهِ
+            // شلیک‌کننده شروع می‌شوند؛ قبلاً همین پرتابه‌ها بلافاصله توسطِ همین متد به‌عنوانِ برخورد
+            // با «یک گیاه» (خودِ گیاهِ شلیک‌کننده) شناسایی و به آن آسیب می‌زدند. این پرتابه‌ها هرگز
+            // نباید بتوانند گیاهی را آسیب بزنند (هدفِ آن‌ها فقط زامبی‌هاست)، پس اصلاً وارد این بررسی نمی‌شوند
+            boolean isReflectedPlantShot = projectile instanceof PlantProjectile
+                    && ((PlantProjectile) projectile).isReflected();
+            boolean isOriginalMultiDirectionalPlantShot = projectile instanceof PlantProjectile
+                    && !isReflectedPlantShot
+                    && (((PlantProjectile) projectile).getType() == PlantProjectileType.SPLIT_PEA
+                        || ((PlantProjectile) projectile).getType() == PlantProjectileType.STAR
+                        || ((PlantProjectile) projectile).getType() == PlantProjectileType.DIAGONAL_PEA);
+            boolean movesTowardPlants = !isOriginalMultiDirectionalPlantShot
+                    && (projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile
+                    || isReflectedPlantShot
+                    || (projectile.getSpeed() != null && projectile.getSpeed().x < 0 && projectile.getSpeed().y == 0));
             if (!movesTowardPlants) continue;
 
             // after being show it deal damage
@@ -356,11 +407,15 @@ public class CollisionService {
             if (zombie.hasTag(ZombieTagType.FIRE_IMMUNE)
                     && (plantProj.getType() == PlantProjectileType.FIRE_PEA
                         || plantProj.getType() == PlantProjectileType.PEPPER)) continue;
-            if (plantProj.getRow() != zombie.getRow() || plantProj.hasAlreadyHit(zombie)) continue;
+            int collideRow = plantProj.isTargetLocked() ? plantProj.getLockedTargetRow() : plantProj.getRow();
+            if (collideRow != zombie.getRow() || plantProj.hasAlreadyHit(zombie)) continue;
             boolean canHit = plantProj.isLobbed()
-                    ? plantProj.hasLanded() && isHitting(plantProj, zombie)
+                    ? plantProj.isReadyToHitGroundTarget() && isHitting(plantProj, zombie)
                     : isHitting(plantProj, zombie);
-            if (canHit && (hitTarget == null || zombie.getPosition().x < hitTarget.getPosition().x))
+            boolean movingLeft = plantProj.getSpeed() != null && plantProj.getSpeed().x < 0;
+            if (canHit && (hitTarget == null || (movingLeft
+                    ? zombie.getPosition().x > hitTarget.getPosition().x
+                    : zombie.getPosition().x < hitTarget.getPosition().x)))
                 hitTarget = zombie;
         }
         return hitTarget;

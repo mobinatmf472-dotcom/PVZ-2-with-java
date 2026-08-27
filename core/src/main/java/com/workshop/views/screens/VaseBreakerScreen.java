@@ -113,7 +113,7 @@ public class VaseBreakerScreen implements Screen {
 
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref.path, ref.clip)).size(48, 48);
+                card.add(new PamActor(ref)).size(48, 48);
             } else {
                 Label l = new Label(plant.getPlantName(), skin, "default");
                 l.setFontScale(UiFonts.scale(0.55f));

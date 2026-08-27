@@ -43,9 +43,13 @@ public abstract class Projectile extends Entity implements Moveable {
         }
     }
 
-    protected static final int TILE_SIZE = 100;
+    public static final int TILE_SIZE = 100;
     public static final float Z_GROUND = 100f;
-    protected static final float GRAVITY = 0.6f;
+    // فیکسِ باگ: مقدارِ قبلی (0.6f) باعث می‌شد یک شلیکِ منجنیقی (کلم‌پرت و بقیه‌ی pult ها) حدودِ
+    // ۴ ثانیه در هوا بماند و کاملاً اسلوموشن به‌نظر برسد. نسبتِ سرعتِ افقی/عمودی طبقِ همین ثابت و
+    // speedZِ اولیه در initHeight() خودکار محاسبه می‌شود (aimHorizontalSpeedAtTarget)، پس تغییرِ
+    // هم‌زمانِ این دو مقدار، همان قوسِ نسبی را حفظ می‌کند و فقط کلِ حرکت را سریع‌تر می‌کند.
+    protected static final float GRAVITY = 6.0f;
 
     protected int damage;
     protected Vector2 speed = new Vector2(0, 0);
@@ -86,7 +90,9 @@ public abstract class Projectile extends Entity implements Moveable {
     protected void initHeight() {
         if (lobbed) {
             this.z = Z_GROUND - 20f;
-            this.speedZ = -12f;
+            // فیکسِ باگ: هم‌زمان با افزایشِ GRAVITY، سرعتِ عمودیِ اولیه هم بیشتر شده تا زمانِ کلِ
+            // پروازِ منجنیقی از حدودِ ۴ ثانیه به حدودِ ۱.۳-۱.۴ ثانیه برسد (تندتر، نه فقط بلندتر)
+            this.speedZ = -40f;
         } else {
             this.z = Z_GROUND - 15f;
             this.speedZ = 0f;
@@ -196,6 +202,13 @@ public abstract class Projectile extends Entity implements Moveable {
 
     public boolean hasLanded() {
         return z >= Z_GROUND;
+    }
+
+    // فیکسِ باگ: قبلاً z (ارتفاعِ فرضیِ پرتابه‌های منحنی) هیچ‌جا برای رسم استفاده نمی‌شد؛
+    // این متد فاصله‌ی فعلی از زمین را برمی‌گرداند تا لایهِ View بتواند قوسِ منجنیقی را واقعاً روی
+    // صفحه نشان دهد (صفر یعنی روی زمین، مقادیرِ بزرگ‌تر یعنی بالاترِ هوا)
+    public float getHeightAboveGround() {
+        return lobbed ? Math.max(0f, Z_GROUND - z) : 0f;
     }
 
     public void destroy() {

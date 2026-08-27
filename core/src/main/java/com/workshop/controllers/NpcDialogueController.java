@@ -87,7 +87,6 @@ public class NpcDialogueController extends InputAdapter {
     private void showCurrentLine() {
         NpcDialogues.Line line = lines.get(currentIndex);
         view.setLine(line.speaker, line.text);
-        view.setProgress(currentIndex + 1, lines.size());
     }
 
     // ==================================================================

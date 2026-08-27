@@ -267,7 +267,7 @@ public class WallNutBowlingScreen implements Screen {
             PlantType visualType = nut instanceof BigWallNut ? PlantType.TALL_NUT : PlantType.WALL_NUT;
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(visualType);
             if (PamAssets.isEnabled() && ref != null) {
-                PamActor actor = new PamActor(ref.path, ref.clip);
+                PamActor actor = new PamActor(ref);
                 if (nut instanceof ExplotionalWallNut) {
                     card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.55f, 0.35f, 1f));
                 }

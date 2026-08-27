@@ -15,6 +15,12 @@ public interface PlantAction {
     default void onPlantDeath(Plant plant) {
     }
 
+    default void onBitten(Plant plant, com.workshop.models.gameModels.entities.zombies.Zombie attacker) {
+    }
+
+    default void onArmorBroken(Plant plant, com.workshop.models.gameModels.entities.zombies.Zombie attacker) {
+    }
+
     default void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
     }
 }

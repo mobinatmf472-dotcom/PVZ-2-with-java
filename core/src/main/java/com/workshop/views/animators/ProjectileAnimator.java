@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Rectangle;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
@@ -66,6 +67,11 @@ public class ProjectileAnimator {
         ClipRef idleClip;
         ClipRef impactClip;       // اگر پمِ برخورد اختصاصی نداشته باشد، null می‌ماند
         boolean hasOwnImpactClip; // true فقط وقتی impactClip واقعاً از PAM مخصوصِ برخورد لود شده باشد
+        // اندازه‌ی واقعیِ بومِ هرکدام از این دو کلیپ — دقیقاً مثلِ plantBounds در PlantAnimator؛ چون
+        // بومِ هر PAمِ پرتابه با بقیه فرق دارد، اسکیلِ دقیق باید از رویِ همینِ اندازه‌ی واقعی حساب شود،
+        // نه فرمولِ ثابتِ mapServices.getEntityScale (tileWidth/MODEL_UNITS_PER_TILE)
+        Rectangle idleBounds;
+        Rectangle impactBounds;
     }
 
     // کش کردن انیمیشن‌های گیاهان و زامبی‌ها برای جلوگیری از افت فریم در حین بازی
@@ -116,6 +122,9 @@ public class ProjectileAnimator {
                 // فایلی در مسیر وجود نداشت، کل بازی کرش نکند و فقط همان پرتابه رد شود.
                 pamPlayer.loadSync(config.idlePamPath);
                 loaded.idleClip = tryGetClip(config.idlePamPath, config.idleClipName);
+                if (loaded.idleClip != null) {
+                    loaded.idleBounds = tryGetBounds(config.idlePamPath, config.idleClipName, debugLabel);
+                }
             } catch (Exception e) {
                 Gdx.app.error("ProjectileAnimator", "Could not load idle PAM for " + debugLabel + ": " + config.idlePamPath, e);
             }
@@ -127,6 +136,9 @@ public class ProjectileAnimator {
                 pamPlayer.loadSync(config.impactPamPath);
                 loaded.impactClip = tryGetClip(config.impactPamPath, config.impactClipName);
                 loaded.hasOwnImpactClip = loaded.impactClip != null;
+                if (loaded.impactClip != null) {
+                    loaded.impactBounds = tryGetBounds(config.impactPamPath, config.impactClipName, debugLabel);
+                }
             } catch (Exception e) {
                 Gdx.app.error("ProjectileAnimator", "Could not load impact PAM for " + debugLabel + ": " + config.impactPamPath, e);
             }
@@ -148,6 +160,57 @@ public class ProjectileAnimator {
         }
     }
 
+    // گرفتنِ امنِ اندازه‌ی واقعیِ بومِ یک کلیپ — دقیقاً همان تکنیکِ PlantAnimator.plantBounds؛ اگر
+    // نامعتبر بود یا خواندنش شکست خورد، null برمی‌گردد تا در آن صورت فالبکِ mapServices.getEntityScale
+    // برای همان پرتابه استفاده شود (به scaleXFor/scaleYFor نگاه کنید)
+    private Rectangle tryGetBounds(String pamPath, String clipName, String debugLabel) {
+        try {
+            Rectangle bounds = pamPlayer.bounds(pamPath, clipName);
+            if (bounds != null && bounds.width > 0 && bounds.height > 0) {
+                return bounds;
+            }
+        } catch (Exception e) {
+            Gdx.app.error("ProjectileAnimator", "Could not read bounds for " + debugLabel + ": " + pamPath, e);
+        }
+        return null;
+    }
+
+    // اسکیلِ دقیقِ رسمِ یک کلیپِ پرتابه — دقیقاً طبقِ همان روشی که PlantAnimator اسکیلِ گیاه را حساب
+    // می‌کند: بر اساسِ اندازه‌ی واقعیِ بومِ همینِ کلیپ (نه فرمولِ ثابتِ tileWidth/MODEL_UNITS_PER_TILE
+    // که چون بومِ هر PAمِ پرتابه با بقیه فرق دارد، اندازه‌ی درستی نمی‌داد)؛ اگر بوم در دسترس نبود،
+    // فالبکِ قبلی (mapServices.getEntityScale) حفظ می‌شود
+    private float scaleXFor(Rectangle bounds, float manualScale) {
+        return UniversalPamScale.scaleX(pamPlayer, mapServices) * manualScale;
+    }
+
+    private float scaleYFor(Rectangle bounds, float manualScale) {
+        return UniversalPamScale.scaleY(pamPlayer, mapServices) * manualScale;
+    }
+
+    // اسکیلِ دستیِ مخصوصِ هر نوع پرتابه‌ی گیاه — روی همان اسکیلِ UniversalPamScale ضرب می‌شود؛ فعلاً همه ۱ هستند.
+    //to do: اگر پرتابه‌ای نسبت به بقیه‌ی پرتابه‌ها خیلی بزرگ/کوچک بود، برای همان یک مقدار غیر از ۱ اینجا برگردانید
+    // (مثلاً: case MELON: return 1.3f;)
+    private float manualScaleFor(PlantProjectileType type) {
+        if (type == null) return 1f;
+        switch (type) {
+           case PlantProjectileType.CABBAGE:
+                return 0.6f;
+            case PlantProjectileType.BUTTER:
+                return 0.5f;
+           default:
+                return 1f;
+        }
+    }
+
+    // اسکیلِ دستیِ مخصوصِ هر نوع پرتابه‌ی زامبی — همان الگو
+    private float manualScaleFor(ZombieProjectileType type) {
+        if (type == null) return 1f;
+        switch (type) {
+            default:
+                return 1f;
+        }
+    }
+
     /**
      * متد اصلی رسم که توسط GameView یا کنترلر رندر در هر فریم صدا زده می‌شود.
      */
@@ -161,11 +224,11 @@ public class ProjectileAnimator {
         if (projectile instanceof PlantProjectile) {
             PlantProjectile plantProj = (PlantProjectile) projectile;
             LoadedProjectileVisual loaded = plantProjAnimations.get(plantProj.getType());
-            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y);
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(plantProj.getType()));
         } else if (projectile instanceof ZombieProjectile) {
             ZombieProjectile zombieProj = (ZombieProjectile) projectile;
             LoadedProjectileVisual loaded = zombieProjAnimations.get(zombieProj.getType());
-            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y);
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(zombieProj.getType()));
         }
     }
 
@@ -176,7 +239,7 @@ public class ProjectileAnimator {
      *  - حالتِ عادی (پرواز): همیشه کلیپِ idleِ همان نوع پخش می‌شود.
      */
     private void drawProjectileInternal(Batch batch, LoadedProjectileVisual loaded, boolean impacting,
-                                         float stateTime, float x, float y) {
+                                         float stateTime, float x, float y, float manualScale) {
         if (loaded == null || (loaded.idleClip == null && loaded.impactClip == null)) {
             // فالبک دیداری: اگر PAM پرتابه به هر دلیلی (مسیر اشتباه/placeholder، نام کلیپ متفاوت،
             // یا نوعِ زامبی/گیاهِ بدونِ پیکربندی) لود نشد، یک گلوله‌ی سبز ساده رسم می‌شود تا پرتابه
@@ -189,7 +252,7 @@ public class ProjectileAnimator {
             if (loaded.hasOwnImpactClip) {
                 // این پرتابه پمِ برخورد اختصاصیِ خودش را دارد
                 pamPlayer.draw(batch, loaded.impactClip, stateTime, x, y,
-                        mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                        scaleXFor(loaded.impactBounds, manualScale), scaleYFor(loaded.impactBounds, manualScale), true, null);
                 return;
             }
             if (loaded.idleClip != null) {
@@ -197,7 +260,7 @@ public class ProjectileAnimator {
                 // فریم‌های واقعیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
                 if (Gdx.graphics.getFrameId() % BLINK_EVERY_N_FRAMES == 0) {
                     pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                            mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                            scaleXFor(loaded.idleBounds, manualScale), scaleYFor(loaded.idleBounds, manualScale), true, null);
                 }
                 return;
             }
@@ -208,7 +271,7 @@ public class ProjectileAnimator {
         // حالتِ عادی/پرواز
         if (loaded.idleClip != null) {
             pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                    mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                    scaleXFor(loaded.idleBounds, manualScale), scaleYFor(loaded.idleBounds, manualScale), true, null);
         } else {
             drawFallbackProjectile(batch, x, y);
         }
@@ -261,17 +324,17 @@ public class ProjectileAnimator {
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/SHADOWPEASHOOTER_PROJECTILE/SHADOWPEASHOOTER_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
                     "768/INITIAL/EFFECTS/SHADOWPEASHOOTER_PROJECTILE_HIT/SHADOWPEASHOOTER_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
             case SPIKE:
-                return new ProjectileVisualConfig("768/FULL/EFFECTS/T_SPORESHROOM_PROJECTILE/T_SPORESHROOM_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
-                    "768/INITIAL/EFFECTS/SHADOWPEASHOOTER_PROJECTILE_HIT/SHADOWPEASHOOTER_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
-            case SPORE:
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_CACTUS_PROJECTILE/T_CACTUS_PROJECTILE.PAM", "idle",
-                    "768/INITIAL/EFFECTS/CACTUS_PROJECTILE_HIT/CACTUS_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
+                "768/INITIAL/EFFECTS/CACTUS_PROJECTILE_HIT/CACTUS_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
+            case SPORE:
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_PUFFSHROOM_PROJECTILE/T_PUFFSHROOM_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
+                    "768/INITIAL/EFFECTS/T_PUFFSHROOM_HIT/T_PUFFSHROOM_HIT.PAM", DEFAULT_CLIP_NAME);
             case FUME:
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/FUMESHROOM_BUBBLES/FUMESHROOM_BUBBLES.PAM", DEFAULT_CLIP_NAME,
                     "768/INITIAL/EFFECTS/FUMESHROOM_BUBBLES_HIT/FUMESHROOM_BUBBLES_HIT.PAM", DEFAULT_CLIP_NAME);//not sure
             case PLASMA:
-                return new ProjectileVisualConfig("768/FULL/EFFECTS/CITRON_CITRUS_ORB/CITRON_CITRUS_ORB.PAM", DEFAULT_CLIP_NAME,
-                    "768/FULL/EFFECTS/CITRON_CITRUS_ORB_HIT/CITRON_CITRUS_ORB_HIT.PAM", DEFAULT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/CITRON_CITRUS_ORB/CITRON_CITRUS_ORB.PAM", "Citron_Citrus_Orb",
+                    "768/FULL/EFFECTS/CITRON_CITRUS_ORB_HIT/CITRON_CITRUS_ORB_HIT.PAM", DEFAULT_CLIP_NAME);// نمیدونم اینجا چه خبره
             case BULB:
                 return new ProjectileVisualConfig("768/FULL/EFFECTS/BOWLINGBULB_PROJECTILE1/BOWLINGBULB_PROJECTILE1.PAM", DEFAULT_CLIP_NAME,
                     null, DEFAULT_CLIP_NAME);
@@ -296,7 +359,7 @@ public class ProjectileAnimator {
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_KERNALPULT_PROJECTILE/T_KERNALPULT_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
                     "768/INITIAL/EFFECTS/SPLAT_KERNALPULT_BUTTER/SPLAT_KERNALPULT_BUTTER.PAM", DEFAULT_CLIP_NAME);
             case BUTTER:
-                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);//LEFT
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/BUTTERCUP_BUTTER/BUTTERCUP_BUTTER.PAM", "animation2", "768/INITIAL/EFFECTS/BUTTERCUP_BUTTER/BUTTERCUP_BUTTER.PAM", "animation3");
             case MELON:
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_MELON_PROJECTILE/T_MELON_PROJECTILE.PAM", DEFAULT_CLIP_NAME,
                     "768/INITIAL/EFFECTS/T_SPLAT_MELONPULT/T_SPLAT_MELONPULT.PAM", DEFAULT_CLIP_NAME);

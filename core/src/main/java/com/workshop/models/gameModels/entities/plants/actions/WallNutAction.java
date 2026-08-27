@@ -54,27 +54,33 @@ public class WallNutAction implements PlantAction {
             return;
         }
 
-        if (type == ReactionType.SHIFT_LANE && plant.getState() == PlantState.IDLE) {
-            Zombie eater = findEater(plant);
-             if (eater != null) {
-                this.lastAttacker = eater;
-                plant.setState(PlantState.ACTIONING);
-                this.currentSeconds = 0f;
-            }
-        }
-
         switch (plant.getState()) {
             case ACTIONING:
                 currentSeconds += delta;
                 if (currentSeconds >= reactionDurationSeconds) {
                     executeAction(plant);
-
                     currentSeconds = 0f;
                     plant.setState(PlantState.IDLE);
                     lastAttacker = null;
                 }
                 break;
+            default:
+                break;
+        }
+    }
 
+    @Override
+    public void onBitten(Plant plant, Zombie attacker) {
+        if (plant == null || plant.getState() == PlantState.DEAD) return;
+        if (attacker == null || attacker.isHypnotized() || attacker.isDeadOrDying()) return;
+        this.lastAttacker = attacker;
+        switch (type) {
+            case REFLECT_DAMAGE:
+            case SHIFT_LANE:
+            case DROP_SUN:
+                executeAction(plant);
+                lastAttacker = null;
+                break;
             default:
                 break;
         }
@@ -102,9 +108,9 @@ public class WallNutAction implements PlantAction {
                 break;
 
             case DROP_SUN:
-                com.workshop.models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " suns!");
-                for (int index = 0; index < 5; index++) {
-                    new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
+                if (plant.getTile() != null) {
+                    com.workshop.models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " sun!");
+                    new Sun(effectValue, false, plant.getTile());
                 }
                 break;
 
@@ -138,27 +144,46 @@ public class WallNutAction implements PlantAction {
     }
 
     @Override
+    public void onArmorBroken(Plant plant, Zombie attacker) {
+        if (type != ReactionType.EXPLODE_ON_DEATH) return;
+        explode(plant, attacker);
+    }
+
+    @Override
     public void onPlantDeath(Plant plant) {
         onDeath(plant);
     }
 
     public void onDeath(Plant plant) {
         plant.setState(PlantState.DEAD);
-
         if (type == ReactionType.EXPLODE_ON_DEATH) {
-            com.workshop.models.gameModels.CurrentGameData
-                    .postMessage("Explode-o-nut died! Exploding for " + effectValue + " damage!");
+            explode(plant, findEater(plant));
+        }
+    }
 
+    private void explode(Plant plant, Zombie attacker) {
+        if (attacker == null) attacker = findEater(plant);
+        com.workshop.models.gameModels.CurrentGameData
+                .postMessage("Explode-o-nut exploded for " + effectValue + " damage!");
+        if (plant.getTile() != null) {
             List<Tile> affectedTiles = TiledService.getInstance().getTilesIn3x3Area(plant.getTile());
-
             for (Tile tile : affectedTiles) {
                 for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
-
-                    if (!zombie.isHypnotized()) {
-                        zombie.takeDamage(effectValue);
+                    if (!zombie.isHypnotized() && !zombie.isDeadOrDying()) {
+                        zombie.takeExplosionDamage(effectValue);
                     }
                 }
             }
+        }
+        if (attacker != null && !attacker.isHypnotized() && !attacker.isDeadOrDying()) {
+            attacker.takeExplosionDamage(effectValue);
+        }
+    }
+
+    @Override
+    public void applyBuff(String buffType) {
+        if ("REFLECT_UP".equals(buffType) && type == ReactionType.REFLECT_DAMAGE) {
+            this.effectValue += 10;
         }
     }
 
@@ -167,6 +192,9 @@ public class WallNutAction implements PlantAction {
         this.effectValue += upgrade.dmgChg;
 
         if ("Sun Drop +5".equals(upgrade.specialModifier)) {
+            this.effectValue += 5;
+        }
+        if ("Reflect Dmg +5".equals(upgrade.specialModifier)) {
             this.effectValue += 5;
         }
     }

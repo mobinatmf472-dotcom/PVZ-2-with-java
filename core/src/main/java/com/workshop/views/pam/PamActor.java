@@ -18,7 +18,11 @@ public class PamActor extends Actor {
     /** ‫حداکثر تلاش برای گرفتنِ کلیپ (حدود دو ثانیه در ۶۰fps) تا لودِ async تمام شود.‬ */
     private static final int MAX_RESOLVE_TRIES = 120;
 
-    private final String pamPath;
+    /** ‫زنجیره‌ی مسیرهای کاندید (اصلی + جانشین‌ها)؛ اولینی که جواب بدهد پخش می‌شود.‬ */
+    private final String[] candidatePaths;
+    private int pathIndex = 0;
+
+    private String pamPath;
     private final String clipName;
     private final boolean loop;
 
@@ -37,9 +41,40 @@ public class PamActor extends Actor {
     }
 
     public PamActor(String pamPath, String clipName, boolean loop) {
+        this.candidatePaths = new String[]{pamPath};
         this.pamPath = pamPath;
         this.clipName = clipName;
         this.loop = loop;
+    }
+
+    /**
+     * ‫ساختن اکتور از روی نگاشتِ CreatureAssets. فایده‌اش این است که اگر پوشه‌ی اول‬
+     * ‫روی دیسک نبود، کارتِ کلکسیون خالی نمی‌ماند و سراغ جانشینِ بعدی می‌رود.‬
+     */
+    public PamActor(CreatureAssets.PamRef ref) {
+        this(ref, ref.clip);
+    }
+
+    public PamActor(CreatureAssets.PamRef ref, String clipName) {
+        this.candidatePaths = ref.allPaths();
+        this.pamPath = this.candidatePaths.length > 0 ? this.candidatePaths[0] : null;
+        this.clipName = clipName;
+        this.loop = true;
+    }
+
+    /**
+     * ‫مسیرِ فعلی جواب نداد؛ اگر جانشینی مانده، روی آن ادامه می‌دهیم؛ وگرنه تسلیم.‬
+     */
+    private void advancePathOrGiveUp(String reason) {
+        pathIndex++;
+        if (pathIndex < candidatePaths.length) {
+            System.out.println("PamActor: '" + pamPath + "' unusable (" + reason
+                    + ") - falling back to " + candidatePaths[pathIndex]);
+            pamPath = candidatePaths[pathIndex];
+            resolveTries = 0;
+        } else {
+            clipUnavailable = true;
+        }
     }
 
     /**
@@ -74,8 +109,8 @@ public class PamActor extends Actor {
             resolveTries++;
             String resolved = PamAssets.resolveClipName(pamPath, clipName);
             if (resolved == null) {
-                // ‫مسیر/فایل واقعا خراب است.‬
-                clipUnavailable = true;
+                // ‫مسیر/فایل واقعا خراب است — سراغ جانشین.‬
+                advancePathOrGiveUp("file missing or broken");
                 return;
             }
             try {
@@ -86,7 +121,7 @@ public class PamActor extends Actor {
                 } else if (resolveTries >= MAX_RESOLVE_TRIES) {
                     System.err.println("PamActor: giving up on " + pamPath + " ('" + resolved
                             + "') after " + resolveTries + " tries.");
-                    clipUnavailable = true;
+                    advancePathOrGiveUp("no clip after " + resolveTries + " tries");
                     return;
                 } else {
                     // ‫هنوز لود نشده؛ فریمِ بعد دوباره تلاش می‌کنیم.‬
@@ -95,7 +130,7 @@ public class PamActor extends Actor {
             } catch (Exception e) {
                 if (resolveTries >= MAX_RESOLVE_TRIES) {
                     System.err.println("PamActor: could not load " + pamPath + " ('" + resolved + "'): " + e);
-                    clipUnavailable = true;
+                    advancePathOrGiveUp("load error");
                 }
                 return;
             }
