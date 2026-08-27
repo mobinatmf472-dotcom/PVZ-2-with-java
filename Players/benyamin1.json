@@ -13,7 +13,7 @@
   "gamesPlayed": 18261,
   "levelsPassed": 13732,
   "highestMewpoint": 125,
-  "mioPointPlayed": false,
+  "mioPointPlayed": true,
   "passedMinigames": 1146,
   "lastCompletedChapter": 2,
   "lastCompletedLevel": 1,
@@ -69,7 +69,8 @@
     "SWEET_POTATO",
     "PUFF_SHROOM",
     "IMITATER",
-    "FIRE_PEASHOOTER"
+    "FIRE_PEASHOOTER",
+    "PRIMAL_SUNFLOWER"
   ],
   "openedZombies": [
     "DEFAULT",
@@ -194,7 +195,7 @@
       "chapterName": "Frozen Caves",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 73
+      "killedZombies": 74
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
@@ -264,15 +265,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 10,
+      "targetAmount": 30,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 100,
-      "targetAmount": 4000,
+      "progress": 700,
+      "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
     },

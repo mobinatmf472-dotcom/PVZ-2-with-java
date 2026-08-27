@@ -19,6 +19,7 @@ import com.workshop.controllers.menues.NewsMenuController;
 import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiButton;
 import com.workshop.views.ui.UiFonts;
+import com.workshop.views.LeaderboardMenuView;
 
 /**
  * ‫منوی اصلی. ظاهر کاملاً با است‌های خودِ بازی ساخته می‌شود:‬
@@ -394,64 +395,9 @@ public class MainMenuView implements Screen {
 
     // ----------------------------------------------------------- leaderboard
 
-    /** ‫جدولِ امتیازات — منطقِ قبلی، بی‌تغییر.‬ */
+    /** ‫جدول امتیازات — باز کردن صفحه‌ی مجزا با UI گرافیکی کامل.‬ */
     private void showLeaderboard() {
-        // عرض اورلی 720 است تا جدول 96 کاراکتری به خوبی جا شود
-        Uimanager.showOverlay(stage, "Leaderboard", 720, (content, close) -> {
-
-            // متغیرهای وضعیت برای سورت
-            final String[] fields = {"level", "score", "minigames", "daily-quests", "quests"};
-            final String[] displayNames = {"Level", "Score", "Minigames", "Daily Quests", "Other Quests"};
-            final int[] currentFieldIndex = {0};
-            final boolean[] isAscending = {false};
-
-            Label boardLabel = new Label("", skin, "default");
-            // برای حفظ فرمت ستون‌ها، wrap را خاموش می‌کنیم
-            boardLabel.setWrap(false);
-            boardLabel.setAlignment(Align.topLeft);
-
-            Runnable updateBoard = () -> {
-                String f = fields[currentFieldIndex[0]];
-                String order = isAscending[0] ? "asc" : "desc";
-                String text = controller.sortLeaderboard(f, order);
-                boardLabel.setText(text);
-            };
-
-            Table controlsRow = new Table();
-
-            TextButton fieldBtn = new TextButton("Sort: " + displayNames[0], skin, "brown");
-            fieldBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
-            fieldBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    currentFieldIndex[0] = (currentFieldIndex[0] + 1) % fields.length;
-                    fieldBtn.setText("Sort: " + displayNames[currentFieldIndex[0]]);
-                    updateBoard.run();
-                }
-            });
-
-            TextButton orderBtn = new TextButton("Order: Desc", skin, "brown");
-            orderBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
-            orderBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    isAscending[0] = !isAscending[0];
-                    orderBtn.setText(isAscending[0] ? "Order: Asc" : "Order: Desc");
-                    updateBoard.run();
-                }
-            });
-
-            controlsRow.add(fieldBtn).width(180).height(45).padRight(10);
-            controlsRow.add(orderBtn).width(140).height(45);
-
-            updateBoard.run();
-
-            content.add(controlsRow).padBottom(15).row();
-
-            ScrollPane scrollPane = new ScrollPane(boardLabel, skin);
-            scrollPane.setFadeScrollBars(false);
-            content.add(scrollPane).width(680).height(350).pad(10);
-        });
+        Uimanager.setScreen(new LeaderboardMenuView());
     }
 
     // --------------------------------------------------------------- helpers

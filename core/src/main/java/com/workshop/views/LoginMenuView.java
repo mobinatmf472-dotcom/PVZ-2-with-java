@@ -2,21 +2,27 @@ package com.workshop.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.LoginMenuController;
 import com.workshop.models.enums.messages.LoginMenuMessages;
+import com.workshop.views.ui.UiAssets;
+import com.workshop.views.ui.UiFonts;
 
 public class LoginMenuView implements Screen {
 
     private Stage stage;
-    private Skin skin;
-    private LoginMenuController controller;
+    private final Skin skin;
+    private final LoginMenuController controller;
 
     public LoginMenuView() {
         this.skin = Uimanager.getSkin();
@@ -27,200 +33,193 @@ public class LoginMenuView implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
+        Uimanager.setCurrentStage(stage);
+        rebuild();
+    }
 
-        // جدول اصلی برای چیدمان فرم لاگین
-        Table mainTable = new Table();
-        mainTable.setFillParent(true);
-        mainTable.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        stage.addActor(mainTable);
+    private void rebuild() {
+        stage.clear();
+
+        // ---- پس‌زمینه ----
+        Image bg = UiAssets.image(UiAssets.MAINMENU, "mainmenu_background");
+        if (bg == null) bg = UiAssets.image("mainmenu_background");
+        if (bg != null) {
+            bg.setScaling(Scaling.fill);
+            bg.setFillParent(true);
+            bg.setTouchable(Touchable.disabled);
+            stage.addActor(bg);
+        }
+
+        Table root = new Table();
+        root.setFillParent(true);
+        if (bg == null) root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        root.center();
+        stage.addActor(root);
+
+        // ---- پنل مرکزی ----
+        Table card = new Table();
+        card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        card.pad(32, 40, 32, 40);
+
+        // --- لوگو ---
+        Image logo = UiAssets.image(UiAssets.MAINMENU, "mainmenulogo");
+        if (logo == null) logo = UiAssets.image("mainmenulogo");
+        if (logo != null) {
+            logo.setScaling(Scaling.fit);
+            card.add(logo).size(280, 80).colspan(2).padBottom(16).row();
+        } else {
+            Label title = new Label("Plants vs Zombies 2", skin, "big_outline");
+            card.add(title).colspan(2).padBottom(16).row();
+        }
 
         // --- عنوان ---
-        Label titleLabel = new Label("Login", skin, "big_outline");
+        Label loginTitle = new Label("LOGIN", skin, "medium_outline");
+        card.add(loginTitle).colspan(2).padBottom(20).row();
 
         // --- فیلدهای ورودی ---
+        float fieldW = 260f, fieldH = 44f;
+
+        Label usernameLabel = new Label("Username", skin, "secondary");
+        usernameLabel.setAlignment(Align.left);
+        card.add(usernameLabel).colspan(2).left().padBottom(4).row();
+
         TextField usernameField = new TextField("", skin);
-        usernameField.setMessageText("Username");
+        usernameField.setMessageText("Enter your username");
+        card.add(usernameField).colspan(2).width(fieldW).height(fieldH).padBottom(14).row();
+
+        Label passwordLabel = new Label("Password", skin, "secondary");
+        passwordLabel.setAlignment(Align.left);
+        card.add(passwordLabel).colspan(2).left().padBottom(4).row();
 
         TextField passwordField = new TextField("", skin);
-        passwordField.setMessageText("Password");
+        passwordField.setMessageText("Enter your password");
         passwordField.setPasswordMode(true);
         passwordField.setPasswordCharacter('*');
+        card.add(passwordField).colspan(2).width(fieldW).height(fieldH).padBottom(10).row();
 
-        // --- دکمه تیک‌دار (Stay Logged In) --- موقتاً به‌جای CheckBox (تا اسم استایل واقعی مشخص شود)
+        // --- stay logged in ---
         boolean[] stayLoggedIn = {false};
-        TextButton stayLoggedInBox = Uimanager.toggleButton("Stay Logged In", false, checked -> stayLoggedIn[0] = checked);
+        Actor stayBtn = Uimanager.toggleButton("Stay Logged In", false, checked -> stayLoggedIn[0] = checked);
+        card.add(stayBtn).colspan(2).padBottom(20).row();
 
-        // --- دکمه‌ها ---
-        TextButton loginBtn = new TextButton("Login", skin, "green");
-        TextButton registerBtn = new TextButton("Go to Register", skin, "brown");
-        TextButton forgotPassBtn = new TextButton("Forgot Password?", skin, "brown");
-
-        // --- چیدمان فرم اصلی ---
-        mainTable.add(titleLabel).padBottom(30).colspan(2).row();
-        mainTable.add(new Label("Username:", skin, "default")).right().padRight(10);
-        mainTable.add(usernameField).width(200).padBottom(15).row();
-        mainTable.add(new Label("Password:", skin, "default")).right().padRight(10);
-        mainTable.add(passwordField).width(200).padBottom(15).row();
-        mainTable.add(stayLoggedInBox).colspan(2).padBottom(20).row();
-        mainTable.add(loginBtn).width(150).height(45).colspan(2).padBottom(10).row();
-        mainTable.add(forgotPassBtn).width(180).height(38).colspan(2).padBottom(10).row();
-        mainTable.add(registerBtn).width(180).height(38).colspan(2).row();
-
-        // --- رویداد دکمه ورود ---
+        // --- دکمه ورود ---
+        TextButton loginBtn = new TextButton("  Login  ", skin, "green");
+        loginBtn.getLabel().setFontScale(UiFonts.buttonScale(1f));
         loginBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                boolean stay = stayLoggedIn[0];
-                String result = controller.handleLogin(usernameField.getText(), passwordField.getText(), stay);
-
+                String result = controller.handleLogin(usernameField.getText(), passwordField.getText(), stayLoggedIn[0]);
                 boolean success = result.contains("SUCCESS") || result.equals(LoginMenuMessages.SUCCESS.getFormatted());
-                showResultOverlay("Login Result", result);
-
                 if (success) {
                     Uimanager.setScreen(new MainMenuView());
+                } else {
+                    Uimanager.showToast(stage, result, true);
                 }
             }
         });
+        card.add(loginBtn).colspan(2).width(fieldW).height(48).padBottom(10).row();
 
-        // --- رویداد دکمه ثبت‌نام ---
+        // --- دکمه فراموشی رمز ---
+        TextButton forgotBtn = new TextButton("Forgot Password?", skin, "brown");
+        forgotBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
+        forgotBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) { showForgotStep1(); }
+        });
+        card.add(forgotBtn).colspan(2).width(fieldW).height(40).padBottom(6).row();
+
+        // --- دکمه ثبت‌نام ---
+        TextButton registerBtn = new TextButton("Create Account", skin, "purple");
+        registerBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
         registerBtn.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
+            @Override public void changed(ChangeEvent event, Actor actor) {
                 controller.enterRegisterMenu();
                 Uimanager.setScreen(new AuthMenuView());
             }
         });
+        card.add(registerBtn).colspan(2).width(fieldW).height(40).row();
 
-        // --- رویداد دکمه فراموشی رمز ---
-        forgotPassBtn.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                showForgotPasswordStep1();
-            }
-        });
+        root.add(card).width(380);
     }
 
-    // پاپ‌آپ ساده برای نمایش پیام‌های سیستم (این اسکین کلاس Dialog ندارد)
-    private void showResultOverlay(String title, String message) {
-        Uimanager.showOverlay(stage, title, 420, (content, close) -> {
-            Label label = new Label(message, skin, "default");
-            label.setWrap(true);
-            content.add(label).width(360).pad(10);
-        });
-    }
-
-    // مرحله ۱ فراموشی رمز: دریافت نام‌کاربری/ایمیل و سوال امنیتی
-    private void showForgotPasswordStep1() {
+    // ---- مرحله ۱ فراموشی رمز ----
+    private void showForgotStep1() {
         Uimanager.showOverlay(stage, "Reset Password", 420, (content, close) -> {
-            TextField usernameResetField = new TextField("", skin);
-            usernameResetField.setMessageText("Enter Username");
+            TextField userField = new TextField("", skin);
+            userField.setMessageText("Username");
+            TextField emailField = new TextField("", skin);
+            emailField.setMessageText("Email (optional)");
+            TextButton go = new TextButton("Next", skin, "green");
 
-            TextField emailResetField = new TextField("", skin);
-            emailResetField.setMessageText("Enter Email (Optional)");
+            content.add(new Label("Username:", skin, "secondary")).left().padBottom(4).row();
+            content.add(userField).width(340).height(44).padBottom(12).row();
+            content.add(new Label("Email:", skin, "secondary")).left().padBottom(4).row();
+            content.add(emailField).width(340).height(44).padBottom(16).row();
+            content.add(go).width(200).height(44).row();
 
-            TextButton step1Btn = new TextButton("Get Security Question", skin, "green");
-
-            content.add(new Label("Username:", skin, "default")).pad(5);
-            content.add(usernameResetField).pad(5).row();
-            content.add(new Label("Email:", skin, "default")).pad(5);
-            content.add(emailResetField).pad(5).row();
-            content.add(step1Btn).colspan(2).pad(10);
-
-            step1Btn.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    String result = controller.handleForgotPasswordStep1(
-                            usernameResetField.getText(), emailResetField.getText());
-
+            go.addListener(new ChangeListener() {
+                @Override public void changed(ChangeEvent event, Actor actor) {
+                    String result = controller.handleForgotPasswordStep1(userField.getText(), emailField.getText());
                     if (controller.isWaitingForPasswordReset()) {
                         close.run();
-                        showForgotPasswordStep2(result);
+                        showForgotStep2(result);
                     } else {
                         close.run();
-                        showResultOverlay("Error", result);
+                        Uimanager.showToast(stage, result, true);
                     }
                 }
             });
         });
     }
 
-    // مرحله ۲ فراموشی رمز: پاسخ سوال امنیتی + رمز جدید
-    private void showForgotPasswordStep2(String securityQuestion) {
-        Uimanager.showOverlay(stage, "Reset Password", 420, (content, close) -> {
-            Label questionLabel = new Label(securityQuestion, skin, "default");
-            questionLabel.setWrap(true);
-            content.add(questionLabel).colspan(2).width(360).padBottom(10).row();
+    // ---- مرحله ۲ فراموشی رمز ----
+    private void showForgotStep2(String question) {
+        Uimanager.showOverlay(stage, "Security Question", 440, (content, close) -> {
+            Label qLabel = new Label(question, skin, "default");
+            qLabel.setWrap(true);
+            content.add(qLabel).width(380).padBottom(12).row();
 
             TextField answerField = new TextField("", skin);
-            answerField.setMessageText("Security Answer");
-
-            TextField newPassField = new TextField("", skin);
-            newPassField.setMessageText("New Password");
-            newPassField.setPasswordMode(true);
-            newPassField.setPasswordCharacter('*');
-
-            TextField confirmPassField = new TextField("", skin);
-            confirmPassField.setMessageText("Confirm Password");
-            confirmPassField.setPasswordMode(true);
-            confirmPassField.setPasswordCharacter('*');
-
-            TextButton step2Btn = new TextButton("Change Password", skin, "green");
+            answerField.setMessageText("Your answer");
+            TextField newPass = new TextField("", skin);
+            newPass.setMessageText("New Password");
+            newPass.setPasswordMode(true); newPass.setPasswordCharacter('*');
+            TextField confirmPass = new TextField("", skin);
+            confirmPass.setMessageText("Confirm Password");
+            confirmPass.setPasswordMode(true); confirmPass.setPasswordCharacter('*');
+            TextButton submitBtn = new TextButton("Change Password", skin, "green");
             TextButton cancelBtn = new TextButton("Cancel", skin, "brown");
 
-            content.add(answerField).colspan(2).width(300).pad(5).row();
-            content.add(newPassField).colspan(2).width(300).pad(5).row();
-            content.add(confirmPassField).colspan(2).width(300).pad(5).row();
-            content.add(step2Btn).colspan(2).pad(10).row();
-            content.add(cancelBtn).colspan(2);
+            content.add(answerField).width(380).height(44).padBottom(8).row();
+            content.add(newPass).width(380).height(44).padBottom(8).row();
+            content.add(confirmPass).width(380).height(44).padBottom(16).row();
+            Table btns = new Table();
+            btns.add(cancelBtn).width(150).height(44).padRight(10);
+            btns.add(submitBtn).width(200).height(44);
+            content.add(btns).row();
 
             cancelBtn.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    controller.cancelResetPassword();
-                    close.run();
-                }
+                @Override public void changed(ChangeEvent event, Actor actor) { controller.cancelResetPassword(); close.run(); }
             });
-
-            step2Btn.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    String resetResult = controller.handleForgotPasswordStep2(
-                            answerField.getText(), newPassField.getText(), confirmPassField.getText());
-
-                    boolean changed = resetResult.contains("PASSWORD_CHANGED") || resetResult.contains("successfully");
+            submitBtn.addListener(new ChangeListener() {
+                @Override public void changed(ChangeEvent event, Actor actor) {
+                    String result = controller.handleForgotPasswordStep2(answerField.getText(), newPass.getText(), confirmPass.getText());
+                    boolean ok = result.contains("PASSWORD_CHANGED") || result.contains("successfully");
                     close.run();
-                    showResultOverlay(changed ? "Success" : "Error", resetResult);
+                    Uimanager.showToast(stage, result, !ok);
                 }
             });
         });
     }
 
-    @Override
-    public void render(float delta) {
-        Gdx.gl.glClearColor(0.15f, 0.15f, 0.2f, 1);
+    @Override public void render(float delta) {
+        Gdx.gl.glClearColor(0.1f, 0.1f, 0.15f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
-        stage.act(delta);
+        stage.act(Math.min(delta, 1f / 30f));
         stage.draw();
     }
-
-    @Override
-    public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
-    }
-
-    @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
-
-    @Override
-    public void hide() {}
-
-    @Override
-    public void dispose() {
-        stage.dispose();
-    }
-
+    @Override public void resize(int w, int h) { stage.getViewport().update(w, h, true); }
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void hide() {}
+    @Override public void dispose() { stage.dispose(); }
 }

@@ -471,7 +471,7 @@ public class GreenHouseMenuView implements Screen {
         return null;
     }
 
-    private static TextureRegion potRegion() {
+    public static TextureRegion potRegion() {
         if (potTexture == null && !potLoadTried) {
             potLoadTried = true;
             String configured = System.getProperty("pvz.pot", "").trim();

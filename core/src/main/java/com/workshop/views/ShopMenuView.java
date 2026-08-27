@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 import com.workshop.views.ui.UiFonts;
 
+import static com.workshop.views.GreenHouseMenuView.potRegion;
+
 /**
  * ‫منوی فروشگاه با طراحیِ PvZ2: زبانه‌بندی (Featured / Daily / Plants / Upgrades)،‬
  * ‫کارتِ کالا با قابِ رریتی، نوارِ بالایی، سایه‌ی گیاه و شمارنده‌ی سکه/جواهر.‬
@@ -557,12 +559,24 @@ public class ShopMenuView implements Screen {
     /** ‫آیکنِ کالا از اطلس‌های مختلف.‬ */
     private Image productIcon(Product product) {
         String type = product.getType();
-        if ("pot".equals(type)) return firstImage(new String[] {"content_well", "sprout_icon"}, null);
+        if ("pot".equals(type)) {
+            TextureRegion potR = potRegion();
+            if (potR != null) return new Image(potR);
+            return firstImage(new String[] {"content_well", "sprout_icon"}, null);
+        }
         if ("plant food".equals(type)) {
             return firstImage(new String[] {"plantfood_icon", "plantfood_powerup", "plantfood", "sprout_icon"}, null);
         }
-        if ("random seed".equals(type)) return firstImage(new String[] {"GP_Plant_card", "chooser_plant_card", "plant_card"}, STORE);
-        if ("chosen seed".equals(type)) return firstImage(new String[] {"plant_card", "chooser_plant_card"}, UiAssets.UNCOMPRESSED);
+        if ("random seed".equals(type)) {
+            com.badlogic.gdx.graphics.g2d.TextureRegion pR = peanutRegion();
+            if (pR != null) return new Image(pR);
+            return firstImage(new String[] {"GP_Plant_card", "chooser_plant_card", "plant_card"}, STORE);
+        }
+        if ("chosen seed".equals(type)) {
+            com.badlogic.gdx.graphics.g2d.TextureRegion pC = peanutRegion();
+            if (pC != null) return new Image(pC);
+            return firstImage(new String[] {"plant_card", "chooser_plant_card"}, UiAssets.UNCOMPRESSED);
+        }
         if ("exchange".equals(type)) return firstImage(new String[] {"coin", "gem"}, UiAssets.ALWAYS_LOADED_2);
         if ("daily offer".equals(type)) return firstImage(new String[] {"epic_reward_pinata", "lod_pinata", "sunflower"}, null);
         return firstImage(new String[] {"sprout_icon"}, null);
@@ -582,12 +596,6 @@ public class ShopMenuView implements Screen {
                 });
         if (freeCoins != null) footer.add(freeCoins).size(250f, 66f).left();
 
-        footer.add(Uimanager.buildTopBar(new Runnable() {
-            @Override
-            public void run() {
-                rebuild();
-            }
-        })).expandX().right();
         return footer;
     }
 
@@ -755,4 +763,33 @@ public class ShopMenuView implements Screen {
     public void dispose() {
         stage.dispose();
     }
-}
+
+    private static boolean peanutLoadTried = false;
+    private static com.badlogic.gdx.graphics.Texture peanutTexture = null;
+
+    private static com.badlogic.gdx.graphics.g2d.TextureRegion peanutRegion() {
+        if (peanutTexture == null && !peanutLoadTried) {
+            peanutLoadTried = true;
+            String[] candidates = {
+                "peanut.png", "assets/peanut.png", "assets/assets/peanut.png",
+                "assets/Exports/peanut.png", "core/assets/peanut.png",
+                "lwjgl3/assets/peanut.png", "../assets/peanut.png"
+            };
+            for (String p : candidates) {
+                try {
+                    com.badlogic.gdx.files.FileHandle h = com.badlogic.gdx.Gdx.files.internal(p);
+                    if (!h.exists()) h = com.badlogic.gdx.Gdx.files.local(p);
+                    if (h.exists()) {
+                        peanutTexture = new com.badlogic.gdx.graphics.Texture(h);
+                        peanutTexture.setFilter(com.badlogic.gdx.graphics.Texture.TextureFilter.Linear,
+                                               com.badlogic.gdx.graphics.Texture.TextureFilter.Linear);
+                        System.out.println("ShopMenu: peanut art loaded from " + h);
+                        break;
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+        return peanutTexture == null ? null : new com.badlogic.gdx.graphics.g2d.TextureRegion(peanutTexture);
+    }
+
+    }
