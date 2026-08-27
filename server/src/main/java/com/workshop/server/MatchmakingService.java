@@ -234,8 +234,10 @@ public class MatchmakingService {
             opponentHandler.send(message);
         }
 
-        // ثبت برد طبق سند: «مینی‌گیم‌های برده‌شده»‌ی کاربرِ برنده یکی زیاد می‌شود
-        if (payload != null && payload.winnerUsername != null) {
+        // ثبت برد طبق سند: «مینی‌گیم‌های برده‌شده»‌ی کاربرِ برنده یکی زیاد می‌شود.
+        // فقط وقتی مسابقه هنوز باز است (match != null)؛ وگرنه با دو پیامِ GAME_OVERِ پشت‌سرهم
+        // (مثلاً بردِ طبیعی و ترکِ هم‌زمانِ حریف) برد دو بار ثبت می‌شد
+        if (match != null && payload != null && payload.winnerUsername != null) {
             accountService.incrementPassedMinigames(payload.winnerUsername);
         }
         if (match != null) endMatch(match.matchId);
@@ -285,7 +287,7 @@ public class MatchmakingService {
 
     /** ساخت مسابقه و اطلاع به هر دو طرف؛ نقشِ زامبی/گیاه کاملاً تصادفی تعیین می‌شود. */
     private void startMatch(String firstUser, String secondUser, String matchType) {
-        // طبق خواسته‌ی کاربر: سمتِ هر بازیکن رندوم است (نه اینکه دعوت‌کننده حتماً زامبی باشد)
+        // طبق خواسته‌ی کاربر: سمتِ هر بازیکن رندوم است (نه اینکه ��عوت‌کننده حتماً زامبی باشد)
         boolean firstIsZombie = Math.random() < 0.5;
         String zombieUser = firstIsZombie ? firstUser : secondUser;
         String plantsUser = firstIsZombie ? secondUser : firstUser;

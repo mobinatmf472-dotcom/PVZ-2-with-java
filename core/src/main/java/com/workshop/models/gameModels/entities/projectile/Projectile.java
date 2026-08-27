@@ -70,6 +70,20 @@ public abstract class Projectile extends Entity implements Moveable {
     protected int maxTravelTiles = -1;
     protected float startX;
 
+    // شناسه‌ی یکتای شبکه: برای جفت‌کردنِ پایدارِ پرتابه‌ها بین اسنپ‌شات‌های مسابقه‌ی دونفره.
+    // سمتِ آینه (کلاینتی که زمین را از اسنپ‌شات می‌بیند) با setNetId شناسه‌ی میزبان را کپی می‌کند.
+    private static final java.util.concurrent.atomic.AtomicInteger NET_ID_COUNTER =
+            new java.util.concurrent.atomic.AtomicInteger(1);
+    private int netId = NET_ID_COUNTER.getAndIncrement();
+
+    public int getNetId() {
+        return netId;
+    }
+
+    public void setNetId(int netId) {
+        this.netId = netId;
+    }
+
     protected Projectile(int row, Vector2 startPosition, int damage, boolean lobbed) {
         super();
         this.row = row;
@@ -273,6 +287,12 @@ public abstract class Projectile extends Entity implements Moveable {
     @Override
     public int getRow() {
         return row;
+    }
+
+    // برای سینکِ شبکه سمتِ آینه: ردیفِ پرتابه‌های ردیف‌عوض‌کن (مثل نخودِ قطری) از روی اسنپ‌شات
+    // به‌روز می‌شود؛ در شبیه‌سازیِ عادی updatePhysics خودش row را ست می‌کند و این متد استفاده نمی‌شود.
+    public void setRow(int row) {
+        this.row = row;
     }
 
     public void setMaxTravelTiles(int maxTravelTiles) {

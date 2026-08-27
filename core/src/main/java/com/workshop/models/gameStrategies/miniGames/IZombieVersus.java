@@ -84,7 +84,7 @@ public class IZombieVersus implements GameStrategy {
         // همان چیدمان تصادفی ۵×۵ نسخه‌ی تک‌نفره؛ میزبان می‌سازد و حریف با اسنپ‌شات می‌بیند
         List<PlantType> plantTypes = IZombie.giveIZombiePlants();
         for (int rowIndex = 0; rowIndex < 5; rowIndex++) {
-            for (int colIndex = 0; colIndex < 5; colIndex++) {
+            for (int colIndex = 0; colIndex < 1; colIndex++) {
                 Tile tile = gameData.findTile(rowIndex, colIndex);
                 if (tile == null || !tile.getPlants().isEmpty()) continue;
                 if (plantTypes.isEmpty()) return;
@@ -181,6 +181,9 @@ public class IZombieVersus implements GameStrategy {
 
         gameData.decreaseSun(cost);
         Zombie zombie = ZombieFactory.createNewZombie(type, tile);
+        // در حالت دوئل مکانیکِ غذای گیاه وجود ندارد؛ زامبیِ درخشان (۵٪ شانس تصادفی) فقط سمتِ
+        // میزبان دراپ می‌گذاشت و سمتِ حریف چیز متفاوتی رول می‌شد، پس برای سینک‌بودن خاموش است
+        zombie.setGlowing(false);
         if (zombie.getPosition() != null) {
             zombie.getPosition().x = col * 100 + 50;
             zombie.getPosition().y = row * 100 + 50;

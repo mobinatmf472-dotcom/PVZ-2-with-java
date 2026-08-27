@@ -22,11 +22,25 @@ import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.Wave;
+import com.workshop.models.gameModels.effects.Butter;
+import com.workshop.models.gameModels.effects.Chilled;
+import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.effects.Poisoned;
+import com.workshop.models.gameModels.effects.ZombieFrozen;
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
+import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ArmorType;
 import com.workshop.models.gameModels.enums.GameStrategyType;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.PlantState;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ProjectileState;
+import com.workshop.models.gameModels.enums.ZombieProjectileType;
+import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
@@ -46,7 +60,9 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * صفحه‌ی مسابقه‌ی دونفره‌ی I, Zombie (فاز ۳) — هر دو نقش از همین صفحه استفاده می‌کنند.
@@ -338,18 +354,28 @@ public class IZombieVersusScreen implements Screen {
 
         drainNetworkMessages();
 
-        if (iAmPlants && started && !ended) {
-            stepSimulation(clampedDelta);
+        if (iAmPlants && !ended) {
+            if (started) {
+                stepSimulation(clampedDelta);
+                if (strategy != null && strategy.getWinner() != null) {
+                    String winnerName = IZombieVersus.WINNER_ZOMBIES.equals(strategy.getWinner())
+                            ? zombieUsername() : plantsUsername();
+                    finishMatch(winnerName, strategy.getReason(), true);
+                }
+            }
+            // اسنپ‌شات از همان لحظه‌ی ورود به صفحه فرستاده می‌شود (حتی قبل از زدنِ DEFEND) تا
+            // حریفِ زامبی بلافاصله چیدمانِ زمین را ببیند؛ قبلاً تا شروعِ میزبان چیزی نمی‌دید
             snapshotTimer += clampedDelta;
             if (snapshotTimer >= SNAPSHOT_INTERVAL) {
                 snapshotTimer = 0f;
                 sendSnapshot();
             }
-            if (strategy != null && strategy.getWinner() != null) {
-                String winnerName = IZombieVersus.WINNER_ZOMBIES.equals(strategy.getWinner())
-                        ? zombieUsername() : plantsUsername();
-                finishMatch(winnerName, strategy.getReason(), true);
-            }
+        }
+
+        // سمتِ آینه: بین دو اسنپ‌شات (۱۰۰ میلی‌ثانیه) زامبی‌ها و تیرها با سرعتِ سینک‌شده حرکت
+        // می‌کنند تا حرکت نرم دیده شود؛ موقعیتِ دقیق با اسنپ‌شاتِ بعدی دوباره اصلاح می‌شود
+        if (!iAmPlants && started && !ended) {
+            mirrorDeadReckoning(clampedDelta);
         }
 
         // نرخ رفرش دست و نوار وضعیت
@@ -391,8 +417,10 @@ public class IZombieVersusScreen implements Screen {
                     break;
 
                 case PLACE_ZOMBIE:
-                    // فقط میزبان (گیاه‌ها) کاشتِ حریف را اعتبارسنجی و اعمال می‌کند
-                    if (iAmPlants && started && !ended) {
+                    // فقط میزبان (گیاه‌ها) کاشتِ حریف را اعتبارسنجی و اعمال می‌کند؛ حتی اگر میزبان هنوز
+                    // DEFEND را نزده باشد هم می‌پذیریم تا کاشتِ زودهنگامِ حریف بی‌صدا گم نشود
+                    // (زامبیِ کاشته‌شده تا شروعِ مسابقه فقط سر جایش می‌ایستد)
+                    if (iAmPlants && !ended) {
                         VersusAction action = message.payloadAs(VersusAction.class);
                         if (action != null && action.zombieType != null) {
                             try {
@@ -432,16 +460,64 @@ public class IZombieVersusScreen implements Screen {
             ps.row = plant.getRow();
             ps.col = plant.getColumn();
             ps.hp = plant.getHp();
+            // استیت هم می‌رود تا انیمیشنِ شلیک (ACTIONING) و فلشِ ضربه (HIT) سمتِ حریف دیده شود
+            ps.state = plant.getState() != null ? plant.getState().name() : PlantState.IDLE.name();
             snapshot.plants.add(ps);
         }
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (zombie.getPosition() == null || zombie.getType() == null) continue;
             GameSnapshot.ZombieSnap zs = new GameSnapshot.ZombieSnap();
+            zs.netId = zombie.getNetId();
             zs.type = zombie.getType().name();
             zs.row = zombie.getRow();
             zs.x = zombie.getPosition().x;
             zs.hp = zombie.getHp();
+            // firstHp میزبان فرستاده می‌شود تا مراحلِ آسیب‌دیدگی (افتادنِ دست/سر) حتی اگر سختیِ
+            // بازیِ دو طرف فرق کند، یکی دیده شود
+            zs.maxHp = zombie.getFirstHp();
+            // استیتِ واقعی (راه‌رفتن/خوردن/مردن/قابلیتِ خاص) — قبلاً سینک نمی‌شد و زامبی‌های حریف
+            // همیشه فقط راه می‌رفتند و هنگامِ مرگ بی‌انیمیشن ناپدید می‌شدند
+            zs.state = zombie.getZombieState() != null ? zombie.getZombieState().name()
+                    : ZombieState.MOVING.name();
+            zs.speedX = zombie.getSpeed() != null ? zombie.getSpeed().x : 0f;
+            zs.hit = zombie.isHit();
+            zs.glowing = zombie.isGlowing();
+            for (ArmorType armor : zombie.getArmors()) {
+                zs.armors.add(armor != null ? armor.name() : null);
+            }
+            for (Integer armorHp : zombie.getArmorsHp()) {
+                zs.armorsHp.add(armorHp != null ? armorHp : 0);
+            }
+            // افکت‌ها (کُندی/یخ/کره/زهر/هیپنوتیزم) برای تینت و جلوه‌های بصری سمتِ حریف
+            for (Effect effect : zombie.getEffects()) {
+                if (effect != null) zs.effects.add(effect.getClass().getSimpleName());
+            }
             snapshot.zombies.add(zs);
+        }
+        // پرتابه‌ها (نخود/کره و...) — قبلاً اصلاً فرستاده نمی‌شدند و بازیکنِ زامبی هیچ تیری نمی‌دید
+        for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
+            if (projectile.getPosition() == null || projectile.isDestroyed()) continue;
+            GameSnapshot.ProjectileSnap ps = new GameSnapshot.ProjectileSnap();
+            ps.netId = projectile.getNetId();
+            ps.row = projectile.getRow();
+            ps.x = projectile.getPosition().x;
+            ps.y = projectile.getPosition().y;
+            ps.speedX = projectile.getSpeed() != null ? projectile.getSpeed().x : 0f;
+            ps.speedY = projectile.getSpeed() != null ? projectile.getSpeed().y : 0f;
+            ps.state = projectile.getProjectileState() != null
+                    ? projectile.getProjectileState().name() : ProjectileState.FLYING.name();
+            if (projectile instanceof PlantProjectile) {
+                ps.kind = "PLANT";
+                ps.type = ((PlantProjectile) projectile).getType() != null
+                        ? ((PlantProjectile) projectile).getType().name() : null;
+            } else if (projectile instanceof ZombieProjectile) {
+                ps.kind = "ZOMBIE";
+                ps.type = ((ZombieProjectile) projectile).getType() != null
+                        ? ((ZombieProjectile) projectile).getType().name() : null;
+            } else {
+                continue;
+            }
+            snapshot.projectiles.add(ps);
         }
         ServerApi.sendGameSnapshot(snapshot);
     }
@@ -456,6 +532,7 @@ public class IZombieVersusScreen implements Screen {
 
         syncPlants(snapshot);
         syncZombies(snapshot);
+        syncProjectiles(snapshot);
     }
 
     /**
@@ -483,6 +560,13 @@ public class IZombieVersusScreen implements Screen {
                 gameData.unregisterEntity(plant); // خورده یا بیل شده
             } else {
                 plant.setHp(match.hp); // برای افکت آسیب‌دیدگی
+                // استیت هم سینک می‌شود تا انیمیشنِ شلیک و فلشِ ضربه سمتِ حریف دیده شود
+                if (match.state != null) {
+                    try {
+                        plant.setState(PlantState.valueOf(match.state));
+                    } catch (Exception ignored) {
+                    }
+                }
             }
         }
 
@@ -494,6 +578,13 @@ public class IZombieVersusScreen implements Screen {
                 Tile tile = gameData.findTile(ps.row, ps.col);
                 if (tile != null) plant.setTile(tile);
                 plant.setPosition(new Vector2(ps.col * 100 + 50, ps.row * 100 + 50));
+                plant.setHp(ps.hp);
+                if (ps.state != null) {
+                    try {
+                        plant.setState(PlantState.valueOf(ps.state));
+                    } catch (Exception ignored) {
+                    }
+                }
                 gameData.spawnPlant(plant);
             } catch (Exception ignored) {
             }
@@ -512,62 +603,246 @@ public class IZombieVersusScreen implements Screen {
     }
 
     /**
-     * زامبی‌ها هم با همان منطق جفت می‌شوند: به‌جای ساختنِ از نو، نزدیک‌ترین زامبیِ هم‌ردیف
-     * و هم‌نوع پیدا می‌شود و فقط موقعیتش به‌روز می‌شود تا انیمیشن راه رفتن نپرد.
+     * جفت‌سازی زامبی‌ها با netId انجام می‌شود (نه با «نزدیک‌ترین x» مثل قبل) — آن روشِ قدیمی وقتی
+     * دو زامبیِ هم‌نوعِ هم‌ردیف از هم رد می‌شدند (مثلاً یکی هیپنوتیزه برمی‌گشت) هویتشان را عوض
+     * می‌کرد و انیمیشن می‌پرید. حالا همان آبجکت حفظ می‌شود و همه‌ی فیلدهای ظاهری (استیتِ انیمیشن،
+     * زره‌ها، افکت‌ها، فلشِ ضربه) هم سینک می‌شوند؛ قبلاً این‌ها اصلاً فرستاده نمی‌شدند.
      */
     private void syncZombies(GameSnapshot snapshot) {
         List<GameSnapshot.ZombieSnap> wanted = snapshot.zombies != null
-                ? new ArrayList<>(snapshot.zombies) : new ArrayList<GameSnapshot.ZombieSnap>();
-        // مرتب‌سازی برای جفت‌سازی پایدار (اول ردیف، بعد موقعیت افقی)
-        wanted.sort((a, b) -> a.row != b.row ? Integer.compare(a.row, b.row) : Float.compare(a.x, b.x));
+                ? snapshot.zombies : new ArrayList<GameSnapshot.ZombieSnap>();
 
-        List<Zombie> existing = new ArrayList<>(gameData.getZombies());
-        boolean[] used = new boolean[existing.size()];
-
+        Set<Integer> seen = new HashSet<>();
         for (GameSnapshot.ZombieSnap zs : wanted) {
-            Zombie best = null;
-            int bestIndex = -1;
-            float bestDistance = Float.MAX_VALUE;
-            for (int i = 0; i < existing.size(); i++) {
-                if (used[i]) continue;
-                Zombie zombie = existing.get(i);
-                if (zombie.getPosition() == null || zombie.getType() == null) continue;
-                if (zombie.getRow() != zs.row || !zombie.getType().name().equals(zs.type)) continue;
-                float distance = Math.abs(zombie.getPosition().x - zs.x);
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    best = zombie;
-                    bestIndex = i;
-                }
+            seen.add(zs.netId);
+            Zombie zombie = findZombieByNetId(zs.netId);
+            if (zombie == null) {
+                zombie = spawnMirrorZombie(zs); // تازه روی زمین آمده
             }
+            if (zombie != null) applyZombieSnap(zombie, zs);
+        }
 
-            if (best != null) {
-                // همان آبجکت قبلی می‌ماند؛ فقط موقعیت و hp به‌روز می‌شود → انیمیشن ریست نمی‌شود
-                used[bestIndex] = true;
-                best.getPosition().x = zs.x;
-                best.getPosition().y = zs.row * 100 + 50;
-                best.setRow(zs.row);
-                best.setHp(zs.hp);
+        // زامبی‌هایی که در اسنپ‌شات نیستند (کشته شده‌اند یا مغز خورده‌اند) حذف می‌شوند
+        for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
+            if (!seen.contains(zombie.getNetId())) gameData.unregisterEntity(zombie);
+        }
+    }
+
+    private Zombie findZombieByNetId(int netId) {
+        for (Zombie zombie : gameData.getZombies()) {
+            if (zombie.getNetId() == netId) return zombie;
+        }
+        return null;
+    }
+
+    private Zombie spawnMirrorZombie(GameSnapshot.ZombieSnap zs) {
+        try {
+            Zombie zombie = ZombieFactory.createNewZombie(ZombieType.valueOf(zs.type),
+                    gameData.findTile(zs.row, Game.TOTAL_COLS - 1));
+            zombie.setNetId(zs.netId); // شناسه‌ی میزبان کپی می‌شود تا جفت‌سازی پایدار بماند
+            if (zombie.getPosition() != null) {
+                zombie.getPosition().x = zs.x;
+                zombie.getPosition().y = zs.row * 100 + 50;
             } else {
+                zombie.setPosition(new Vector2(zs.x, zs.row * 100 + 50));
+            }
+            zombie.setRow(zs.row);
+            gameData.spawnZombie(zombie);
+            return zombie;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    /** اعمال همه‌ی فیلدهای ظاهریِ اسنپ‌شات روی زامبیِ آینه‌ای (بدون اجرای منطقِ شبیه‌سازی). */
+    private void applyZombieSnap(Zombie zombie, GameSnapshot.ZombieSnap zs) {
+        if (zombie.getPosition() != null) {
+            zombie.getPosition().x = zs.x;
+            zombie.getPosition().y = zs.row * 100 + 50;
+        }
+        zombie.setRow(zs.row);
+        zombie.setHp(zs.hp);
+        if (zs.maxHp > 0) zombie.setMaxHpOverride(zs.maxHp);
+        // استیتِ واقعی (راه‌رفتن/خوردن/مرگ/پرواز/قابلیت) تا انیمیشنِ درست پخش شود
+        if (zs.state != null) {
+            try {
+                zombie.setZombieState(ZombieState.valueOf(zs.state));
+            } catch (Exception ignored) {
+            }
+        }
+        if (zombie.getSpeed() != null) {
+            zombie.getSpeed().x = zs.speedX; // برای dead reckoning بین اسنپ‌شات‌ها
+        }
+        zombie.setHitFlashActive(zs.hit);
+        zombie.setGlowing(zs.glowing);
+
+        // زره‌ها و جانشان — تا مراحلِ آسیب‌دیدگیِ سطل/کلاه روی آینه هم دیده شود
+        zombie.getArmors().clear();
+        if (zs.armors != null) {
+            for (String armorName : zs.armors) {
+                if (armorName == null) continue;
                 try {
-                    Zombie zombie = ZombieFactory.createNewZombie(ZombieType.valueOf(zs.type),
-                            gameData.findTile(zs.row, 9));
-                    if (zombie.getPosition() != null) {
-                        zombie.getPosition().x = zs.x;
-                        zombie.getPosition().y = zs.row * 100 + 50;
-                    } else {
-                        zombie.setPosition(new Vector2(zs.x, zs.row * 100 + 50));
-                    }
-                    zombie.setRow(zs.row);
-                    gameData.spawnZombie(zombie);
+                    zombie.getArmors().add(ArmorType.valueOf(armorName));
                 } catch (Exception ignored) {
                 }
             }
         }
+        zombie.getArmorsHp().clear();
+        if (zs.armorsHp != null) zombie.getArmorsHp().addAll(zs.armorsHp);
 
-        // زامبی‌هایی که در اسنپ‌شات نیستند (کشته شده‌اند یا مغز خورده‌اند) حذف می‌شوند
-        for (int i = 0; i < existing.size(); i++) {
-            if (!used[i]) gameData.unregisterEntity(existing.get(i));
+        syncZombieEffects(zombie, zs.effects);
+    }
+
+    /**
+     * افکت‌های زامبی (کُندی/یخ/کره/زهر/هیپنوتیزم) روی آینه فقط برای ظاهر لازم‌اند — تینت آبی،
+     * قالبِ یخ، کره روی سر و... منطقشان اینجا اجرا نمی‌شود (update صدا زده نمی‌شود)، پس فقط
+     * ساختنِ نمونه کافی است؛ حذف/اضافه با هر اسنپ‌شات دوباره هماهنگ می‌شود.
+     */
+    private void syncZombieEffects(Zombie zombie, List<String> wantedEffects) {
+        List<String> wanted = wantedEffects != null ? wantedEffects : new ArrayList<String>();
+
+        // افکت‌هایی که دیگر روی میزبان وجود ندارند حذف می‌شوند (مثلاً یخ آب شده)
+        for (Effect effect : new ArrayList<>(zombie.getEffects())) {
+            if (effect == null) continue;
+            if (!wanted.contains(effect.getClass().getSimpleName())) {
+                zombie.removeEffect(effect);
+            }
+        }
+        // افکت‌های تازه اضافه می‌شوند
+        for (String name : wanted) {
+            if (name == null || hasZombieEffect(zombie, name)) continue;
+            switch (name) {
+                case "Chilled":
+                    zombie.addEffect(new Chilled(0f));
+                    break;
+                case "ZombieFrozen":
+                    zombie.addEffect(new ZombieFrozen());
+                    break;
+                case "Butter":
+                    zombie.addEffect(new Butter(0f));
+                    break;
+                case "Poisoned":
+                    zombie.addEffect(new Poisoned(0f, 0));
+                    break;
+                case "Hypnotized":
+                    zombie.setHypnotized(true);
+                    break;
+                default:
+                    break; // افکت ناشناخته: فعلاً جلوه‌ی بصری‌ای ندارد، ردش می‌کنیم
+            }
+        }
+        // اگر هیپنوتیزم تمام شده، فلگش هم خاموش شود تا تینت/جهت برگردد
+        if (!wanted.contains("Hypnotized") && zombie.isHypnotized()) {
+            zombie.setHypnotized(false);
+        }
+    }
+
+    private boolean hasZombieEffect(Zombie zombie, String simpleName) {
+        for (Effect effect : zombie.getEffects()) {
+            if (effect != null && effect.getClass().getSimpleName().equals(simpleName)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * پرتابه‌ها (نخود/کره/یخ و...) — قبلاً اصلاً در اسنپ‌شات نبودند و سمتِ زامبی هیچ تیری
+     * دیده نمی‌شد. با netId جفت می‌شوند تا انیمیشنِ پروازشان نپرد؛ ساختن/برخوردشان همان
+     * رویدادهای صوتیِ سمتِ میزبان را هم روی آینه پخش می‌کند.
+     */
+    private void syncProjectiles(GameSnapshot snapshot) {
+        List<GameSnapshot.ProjectileSnap> wanted = snapshot.projectiles != null
+                ? snapshot.projectiles : new ArrayList<GameSnapshot.ProjectileSnap>();
+
+        Set<Integer> seen = new HashSet<>();
+        for (GameSnapshot.ProjectileSnap ps : wanted) {
+            seen.add(ps.netId);
+            Projectile projectile = findProjectileByNetId(ps.netId);
+            if (projectile == null) {
+                projectile = spawnMirrorProjectile(ps);
+            }
+            if (projectile == null) continue;
+
+            if (projectile.getPosition() != null) {
+                projectile.getPosition().x = ps.x;
+                projectile.getPosition().y = ps.y;
+            }
+            projectile.setRow(ps.row);
+            if (projectile.getSpeed() != null) {
+                projectile.getSpeed().x = ps.speedX;
+                projectile.getSpeed().y = ps.speedY;
+            }
+            // برخورد: فقط در لحظه‌ی گذار به IMPACT یک‌بار پخش می‌شود (onHit خودش محافظت می‌کند)
+            if (ProjectileState.IMPACT.name().equals(ps.state)
+                    && projectile.getProjectileState() != ProjectileState.IMPACT) {
+                projectile.onHit();
+            }
+        }
+
+        // پرتابه‌هایی که دیگر روی میزبان نیستند (به هدف خورده‌اند یا از زمین خارج شده‌اند) حذف می‌شوند
+        for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
+            if (!seen.contains(projectile.getNetId())) {
+                gameData.removeProjectile(projectile);
+            }
+        }
+    }
+
+    private Projectile findProjectileByNetId(int netId) {
+        for (Projectile projectile : gameData.getProjectiles()) {
+            if (projectile.getNetId() == netId) return projectile;
+        }
+        return null;
+    }
+
+    private Projectile spawnMirrorProjectile(GameSnapshot.ProjectileSnap ps) {
+        try {
+            if ("PLANT".equals(ps.kind)) {
+                PlantProjectileType type = ps.type != null
+                        ? PlantProjectileType.valueOf(ps.type) : PlantProjectileType.PEA;
+                int col = Math.max(0, Math.min(Game.TOTAL_COLS - 1, (int) (ps.x / 100f)));
+                Tile tile = gameData.findTile(ps.row, col);
+                if (tile == null) return null;
+                PlantProjectile projectile = new PlantProjectile(tile, type, 0);
+                projectile.setNetId(ps.netId);
+                if (projectile.getPosition() != null) {
+                    projectile.getPosition().x = ps.x;
+                    projectile.getPosition().y = ps.y;
+                }
+                return projectile;
+            } else {
+                ZombieProjectileType type = null;
+                if (ps.type != null) {
+                    try {
+                        type = ZombieProjectileType.valueOf(ps.type);
+                    } catch (Exception ignored) {
+                    }
+                }
+                ZombieProjectile projectile = new ZombieProjectile(ps.row, new Vector2(ps.x, ps.y),
+                        0, false, type);
+                projectile.setNetId(ps.netId);
+                return projectile;
+            }
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * حرکتِ نرمِ سمتِ آینه: بین دو اسنپ‌شات (هر ۱۰۰ میلی‌ثانیه) زامبی‌های در حال حرکت و تیرهای
+     * در حال پرواز با سرعتِ سینک‌شده جلو می‌روند تا حرکت نرم دیده شود؛ اسنپ‌شاتِ بعدی دوباره
+     * موقعیتِ دقیق را اصلاح می‌کند. منطقِ برخورد/آسیب اینجا اجرا نمی‌شود (فقط ظاهر).
+     */
+    private void mirrorDeadReckoning(float delta) {
+        float ticks = delta * Game.TICKS_PER_SECOND;
+        for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
+            if (zombie.getPosition() == null || zombie.getSpeed() == null) continue;
+            if (zombie.getZombieState() != ZombieState.MOVING) continue; // در حال خوردن/مرگ/... جابه‌جا نمی‌شود
+            zombie.getPosition().x += zombie.getSpeed().x * ticks;
+        }
+        for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
+            if (projectile.getPosition() == null || projectile.getSpeed() == null) continue;
+            if (projectile.getProjectileState() != ProjectileState.FLYING) continue;
+            projectile.getPosition().x += projectile.getSpeed().x * ticks;
+            projectile.getPosition().y += projectile.getSpeed().y * ticks;
         }
     }
 
@@ -629,6 +904,9 @@ public class IZombieVersusScreen implements Screen {
                 brainLabels[i].setColor(brains[i] ? Color.GRAY : Color.WHITE);
             }
         }
+        // مغزهای لبه‌ی چپِ زمین هم رسم شوند؛ قبلاً در حالتِ دوئل setBrainRowStates هرگز صدا زده
+        // نمی‌شد و مغزها فقط در نوارِ بالای صفحه دیده می‌شدند، نه روی خودِ زمین
+        if (gameView != null) gameView.setBrainRowStates(brains);
 
         if (!iAmPlants && firstSnapshotReceived && statusLabel != null && started && !ended) {
             statusLabel.setText("");
