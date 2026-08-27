@@ -27,6 +27,17 @@ public class Sun extends Entity implements Moveable, GridObject {
     private float fallSecondsElapsed = 0f;
     private boolean expiresOnGround = false;
 
+    // وقتی Ra زامبی در حالِ دزدیدنِ این خورشید است، خورشید باید دقیقاً مسیرِ طبیعیِ خودش
+    // (افتادن از آسمان و نشستن روی زمین) را طی کند و بدونِ هیچ جابه‌جاییِ اضافه‌ای سرِ جایش
+    // بماند؛ فقط شمارشِ انقضا/عمرِ روی‌زمین متوقف می‌شود تا خورشید زودتر از پایانِ کاملِ اکشنِ
+    // دزدی (که خودِ StealSunFromBoard مسئولِ حذفِ نهاییِ آن است) به‌طورِ طبیعی منقضی نشود
+    private boolean beingStolen = false;
+
+    // مدتِ زمانی که از ساخته‌شدنِ این خورشید می‌گذرد (چه هنوز در حالِ افتادن باشد چه روی زمین)؛
+    // برای این نگه داشته می‌شود که مثلاً Ra زامبی فقط بعد از گذشتِ مدتی (نه بلافاصله) بتواند
+    // این خورشید را هدف بگیرد و بازیکن یک فرصتِ کوتاه برای جمع‌کردنش داشته باشد
+    private float ageSeconds = 0f;
+
     public Sun(Tile tile, float remainingLifeTime, SunType sunType, boolean isOnGround) {
         super();
         this.tile = tile;
@@ -76,6 +87,7 @@ public class Sun extends Entity implements Moveable, GridObject {
     @Override
     // هر فریم (بر اساس delta) افتادن و طول عمر خورشید را به‌روز می‌کند
     public void update(float delta) {
+        ageSeconds += delta;
         if (collected) return;
         if (position == null) initPosition();
         if (tile == null || position == null) return;
@@ -96,7 +108,9 @@ public class Sun extends Entity implements Moveable, GridObject {
                     value = 25;
                 }
             }
-        } else if (expiresOnGround) {
+        } else if (expiresOnGround && !beingStolen) {
+            // وقتی در حالِ دزدیده‌شدن است، شمارشِ انقضای طبیعی متوقف می‌شود تا خورشید زودتر از
+            // پایانِ کاملِ اکشنِ دزدی از بین نرود؛ حذفِ نهایی را خودِ StealSunFromBoard انجام می‌دهد
             remainingLifeTime -= delta;
             if (remainingLifeTime <= 0f) {
                 expire();
@@ -193,6 +207,18 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     public boolean isOnGround() {
         return isOnGround;
+    }
+
+    public float getAgeSeconds() {
+        return ageSeconds;
+    }
+
+    public boolean isBeingStolen() {
+        return beingStolen;
+    }
+
+    public void setBeingStolen(boolean beingStolen) {
+        this.beingStolen = beingStolen;
     }
 
     // ظاهر خورشید بر اساس این استیت انتخاب می‌شود (افتادن از آسمان / روی زمین / جمع‌شده)

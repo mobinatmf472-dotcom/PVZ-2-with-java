@@ -26,6 +26,7 @@ import com.workshop.models.gameModels.entities.bowlingWallNut.BigWallNut;
 import com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut;
 import com.workshop.models.gameModels.entities.bowlingWallNut.ExplotionalWallNut;
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
@@ -94,7 +95,14 @@ public class GameView {
     // وسط تایل، پاها وارد ردیف پایین می‌شد و زامبی «روی خط‌ها» راه می‌رفت. این آفست (به واحد
     // ارتفاع تایل) لنگر را بالا می‌برد تا زامبی داخل ردیف بنشیند — اگر روی نقشه‌ی شما هنوز کمی
     // بالا/پایین بود، فقط همین عدد را کم/زیاد کنید
-    private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.35f;
+    private static final float ZOMBIE_ANCHOR_LIFT_TILES = 0.25f;
+    // محل فرود بصریِ فودافکت lobber روی بدن زامبی (واحد: ارتفاع تایل).
+    // بزرگ‌تر = بالاتر به سمت سر | کوچک‌تر = پایین‌تر به سمت پا.
+    // الان ۰.۵۵ حدود شانه است؛ برای سر حدود ۰.۷ تا ۰.۸ را امتحان کنید.
+    private static final float LOBBER_FOOD_LANDING_LIFT_TILES = 0.85f;
+    // شوت معمولی lobber: وقتی روی هدف می‌ایستد این مقدار از Y رسم کم می‌شود تا کمی پایین‌تر از قوس فرود بیاید.
+    // بزرگ‌تر = فرود پایین‌تر. با آزمون‌وخطا عوض کنید (مثلاً 0.15 تا 0.35).
+    private static final float NORMAL_LOB_LANDING_DROP_TILES = 0.2f;
     // جلوه‌ی گردباد طبق درخواستِ کاربر کمی بالاتر از لنگرِ معمولیِ زامبی رسم می‌شود؛ ۰.۵ یعنی
     // دقیقاً از اواسطِ تایلِ زامبی شروع می‌شود (نه از پایینش مثلِ ZOMBIE_ANCHOR_LIFT_TILES)
     private static final float TORNADO_EFFECT_ANCHOR_LIFT_TILES = 0.5f;
@@ -103,6 +111,10 @@ public class GameView {
     private static final float GRAVE_ANCHOR_LIFT_TILES = 0.15f;
     // کوزه هم مثل قبر کمی بالاتر از مرکز خانه می‌نشیند تا ته‌اش روی خطِ تایل نباشد
     private static final float VASE_ANCHOR_LIFT_TILES = 0.12f;
+    // طبقِ درخواستِ کاربر: گیاه‌ها کمی پایین‌تر از وسطِ واقعیِ تایل دیده می‌شدند؛ این عدد (در واحدِ دنیای رسم، همانِ
+    // مقیاسی که GRAVE_ANCHOR_LIFT_TILES بالا را جابه‌جا می‌کند) لنگرِ گیاه را بالا می‌برد تا دقیقاً وسطِ تایل
+    // ننشیند؛ یک عددِ خالص دستی است — کاربر می‌تواند بعداً با آزمون و خطا همین‌جا عوضش کند
+    private static final float PLANT_Y_OFFSET_PIXELS = 15f;
 
     // اندازه‌ی هر tile (طول/عرض) و نقطه‌ی شروع صفحه‌ی شطرنجی دیگر هاردکد نیستند؛ این‌ها هر بار با
     // بار کردن نقشه از روی مستطیل type="game play" محاسبه می‌شوند (نگاه کنید به HandleMapServices):
@@ -173,7 +185,7 @@ public class GameView {
     private final GameHud hud;
     private final SettingsService settingsService = new SettingsService();
 
-    // هندلر ور��دی — ویو فقط حالت تعامل را از آن می‌خواند (نشانگر موس و هایلایت)
+    // هندلر ورودی — ویو فقط حالت تعامل را از آن می‌خواند (نشانگر موس و هایلایت)
     private GameInputHandler inputHandler;
 
     // stateTime جدا برای هر موجودیت تا انیمیشن‌ها با هم قاطی نشوند و هنگام تعویض حالت ریست شوند
@@ -228,9 +240,9 @@ public class GameView {
         viewport.apply(true);
 
         // --- راه‌اندازی libPVZ طبق README ---
-        // بسته به کانفیگ اجرای پروژه�� ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
+        // بسته به کانفیگ اجرای پروژه، ریشه‌ی فایل‌های internal ممکن است خودِ پوشه‌ی assets
         // باشد (نه ریشه‌ی پروژه)؛ برای همین اول «assets» را امتحا�� می‌کنیم و اگر
-        // RESOURCES.json آنجا نبو��، ریشه‌ی internal و سپس مسیر local را امتحان می‌کنیم
+        // RESOURCES.json آنجا نبود، ریشه‌ی internal و سپس مسیر local را امتحان می‌کنیم
         // تا خطای File not found: assets/RESOURCES.json رخ ندهد
         FileHandle assetsFolder = Gdx.files.internal("assets");
         if (!assetsFolder.child("RESOURCES.json").exists()) {
@@ -488,7 +500,7 @@ public class GameView {
             }
             // ۲) زامبی‌های این ردیف (بعد از گیاهانِ همان ردیف و زیر موجودیت‌های ردیف پایین‌تر)
             renderRowZombies(gameData, row, delta);
-            // ۲.۵) چمن‌زنِ این ردیف (روی زامبی‌ها رسم می‌شود�� مثل بازیِ اصلی)
+            // ۲.۵) چمن‌زنِ این ردیف (روی زامبی‌ها رسم می‌شود، مثل بازیِ اصلی)
             renderRowLawnMower(gameData, row, delta);
             // ۳) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
             renderRowProjectiles(gameData, row, delta);
@@ -576,7 +588,9 @@ public class GameView {
         // با موقعیتِ «col*100 + 50» در واحد مدل دارند و این‌جا با نصف‌کردن طول/عرض تایل
         // در واحد دنیای رسم اعمال می‌شود
         float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
-        float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f;
+        // طبقِ درخواستِ کاربر: گیاه‌ها کمی پایین‌تر از وسطِ تایل دیده می‌شدند؛ PLANT_Y_OFFSET_PIXELS
+        // لنگر را بالا می‌برد (محور y رو به سمت بالاست)
+        float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f + PLANT_Y_OFFSET_PIXELS;
 
         // سینک اندازه‌ی اسپرایت با اندازه‌ی واقعیِ تایل دیگر اینجا با Matrix4 دستی انجام نمی‌شود؛
         // خودِ PlantAnimator (که حالا mapServices را دارد) این اسکیل را مستقیماً به pamPlayer.draw
@@ -648,7 +662,7 @@ public class GameView {
 
         for (Zombie zombie : rowZombies) {
             Vector2 position = zombie.getPosition();
-            if (position == null) continue;
+            if (position == null || zombie.getRow() != row) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
             float y = boardYForRow(row)
@@ -749,8 +763,33 @@ public class GameView {
             if (position == null || projectile.getRow() != row) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
-            float y = boardYForRow(row)
-                    + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE);
+            // فیکسِ باگ: قوسِ منجنیقیِ پرتابه‌های lobbed (کلم‌پرت و بقیه‌ی pult ها) قبلاً هیچ‌وقت
+            // روی صفحه دیده نمی‌شد چون z (ارتفاعِ فرضی) فقط در فیزیکِ مدل حساب می‌شد ولی به رسم
+            // راه پیدا نمی‌کرد؛ حالا با همان مقیاسِ scaleModelYToWorld، ارتفاعِ لحظه‌ای هم اضافه
+            // می‌شود تا واقعاً بالا برود و درس�� روی هدف (نزدیکِ لبهٰی بالاییِ تایلش) فرود بیاید
+            float heightOffset = mapServices.scaleModelYToWorld(projectile.getHeightAboveGround());
+            float y;
+            // ردیف ۰ بالای صفحه است، پس y مدلِ بزرگ‌تر باید پایین‌تر رسم شود. اگر با
+            // boardYForRow گسسته جمع شود، وقتی تیر یک ردیف جابه‌جا می‌شود قوس تکه می‌شود.
+            if (projectile instanceof PlantProjectile && ((PlantProjectile) projectile).isCrossRowLob()) {
+                y = mapServices.getBoardOriginY()
+                        + Game.ROWS * mapServices.getTileHeight()
+                        - mapServices.scaleModelYToWorld(position.y)
+                        + heightOffset
+                        + mapServices.getTileHeight() * LOBBER_FOOD_LANDING_LIFT_TILES;
+            } else {
+                y = boardYForRow(row)
+                        + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
+                        + heightOffset;
+                if (projectile.isLobbed() && projectile.hasLanded()) {
+                    y -= mapServices.getTileHeight() * NORMAL_LOB_LANDING_DROP_TILES;
+                }
+            }
+            // گیاه به اندازه‌ی PLANT_Y_OFFSET_PIXELS بالاتر از مرکز تایل رسم می‌شود؛
+            // پرتابه‌ی گیاه هم باید همان‌قدر بالا برود تا از دهنِ جابه‌جاشده خارج شود
+            if (projectile instanceof PlantProjectile) {
+                y += PLANT_Y_OFFSET_PIXELS;
+            }
 
             float stateTime = nextStateTime(projectile, projectile.getProjectileState().name(), delta);
             projectileAnimator.drawProjectile(batch, projectile, stateTime, x, y);

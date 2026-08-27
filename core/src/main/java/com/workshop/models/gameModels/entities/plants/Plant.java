@@ -44,6 +44,11 @@ public class Plant extends CombatLivings implements GridObject {
     private float currentHitSeconds = 0f; // was currentHitTick
     private int armorPoints = 0;
 
+    // مدتِ نمایشِ انیمیشنِ ورود (intro) مینت‌ها بعد از کاشته‌شدن — چون کتابخانه‌ی PAM طولِ واقعیِ
+    // کلیپ را برنمی‌گرداند، این عدد دستی/ثابت است (کاربر می‌تواند بعداً با آزمون و خطا عوضش کند)
+    private static final float MINT_INTRO_DURATION_SECONDS = 1.0f;
+    private float introSecondsRemaining = 0f;
+
     public Plant(int firstHp,PlantAction action, PlantType plantType, List<PlantTag> tags) {
         super(firstHp);
         this.action = action;
@@ -66,16 +71,26 @@ public class Plant extends CombatLivings implements GridObject {
         this.armorPoints += armorValue;
     }
 
+    public int getArmorPoints() {
+        return armorPoints;
+    }
+
+    public boolean hasArmor() {
+        return armorPoints > 0;
+    }
+
     // آسیب واردشده به گیاه را اعمال و در صورت مرگ پردازش می‌کند
     public void takeDamage(int damage) {
         if (state != null && state == PlantState.DEAD) {
             return;
         }
 
+        boolean armorBroke = false;
         if (this.armorPoints > 0) {
             if (damage >= this.armorPoints) {
                 damage -= this.armorPoints;
                 this.armorPoints = 0;
+                armorBroke = true;
             } else {
                 this.armorPoints -= damage;
                 damage = 0;
@@ -88,13 +103,22 @@ public class Plant extends CombatLivings implements GridObject {
 
         if (this.hp <= 0) {
             return;
-        } else {
-            if (this.state != PlantState.HIT) {
-                this.previousState = this.state;
-            }
-            this.state = PlantState.HIT;
-            this.currentHitSeconds = 0;
         }
+
+        if (armorBroke && action != null) {
+            action.onArmorBroken(this, null);
+        }
+
+        // فودافکت نباید با فلش HIT قطع شود؛ وگرنه انیمیشن plantfood نیمه می‌ماند و زره اعمال نمی‌شود
+        if (this.state == PlantState.FOOD_EFFECTING) {
+            return;
+        }
+
+        if (this.state != PlantState.HIT) {
+            this.previousState = this.state;
+        }
+        this.state = PlantState.HIT;
+        this.currentHitSeconds = 0;
     }
     public void dying() {
         die();
@@ -135,6 +159,11 @@ public class Plant extends CombatLivings implements GridObject {
 
     public void onPlanted() {
         if (plantType == null || !plantType.isMint()) return;
+
+        // طبقِ درخواستِ کاربر: مینت‌ها بلافاصله بعد از کاشته‌شدن انیمیشنِ ورود (intro) خودشان
+        // (داخلِ همان فایلِ PAM گیاه) را پخش می‌کنند، سپس خودکار به IDLE برمی‌گردند
+        this.state = PlantState.INTRO;
+        this.introSecondsRemaining = MINT_INTRO_DURATION_SECONDS;
 
         float bonusSeconds = (level >= 2) ? 1.0f : 0f; // was 10 ticks == 1 second
         applyMintEffectToFamily(bonusSeconds);
@@ -209,6 +238,15 @@ public class Plant extends CombatLivings implements GridObject {
 
     // وضعیت و اکشن جاری گیاه را به‌روز می‌کند
     private void updateStateAction(float delta) {
+        // شمارشِ معکوسِ انیمیشنِ ورودِ مینت‌ها؛ بعد از اتمامِ این مدت خودکار به IDLE برمی‌گردد
+        if (this.state == PlantState.INTRO) {
+            introSecondsRemaining -= delta;
+            if (introSecondsRemaining <= 0f) {
+                this.state = PlantState.IDLE;
+            }
+            return;
+        }
+
         // تور ایمنی: گیاهی که افکت غذایی ندارد (createFoodEffect=null) نباید در این حالت گیر کند؛
         // قبلاً چنین گیاهی برای همیشه در FOOD_EFFECTING می‌ماند چون هیچ‌کس حالت را برنگرداند
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect == null) {
@@ -224,7 +262,8 @@ public class Plant extends CombatLivings implements GridObject {
         }
         else if (this.state == PlantState.HIT) {
             if (action instanceof com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction
-                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
+                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction
+                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.WallNutAction) {
                 action.update(this, delta);
             }
         }
@@ -409,6 +448,7 @@ public class Plant extends CombatLivings implements GridObject {
         dto.lifespanSeconds = this.lifespanSeconds;
         dto.rechargeModifier = this.rechargeModifier;
         dto.plantFoodChanceBonus = this.plantFoodChanceBonus;
+        dto.armorPoints = this.armorPoints;
 
         return dto;
     }
@@ -430,6 +470,7 @@ public class Plant extends CombatLivings implements GridObject {
         this.lifespanSeconds = dto.lifespanSeconds;
         this.rechargeModifier = dto.rechargeModifier;
         this.plantFoodChanceBonus = dto.plantFoodChanceBonus;
+        this.armorPoints = dto.armorPoints;
 
         if (dto.level > 1) {
             this.setLevel(dto.level);

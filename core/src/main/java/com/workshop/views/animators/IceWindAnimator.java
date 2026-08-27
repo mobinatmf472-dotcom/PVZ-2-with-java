@@ -4,6 +4,7 @@ import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
 import com.workshop.models.gameModels.entities.IceWind;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
@@ -33,6 +34,10 @@ public class IceWindAnimator {
     private static final float ICE_WIND_ANIMATION_SCALE = 0.6f; // to do: با آزمون و خطا تنظیم کنید
 
     private ClipRef iceWindClip;
+    // اندازه‌ی واقعیِ بومِ همین کلیپ — دقیقاً همان تکنیکِ PlantAnimator.plantBounds؛ چون بومِ این
+    // PAM با فرمولِ ثابتِ mapServices.getEntityScale یکی نیست، اسکیلِ پایه باید از رویِ همینِ
+    // اندازه‌ی واقعی حساب شود و بعد در ICE_WIND_ANIMATION_SCALE (که دستی/آزمون‌وخطا است و دست‌نخورده می‌ماند) ضرب شود
+    private Rectangle iceWindBounds;
 
     private final PamPlayer pamPlayer;
     private final HandleMapServices mapServices;
@@ -50,6 +55,10 @@ public class IceWindAnimator {
         try {
             pamPlayer.loadSync(ICE_WIND_PAM_PATH);
             iceWindClip = tryGetClip(ICE_WIND_PAM_PATH, ICE_WIND_CLIP_NAME);
+            if (iceWindClip != null) {
+                Rectangle bounds = pamPlayer.bounds(ICE_WIND_PAM_PATH, ICE_WIND_CLIP_NAME);
+                if (bounds != null && bounds.width > 0 && bounds.height > 0) iceWindBounds = bounds;
+            }
         } catch (Exception e) {
             Gdx.app.error("IceWindAnimator", "Could not load ice wind PAM: " + ICE_WIND_PAM_PATH, e);
         }
@@ -71,11 +80,13 @@ public class IceWindAnimator {
     public void drawIceWind(Batch batch, IceWind iceWind, float stateTime, float x, float y) {
         if (iceWind == null || iceWind.isDestroyed() || iceWindClip == null) return;
 
-        // اسکیلِ واقعیِ تایل (mapServices) در ضریبِ دستیِ ICE_WIND_ANIMATION_SCALE ضرب می‌شود؛ مقدارِ
-        // خودِ ضریب دست‌نخورده می‌ماند، فقط دیگر با Matrix4ِ دستی اعمال نمی‌شود بلکه مستقیماً به
-        // pamPlayer.draw داده می‌شود (هم‌روش با بقیه‌ی انیمیتورها)
+        // اسکیلِ پایه دیگر از فرمولِ ثابتِ mapServices.getEntityScale نمی‌آید، بلکه دقیقاً مثلِ
+        // PlantAnimator از رویِ اندازه‌ی واقعیِ بومِ همینِ کلیپ حساب می‌شود؛ ضریبِ دستیِ
+        // ICE_WIND_ANIMATION_SCALE (آزمون‌وخطا) دست‌نخورده روی همان اسکیلِ پایه ضرب می‌شود
+        float baseScaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        float baseScaleY = UniversalPamScale.scaleY(pamPlayer, mapServices);
         pamPlayer.draw(batch, iceWindClip, stateTime, x, y,
-                mapServices.getEntityScaleX() * ICE_WIND_ANIMATION_SCALE,
-                mapServices.getEntityScaleY() * ICE_WIND_ANIMATION_SCALE, true, null);
+                baseScaleX * ICE_WIND_ANIMATION_SCALE,
+                baseScaleY * ICE_WIND_ANIMATION_SCALE, true, null);
     }
 }

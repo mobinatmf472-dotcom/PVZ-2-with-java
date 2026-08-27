@@ -3,45 +3,47 @@ package com.workshop.models.gameModels.entities.plants.foodEffects;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
-import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.services.TiledService;
 import java.util.List;
 
 public class GarlicFoodEffect implements PlantFoodEffect {
-    private int extraArmor;
-    private float stunDurationSeconds;
     private float animationDurationSeconds;
     private float currentSeconds = 0;
-    private boolean effectApplied = false;
+    private boolean lanesShifted = false;
     private boolean finished = false;
 
     @Override
     public void extendDuration(float seconds) {
-        this.stunDurationSeconds += seconds;
+        this.animationDurationSeconds += seconds;
     }
 
-    public GarlicFoodEffect(int extraArmor, float stunDurationSeconds, float animationDurationSeconds) {
-        this.extraArmor = extraArmor;
-        this.stunDurationSeconds = stunDurationSeconds;
-        this.animationDurationSeconds = animationDurationSeconds;
+    public GarlicFoodEffect(int unusedArmor, float stunDurationSeconds) {
+        this.animationDurationSeconds = 3.03f;
+    }
+
+    public GarlicFoodEffect() {
+        this.animationDurationSeconds = 3.03f;
     }
 
     @Override
     public void update(Plant plant, float delta) {
         if (finished) return;
-        if (!effectApplied) {
-            executeEffect(plant);
-            effectApplied = true;
-        }
         currentSeconds += delta;
-        if (currentSeconds >= animationDurationSeconds) finished = true;
+        if (!lanesShifted && currentSeconds >= animationDurationSeconds) {
+            executeEffect(plant);
+            lanesShifted = true;
+            finished = true;
+        }
     }
 
     @Override
     public void executeEffect(Plant plant) {
-        plant.addArmor(extraArmor);
-        List<Tile> rowTiles = TiledService.getInstance().getRowTiles(plant.getTile());
+        shiftLaneZombies(plant);
+    }
 
+    private void shiftLaneZombies(Plant plant) {
+        if (plant.getTile() == null) return;
+        List<Tile> rowTiles = TiledService.getInstance().getRowTiles(plant.getTile());
         for (Tile tile : rowTiles) {
             for (Zombie zombie : new java.util.ArrayList<>(tile.getZombies())) {
                 if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
@@ -54,7 +56,7 @@ public class GarlicFoodEffect implements PlantFoodEffect {
     @Override
     public void reset() {
         this.currentSeconds = 0;
-        this.effectApplied = false;
+        this.lanesShifted = false;
         this.finished = false;
     }
 

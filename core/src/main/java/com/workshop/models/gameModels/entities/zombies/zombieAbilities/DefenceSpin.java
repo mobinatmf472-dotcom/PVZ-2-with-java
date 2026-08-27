@@ -67,6 +67,9 @@ public class DefenceSpin implements ZombieAbility {
 
                 if (projectile.getSpeed().x > 0) {
                     projectile.setSpeed(new Vector2(projectile.getSpeed().x * -1, projectile.getSpeed().y));
+                    if (projectile instanceof PlantProjectile) {
+                        ((PlantProjectile) projectile).setReflected(true);
+                    }
                 }
             }
         }

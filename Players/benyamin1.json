@@ -7,7 +7,7 @@
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
   "coins": 1775,
-  "diamonds": 1836,
+  "diamonds": 1837,
   "pots": 18,
   "foodEffectsHave": 0,
   "gamesPlayed": 18261,
@@ -98,7 +98,8 @@
     "KING",
     "SQUASH_ZOMBIE",
     "ARCADE",
-    "NEWS_PAPER"
+    "NEWS_PAPER",
+    "BARREL_ROLLER"
   ],
   "seedPackets": [
     "ELECTRIC_BLUEBERRY",
@@ -187,7 +188,7 @@
       "chapterName": "Dark Ages",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 15
+      "killedZombies": 21
     },
     "Frozen Caves": {
       "chapterName": "Frozen Caves",
@@ -270,8 +271,8 @@
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 275,
-      "targetAmount": 3000,
+      "progress": 100,
+      "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
     },
@@ -380,5 +381,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-26"
+  "questDailyDate": "2026-08-27"
 }
