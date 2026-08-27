@@ -45,9 +45,7 @@ public class Plant extends CombatLivings implements GridObject {
     private float currentHitSeconds = 0f; // was currentHitTick
     private int armorPoints = 0;
 
-    // مدتِ نمایشِ انیمیشنِ ورود (intro) مینت‌ها بعد از کاشته‌شدن — چون کتابخانه‌ی PAM طولِ واقعیِ
-    // کلیپ را برنمی‌گرداند، این عدد دستی/ثابت است (کاربر می‌تواند بعداً با آزمون و خطا عوضش کند)
-    private static final float MINT_INTRO_DURATION_SECONDS = 1.0f;
+    // مدتِ نمایشِ انیمیشنِ ورود (intro) مینت‌ها — برای هر نوع جدا در PlantType.getMintIntroDurationSeconds
     private float introSecondsRemaining = 0f;
 
     public Plant(int firstHp,PlantAction action, PlantType plantType, List<PlantTag> tags) {
@@ -59,7 +57,7 @@ public class Plant extends CombatLivings implements GridObject {
         this.sunCost = plantType.getSunCost();
 
         if (plantType.isMint()) {
-            this.lifespanSeconds = 5f; // was 50 ticks
+            this.lifespanSeconds = -1f;
         }
     }
 
@@ -173,10 +171,9 @@ public class Plant extends CombatLivings implements GridObject {
     public void onPlanted() {
         if (plantType == null || !plantType.isMint()) return;
 
-        // طبقِ درخواستِ کاربر: مینت‌ها بلافاصله بعد از کاشته‌شدن انیمیشنِ ورود (intro) خودشان
-        // (داخلِ همان فایلِ PAM گیاه) را پخش می‌کنند، سپس خودکار به IDLE برمی‌گردند
+        // مینت‌ها روی زمین intro پخش می‌کنند، هم‌خانواده‌ها فودافکت می‌گیرند، بعد ناپدید می‌شوند
         this.state = PlantState.INTRO;
-        this.introSecondsRemaining = MINT_INTRO_DURATION_SECONDS;
+        this.introSecondsRemaining = plantType.getMintIntroDurationSeconds();
 
         float bonusSeconds = (level >= 2) ? 1.0f : 0f; // was 10 ticks == 1 second
         applyMintEffectToFamily(bonusSeconds);
@@ -234,7 +231,7 @@ public class Plant extends CombatLivings implements GridObject {
         updateHit(delta);
         updateEffects(delta);
 
-        if (hp <= 0) {
+        if (hp <= 0 && !isMintPlayingLifetime()) {
             dying();
         }
 
@@ -249,13 +246,18 @@ public class Plant extends CombatLivings implements GridObject {
         return isFullyFrozen() || isCatCursed() || isOctopused();
     }
 
+    private boolean isMintPlayingLifetime() {
+        return plantType != null && plantType.isMint()
+                && state != PlantState.DEAD;
+    }
+
     // وضعیت و اکشن جاری گیاه را به‌روز می‌کند
     private void updateStateAction(float delta) {
-        // شمارشِ معکوسِ انیمیشنِ ورودِ مینت‌ها؛ بعد از اتمامِ این مدت خودکار به IDLE برمی‌گردد
+        // شمارشِ معکوسِ انیمیشنِ ورودِ مینت‌ها؛ بعد از intro ناپدید می‌شوند (بدون idle/outro)
         if (this.state == PlantState.INTRO) {
             introSecondsRemaining -= delta;
             if (introSecondsRemaining <= 0f) {
-                this.state = PlantState.IDLE;
+                dying();
             }
             return;
         }

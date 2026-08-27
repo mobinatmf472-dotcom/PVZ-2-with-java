@@ -250,4 +250,20 @@ public enum PlantType {
                 return false;
         }
     }
+
+    // مدت انیمیشن intro هر مینت (ثانیه) — چون طول کلیپ PAM بین مینت‌ها فرق دارد، این‌جا جدا تنظیم شود
+    public float getMintIntroDurationSeconds() {
+        switch (this) {
+            case ENLIGHTEN_MINT: return 3.27f;
+            case APPEASE_MINT: return 2.23f;
+            case ARMA_MINT: return 2.97f;
+            case BOMBARD_MINT: return 1.17f;
+            case ENFORCE_MINT: return 2.83f;
+            case REINFORCE_MINT: return 1.97f;
+            case ENCHANT_MINT: return 1.8f;
+            case PIERCE_MINT: return 3.33f;
+            case CAT_TAIL_MINT: return 1.47f;
+            default: return 1.7f;
+        }
+    }
 }

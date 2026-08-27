@@ -137,7 +137,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 189
+      "killedZombies": 194
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -195,15 +195,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 40,
+      "targetAmount": 30,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 2275,
-      "targetAmount": 4000,
+      "progress": 2600,
+      "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
     },

@@ -38,6 +38,7 @@ public class PlantAnimator {
     private static final String CLIP_SPECIAL = "special";       // انیمیشن ویژه — مثل تولید خورشید در گل آفتابگردان
     private static final String CLIP_PLANT_FOOD = "plantfood";  // اجباری: انیمیشن غذای گیاه که خود گیاه اجرا می‌کند
     private static final String CLIP_INTRO = "intro";           // طبقِ درخواستِ کاربر: انیمیشنِ ورودِ مینت‌ها هنگامِ کاشته‌شدن
+    private static final String CLIP_OUT = "outro";             // انیمیشن خروج مینت‌ها قبل از ناپدید شدن
     private static final String CLIP_PLANT_IDLE = "plant_idle"; // طبقِ درخواستِ کاربر: انیمیشنِ زمانِ مسلح‌شدن (به‌جای idle) برای گیاه‌های تله‌ای
 
     // لیستِ نامِ کاندید برای هر حالت — نامِ رایج همیشه اول است؛ هر نامِ خاصِ یک گیاهِ خاص را
@@ -49,6 +50,7 @@ public class PlantAnimator {
     private static final List<String> CLIP_SPECIAL_NAMES = Arrays.asList(CLIP_SPECIAL,"special_stage1");
     private static final List<String> CLIP_PLANT_FOOD_NAMES = Arrays.asList(CLIP_PLANT_FOOD, "idle_plantfood");
     private static final List<String> CLIP_INTRO_NAMES = Arrays.asList(CLIP_INTRO);
+    private static final List<String> CLIP_OUT_NAMES = Arrays.asList(CLIP_OUT, "out");
     private static final List<String> CLIP_PLANT_IDLE_NAMES = Arrays.asList(CLIP_PLANT_IDLE, "plantfood_stage1");
 
     // طبقِ درخواستِ کاربر: سه حالتِ جداگانهِ شلیکِ SplitPea (به جلو / به عقب / هم‌زمان هر دو طرف)
@@ -291,6 +293,9 @@ public class PlantAnimator {
                 MatchedClip introMatch = tryGetFirstMatchingClip(pamPath, CLIP_INTRO_NAMES);
                 if (introMatch != null) clips.put(CLIP_INTRO, introMatch.clip);
 
+                MatchedClip outMatch = tryGetFirstMatchingClip(pamPath, CLIP_OUT_NAMES);
+                if (outMatch != null) clips.put(CLIP_OUT, outMatch.clip);
+
                 // کلیپ « plant_idle »: انیمیشنِ متفاوت از idle که در طولِ زمانِ مسلح‌شدنِ گیاه‌های
                 // تله‌ای (مثلِ سیب‌زمینیِ مین) می‌شود (طبقِ درخواستِ کاربر)
                 MatchedClip plantIdleMatch = tryGetFirstMatchingClip(pamPath, CLIP_PLANT_IDLE_NAMES);
@@ -409,7 +414,7 @@ public class PlantAnimator {
         }
     }
 
-    // نگهدارنده‌ی نتیجه‌ی جستجوی چندنامی: هم خودِ کلیپ و هم اینکه کدام نامِ کاندید واقعاً برای این گیاه پیدا شد (لازم است چون bounds() هم به همان نامِ دقیق نیاز دارد، نه فقط اسمِ اولِ لیست)
+    // نگهدارنده‌ی نتیجه‌ی جستجوی چندنامی: هم خودِ کلیپ و هم اینکه کدا�� نامِ کاندید واقعاً برای این گیاه پیدا شد (لازم است چون bounds() هم به همان نامِ دقیق نیاز دارد، نه فقط اسمِ اولِ لیست)
     private static final class MatchedClip {
         final String matchedName;
         final ClipRef clip;
@@ -491,6 +496,11 @@ public class PlantAnimator {
                 // طبقِ درخواستِ کاربر: انیمیشنِ ورودِ مینت‌ها هنگامِ کاشته‌شدن
                 Map<String, ClipRef> introClips = plantAnimations.get(plant.getPlantType());
                 if (introClips != null && introClips.containsKey(CLIP_INTRO)) return CLIP_INTRO;
+                return CLIP_IDLE;
+            }
+            case OUT: {
+                Map<String, ClipRef> outClips = plantAnimations.get(plant.getPlantType());
+                if (outClips != null && outClips.containsKey(CLIP_OUT)) return CLIP_OUT;
                 return CLIP_IDLE;
             }
             case ACTIONING:

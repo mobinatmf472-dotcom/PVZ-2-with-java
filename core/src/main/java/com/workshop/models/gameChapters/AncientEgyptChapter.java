@@ -81,7 +81,9 @@ public class AncientEgyptChapter extends Chapter {
             PlantType.REINFORCE_MINT,
             PlantType.PIERCE_MINT,
             PlantType.CAT_TAIL_MINT,
-            PlantType.WALL_NUT
+            PlantType.WALL_NUT,
+            PlantType.GRAPESHOT,
+            PlantType.PEASHOOTER
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.ICEBERG_LETTUCE,

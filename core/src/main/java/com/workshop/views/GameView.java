@@ -577,12 +577,21 @@ public class GameView {
             float y;
             // ردیف ۰ بالای صفحه است، پس y مدلِ بزرگ‌تر باید پایین‌تر رسم شود. اگر با
             // boardYForRow گسسته جمع شود، وقتی تیر یک ردیف جابه‌جا می‌شود قوس تکه می‌شود.
-            if (projectile instanceof PlantProjectile && ((PlantProjectile) projectile).isCrossRowLob()) {
+            boolean bouncingPlantProjectile = projectile instanceof PlantProjectile
+                    && ((PlantProjectile) projectile).isBouncing();
+            boolean crossRowLob = projectile instanceof PlantProjectile
+                    && ((PlantProjectile) projectile).isCrossRowLob();
+            if (crossRowLob || bouncingPlantProjectile) {
+                // حبه‌های Grapeshot بین ردیف‌ها کمانه می‌کنند؛ y باید پیوسته و دقیقاً روی
+                // لبه‌ی بالا/پایینِ زمین شطرنجی برگردد، نه با لیفتِ فرودِ lobber که هر دو
+                // برخورد را بالاتر از مستطیلِ بازی نشان می‌داد.
                 y = mapServices.getBoardOriginY()
                         + Game.ROWS * mapServices.getTileHeight()
                         - mapServices.scaleModelYToWorld(position.y)
-                        + heightOffset
-                        + mapServices.getTileHeight() * LOBBER_FOOD_LANDING_LIFT_TILES;
+                        + heightOffset;
+                if (crossRowLob) {
+                    y += mapServices.getTileHeight() * LOBBER_FOOD_LANDING_LIFT_TILES;
+                }
             } else {
                 y = boardYForRow(row)
                         + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
@@ -592,8 +601,11 @@ public class GameView {
                 }
             }
             // گیاه به اندازه‌ی PLANT_Y_OFFSET_PIXELS بالاتر از مرکز تایل رسم می‌شود؛
-            // پرتابه‌ی گیاه هم باید همان‌قدر بالا برود تا از دهنِ جابه‌جاشده خارج شود
-            if (projectile instanceof PlantProjectile) {
+            // پرتابه‌ی گیاه هم باید همان‌قدر بالا برود تا از دهنِ جابه‌جاشده خارج شود.
+            // حبه‌های کمانه‌کننده‌ی Grapeshot از مرکز انفجار می‌آیند، نه از دهن گیاه؛
+            // اگر همین آفست روی آن‌ها هم اعمال شود، برخورد بالا و پایین هر دو بالاتر از
+            // لبه‌ی زمین شطرنجی دیده می‌شود.
+            if (projectile instanceof PlantProjectile && !bouncingPlantProjectile) {
                 y += PLANT_Y_OFFSET_PIXELS;
             }
 

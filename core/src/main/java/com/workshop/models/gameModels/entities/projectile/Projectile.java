@@ -208,7 +208,7 @@ public abstract class Projectile extends Entity implements Moveable {
 
     // فیکسِ باگ: قبلاً z (ارتفاعِ فرضیِ پرتابه‌های منحنی) هیچ‌جا برای رسم استفاده نمی‌شد؛
     // این متد فاصله‌ی فعلی از زمین را برمی‌گرداند تا لایهِ View بتواند قوسِ منجنیقی را واقعاً روی
-    // صفحه نشان دهد (صفر یعنی روی زمین، مقادیرِ بزرگ‌تر یعنی بالاترِ هوا)
+    // صفحه نشان دهد (صفر یعنی روی زمین، مقادی��ِ بزرگ‌تر یعنی بالاترِ هوا)
     public float getHeightAboveGround() {
         return lobbed ? Math.max(0f, Z_GROUND - z) : 0f;
     }
@@ -295,12 +295,13 @@ public abstract class Projectile extends Entity implements Moveable {
             position.x = boardModelEndX();
             speed.x = -Math.abs(speed.x);
         }
+        float maxY = boardModelEndY() - 1f;
         if (position.y <= BOARD_MODEL_START_Y) {
             position.y = BOARD_MODEL_START_Y;
             speed.y = Math.abs(speed.y);
         }
-        if (position.y >= boardModelEndY()) {
-            position.y = boardModelEndY() - 1f;
+        if (position.y >= maxY) {
+            position.y = maxY;
             speed.y = -Math.abs(speed.y);
         }
         this.row = (int) (position.y / TILE_SIZE);
