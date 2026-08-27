@@ -55,7 +55,7 @@ public enum MessageType {
     PLACE_ZOMBIE,           // سمت زامبی -> میزبان: کاشت زامبی (payload = VersusAction)
     PLACE_PLANT,            // سمت گیاه -> حریف: کاشت گیاه (payload = VersusAction)
     STATE_UPDATE,           // میزبان -> حریف: اسنپ‌شات کامل زمین (payload = GameSnapshot)
-    REACTION,               // واکنش‌ها (فاز بعدی)
+    REACTION,               // واکنش‌های داخل مسابقه (پیام آماده/ایموجی/استیکر متحرک) - payload = ReactionPayload - سرور فقط رله می‌کند
     GAME_OVER,              // پایان مسابقه (payload = GameOverPayload) - سرور برد را ثبت می‌کند
 
     // ---------- عمومی ----------

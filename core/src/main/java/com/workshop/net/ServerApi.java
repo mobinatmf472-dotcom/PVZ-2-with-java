@@ -6,6 +6,7 @@ import com.workshop.net.payload.InviteReply;
 import com.workshop.net.payload.InviteRequest;
 import com.workshop.net.payload.GameOverPayload;
 import com.workshop.net.payload.GameSnapshot;
+import com.workshop.net.payload.ReactionPayload;
 import com.workshop.net.payload.InviteResult;
 import com.workshop.net.payload.VersusAction;
 import com.workshop.net.payload.LeaderboardEntry;
@@ -229,6 +230,11 @@ public class ServerApi {
     /** میزبان: ارسال اسنپ‌شات کامل زمین برای حریف (حدود ۱۰ بار در ثانیه). */
     public static void sendGameSnapshot(GameSnapshot snapshot) {
         client().sendOnly(Message.of(MessageType.STATE_UPDATE, snapshot));
+    }
+
+    /** واکنشِ داخل مسابقه (پیام متنی آماده / ایموجی / استیکر متحرک)؛ سرور بدون خواندنِ محتوا به حریف رله می‌کند. */
+    public static void sendReaction(String kind, String value) {
+        client().sendOnly(Message.of(MessageType.REACTION, ReactionPayload.of(kind, value)));
     }
 
     /** اعلام پایان مسابقه؛ سرور برد را برای برنده ثبت می‌کند و به حریف رله می‌کند. */

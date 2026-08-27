@@ -49,6 +49,7 @@ import com.workshop.net.Message;
 import com.workshop.net.ServerApi;
 import com.workshop.net.payload.GameOverPayload;
 import com.workshop.net.payload.GameSnapshot;
+import com.workshop.net.payload.ReactionPayload;
 import com.workshop.net.payload.VersusAction;
 import com.workshop.services.CollisionService;
 import com.workshop.services.MultiplayerService;
@@ -58,6 +59,7 @@ import com.workshop.views.Uimanager;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
+import com.workshop.views.ui.EmojiTextures;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -121,6 +123,28 @@ public class IZombieVersusScreen implements Screen {
     private boolean[] mirrorBrains = new boolean[5];
     private boolean firstSnapshotReceived = false;
 
+    // --- واکنش‌ها (فاز امتیازی): پیامِ متنی آماده / ایموجی / استیکر متحرک ---
+    // محتوای واکنش‌ها را می‌توانید همین‌جا عوض کنید:
+    private static final String[] REACTION_TEXTS = {"Good luck!", "Nice move!", "Oops!"};
+    // ایموجی‌های ثابت: چهره‌هایی که با Pixmap در لحظه کشیده می‌شوند (باز هم بدون فایلِ تصویر) —
+    // چون فونتِ Skin بازی گلیفِ ایموجی ندارد و کاراکترهای یونیکد قبلی خالی رندر می‌شدند
+    private static final String[] REACTION_EMOJIS = {EmojiTextures.HAPPY, EmojiTextures.WOW, EmojiTextures.ANGRY};
+    // استیکرهای متحرک: انیمیشن‌های PAM خودِ بازی با PamActor (همان کامپوننت کارت‌های دست) — فایلِ جدید لازم ندارند
+    private static final String[] REACTION_STICKER_IDS = {"ZOMBIE", "PEASHOOTER", "SUNFLOWER"};
+    private static final float REACTION_BUBBLE_SECONDS = 3.5f; // ماندگاری حباب روی صفحه
+
+    private Table reactionPicker;          // پنل انتخاب واکنش
+    private Table reactionBubble;          // حباب نمایش واکنش در گوشه‌ی صفحه (سمتِ گیرنده)
+    private Label reactionBubbleSender;    // نام فرستنده روی حباب
+    private Table reactionBubbleContent;   // محتوای حباب (متن/ایموجی/استیکر)
+    private float reactionBubbleSecondsLeft = 0f;
+
+    // --- تستِ تأییدِ واکنشِ خودمان (بازخوردِ فرستنده): بالای صفحه، وسط، زودگذر ---
+    private Table reactionToast;           // تستِ «You: ...» که بعد از ارسال بالای صفحه می‌آید
+    private Table reactionToastContent;    // محتوای تست (متن یا آیکنِ ایموجی)
+    private float reactionToastSecondsLeft = 0f;
+    private static final float REACTION_TOAST_SECONDS = 3.0f;
+
     public IZombieVersusScreen(Main main) {
         mainGame = main;
         match = MatchSession.getCurrent();
@@ -149,6 +173,7 @@ public class IZombieVersusScreen implements Screen {
 
         buildStatusBar();
         buildHandRow();
+        buildReactionUi(); // دکمه و پنل واکنش‌ها + حباب نمایش در گوشه‌ی صفحه
         showStartOverlay();
     }
 
@@ -187,6 +212,19 @@ public class IZombieVersusScreen implements Screen {
             }
         }));
         bar.add(forfeitBtn).width(90).height(36).pad(6);
+
+        // دکمه‌ی واکنش‌ها: پنل انتخابِ پیام/ایموجی/استیکر را باز و بسته می‌کند؛ آیکنِ لبخند با
+        // Pixmap کشیده می‌شود چون کاراکترِ 😊 هم مثل بقیه‌ی ایموجی‌های یونیکد خالی رندر می‌شد
+        Table reactBtn = new Table();
+        reactBtn.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        reactBtn.add(EmojiTextures.createIcon(EmojiTextures.HAPPY)).size(26, 26);
+        reactBtn.addListener(click(new Runnable() {
+            @Override
+            public void run() {
+                if (reactionPicker != null) reactionPicker.setVisible(!reactionPicker.isVisible());
+            }
+        }));
+        bar.add(reactBtn).size(52, 36).pad(6);
 
         String roleText = iAmPlants ? "You: PLANTS" : "You: ZOMBIES";
         Label roleLabel = new Label(roleText + "  vs  " + opponentUsername, skin, "medium");
@@ -228,6 +266,174 @@ public class IZombieVersusScreen implements Screen {
         wrapper.add(handRow).padBottom(14);
         gameView.getStage().addActor(wrapper);
         refreshHandRow();
+    }
+
+    // ---------------- واکنش‌ها (پیام متنی / ایموجی / استیکر متحرک) ----------------
+
+    /** پنل انتخاب واکنش (گوشه‌ی راستِ پایین، بالای دستِ کارت‌ها) + حباب نمایش (گوشه‌ی راستِ بالا). */
+    private void buildReactionUi() {
+        Skin skin = Uimanager.getSkin();
+
+        // --- پنل انتخاب واکنش (با دکمه‌ی لبخندِ نوار بالا باز/بسته می‌شود) ---
+        reactionPicker = new Table();
+        reactionPicker.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10")); // همان بکِ نوار وضعیت
+        reactionPicker.pad(10);
+        reactionPicker.setVisible(false);
+
+        // عنوانِ پنل تا بخش‌ها مرتب و خوانا باشند
+        reactionPicker.add(new Label("Reactions", skin, "medium")).padBottom(6).row();
+
+        // سطر ۱: پیام‌های متنی آماده
+        Table texts = new Table();
+        for (final String text : REACTION_TEXTS) {
+            TextButton btn = new TextButton(text, skin, "brown");
+            btn.addListener(click(new Runnable() {
+                @Override
+                public void run() {
+                    sendReaction(ReactionPayload.KIND_TEXT, text);
+                }
+            }));
+            texts.add(btn).width(105).height(32).pad(3);
+        }
+        reactionPicker.add(texts).row();
+
+        // سطر ۲: ایموجی‌های ثابت — به‌جای کاراکترِ یونیکدِ بی‌گلیف، چهره‌های کشیده‌شده با Pixmap
+        // (همان الگوی کلیک‌خورِ کارت‌ها؛ بدون هیچ فایلِ تصویری)
+        Table emojis = new Table();
+        for (final String emojiId : REACTION_EMOJIS) {
+            Table cell = new Table();
+            cell.add(EmojiTextures.createIcon(emojiId)).size(40, 40);
+            cell.addListener(click(new Runnable() {
+                @Override
+                public void run() {
+                    sendReaction(ReactionPayload.KIND_EMOJI, emojiId);
+                }
+            }));
+            emojis.add(cell).size(48, 48).pad(4);
+        }
+        reactionPicker.add(emojis).padTop(6).row();
+
+        // سطر ۳: استیکرهای متحرک — انیمیشن‌های PAM خودِ بازی با PamActor (همان کامپوننت کارت‌های دست)
+        Table stickers = new Table();
+        for (final String stickerId : REACTION_STICKER_IDS) {
+            CreatureAssets.PamRef ref = stickerRef(stickerId);
+            Table cell = new Table();
+            if (PamAssets.isEnabled() && ref != null) {
+                cell.add(new PamActor(ref)).size(48, 48);
+            } else {
+                cell.add(new Label("\u2B50", skin, "medium")); // ⭐ جایگزین اگر PAM فعال نبود
+            }
+            cell.addListener(click(new Runnable() {
+                @Override
+                public void run() {
+                    sendReaction(ReactionPayload.KIND_STICKER, stickerId);
+                }
+            }));
+            stickers.add(cell).size(56, 56).pad(3);
+        }
+        reactionPicker.add(stickers).padTop(4).row();
+
+        Table pickerWrapper = new Table();
+        pickerWrapper.setFillParent(true);
+        pickerWrapper.bottom().right();
+        pickerWrapper.add(reactionPicker).padBottom(128).padRight(16);
+        gameView.getStage().addActor(pickerWrapper);
+
+        // --- حباب نمایش واکنش: گوشه‌ی راستِ بالا، زیر نوار وضعیت ---
+        reactionBubble = new Table();
+        reactionBubble.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        reactionBubble.pad(10);
+        reactionBubble.setVisible(false);
+
+        reactionBubbleSender = new Label("", skin, "secondary");
+        reactionBubble.add(reactionBubbleSender).left().row();
+        reactionBubbleContent = new Table();
+        reactionBubble.add(reactionBubbleContent);
+
+        Table bubbleWrapper = new Table();
+        bubbleWrapper.setFillParent(true);
+        bubbleWrapper.top().right();
+        bubbleWrapper.add(reactionBubble).padTop(64).padRight(16);
+        gameView.getStage().addActor(bubbleWrapper);
+
+        // --- تستِ تأییدِ واکنشِ خودمان: بالای صفحه (وسط)، زیر نوار وضعیت ---
+        // حبابِ گوشه برای فرستنده دیر/سخت دیده می‌شد؛ بازخوردِ ارسال این‌جا، وسطِ بالای صفحه است
+        reactionToast = new Table();
+        reactionToast.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10")); // همان بکِ نوار وضعیت
+        reactionToast.pad(8);
+        reactionToast.setVisible(false);
+        reactionToast.add(new Label("You:", skin, "secondary")).padRight(6);
+        reactionToastContent = new Table();
+        reactionToast.add(reactionToastContent);
+
+        Table toastWrapper = new Table();
+        toastWrapper.setFillParent(true);
+        toastWrapper.top();
+        toastWrapper.add(reactionToast).padTop(72);
+        gameView.getStage().addActor(toastWrapper);
+    }
+
+    /** ارسال واکنش به حریف + تستِ تأییدِ زودگذر بالای صفحه‌ی خودمان (بعد خودکار محو می‌شود). */
+    private void sendReaction(String kind, String value) {
+        ServerApi.sendReaction(kind, value);
+        showOwnReactionToast(kind, value); // فرستنده هم بازخورد می‌بیند — وسطِ بالای صفحه
+        if (reactionPicker != null) reactionPicker.setVisible(false);
+    }
+
+    /** نمایش گرافیکی واکنش در گوشه‌ی صفحه؛ بعد از REACTION_BUBBLE_SECONDS ثانیه خودکار محو می‌شود. */
+    private void showReactionBubble(String kind, String value, String senderName) {
+        if (reactionBubble == null) return;
+        Skin skin = Uimanager.getSkin();
+
+        reactionBubbleSender.setText(senderName + ":");
+        reactionBubbleContent.clearChildren();
+
+        if (ReactionPayload.KIND_STICKER.equals(kind)) {
+            CreatureAssets.PamRef ref = stickerRef(value);
+            if (PamAssets.isEnabled() && ref != null) {
+                reactionBubbleContent.add(new PamActor(ref)).size(110, 110);
+            } else {
+                reactionBubbleContent.add(new Label("\u2B50", skin, "big")).pad(6); // ⭐ جایگزین
+            }
+        } else if (ReactionPayload.KIND_EMOJI.equals(kind)) {
+            // ایموجیِ ثابت: حالا واقعاً رندر می‌شود — تصویرِ کشیده‌شده با Pixmap (بدون فایل)
+            reactionBubbleContent.add(EmojiTextures.createIcon(value)).size(72, 72).pad(4);
+        } else {
+            reactionBubbleContent.add(new Label(value, skin, "medium")).pad(6);
+        }
+
+        reactionBubble.setVisible(true);
+        reactionBubbleSecondsLeft = REACTION_BUBBLE_SECONDS;
+    }
+
+    /** تستِ تأییدِ واکنش برای فرستنده: بالای صفحه (وسط) نمایش داده و بعد از چند ثانیه محو می‌شود. */
+    private void showOwnReactionToast(String kind, String value) {
+        if (reactionToast == null) return;
+        Skin skin = Uimanager.getSkin();
+        reactionToastContent.clearChildren();
+        if (ReactionPayload.KIND_EMOJI.equals(kind)) {
+            // ایموجیِ کشیده‌شده با Pixmap (همان تصویری که برای حریف می‌رود)
+            reactionToastContent.add(EmojiTextures.createIcon(value)).size(40, 40);
+        } else if (ReactionPayload.KIND_STICKER.equals(kind)) {
+            CreatureAssets.PamRef ref = stickerRef(value);
+            if (PamAssets.isEnabled() && ref != null) {
+                reactionToastContent.add(new PamActor(ref)).size(56, 56);
+            } else {
+                reactionToastContent.add(new Label("\u2B50", skin, "big")); // ⭐ جایگزین
+            }
+        } else {
+            reactionToastContent.add(new Label(value, skin, "medium"));
+        }
+        reactionToast.setVisible(true);
+        reactionToastSecondsLeft = REACTION_TOAST_SECONDS;
+    }
+
+    /** نگاشت شناسه‌ی استیکر به انیمیشن PAM موجود در بازی (برای تغییر استیکرها همین‌جا را ویرایش کنید). */
+    private static CreatureAssets.PamRef stickerRef(String stickerId) {
+        if ("ZOMBIE".equals(stickerId)) return CreatureAssets.forZombie(ZombieType.DEFAULT);
+        if ("PEASHOOTER".equals(stickerId)) return CreatureAssets.forPlant(PlantType.PEASHOOTER);
+        if ("SUNFLOWER".equals(stickerId)) return CreatureAssets.forPlant(PlantType.SUNFLOWER);
+        return null;
     }
 
     private void refreshHandRow() {
@@ -378,6 +584,21 @@ public class IZombieVersusScreen implements Screen {
             mirrorDeadReckoning(clampedDelta);
         }
 
+        // تایمر حباب واکنش: بعد از چند ثانیه خودکار مخفی می‌شود
+        if (reactionBubbleSecondsLeft > 0f) {
+            reactionBubbleSecondsLeft -= clampedDelta;
+            if (reactionBubbleSecondsLeft <= 0f && reactionBubble != null) {
+                reactionBubble.setVisible(false);
+            }
+        }
+        // تستِ تأییدِ واکنشِ خودمان (بالای صفحه) هم بعد از چند ثانیه محو می‌شود
+        if (reactionToastSecondsLeft > 0f) {
+            reactionToastSecondsLeft -= clampedDelta;
+            if (reactionToastSecondsLeft <= 0f && reactionToast != null) {
+                reactionToast.setVisible(false);
+            }
+        }
+
         // نرخ رفرش دست و نوار وضعیت
         handRefreshTimer += clampedDelta;
         if (handRefreshTimer >= HAND_REFRESH_INTERVAL) {
@@ -440,6 +661,15 @@ public class IZombieVersusScreen implements Screen {
                     break;
                 }
 
+                case REACTION: {
+                    // واکنشِ حریف (پیام متنی/ایموجی/استیکر متحرک) — گرافیکی در گوشه‌ی صفحه نمایش داده می‌شود
+                    ReactionPayload payload = message.payloadAs(ReactionPayload.class);
+                    if (payload != null && payload.kind != null && payload.value != null) {
+                        showReactionBubble(payload.kind, payload.value, opponentUsername);
+                    }
+                    break;
+                }
+
                 default:
                     break;
             }
@@ -475,7 +705,7 @@ public class IZombieVersusScreen implements Screen {
             // firstHp میزبان فرستاده می‌شود تا مراحلِ آسیب‌دیدگی (افتادنِ دست/سر) حتی اگر سختیِ
             // بازیِ دو طرف فرق کند، یکی دیده شود
             zs.maxHp = zombie.getFirstHp();
-            // استیتِ واقعی (راه‌رفتن/خوردن/مردن/قابلیتِ خاص) — قبلاً سینک نمی‌شد و زامبی‌های حریف
+            // استیتِ واقعی (راه‌رفتن/خوردن/مردن/قابلیتِ خاص) — قبلاً سینک نمی‌ش�� و زامبی‌های حریف
             // همیشه فقط راه می‌رفتند و هنگامِ مرگ بی‌انیمیشن ناپدید می‌شدند
             zs.state = zombie.getZombieState() != null ? zombie.getZombieState().name()
                     : ZombieState.MOVING.name();
@@ -538,7 +768,7 @@ public class IZombieVersusScreen implements Screen {
     /**
      * مهم: گیاه‌ها از نو ساخته نمی‌شوند بلکه با آبجکتِ قبلی‌شان «جفت» می‌شوند.
      * تایمر انیمیشن در GameView به خودِ آبجکت گره خورده (nextStateTime)؛ اگر با هر اسنپ‌شات
-     * آبجکتِ تازه بسازیم، انیمیشن هر ۰.۱ ثانیه ریست می‌شود و گیاه فقط می‌لرزد.
+     * آبجکتِ تا��ه بسازیم، انیمیشن هر ۰.۱ ثانیه ریست می‌شود و گیاه فقط می‌لرزد.
      * کلید جفت‌سازی: همان خانه (row,col) + همان نوع — در دوئل هر خانه حداکثر یک گیاه دارد.
      */
     private void syncPlants(GameSnapshot snapshot) {
@@ -606,7 +836,7 @@ public class IZombieVersusScreen implements Screen {
      * جفت‌سازی زامبی‌ها با netId انجام می‌شود (نه با «نزدیک‌ترین x» مثل قبل) — آن روشِ قدیمی وقتی
      * دو زامبیِ هم‌نوعِ هم‌ردیف از هم رد می‌شدند (مثلاً یکی هیپنوتیزه برمی‌گشت) هویتشان را عوض
      * می‌کرد و انیمیشن می‌پرید. حالا همان آبجکت حفظ می‌شود و همه‌ی فیلدهای ظاهری (استیتِ انیمیشن،
-     * زره‌ها، افکت‌ها، فلشِ ضربه) هم سینک می‌شوند؛ قبلاً این‌ها اصلاً فرستاده نمی‌شدند.
+     * زره‌ها، افکت‌ها، فلشِ ضربه) هم سینک می‌شوند؛ قبلاً این‌ها اصلاً فرس��اده نمی‌شدند.
      */
     private void syncZombies(GameSnapshot snapshot) {
         List<GameSnapshot.ZombieSnap> wanted = snapshot.zombies != null
