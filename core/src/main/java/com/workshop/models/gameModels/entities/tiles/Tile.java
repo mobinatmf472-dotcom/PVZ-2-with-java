@@ -144,6 +144,30 @@ public class Tile extends Entity {
         return getTopPlant();
     }
 
+    public Plant findPumpkin() {
+        for (Plant plant : plants) {
+            if (plant != null && plant.getPlantType() == PlantType.PUMPKIN) return plant;
+        }
+        return null;
+    }
+
+    public Plant findInnerPlant() {
+        for (Plant plant : plants) {
+            if (plant != null && plant.getPlantType() != PlantType.PUMPKIN) return plant;
+        }
+        return null;
+    }
+
+    // اول کدو؛ اگر کدو هنوز زره دارد و گیاه دیگری روی تایل باشد، فودافکت به آن گیاه می‌رسد
+    public Plant getPlantFoodTarget() {
+        Plant pumpkin = findPumpkin();
+        Plant inner = findInnerPlant();
+        if (pumpkin != null && !pumpkin.hasArmor()) return pumpkin;
+        if (pumpkin != null && pumpkin.hasArmor() && inner != null && inner.hasFoodEffect()) return inner;
+        if (pumpkin != null) return pumpkin;
+        return getPlant();
+    }
+
     public int countPlantsOfType(PlantType type) {
         int count = 0;
         for (Plant plant : plants) {

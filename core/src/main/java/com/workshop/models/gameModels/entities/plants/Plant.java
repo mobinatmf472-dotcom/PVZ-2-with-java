@@ -448,6 +448,7 @@ public class Plant extends CombatLivings implements GridObject {
         dto.lifespanSeconds = this.lifespanSeconds;
         dto.rechargeModifier = this.rechargeModifier;
         dto.plantFoodChanceBonus = this.plantFoodChanceBonus;
+        dto.armorPoints = this.armorPoints;
 
         return dto;
     }
@@ -469,6 +470,7 @@ public class Plant extends CombatLivings implements GridObject {
         this.lifespanSeconds = dto.lifespanSeconds;
         this.rechargeModifier = dto.rechargeModifier;
         this.plantFoodChanceBonus = dto.plantFoodChanceBonus;
+        this.armorPoints = dto.armorPoints;
 
         if (dto.level > 1) {
             this.setLevel(dto.level);

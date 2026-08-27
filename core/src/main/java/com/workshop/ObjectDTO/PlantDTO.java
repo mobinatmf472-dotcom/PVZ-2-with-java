@@ -21,4 +21,5 @@ public class PlantDTO {
     public float lifespanSeconds;
     public double rechargeModifier;
     public int plantFoodChanceBonus;
+    public int armorPoints;
 }

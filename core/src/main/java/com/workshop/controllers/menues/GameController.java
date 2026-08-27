@@ -321,7 +321,7 @@ public class GameController {
             return GameMenuMessages.INVALID_LOCATION.getFormatted();
         }
 
-        Plant targetPlant = targetTile.getPlant();
+        Plant targetPlant = targetTile.getPlantFoodTarget();
         if (targetPlant == null) {
             return GameMenuMessages.NO_PLANT_IN_TILE.getFormatted();
         }
@@ -433,7 +433,8 @@ public class GameController {
         Tile targetTile = currentGameData.findTile(row, col);
         if ((targetTile == null) || (targetTile.getPlant() == null))
             return GameMenuMessages.INVALID_LOCATION.getFormatted();
-        Plant targetPlant = targetTile.getPlant();
+        Plant targetPlant = targetTile.getPlantFoodTarget();
+        if (targetPlant == null) return GameMenuMessages.NO_PLANT_IN_TILE.getFormatted();
         if (currentGameData.getPlantFoodCount() <= 0)
             return GameMenuMessages.NOT_ENOUGH_PLANT_FOOD.getFormatted();
         if (!targetPlant.hasFoodEffect())

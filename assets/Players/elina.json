@@ -17,7 +17,7 @@
   "lastCompletedChapter": 0,
   "lastCompletedLevel": 0,
   "dailyQuestsDone": 0,
-  "otherQuestsDone": 1,
+  "otherQuestsDone": 2,
   "hardness": 3,
   "openedPlants": [
     "SUNFLOWER",
@@ -106,7 +106,18 @@
     "KNIGHT",
     "IMP"
   ],
-  "seedPackets": [],
+  "seedPackets": [
+    "PIERCE_MINT",
+    "ICEBERG_LETTUCE",
+    "BOWLING_BULB",
+    "PIERCE_MINT",
+    "ENCHANT_MINT",
+    "GRAVE_BUSTER",
+    "GRAPESHOT",
+    "GRAPESHOT",
+    "JALAPENO",
+    "CITRON"
+  ],
   "plantLevels": {},
   "activeGameSaves": [],
   "chapterProgress": {
@@ -126,7 +137,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 159
+      "killedZombies": 169
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -143,10 +154,10 @@
     {
       "questName": "Chapter Hunter",
       "category": "MAIN",
-      "progress": 42,
+      "progress": 50,
       "targetAmount": 50,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Economic Herbivore",
@@ -184,15 +195,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 20,
+      "targetAmount": 40,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 2490,
-      "targetAmount": 4000,
+      "progress": 1050,
+      "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
     },
@@ -301,5 +312,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-26"
+  "questDailyDate": "2026-08-27"
 }

@@ -4,10 +4,10 @@ import com.workshop.models.gameModels.entities.plants.foodEffects.*;
 
 public enum PlantFoodEffectType {
 
-    SUNFLOWER { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(3, 10); } },
-    TWIN_SUNFLOWER { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(5, 10); } },
-    SUN_SHROOM { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(4, 10); } },
-    PRIMAL_SUNFLOWER { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(4, 10); } },
+    SUNFLOWER { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(3, 2); } },
+    TWIN_SUNFLOWER { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(5, 2); } },
+    SUN_SHROOM { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(4, 2); } },
+    PRIMAL_SUNFLOWER { @Override public PlantFoodEffect createEffect() { return new BurstSunFoodEffect(4, 2); } },
     GOLD_BLOOM { @Override public PlantFoodEffect createEffect() { return null; } },
 
     PEASHOOTER { @Override public PlantFoodEffect createEffect() { return new GatlingShootFoodEffect(60, 2,
@@ -82,14 +82,14 @@ public enum PlantFoodEffectType {
     WASABI_WHIP { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(40, 1, 20); } },
     KIWIBEAST { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(60, 2, 20); } },
 
-    WALL_NUT { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(4000, 10); } },
-    TALL_NUT { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(8000, 10); } },
-    ENDURIAN { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(3000, 10); } },
-    GARLIC { @Override public PlantFoodEffect createEffect() { return new GarlicFoodEffect(4000, 10); } },
-    SWEET_POTATO { @Override public PlantFoodEffect createEffect() { return new GarlicFoodEffect(4000, 10); } },
+    WALL_NUT { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(4000, 3); } },
+    TALL_NUT { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(8000, 3); } },
+    ENDURIAN { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(3000, 3); } },
+    GARLIC { @Override public PlantFoodEffect createEffect() { return new GarlicFoodEffect(); } },
+    SWEET_POTATO { @Override public PlantFoodEffect createEffect() { return new SweetPotatoFoodEffect(); } },
     EXPLODE_O_NUT { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(4000, 10); } },
-    PUMPKIN { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(4000, 10); } },
-    SUN_BEAN { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(1000, 10); } },
+    PUMPKIN { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(4000, 3); } },
+    SUN_BEAN { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(1000, 3); } },
 
     TORCHWOOD { @Override public PlantFoodEffect createEffect() { return new PermanentBuffFoodEffect("BLUE_FLAME",
             10); } },

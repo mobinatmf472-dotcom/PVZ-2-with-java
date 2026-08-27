@@ -47,9 +47,9 @@ public class PlantAnimator {
     private static final List<String> CLIP_ATTACK_NAMES = Arrays.asList(CLIP_ATTACK);
     private static final List<String> CLIP_EXPLODE_NAMES = Arrays.asList(CLIP_EXPLODE);
     private static final List<String> CLIP_SPECIAL_NAMES = Arrays.asList(CLIP_SPECIAL,"special_stage1");
-    private static final List<String> CLIP_PLANT_FOOD_NAMES = Arrays.asList(CLIP_PLANT_FOOD);
+    private static final List<String> CLIP_PLANT_FOOD_NAMES = Arrays.asList(CLIP_PLANT_FOOD, "idle_plantfood");
     private static final List<String> CLIP_INTRO_NAMES = Arrays.asList(CLIP_INTRO);
-    private static final List<String> CLIP_PLANT_IDLE_NAMES = Arrays.asList(CLIP_PLANT_IDLE,"plantfood_stage1");
+    private static final List<String> CLIP_PLANT_IDLE_NAMES = Arrays.asList(CLIP_PLANT_IDLE, "plantfood_stage1");
 
     // طبقِ درخواستِ کاربر: سه حالتِ جداگانهِ شلیکِ SplitPea (به جلو / به عقب / هم‌زمان هر دو طرف)
     // — TODO (کاربر تکمیل می‌کند): داخلِ لیست‌های *_NAMES پایین (نه فقط همین سه ثابتِ تکی) نامِ
@@ -88,8 +88,14 @@ public class PlantAnimator {
 
     // ا��م پارتیکل زره روی PAM خود گیاه (مثل زره زامبی در ZombieAnimator).
     // برای هر گیاه اولین اسمی که در PAM باشد روشن می‌شود. اسم رایج را اول بگذارید.
-    private static final List<String> PLANT_ARMOR_PARTICLE_NAMES = Arrays.asList("wallnut_plantfood_armor_01","_tallnut_plantfood_armor",
-        "endurian_plantfood_armor","wallnut_plantfood_armor_01","pumpkin_armor_01","_custom");
+    private static final List<String> PLANT_ARMOR_PARTICLE_NAMES = Arrays.asList(
+            "wallnut_plantfood_armor_01",
+            "_tallnut_plantfood_armor",
+            "armor_damage_1",
+            "pumpkin_armor_01",
+            "_custom",
+            "custom",
+            "armor");
 
 
     // =================================================================
@@ -134,6 +140,7 @@ public class PlantAnimator {
     private final Map<PlantType, Rectangle> plantBounds = new HashMap<>();
     // برای هر گیاه، اولین پارتیکل زره که در PAM خودش پیدا شود
     private final Map<PlantType, String> plantArmorParticle = new HashMap<>();
+    private final Map<PlantType, ArmorOverlay> plantArmorOverlay = new HashMap<>();
 
     private final PamPlayer pamPlayer;
     private final HandleMapServices mapServices;
@@ -245,18 +252,12 @@ public class PlantAnimator {
                     } catch (Exception e) {
                         Gdx.app.error("PlantAnimator", "Could not read bounds for " + type + ": " + pamPath, e);
                     }
-                    String armorPart = findFirstExistingArmorParticle(idleMatch.clip);
-                    if (armorPart != null) plantArmorParticle.put(type, armorPart);
                 }
 
                 // کلیپ انیمیشنِ قذای گیاه
                 MatchedClip plantFoodMatch = tryGetFirstMatchingClip(pamPath, CLIP_PLANT_FOOD_NAMES);
                 if (plantFoodMatch != null) {
                     clips.put(CLIP_PLANT_FOOD, plantFoodMatch.clip);
-                    if (!plantArmorParticle.containsKey(type)) {
-                        String foodArmorPart = findFirstExistingArmorParticle(plantFoodMatch.clip);
-                        if (foodArmorPart != null) plantArmorParticle.put(type, foodArmorPart);
-                    }
                 }
 
                 MatchedClip wallNutPlantFoodMatch = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_PLANT_FOOD_NAMES);
@@ -312,6 +313,10 @@ public class PlantAnimator {
 
                 MatchedClip wallNutDamage3Match = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_DAMAGE3_NAMES);
                 if (wallNutDamage3Match != null) clips.put(CLIP_WALLNUT_DAMAGE3, wallNutDamage3Match.clip);
+
+                if (gainsArmorFromPlantFood(type)) {
+                    bindPlantArmor(type, pamPath, wallNutPlantFoodMatch, plantFoodMatch, plantIdleMatch, idleMatch);
+                }
 
                 plantAnimations.put(type, clips);
             }
@@ -449,9 +454,7 @@ public class PlantAnimator {
         switch (plant.getState()) {
             case FOOD_EFFECTING: {
                 Map<String, ClipRef> foodClips = plantAnimations.get(plant.getPlantType());
-                if (plant.getPlantType() == PlantType.WALL_NUT
-                        && foodClips != null
-                        && foodClips.containsKey(CLIP_WALLNUT_PLANT_FOOD)) {
+                if (foodClips != null && foodClips.containsKey(CLIP_WALLNUT_PLANT_FOOD)) {
                     return CLIP_WALLNUT_PLANT_FOOD;
                 }
                 return CLIP_PLANT_FOOD;
@@ -619,15 +622,35 @@ public class PlantAnimator {
             scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices) * manualScale;
             scaleY = UniversalPamScale.scaleY(pamPlayer, mapServices) * manualScale;
         }
-        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, buildPlantVisibilityMap(plant, type));
+        boolean drawingFoodClip = CLIP_PLANT_FOOD.equals(state) || CLIP_WALLNUT_PLANT_FOOD.equals(state);
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true,
+                drawingFoodClip ? buildPlantVisibilityMap(plant, type) : null);
+        if (plant != null && plant.hasArmor() && gainsArmorFromPlantFood(type) && !drawingFoodClip) {
+            drawArmorOverlay(batch, type, x, y, scaleX, scaleY);
+        }
 
         if (hitFlash) HitFlashShader.end(batch);
     }
 
     // مثل زره زامبی: پارتیکل زره پیش‌فرض پنهان است. اسم‌هایی که در PAM نیستند نادیده گرفته می‌شوند.
     // همهٔ کاندیدها را true می‌کنیم تا بعد از تمام شدن plantfood هم زره روی idle بماند.
+    private boolean gainsArmorFromPlantFood(PlantType type) {
+        if (type == null) return false;
+        switch (type) {
+            case WALL_NUT:
+            case TALL_NUT:
+            case ENDURIAN:
+            case EXPLODE_O_NUT:
+            case PUMPKIN:
+            case SUN_BEAN:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private Map<String, Boolean> buildPlantVisibilityMap(Plant plant, PlantType type) {
-        if (plant == null || !plant.hasArmor()) return null;
+        if (plant == null || !plant.hasArmor() || !gainsArmorFromPlantFood(type)) return null;
         Map<String, Boolean> visibilityMap = new HashMap<>();
         String cached = plantArmorParticle.get(type);
         if (cached != null) visibilityMap.put(cached, true);
@@ -639,14 +662,76 @@ public class PlantAnimator {
         return visibilityMap;
     }
 
-    private String findFirstExistingArmorParticle(ClipRef clip) {
+    private static final class ArmorOverlay {
+        final String pamPath;
+        final String clipName;
+        final String partName;
+        final float holdTime;
+
+        ArmorOverlay(String pamPath, String clipName, String partName, float holdTime) {
+            this.pamPath = pamPath;
+            this.clipName = clipName;
+            this.partName = partName;
+            this.holdTime = holdTime;
+        }
+    }
+
+    private void bindPlantArmor(PlantType type, String pamPath,
+                                MatchedClip plantfoodOn, MatchedClip plantfood,
+                                MatchedClip plantIdle, MatchedClip idle) {
+        if (tryBindArmor(type, pamPath, plantfoodOn)) return;
+        if (tryBindArmor(type, pamPath, plantfood)) return;
+        if (tryBindArmor(type, pamPath, plantIdle)) return;
+        tryBindArmor(type, pamPath, idle);
+    }
+
+    private boolean tryBindArmor(PlantType type, String pamPath, MatchedClip match) {
+        if (type == null || pamPath == null || match == null || match.clip == null) return false;
+        String part = findFirstVisibleArmorParticle(match.clip);
+        if (part == null) return false;
+        Rectangle[] frames = pamPlayer.partBoundsByFrame(match.clip, part);
+        int last = 0;
+        if (frames != null) {
+            for (int i = 0; i < frames.length; i++) {
+                if (frames[i] != null) last = i;
+            }
+        }
+        int span = (frames == null || frames.length == 0) ? 1 : frames.length;
+        float duration = pamPlayer.clipDurationSeconds(pamPath, match.matchedName);
+        float holdTime = (last + 0.5f) * duration / span;
+        plantArmorParticle.put(type, part);
+        plantArmorOverlay.put(type, new ArmorOverlay(pamPath, match.matchedName, part, holdTime));
+        return true;
+    }
+
+    private void drawArmorOverlay(Batch batch, PlantType type, float x, float y, float scaleX, float scaleY) {
+        ArmorOverlay overlay = plantArmorOverlay.get(type);
+        if (overlay == null || overlay.partName == null) return;
+        boolean scaled = Math.abs(scaleX - 1f) > 0.001f || Math.abs(scaleY - 1f) > 0.001f;
+        Matrix4 oldTransform = null;
+        if (scaled) {
+            oldTransform = batch.getTransformMatrix().cpy();
+            batch.setTransformMatrix(oldTransform.cpy()
+                    .translate(x, y, 0)
+                    .scale(scaleX, scaleY, 1f)
+                    .translate(-x, -y, 0));
+        }
+        pamPlayer.drawPart(batch, overlay.pamPath, overlay.clipName, overlay.holdTime, x, y, overlay.partName);
+        if (oldTransform != null) {
+            batch.setTransformMatrix(oldTransform);
+        }
+    }
+
+    private String findFirstVisibleArmorParticle(ClipRef clip) {
         if (clip == null) return null;
         for (String candidateName : PLANT_ARMOR_PARTICLE_NAMES) {
             if (candidateName == null || candidateName.isEmpty()) continue;
             try {
                 Rectangle[] frames = pamPlayer.partBoundsByFrame(clip, candidateName);
-                // پارتیکل زره پیش‌فرض پنهان است؛ همه فریم‌ها می‌توانند null باشند ولی خود پارتیکل وجود دارد
-                if (frames != null) return candidateName;
+                if (frames == null) continue;
+                for (Rectangle frame : frames) {
+                    if (frame != null) return candidateName;
+                }
             } catch (Exception ignored) {
                 // این اسم در PAM این گیاه نیست
             }

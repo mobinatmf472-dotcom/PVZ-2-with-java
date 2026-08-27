@@ -32,6 +32,14 @@ public class ArmorFoodEffect implements PlantFoodEffect {
     @Override
     public void executeEffect(Plant plant) {
         plant.addArmor(extraArmorHP);
+        if (plant.getNormalAction() != null) {
+            plant.getNormalAction().applyBuff("REFLECT_UP");
+        }
+    }
+
+    @Override
+    public void extendDuration(float seconds) {
+        this.animationDurationSeconds += seconds;
     }
 
     @Override

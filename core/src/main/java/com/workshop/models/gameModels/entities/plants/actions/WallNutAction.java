@@ -181,10 +181,20 @@ public class WallNutAction implements PlantAction {
     }
 
     @Override
+    public void applyBuff(String buffType) {
+        if ("REFLECT_UP".equals(buffType) && type == ReactionType.REFLECT_DAMAGE) {
+            this.effectValue += 10;
+        }
+    }
+
+    @Override
     public void applyLevelUpgrade(Plant plant, UpgradeSpec upgrade) {
         this.effectValue += upgrade.dmgChg;
 
         if ("Sun Drop +5".equals(upgrade.specialModifier)) {
+            this.effectValue += 5;
+        }
+        if ("Reflect Dmg +5".equals(upgrade.specialModifier)) {
             this.effectValue += 5;
         }
     }

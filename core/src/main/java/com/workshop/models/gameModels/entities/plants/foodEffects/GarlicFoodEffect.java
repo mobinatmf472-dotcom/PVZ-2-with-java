@@ -7,10 +7,8 @@ import com.workshop.services.TiledService;
 import java.util.List;
 
 public class GarlicFoodEffect implements PlantFoodEffect {
-    private int extraArmor;
     private float animationDurationSeconds;
     private float currentSeconds = 0;
-    private boolean armorApplied = false;
     private boolean lanesShifted = false;
     private boolean finished = false;
 
@@ -19,21 +17,20 @@ public class GarlicFoodEffect implements PlantFoodEffect {
         this.animationDurationSeconds += seconds;
     }
 
-    public GarlicFoodEffect(int extraArmor, float stunDurationSeconds) {
-        this.extraArmor = extraArmor;
+    public GarlicFoodEffect(int unusedArmor, float stunDurationSeconds) {
+        this.animationDurationSeconds = 3.03f;
+    }
+
+    public GarlicFoodEffect() {
         this.animationDurationSeconds = 3.03f;
     }
 
     @Override
     public void update(Plant plant, float delta) {
         if (finished) return;
-        if (!armorApplied) {
-            plant.addArmor(extraArmor);
-            armorApplied = true;
-        }
         currentSeconds += delta;
         if (!lanesShifted && currentSeconds >= animationDurationSeconds) {
-            shiftLaneZombies(plant);
+            executeEffect(plant);
             lanesShifted = true;
             finished = true;
         }
@@ -41,10 +38,6 @@ public class GarlicFoodEffect implements PlantFoodEffect {
 
     @Override
     public void executeEffect(Plant plant) {
-        if (!armorApplied) {
-            plant.addArmor(extraArmor);
-            armorApplied = true;
-        }
         shiftLaneZombies(plant);
     }
 
@@ -63,7 +56,6 @@ public class GarlicFoodEffect implements PlantFoodEffect {
     @Override
     public void reset() {
         this.currentSeconds = 0;
-        this.armorApplied = false;
         this.lanesShifted = false;
         this.finished = false;
     }
