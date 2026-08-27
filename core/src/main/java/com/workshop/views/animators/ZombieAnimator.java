@@ -11,7 +11,6 @@ import com.workshop.models.gameModels.enums.ZombieType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.math.Rectangle;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
@@ -99,13 +98,9 @@ public class ZombieAnimator {
     // غواص / شکارچی / اختاپوس‌پرت‌کن) وقتی در حال انجام کار خاص هستند (USING_ABILITY) انیمیشن جدای
     // خودشان را نشان می‌دهند؛ بقیه‌ی زامبی‌ها حتی اگر کار خاص دیگری هم داشته باشند همچنان با idle
     // نشان داده می‌شوند
-    // فیکسِ باگ: TOMB_RAISER یادش رفته بود اینجا اضافه شود؛ با اینکه SPECIAL_ABILITY_CLIP_NAMES
-    // برایش "power" را نگه می‌داشت و zombieState هم درست USING_ABILITY می‌شد، چون این نوع در این
-    // مجموعه نبود resolveClipForState همیشه به‌جای "power" همان "idle" را برمی‌گرداند — یعنی موقعِ
-    // ساختنِ قبر، زامبی فقط idle نشان داده می‌شد.
     private static final Set<ZombieType> SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES = EnumSet.of(
             ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
-            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS, ZombieType.TOMB_RAISER);
+            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS);
 
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
@@ -121,8 +116,6 @@ public class ZombieAnimator {
     private static final String ICE_EFFECT_CLIP_NAME = "idle"; // to do
 
     private ClipRef iceEffectClip;
-    // اندازه‌ی واقعیِ بومِ همین کلیپ — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
-    private Rectangle iceEffectBounds;
 
     // =================================================================
     // TODO: مسیر فایل PAM و نام کلیپِ انیمیشنِ گردباد (فصل مصر باستان) را اینجا وارد کنید.
@@ -134,18 +127,13 @@ public class ZombieAnimator {
     private static final String TORNADO_EFFECT_CLIP_NAME = "loop"; // to do
 
     private ClipRef tornadoEffectClip;
-    // اندازه‌ی واقعیِ بومِ همین کلیپ — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
-    private Rectangle tornadoEffectBounds;
 
     private final Map<ZombieType, Map<String, ClipRef>> zombieAnimations = new HashMap<>();
-    // اندازه‌ی واقعیِ بومِ هرکدام از کلیپ‌های بالا به‌تفکیکِ ZombieType — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
-    private final Map<ZombieType, Map<String, Rectangle>> zombieBounds = new HashMap<>();
 
     // فالبک نهایی: اولین انیمیشنی که با موفقیت لود شود این‌جا نگه داشته می‌شود تا اگر نوعی
     // مسیر PAM نداشت (یا فایلش روی دیسک نبود)، زامبی به‌جای نامرئی‌ماندن با بدنه‌ی یک
     // زامبیِ دیگر رسم شود — ریشه‌ی باگ «گاهی رندر می‌شود، گاهی نه» همین null‌بودن بود
     private Map<String, ClipRef> fallbackClips = null;
-    private Map<String, Rectangle> fallbackBounds = null;
 
     private final PamPlayer pamPlayer;
     private final HandleMapServices mapServices;
@@ -165,7 +153,6 @@ public class ZombieAnimator {
         try {
             pamPlayer.loadSync(ICE_EFFECT_PAM_PATH);
             iceEffectClip = pamPlayer.getClip(ICE_EFFECT_PAM_PATH, ICE_EFFECT_CLIP_NAME);
-            iceEffectBounds = pamPlayer.bounds(ICE_EFFECT_PAM_PATH, ICE_EFFECT_CLIP_NAME);
         } catch (Exception e) {
             Gdx.app.error("ZombieAnimator", "Could not load ice effect PAM: " + ICE_EFFECT_PAM_PATH, e);
         }
@@ -177,7 +164,7 @@ public class ZombieAnimator {
     private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
         if (iceEffectClip == null) return;
         pamPlayer.draw(batch, iceEffectClip, stateTime, x, y,
-                scaleXFor(iceEffectBounds), scaleYFor(iceEffectBounds), true, null);
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
     // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
@@ -187,7 +174,6 @@ public class ZombieAnimator {
         try {
             pamPlayer.loadSync(TORNADO_EFFECT_PAM_PATH);
             tornadoEffectClip = pamPlayer.getClip(TORNADO_EFFECT_PAM_PATH, TORNADO_EFFECT_CLIP_NAME);
-            tornadoEffectBounds = pamPlayer.bounds(TORNADO_EFFECT_PAM_PATH, TORNADO_EFFECT_CLIP_NAME);
         } catch (Exception e) {
             Gdx.app.error("ZombieAnimator", "Could not load tornado effect PAM: " + TORNADO_EFFECT_PAM_PATH, e);
         }
@@ -196,12 +182,12 @@ public class ZombieAnimator {
     // رسمِ جلوه‌ی گردباد روی زامبی. برخلافِ drawIceEffect (که داخلِ paintZombie صدا زده می‌شود و با
     // stateTimeِ خودِ زامبی pause می‌شود)، این متد public است و GameView آن را در یک پاسِ کاملاً
     // جداگانه بعد از رسمِ کل صفحه صدا می‌زند تا طبق درخواستِ کاربر روی همه‌چیزِ دیگرِ صفحه (تایل‌ها/
-    // گیاهان/زامبی‌ها/پرتابه‌ها/خورشیدها) کشیده شود؛ stateTimeِ آن هم مس����ل و پیوسته جلو می‌رود تا
+    // گیاهان/زامبی‌ها/پرتابه‌ها/خورشیدها) کشیده شود؛ stateTimeِ آن هم مستقل و پیوسته جلو می‌رود تا
     // خودِ انیمیشنِ گردباد در طولِ تاخیر کامل پخش شود
     public void drawTornadoEffect(Batch batch, float stateTime, float x, float y) {
         if (tornadoEffectClip == null) return;
         pamPlayer.draw(batch, tornadoEffectClip, stateTime, x, y,
-                scaleXFor(tornadoEffectBounds), scaleYFor(tornadoEffectBounds), true, null);
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
     }
 
 
@@ -212,7 +198,6 @@ public class ZombieAnimator {
             // (CONE_HEAD/BUCKET_HEAD/BRICK_HEAD/NEWS_PAPER) با بهانه‌ی نگاشت به بدنه‌ی پایه رد
             // می‌شدند و چون DEFAULT هم مسیر ندارد، عملاً هیچ‌کدامشان هرگز رندر نمی‌شدند
             Map<String, ClipRef> clips = new HashMap<>();
-            Map<String, Rectangle> bounds = new HashMap<>();
             String pamPath = getPamPathForZombie(type);
 
             if (pamPath != null) {
@@ -230,42 +215,20 @@ public class ZombieAnimator {
 
                 //  حالت پیش‌فرض زامبی
                 ClipRef walkClip = tryGetClip(pamPath, CLIP_WALK);
-                if (walkClip != null) {
-                    clips.put(CLIP_WALK, walkClip);
-                    cacheClipBounds(bounds, pamPath, CLIP_WALK, CLIP_WALK);
-                }
+                if (walkClip != null) clips.put(CLIP_WALK, walkClip);
 
                 // کلیپ خوردن گیاه
                 ClipRef eatClip = tryGetClip(pamPath, CLIP_EAT);
-                if (eatClip != null) {
-                    clips.put(CLIP_EAT, eatClip);
-                    cacheClipBounds(bounds, pamPath, CLIP_EAT, CLIP_EAT);
-                }
+                if (eatClip != null) clips.put(CLIP_EAT, eatClip);
 
                 // کلیپ بیکار
                 ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
-                if (idleClip != null) {
-                    clips.put(CLIP_IDLE, idleClip);
-                    cacheClipBounds(bounds, pamPath, CLIP_IDLE, CLIP_IDLE);
-                }
+                if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
 
                 // کلیپ مرگ — نامش در بعضی PAMها «death» نیست؛ چند نام رایج به‌ترتیب امتحان می‌شود
-                // (قبلاً اگر «death» نبود، بی‌صدا به کلیپ walk ��رمی‌گشتیم و انیمیشن مرگ هرگز دیده نمی‌شد)
-                String[] deathClipCandidates = {CLIP_DEATH, "die", "normal_death", "death_normal", "dying"};
-                ClipRef deathClip = null;
-                String matchedDeathClipName = null;
-                for (String candidate : deathClipCandidates) {
-                    ClipRef candidateClip = tryGetClip(pamPath, candidate);
-                    if (candidateClip != null) {
-                        deathClip = candidateClip;
-                        matchedDeathClipName = candidate;
-                        break;
-                    }
-                }
-                if (deathClip != null) {
-                    clips.put(CLIP_DEATH, deathClip);
-                    cacheClipBounds(bounds, pamPath, CLIP_DEATH, matchedDeathClipName);
-                }
+                // (قبلاً اگر «death» نبود، بی‌صدا به کلیپ walk برمی‌گشتیم و انیمیشن مرگ هرگز دیده نمی‌شد)
+                ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "normal_death", "death_normal", "dying");
+                if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
                 // کلیپ انیمیشن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
                 // می‌شود (همان PAM خودِ زامبی، فقط اسم کلیپ فرق دارد). تا وقتی آن مپ برای این نوع
@@ -273,19 +236,12 @@ public class ZombieAnimator {
                 String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
                 if (specialAbilityClipName != null) {
                     ClipRef specialAbilityClip = tryGetClip(pamPath, specialAbilityClipName);
-                    if (specialAbilityClip != null) {
-                        clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
-                        cacheClipBounds(bounds, pamPath, CLIP_SPECIAL_ABILITY, specialAbilityClipName);
-                    }
+                    if (specialAbilityClip != null) clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
                 }
 
                 zombieAnimations.put(type, clips);
-                zombieBounds.put(type, bounds);
 
-                if (fallbackClips == null && !clips.isEmpty()) {
-                    fallbackClips = clips;
-                    fallbackBounds = bounds;
-                }
+                if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
             }
         }
     }
@@ -297,29 +253,6 @@ public class ZombieAnimator {
         } catch (IllegalArgumentException e) {
             return null;
         }
-    }
-
-    // اندازه‌ی واقعیِ بومِ یک کلیپ را می‌خواند و کش می‌کند — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
-    private void cacheClipBounds(Map<String, Rectangle> boundsMap, String pamPath, String canonicalKey, String actualClipName) {
-        if (actualClipName == null) return;
-        try {
-            Rectangle clipBounds = pamPlayer.bounds(pamPath, actualClipName);
-            if (clipBounds != null && clipBounds.width > 0 && clipBounds.height > 0) {
-                boundsMap.put(canonicalKey, clipBounds);
-            }
-        } catch (Exception e) {
-            Gdx.app.error("ZombieAnimator", "Could not read bounds for " + actualClipName + ": " + pamPath, e);
-        }
-    }
-
-    // اسکیلِ پایه را از رویِ اندازه‌ی واقعیِ بومِ کلیپ حساب می‌کند (مثل PlantAnimator)؛ اگر باوندز موجود نباشد
-    // به فرمولِ ثابتِ قبلیِ mapServices.getEntityScaleX() بازمی‌گردد
-    private float scaleXFor(Rectangle bounds) {
-        return UniversalPamScale.scaleX(pamPlayer, mapServices);
-    }
-
-    private float scaleYFor(Rectangle bounds) {
-        return UniversalPamScale.scaleY(pamPlayer, mapServices);
     }
 
     // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند
@@ -436,19 +369,12 @@ public class ZombieAnimator {
                                     boolean dead, boolean buttered, Color tint, boolean hitFlash) {
         // زامبی‌های زره‌دارِ صرف، کلیپ‌های بدنه‌ی زامبی پایه را می‌گیرند
         Map<String, ClipRef> clips = zombieAnimations.get(getBaseZombieType(type));
-        Map<String, Rectangle> bounds = zombieBounds.get(getBaseZombieType(type));
 
         // اگر بدنه‌ی پایه لود نشده بود (مثلاً DEFAULT مسیر PAM ندارد)، اول PAM خودِ نوع و در
         // بدترین حالت فالبکِ اولین زامبیِ لودشده استفاده می‌شود تا هیچ زامبی‌ای نامرئی نماند؛
         // قبلاً همین‌جا بی‌صدا return می‌شد و زامبی با وجود زنده‌بودن در منطق بازی دیده نمی‌شد
-        if (clips == null) {
-            clips = zombieAnimations.get(type);
-            bounds = zombieBounds.get(type);
-        }
-        if (clips == null) {
-            clips = fallbackClips;
-            bounds = fallbackBounds;
-        }
+        if (clips == null) clips = zombieAnimations.get(type);
+        if (clips == null) clips = fallbackClips;
 
         if (clips == null) return;
 
@@ -456,18 +382,13 @@ public class ZombieAnimator {
         // (چون اسمش در SPECIAL_ABILITY_CLIP_NAMES پر نشده یا در PAM نبود) اول به idle و در نهایت
         // (برای بقیه‌ی حالت‌ها) به walk سوئیچ می‌کند
         ClipRef clip = clips.get(state);
-        String usedClipKey = state;
         if (clip == null && CLIP_SPECIAL_ABILITY.equals(state)) {
             clip = clips.get(CLIP_IDLE);
-            usedClipKey = CLIP_IDLE;
         }
         if (clip == null) {
             clip = clips.get(CLIP_WALK);
-            usedClipKey = CLIP_WALK;
         }
         if (clip == null) return;
-
-        Rectangle clipBounds = (bounds != null) ? bounds.get(usedClipKey) : null;
 
         Map<String, Boolean> visibilityMap =
                 buildVisibilityMap(healthPercent, armors, armorsHp, dead, buttered);
@@ -483,7 +404,7 @@ public class ZombieAnimator {
         if (hitFlash) HitFlashShader.begin(batch);
 
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                scaleXFor(clipBounds), scaleYFor(clipBounds), true, visibilityMap);
+                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
 
@@ -505,7 +426,7 @@ public class ZombieAnimator {
                                                     List<Integer> armorsHp, boolean dead, boolean buttered) {
         Map<String, Boolean> visibilityMap = new HashMap<>();
 
-        // زره‌ها: شکل زره بر اساس نسبت جون فعلی به جون اولیه���ی خودش
+        // زره‌ها: شکل زره بر اساس نسبت جون فعلی به جون اولیه‌ی خودش
         if (armors != null) {
             for (int i = 0; i < armors.size(); i++) {
                 ArmorType armor = armors.get(i);
