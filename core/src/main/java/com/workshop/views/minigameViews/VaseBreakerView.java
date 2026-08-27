@@ -112,7 +112,7 @@ public class VaseBreakerView implements Screen {
             card.setBackground(skin.getDrawable(isSelected ? "image_ui_if_bundle_reward1_bg_10" : "image_ui_dialog_asset_inner_bkgd_10"));
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref.path, ref.clip)).size(50, 50);
+                card.add(new PamActor(ref)).size(50, 50);
             } else {
                 Label l = new Label(plant.getPlantName(), skin, "default");
                 l.setFontScale(UiFonts.scale(0.6f));
@@ -173,7 +173,7 @@ public class VaseBreakerView implements Screen {
         if (plant != null) {
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant.getPlantType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label(plant.getPlantType().getPlantName(), skin, "default");
                 l.setFontScale(UiFonts.scale(0.5f));
@@ -185,7 +185,7 @@ public class VaseBreakerView implements Screen {
             Zombie zombie = tile.getZombies().get(0);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie.getType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label("Z", skin, "medium");
                 l.setColor(Color.SCARLET);

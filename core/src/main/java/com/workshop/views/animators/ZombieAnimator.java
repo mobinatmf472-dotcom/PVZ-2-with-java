@@ -8,6 +8,7 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
 import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.views.pam.CreatureAssets;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -65,7 +66,7 @@ public class ZombieAnimator {
 
     // =================================================================
     // TODO: اسم کلیپ انیمیشنِ «کار خاص» (special ability) هرکدوم از این زامبی‌ها را اینجا وارد کنید.
-    // این انیمیشن‌ها توی همون فایل PAM خودِ زامبی هستند (همون مسیری که getPamPathForZombie برای آن
+    // این انیمیشن‌ها توی همون فایل PAM خودِ زامبی هستند (همون مسیری که CreatureAssets برای آن
     // زامبی برمی‌گرداند)؛ فقط اسمِ کلیپ از زامبی به زامبی فرق دارد، برای همین این مپ به‌ازای هر
     // ZombieType یک اسم کلیپ جداگانه نگه می‌دارد. هر مقداری که اینجا null بماند، اصلاً بارگذاری
     // نمی‌شود (بدون کرش رد می‌شود؛ همان زامبی موقع کار خاص فقط idle نشان داده می‌شود).
@@ -80,6 +81,9 @@ public class ZombieAnimator {
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.HUNTER, "throw"); // to do — شکارچی
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.OCTOPUS, "toss"); // to do — پرتاب اختاپوس
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TOMB_RAISER, "power");
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JUGGLER, "spin");
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JALAPENO_ZOMBIE, "fire_breath_start");
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PARASOL, "use_special");
         // بقیه‌ی زامبی‌های دارای کار خاص (اگر بعداً خواستید برایشان هم انیمیشن جدا نشان داده شود)؛
         // فعلاً چون در SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES نیستند فقط idle نشانشان می‌دهد،
         // ولی اسم کلیپشان را هم می‌توانید همینجا از الان وارد کنید
@@ -193,57 +197,64 @@ public class ZombieAnimator {
 
     private void loadAllZombieAnimations() {
         for (ZombieType type : ZombieType.values()) {
-
-            // همه‌ی نوع‌هایی که مسیر PAM دارند لود ��ی‌شوند — حتی زره‌دارها؛ قبلاً زره‌دارها
-            // (CONE_HEAD/BUCKET_HEAD/BRICK_HEAD/NEWS_PAPER) با بهانه‌ی نگاشت به بدنه‌ی پایه رد
-            // می‌شدند و چون DEFAULT هم مسیر ندارد، عملاً هیچ‌کدامشان هرگز رندر نمی‌شدند
-            Map<String, ClipRef> clips = new HashMap<>();
-            String pamPath = getPamPathForZombie(type);
-
-            if (pamPath != null) {
-                // loadSync هم ممکن است exception بیندازد (مسیر خراب، فایل پوشه باشد و...)؛
-                // در آن صورت فقط همین زامبی رد می‌شود تا کل بازی کرش نکند
-                try {
-                    pamPlayer.loadSync(pamPath);
-                } catch (Exception e) {
-                    Gdx.app.error("ZombieAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
-                    continue;
-                }
-
-                // مهم: getClip برای کلیپ‌هایی که در PAM نیستند exception می‌اندازد (نه null)؛
-                // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد
-
-                //  حالت پیش‌فرض زامبی
-                ClipRef walkClip = tryGetClip(pamPath, CLIP_WALK);
-                if (walkClip != null) clips.put(CLIP_WALK, walkClip);
-
-                // کلیپ خوردن گیاه
-                ClipRef eatClip = tryGetClip(pamPath, CLIP_EAT);
-                if (eatClip != null) clips.put(CLIP_EAT, eatClip);
-
-                // کلیپ بیکار
-                ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
-                if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
-
-                // کلیپ مرگ — نامش در بعضی PAMها «death» نیست؛ چند نام رایج به‌ترتیب امتحان می‌شود
-                // (قبلاً اگر «death» نبود، بی‌صدا به کلیپ walk برمی‌گشتیم و انیمیشن مرگ هرگز دیده نمی‌شد)
-                ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "normal_death", "death_normal", "dying");
-                if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
-
-                // کلیپ انیمیشن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
-                // می‌شود (همان PAM خودِ زامبی، فقط اسم کلیپ فرق دارد). تا وقتی آن مپ برای این نوع
-                // پر نشده (null)، این کلیپ لود نمی‌شود و بعداً به idle بازمی‌گردیم
-                String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
-                if (specialAbilityClipName != null) {
-                    ClipRef specialAbilityClip = tryGetClip(pamPath, specialAbilityClipName);
-                    if (specialAbilityClip != null) clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
-                }
+            // ‫مسیرهای PAM دیگر در همین کلاس هاردکد نیستند؛ تنها منبع حقیقت CreatureAssets است تا‬
+            // ‫کلکسیون و حین بازی دقیقاً از یک نگاشت بخوانند. اولین مسیری که روی دیسک باشد و‬
+            // ‫حداقل یک کلیپ بدهد انتخاب می‌شود؛ پس هیچ زامبی‌ای به‌دلیل نبودن یک پوشه نامرئی نمی‌ماند‬
+            for (String pamPath : CreatureAssets.zombiePaths(type)) {
+                Map<String, ClipRef> clips = loadClipsFrom(type, pamPath);
+                if (clips.isEmpty()) continue;
 
                 zombieAnimations.put(type, clips);
-
-                if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
+                if (fallbackClips == null) fallbackClips = clips;
+                break;
             }
         }
+    }
+
+    /**
+     * ‫تلاش برای لود یک مسیر PAM مشخص. همه‌ی خطاها بلعیده می‌شوند تا فقط همین یک مسیر‬
+     * ‫رد شود (نه کرش بازی)، و اسم کلیپ‌ها با چند کاندید رایج امتحان می‌شوند چون در پکِ‬
+     * ‫خود بازی یکدست نیستند (مرگ: die / dIe / final_die / die_board و ...).‬
+     */
+    private Map<String, ClipRef> loadClipsFrom(ZombieType type, String pamPath) {
+        Map<String, ClipRef> clips = new HashMap<>();
+        if (pamPath == null) return clips;
+
+        try {
+            pamPlayer.loadSync(pamPath);
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
+            return clips;
+        }
+
+        // ‫راه رفتن (حالت پیش‌فرض)‬
+        ClipRef walkClip = tryGetClipAny(pamPath, CLIP_WALK, "walk_board", "walking", "move");
+        if (walkClip != null) clips.put(CLIP_WALK, walkClip);
+
+        // ‫خوردن گیاه‬
+        ClipRef eatClip = tryGetClipAny(pamPath, CLIP_EAT, "eating", "attack", "bite");
+        if (eatClip != null) clips.put(CLIP_EAT, eatClip);
+
+        // ‫بیکار‬
+        ClipRef idleClip = tryGetClipAny(pamPath, CLIP_IDLE, "idle_newspaper", "animation", "loop");
+        if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
+
+        // ‫مرگ‬
+        ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "dIe", "dIE", "final_die",
+                "die_board", "normal_death", "death_normal", "dying");
+        if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
+
+        // ‫کار خاص (اسمِ کلیپ به‌ازای هر نوع از SPECIAL_ABILITY_CLIP_NAMES)‬
+        String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
+        if (specialAbilityClipName != null) {
+            ClipRef specialAbilityClip = tryGetClip(pamPath, specialAbilityClipName);
+            if (specialAbilityClip != null) clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
+        }
+
+        if (!clips.isEmpty()) {
+            Gdx.app.log("ZombieAnimator", type + " -> " + pamPath + " " + clips.keySet());
+        }
+        return clips;
     }
 
     // گرفتن امن کلیپ: اگر PAM آن کلیپ را نداشته باشد null برمی‌گردد (بدون کرش)
@@ -472,57 +483,9 @@ public class ZombieAnimator {
         switch (type) {
             case CONE_HEAD:
             case BUCKET_HEAD:
-            case BRICK_HEAD:
-            case NEWS_PAPER:
                 return ZombieType.DEFAULT;
             default:
                 return type;
-        }
-    }
-
-    private String getPamPathForZombie(ZombieType type) {
-        switch (type) {
-            case DEFAULT: return null;
-            case CONE_HEAD: return "768/FULL/ZOMBIE/LNY_CONEHEAD_ZOMBIE/LNY_CONEHEAD_ZOMBIE.PAM";
-            case BUCKET_HEAD: return "768/FULL/ZOMBIE/LNY_BUCKETHEAD_ZOMBIE/LNY_BUCKETHEAD_ZOMBIE.PAM";
-            case BRICK_HEAD: return null;
-            case KNIGHT: return null;
-
-            case GARGANTUAR: return "768/FULL/ZOMBIE/DARK_GARGANTUAR/DARK_GARGANTUAR.PAM";//we have 4 item of this name!
-            case IMP: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_MONK/ZOMBIE_DARK_IMP_MONK.PAM";
-
-            case RA: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM";
-            case EXPLORER: return "768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM";
-            case TOMB_RAISER: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_TOMBRAISER/ZOMBIE_EGYPT_TOMBRAISER.PAM";
-
-            case DODO: return "768/FULL/ZOMBIE/ZOMBIE_STPATRICKS_DODORIDER/ZOMBIE_STPATRICKS_DODORIDER.PAM";
-            case HUNTER: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_RELICHUNTER/ZOMBIE_LOSTCITY_RELICHUNTER.PAM";// relichunter not ice age hunter!
-            case TROGLOBITE: return "768/FULL/ZOMBIE/ZOMBIE_DINO_TROGLOBITE/ZOMBIE_DINO_TROGLOBITE.PAM";
-
-            case FISHERMAN: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_FISHERMAN/ZOMBIE_BEACH_FISHERMAN.PAM";
-            case OCTOPUS: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_OCTOPUS/ZOMBIE_BEACH_OCTOPUS.PAM";
-            case SNORKEL: return "768/FULL/ZOMBIE/ZOMBIE_BEACH_SNORKELER/ZOMBIE_BEACH_SNORKELER.PAM";
-
-            case JUGGLER: return "768/FULL/ZOMBIE/ZOMBIE_DARK_JESTER/ZOMBIE_DARK_JESTER.PAM";
-            case WIZARD: return "768/FULL/ZOMBIE/ZOMBIE_DARK_WIZARD/ZOMBIE_DARK_WIZARD.PAM";
-            case KING: return "768/FULL/ZOMBIE/ZOMBIE_DARK_KING/ZOMBIE_DARK_KING.PAM";
-            case IMP_DRAGON: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_DRAGON/ZOMBIE_DARK_IMP_DRAGON.PAM";
-
-            case ALLSTAR: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_ALLSTAR/ZOMBIE_MODERN_ALLSTAR.PAM";
-            case ARCADE: return "768/FULL/ZOMBIE/ZOMBIE_80S_ARCADE/ZOMBIE_80S_ARCADE.PAM";
-            case PARASOL: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_JANE/ZOMBIE_LOSTCITY_JANE.PAM";
-            case TURQUOISE: return "768/FULL/ZOMBIE/ZOMBIE_LOSTCITY_CRYSTALSKULL/ZOMBIE_LOSTCITY_CRYSTALSKULL.PAM";
-            case PROSPECTOR: return "768/FULL/ZOMBIE/ZOMBIE_PROSPECTOR/ZOMBIE_PROSPECTOR.PAM";
-            case PIANO: return "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM";
-            case NEWS_PAPER: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_NEWSPAPER/ZOMBIE_MODERN_NEWSPAPER.PAM";
-            case BARREL_ROLLER: return "768/FULL/ZOMBIE/ZOMBIE_PIRATE_BARREL_PUSHER/ZOMBIE_PIRATE_BARREL_PUSHER.PAM";
-
-            case PEASHOOTER_ZOMBIE: return null;
-            case WALLNUT_ZOMBIE: return null;
-            case JALAPENO_ZOMBIE: return null;
-            case SQUASH_ZOMBIE: return null;
-
-            default: return null;
         }
     }
 }

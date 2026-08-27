@@ -186,7 +186,7 @@ public class BeghouledView implements Screen {
         if (plant != null) {
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant.getPlantType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label(plant.getPlantType().getPlantName(), skin, "default");
                 l.setFontScale(UiFonts.scale(0.5f));

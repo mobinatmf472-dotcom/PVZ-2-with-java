@@ -117,7 +117,7 @@ public class IZombieScreen implements Screen {
 
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref.path, ref.clip)).size(48, 48).row();
+                card.add(new PamActor(ref)).size(48, 48).row();
             } else {
                 Label l = new Label(zombie.name(), skin, "default");
                 l.setFontScale(0.55f);

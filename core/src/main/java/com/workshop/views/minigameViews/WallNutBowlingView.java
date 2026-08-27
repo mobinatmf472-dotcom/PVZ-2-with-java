@@ -194,7 +194,7 @@ public class WallNutBowlingView implements Screen {
             Zombie zombie = tile.getZombies().get(0);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie.getType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label("Z", skin, "medium");
                 l.setColor(Color.SCARLET);

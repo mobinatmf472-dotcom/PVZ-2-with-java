@@ -122,7 +122,7 @@ public class IZombieView implements Screen {
 
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombieType);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref.path, "idle")).size(50, 50).row();
+                card.add(new PamActor(ref, "idle")).size(50, 50).row();
             } else {
                 Label l = new Label(zombieType.name().replace("_", " "), skin, "default");
                 l.setFontScale(UiFonts.scale(0.4f));
@@ -205,7 +205,7 @@ public class IZombieView implements Screen {
         if (plant != null) {
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant.getPlantType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label(plant.getPlantType().getPlantName(), skin, "default");
                 l.setFontScale(UiFonts.scale(0.5f));
@@ -219,7 +219,7 @@ public class IZombieView implements Screen {
             Zombie zombie = tile.getZombies().get(0);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie.getType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label("Z", skin, "medium");
                 l.setColor(Color.SCARLET);

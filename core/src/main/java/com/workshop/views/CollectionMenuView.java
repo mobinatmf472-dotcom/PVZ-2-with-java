@@ -445,7 +445,7 @@ public class CollectionMenuView implements Screen {
         if (seen) {
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref.path, ref.clip)).grow().row();
+                card.add(new PamActor(ref)).grow().row();
             } else {
                 Label nameLabel = new Label(zombie.getZombieName(), skin, "secondary");
                 nameLabel.setWrap(true);
@@ -465,7 +465,7 @@ public class CollectionMenuView implements Screen {
     private Actor creatureActor(PlantType plant, boolean owned) {
         CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
         if (owned && PamAssets.isEnabled() && ref != null) {
-            return new PamActor(ref.path, ref.clip);
+            return new PamActor(ref);
         }
         Label nameLabel = new Label(plant.getPlantName(), skin, "secondary");
         nameLabel.setWrap(true);
@@ -484,7 +484,7 @@ public class CollectionMenuView implements Screen {
         Uimanager.showOverlay(stage, plant.getPlantName(), 440, (content, close) -> {
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
             if (PamAssets.isEnabled() && ref != null && owned) {
-                content.add(new PamActor(ref.path, ref.clip)).size(150, 150).padBottom(8).colspan(2).row();
+                content.add(new PamActor(ref)).size(150, 150).padBottom(8).colspan(2).row();
             }
 
             if (owned) {
@@ -567,7 +567,7 @@ public class CollectionMenuView implements Screen {
         Uimanager.showOverlay(stage, zombie.getZombieName(), 440, (content, close) -> {
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie);
             if (PamAssets.isEnabled() && ref != null) {
-                content.add(new PamActor(ref.path, ref.clip)).size(150, 150).padBottom(10).colspan(2).row();
+                content.add(new PamActor(ref)).size(150, 150).padBottom(10).colspan(2).row();
             }
 
             Table statsGrid = new Table();
