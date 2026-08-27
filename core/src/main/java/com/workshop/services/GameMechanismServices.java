@@ -30,6 +30,7 @@ public class GameMechanismServices {
 
     public boolean checkCanPlant(Plant plant, Tile tile){
         if (tile == null || tile.getCol() >= Game.PLAYABLE_COLS) return false;
+        if (tile.hasCrater()) return false;
         if (!tile.getZombies().isEmpty()) {
             // Hot Potato may be planted on a tile with frozen zombie(s): it melts their ice
             if (plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.HOT_POTATO) {

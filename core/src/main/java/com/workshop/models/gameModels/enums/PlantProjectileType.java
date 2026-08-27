@@ -14,6 +14,7 @@ public enum PlantProjectileType {
     THREE_PEA(false),
     STAR(false),
     DIAGONAL_PEA(false),
+    GRAPE(false),
 
     CABBAGE(true),
     KERNEL(true),

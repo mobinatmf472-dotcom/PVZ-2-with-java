@@ -43,6 +43,16 @@ public class CollisionService {
             // تیرِ برگشتیِ زامبیِ منعکس‌کننده به سمت گیاهان می‌رود؛ نباید دوباره به زامبی بخورد.
             // تیرِ عقبِ Split Pea منعکس نشده، پس همین‌جا از برخورد با زامبی رد نمی‌شود.
             if (plantProj.isReflected()) continue;
+            if (plantProj.getType() == PlantProjectileType.GRAPE) {
+                for (Zombie zombie : zombies) {
+                    if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
+                    if (plantProj.hasAlreadyHit(zombie)) continue;
+                    if (!isHitting(plantProj, zombie)) continue;
+                    plantProj.markHit(zombie);
+                    zombie.takeExplosionDamage(Math.max(plantProj.getDamage(), 1800));
+                }
+                continue;
+            }
             if (plantProj.getType() == PlantProjectileType.FUME) {
                 for (Zombie zombie : zombies) {
                     if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
@@ -109,16 +119,26 @@ public class CollisionService {
                 Tile currentTile = tiles[row][col];
 
                 if (currentTile.hasGrave()) {
-                    currentTile.getGrave().decreaseHP(plantProj.getDamage());
-                    plantProj.onHit();
-                    // قبلاً قبر با جونِ صفر فقط از رندر حذف می‌شد ولی روی تایل می‌ماند (تایل برای
-                    // همیشه غیرقابل‌کاشت!) و پاداشش هم آزاد نمی‌شد، چون Tile.update هرگز صدا زده
-                    // نمی‌شود؛ حالا نابودی قبر همین‌جا کامل انجام می‌شود — مثل بشکه در ادامه
-                    if (currentTile.getGrave().getHp() <= 0) {
-                        String released = currentTile.destroyGraveAndReleaseBonus();
-                        com.workshop.models.gameModels.CurrentGameData.postMessage(
-                                "The grave at (" + currentTile.getCol() + ", " + currentTile.getRow()
-                                        + ") was destroyed!" + released);
+                    if (plantProj.getType() == PlantProjectileType.GRAPE) {
+                        if (!plantProj.hasAlreadyHit(currentTile.getGrave())) {
+                            plantProj.markHit(currentTile.getGrave());
+                            String released = currentTile.destroyGraveAndReleaseBonus();
+                            com.workshop.models.gameModels.CurrentGameData.postMessage(
+                                    "The grave at (" + currentTile.getCol() + ", " + currentTile.getRow()
+                                            + ") was destroyed!" + released);
+                        }
+                    } else {
+                        currentTile.getGrave().decreaseHP(plantProj.getDamage());
+                        plantProj.onHit();
+                        // قبلاً قبر با جونِ صفر فقط از رندر حذف می‌شد ولی روی تایل می‌ماند (تایل برای
+                        // همیشه غیرقابل‌کاشت!) و پاداشش هم آزاد نمی‌شد، چون Tile.update هرگز صدا زده
+                        // نمی‌شود؛ حالا نابودی قبر همین‌جا کامل انجام می‌شود — مثل بشکه در ادامه
+                        if (currentTile.getGrave().getHp() <= 0) {
+                            String released = currentTile.destroyGraveAndReleaseBonus();
+                            com.workshop.models.gameModels.CurrentGameData.postMessage(
+                                    "The grave at (" + currentTile.getCol() + ", " + currentTile.getRow()
+                                            + ") was destroyed!" + released);
+                        }
                     }
                 }
 
@@ -127,12 +147,24 @@ public class CollisionService {
                     if (isValidTileCoordinate(col, row, dataTiles) && dataTiles[row][col] != null
                             && dataTiles[row][col].hasBarrel()) {
                         com.workshop.models.gameModels.entities.Barrel barrel = dataTiles[row][col].getBarrel();
-                        barrel.decreaseHP(plantProj.getDamage());
-                        plantProj.onHit();
-                        if (barrel.getHp() <= 0) {
-                            dataTiles[row][col].setBarrel(null);
-                            // when the barrel breaks, two imps come out of it in this row
-                            com.workshop.models.gameModels.entities.zombies.zombieAbilities.BarrelRoll.releaseImps(row, col);
+                        if (plantProj.getType() == PlantProjectileType.GRAPE) {
+                            if (!plantProj.hasAlreadyHit(barrel)) {
+                                plantProj.markHit(barrel);
+                                barrel.decreaseHP(plantProj.getDamage());
+                                bounceGrape(plantProj);
+                                if (barrel.getHp() <= 0) {
+                                    dataTiles[row][col].setBarrel(null);
+                                    com.workshop.models.gameModels.entities.zombies.zombieAbilities.BarrelRoll.releaseImps(row, col);
+                                }
+                            }
+                        } else {
+                            barrel.decreaseHP(plantProj.getDamage());
+                            plantProj.onHit();
+                            if (barrel.getHp() <= 0) {
+                                dataTiles[row][col].setBarrel(null);
+                                // when the barrel breaks, two imps come out of it in this row
+                                com.workshop.models.gameModels.entities.zombies.zombieAbilities.BarrelRoll.releaseImps(row, col);
+                            }
                         }
                     }
                 }
@@ -493,5 +525,16 @@ public class CollisionService {
         targetPlant.takeDamage(projectile.getDamage());
         projectile.onHit();
         return true;
+    }
+
+    private void bounceGrape(PlantProjectile grape) {
+        if (grape == null || grape.getSpeed() == null) return;
+        com.badlogic.gdx.math.Vector2 speed = grape.getSpeed();
+        if (Math.abs(speed.x) >= Math.abs(speed.y)) speed.x = -speed.x;
+        else speed.y = -speed.y;
+        if (grape.getPosition() != null) {
+            grape.getPosition().x += Math.signum(speed.x) * 8f;
+            grape.getPosition().y += Math.signum(speed.y) * 8f;
+        }
     }
 }

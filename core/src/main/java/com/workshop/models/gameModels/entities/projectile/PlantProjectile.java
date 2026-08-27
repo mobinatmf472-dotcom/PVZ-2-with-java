@@ -31,6 +31,9 @@ public class PlantProjectile extends Projectile {
     private boolean stopDiagonalAtRowCenter = false;
     private float diagonalTargetY = 0f;
     private int diagonalTargetRow = -1;
+    private boolean bouncing = false;
+    private float bounceLifetimeSeconds = -1f;
+    private float bounceAgeSeconds = 0f;
 
     // mouthOffset: فاصلهٔ دهن گیاه از وسط گیاه (بر حسب x و y)؛ این بردار روی خود گیاه ذخیره نمی‌شود
     // و صرفاً همین‌جا، دقیقاً لحظهٔ ساختن پروچکتایل، ساخته می‌شود؛ به همین دلیل هر پرتاب (حتی چند پرتاب هم‌زمان از یک گیاه) می‌تواند مقدار متفاوتی داشته باشد.
@@ -134,8 +137,30 @@ public class PlantProjectile extends Projectile {
     // فرود همیشه یک قوسِ کاملاً پیوسته و نرم است، نه یک پرشِ ناگهانی. اگر هم زامبیِ دیگری در طولِ
     // پرواز جلوتر از هدفِ فعلی وارد همان ردیف شود، هدف به سرِ همان زامبی تغییر می‌کند (دقیقاً
     // «روی سرش سقوط کند»، طبقِ درخواستِ کاربر).
+    public void enableBoardBounce(float lifetimeSeconds) {
+        this.bouncing = true;
+        this.bounceLifetimeSeconds = lifetimeSeconds;
+        this.bounceAgeSeconds = 0f;
+    }
+
+    public boolean isBouncing() {
+        return bouncing;
+    }
+
+    @Override
+    protected boolean shouldBounceOnBoardEdge() {
+        return bouncing;
+    }
+
     @Override
     public void update(float delta) {
+        if (bouncing && bounceLifetimeSeconds > 0f) {
+            bounceAgeSeconds += delta;
+            if (bounceAgeSeconds >= bounceLifetimeSeconds) {
+                destroy();
+                return;
+            }
+        }
         // طبقِ درخواستِ کاربر: پرتابه‌های Threepeater تا ابد مورب نمی‌روند؛ فقط تا رسیدن به
         // وسطِ ردیفِ بالا/پایینی مورب می‌روند، بعد از آن سرعتِ y صفر می‌شود و فقط
         // مستقیم (افقی) ادامه می‌دهد
@@ -199,7 +224,7 @@ public class PlantProjectile extends Projectile {
         if (currentRow < 0 || currentRow >= tiles.length || col < 0 || col >= tiles[currentRow].length) return true;
         Tile tile = tiles[currentRow][col];
         if (tile == null) return true;
-        if (tile.hasGrave()) return true;
+        if (tile.hasGrave() || tile.hasBarrel()) return true;
         for (Zombie zombie : tile.getZombies()) {
             if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) return true;
         }

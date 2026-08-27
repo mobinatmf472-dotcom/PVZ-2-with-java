@@ -162,7 +162,8 @@ public abstract class Projectile extends Entity implements Moveable {
             // است؛ پس اینجا هم به‌جای نابودیِ خشکِ قبلی، از مسیرِ برخورد (onHit) رد می‌شود
             if (position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY()) {
                 clampInsideBoardEdge();
-                onHit();
+                if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
+                else onHit();
                 return;
             }
             this.row = (int) (position.y / TILE_SIZE);
@@ -189,7 +190,8 @@ public abstract class Projectile extends Entity implements Moveable {
         // ادامه می‌داد و بی‌هیچ انیمیشنی ناپدید می‌شد.
         if (hasReachedBoardEnd()) {
             clampInsideBoardEdge();
-            onHit();
+            if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
+            else onHit();
             return;
         }
 
@@ -277,5 +279,30 @@ public abstract class Projectile extends Entity implements Moveable {
 
     public void setMaxTravelTiles(int maxTravelTiles) {
         this.maxTravelTiles = maxTravelTiles;
+    }
+
+    protected boolean shouldBounceOnBoardEdge() {
+        return false;
+    }
+
+    protected void bounceOnBoardEdge() {
+        if (position == null || speed == null) return;
+        if (position.x <= BOARD_MODEL_START_X) {
+            position.x = BOARD_MODEL_START_X;
+            speed.x = Math.abs(speed.x);
+        }
+        if (position.x >= boardModelEndX()) {
+            position.x = boardModelEndX();
+            speed.x = -Math.abs(speed.x);
+        }
+        if (position.y <= BOARD_MODEL_START_Y) {
+            position.y = BOARD_MODEL_START_Y;
+            speed.y = Math.abs(speed.y);
+        }
+        if (position.y >= boardModelEndY()) {
+            position.y = boardModelEndY() - 1f;
+            speed.y = -Math.abs(speed.y);
+        }
+        this.row = (int) (position.y / TILE_SIZE);
     }
 }

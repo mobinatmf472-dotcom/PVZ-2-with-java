@@ -383,6 +383,13 @@ public class GameView {
             for (int col = 0; col < Game.TOTAL_COLS; col++) {
                 Tile tile = board[row][col];
                 if (tile == null) continue;
+                if (tile.hasCrater()) {
+                    float craterX = mapServices.xForCol(tile.getCol());
+                    float craterY = boardYForRow(tile.getRow());
+                    batch.setColor(0.45f, 0.28f, 0.12f, 0.85f);
+                    batch.draw(whitePixel, craterX, craterY, mapServices.getTileWidth(), mapServices.getTileHeight());
+                    batch.setColor(Color.WHITE);
+                }
                 renderTileObstacles(tile, delta); // قبر و بشکه زیر گیاهان رسم می‌شوند
                 renderTilePlants(tile, delta);
             }
@@ -431,16 +438,14 @@ public class GameView {
         // تصویر گیاه روی مرکز تایل نمی‌نشست. این همان قراردادِ مرکزِ تایل است که زامبی‌ها
         // با موقعیتِ «col*100 + 50» در واحد مدل دارند و این‌جا با نصف‌کردن طول/عرض تایل
         // در واحد دنیای رسم اعمال می‌شود
-        float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
-        // طبقِ درخواستِ کاربر: گیاه‌ها کمی پایین‌تر از وسطِ تایل دیده می‌شدند؛ PLANT_Y_OFFSET_PIXELS
-        // لنگر را بالا می‌برد (محور y رو به سمت بالاست)
-        float y = boardYForRow(tile.getRow()) + mapServices.getTileHeight() / 2f + PLANT_Y_OFFSET_PIXELS;
-
         // سینک اندازه‌ی اسپرایت با اندازه‌ی واقعیِ تایل دیگر اینجا با Matrix4 دستی انجام نمی‌شود؛
         // خودِ PlantAnimator (که حالا mapServices را دارد) این اسکیل را مستقیماً به pamPlayer.draw
         // می‌دهد، همان‌طور که ZombieAnimator/ObstacleAnimator/CollectibleAnimator/ProjectileAnimator/
         // LawnMoverAnimator/IceWindAnimator هم همین‌کار را می‌کنند — این تنها راهِ مرکزیِ اسکیل است
         for (Plant plant : plants) {
+            Tile drawTile = plant.getDisplayTile() != null ? plant.getDisplayTile() : tile;
+            float x = mapServices.xForCol(drawTile.getCol()) + mapServices.getTileWidth() / 2f;
+            float y = boardYForRow(drawTile.getRow()) + mapServices.getTileHeight() / 2f + PLANT_Y_OFFSET_PIXELS;
             // وقتی گیاه کاملاً یخ‌زده است (isFullyFrozen)، delta صفر داده می‌شود تا stateTime دیگر
             // جلو نرود — یعنی هر انیمیشنی که آن لحظه پخش می‌شد (idle/شلیک/...) دقیقاً روی همان
             // فریم متوقف (pause) می‌ماند، نه اینکه فقط دیده نشود یا کندتر اجرا شود

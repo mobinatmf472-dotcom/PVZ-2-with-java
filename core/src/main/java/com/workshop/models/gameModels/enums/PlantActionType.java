@@ -68,8 +68,7 @@ public enum PlantActionType {
             ExplosionPattern.AREA_3X3); } },
     CHERRY_BOMB { @Override public PlantAction createAction() { return new InstantExplodeAction(1800, 10,
             ExplosionPattern.AREA_3X3); } },
-    SQUASH { @Override public PlantAction createAction() { return new TrapExplodeAction(1800, 0, 10,
-            ExplosionPattern.AREA_3X3); } },
+    SQUASH { @Override public PlantAction createAction() { return new SquashAction(1800, 7); } },
     GRAPESHOT { @Override public PlantAction createAction() { return new InstantExplodeAction(1800, 10,
             ExplosionPattern.AREA_3X3); } },
     JALAPENO { @Override public PlantAction createAction() { return new InstantExplodeAction(1800, 10,
@@ -119,7 +118,7 @@ public enum PlantActionType {
     LILY_PAD { @Override public PlantAction createAction() { return null; } },
     HOT_POTATO { @Override public PlantAction createAction() { return new InstantExplodeAction(0, 10,
             ExplosionPattern.SINGLE_TILE, InstantExplodeAction.ExplosionSpecial.THAW_PLANTS); } },
-    GRAVE_BUSTER { @Override public PlantAction createAction() { return new InstantExplodeAction(0, 40,
+    GRAVE_BUSTER { @Override public PlantAction createAction() { return new InstantExplodeAction(0, 10,
             ExplosionPattern.SINGLE_TILE, InstantExplodeAction.ExplosionSpecial.DESTROY_GRAVE); } },
 
     ENLIGHTEN_MINT { @Override public PlantAction createAction() { return null; } },

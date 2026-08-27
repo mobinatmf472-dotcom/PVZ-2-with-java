@@ -22,6 +22,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Plant extends CombatLivings implements GridObject {
 
     private Tile tile;
+    private Tile displayTile;
     private final List<PlantTag> tags;
     private final PlantAction action;
     private final PlantFoodEffect plantFoodEffect;
@@ -65,6 +66,18 @@ public class Plant extends CombatLivings implements GridObject {
     @Override
     public Tile getTile() {
         return tile;
+    }
+
+    public Tile getDisplayTile() {
+        return displayTile;
+    }
+
+    public void setDisplayTile(Tile displayTile) {
+        this.displayTile = displayTile;
+    }
+
+    public PlantFoodEffect getPlantFoodEffect() {
+        return plantFoodEffect;
     }
 
     public void addArmor(int armorValue) {
@@ -263,7 +276,8 @@ public class Plant extends CombatLivings implements GridObject {
         else if (this.state == PlantState.HIT) {
             if (action instanceof com.workshop.models.gameModels.entities.plants.actions.TrapExplodeAction
                     || action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction
-                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.WallNutAction) {
+                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.WallNutAction
+                    || action instanceof com.workshop.models.gameModels.entities.plants.actions.SquashAction) {
                 action.update(this, delta);
             }
         }

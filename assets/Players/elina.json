@@ -137,13 +137,13 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 169
+      "killedZombies": 189
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 2
+      "killedZombies": 3
     }
   },
   "miniGameProgress": {},
@@ -202,8 +202,8 @@
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1050,
-      "targetAmount": 3000,
+      "progress": 2275,
+      "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
     },

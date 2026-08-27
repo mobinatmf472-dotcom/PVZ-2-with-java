@@ -257,7 +257,7 @@ public class ProjectileAnimator {
             }
             if (loaded.idleClip != null) {
                 // پمِ برخورد ندارد → همان idle پخش می‌شود ولی چشمک‌زن: فقط یکی‌درمیانِ
-                // فریم‌های واقعیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
+                // فریم‌های وا��عیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
                 if (Gdx.graphics.getFrameId() % BLINK_EVERY_N_FRAMES == 0) {
                     pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
                             scaleXFor(loaded.idleBounds, manualScale), scaleYFor(loaded.idleBounds, manualScale), true, null);
@@ -350,6 +350,10 @@ public class ProjectileAnimator {
             case DIAGONAL_PEA:
                 return new ProjectileVisualConfig("768/FULL/EFFECTS/ROTORUTABAGA_PROJECTILE2/ROTORUTABAGA_PROJECTILE2.PAM", DEFAULT_CLIP_NAME,
                     "768/FULL/EFFECTS/T_ROTORUTABAGA_PROJECTILE_HIT/T_ROTORUTABAGA_PROJECTILE_HIT.PAM", DEFAULT_CLIP_NAME);
+            case GRAPE:
+                // TODO: مسیر PAM و نام کلیپ پرتابهٔ Grapeshot را اینجا وارد کنید
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/GRAPESHOT_PROJECTILE/GRAPESHOT_PROJECTILE.PAM", "animation_forward",
+                    "768/INITIAL/EFFECTS/GRAPESHOT_HIT/GRAPESHOT_HIT.PAM", DEFAULT_CLIP_NAME);
 
             // --- پرتابه‌های منحنی (Lobbed) ---
             case CABBAGE:

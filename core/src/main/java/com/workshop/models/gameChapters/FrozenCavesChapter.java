@@ -123,7 +123,8 @@ public class FrozenCavesChapter extends Chapter {
             PlantType.HOT_POTATO,
             PlantType.ROTOBAGA,
             PlantType.WALL_NUT,
-            PlantType.CHERRY_BOMB
+            PlantType.CHERRY_BOMB,
+            PlantType.JALAPENO
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
             PlantType.SUNFLOWER,

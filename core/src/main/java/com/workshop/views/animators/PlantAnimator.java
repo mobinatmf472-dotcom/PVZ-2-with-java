@@ -42,7 +42,7 @@ public class PlantAnimator {
 
     // لیستِ نامِ کاندید برای هر حالت — نامِ رایج همیشه اول است؛ هر نامِ خاصِ یک گیاهِ خاص را
     // به‌عنوان آیتِ بعدی (با اولویتِ کمتر) همین‌جا اضافه کنید (مثال: Arrays.asList(CLIP_IDLE, "idle_alt"))
-    private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(CLIP_IDLE, "idle_stage1");
+    private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(CLIP_IDLE, "idle_stage1", "stage1_idle", "attack1","loop");
     private static final List<String> CLIP_SHOOT_NAMES = Arrays.asList(CLIP_SHOOT,"special_stage1");
     private static final List<String> CLIP_ATTACK_NAMES = Arrays.asList(CLIP_ATTACK);
     private static final List<String> CLIP_EXPLODE_NAMES = Arrays.asList(CLIP_EXPLODE);
@@ -68,6 +68,16 @@ public class PlantAnimator {
     private static final String CLIP_KERNEL_PULT_BUTTER = "kernel_pult_attack2";
     private static final List<String> CLIP_KERNEL_PULT_KERNEL_NAMES = Arrays.asList("attack");
     private static final List<String> CLIP_KERNEL_PULT_BUTTER_NAMES = Arrays.asList("attack2");
+
+    // Squash: له کردن جلو/عقب و پرش چپ/راست فودافکت — نام دقیق کلیپ PAM را در لیست‌ها بگذارید
+    private static final String CLIP_SQUASH_FRONT = "squash_front";
+    private static final String CLIP_SQUASH_BACK = "squash_back";
+    private static final String CLIP_SQUASH_FOOD_RIGHT = "squash_food_right";
+    private static final String CLIP_SQUASH_FOOD_LEFT = "squash_food_left";
+    private static final List<String> CLIP_SQUASH_FRONT_NAMES = Arrays.asList("jump_down_right"); // to do
+    private static final List<String> CLIP_SQUASH_BACK_NAMES = Arrays.asList("jump_down_left"); // to do
+    private static final List<String> CLIP_SQUASH_FOOD_RIGHT_NAMES = Arrays.asList("plantfood_jump_down_right"); // to do
+    private static final List<String> CLIP_SQUASH_FOOD_LEFT_NAMES = Arrays.asList("plantfood_jump_down_left"); // to do
 
     // فقط Wall-nut: در فودافکت plantfood_on پخش شود، نه plantfood
     private static final String CLIP_WALLNUT_PLANT_FOOD = "wallnut_plantfood_on";
@@ -314,6 +324,15 @@ public class PlantAnimator {
                 MatchedClip wallNutDamage3Match = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_DAMAGE3_NAMES);
                 if (wallNutDamage3Match != null) clips.put(CLIP_WALLNUT_DAMAGE3, wallNutDamage3Match.clip);
 
+                MatchedClip squashFrontMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_FRONT_NAMES);
+                if (squashFrontMatch != null) clips.put(CLIP_SQUASH_FRONT, squashFrontMatch.clip);
+                MatchedClip squashBackMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_BACK_NAMES);
+                if (squashBackMatch != null) clips.put(CLIP_SQUASH_BACK, squashBackMatch.clip);
+                MatchedClip squashFoodRightMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_FOOD_RIGHT_NAMES);
+                if (squashFoodRightMatch != null) clips.put(CLIP_SQUASH_FOOD_RIGHT, squashFoodRightMatch.clip);
+                MatchedClip squashFoodLeftMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_FOOD_LEFT_NAMES);
+                if (squashFoodLeftMatch != null) clips.put(CLIP_SQUASH_FOOD_LEFT, squashFoodLeftMatch.clip);
+
                 if (gainsArmorFromPlantFood(type)) {
                     bindPlantArmor(type, pamPath, wallNutPlantFoodMatch, plantFoodMatch, plantIdleMatch, idleMatch);
                 }
@@ -454,6 +473,15 @@ public class PlantAnimator {
         switch (plant.getState()) {
             case FOOD_EFFECTING: {
                 Map<String, ClipRef> foodClips = plantAnimations.get(plant.getPlantType());
+                if (plant.getPlantType() == PlantType.SQUASH && foodClips != null) {
+                    com.workshop.models.gameModels.entities.plants.foodEffects.PlantFoodEffect food =
+                            plant.getPlantFoodEffect();
+                    boolean jumpLeft = food instanceof com.workshop.models.gameModels.entities.plants.foodEffects.SquashFoodEffect
+                            && ((com.workshop.models.gameModels.entities.plants.foodEffects.SquashFoodEffect) food).isJumpingLeft();
+                    if (jumpLeft && foodClips.containsKey(CLIP_SQUASH_FOOD_LEFT)) return CLIP_SQUASH_FOOD_LEFT;
+                    if (foodClips.containsKey(CLIP_SQUASH_FOOD_RIGHT)) return CLIP_SQUASH_FOOD_RIGHT;
+                    if (foodClips.containsKey(CLIP_SQUASH_FOOD_LEFT)) return CLIP_SQUASH_FOOD_LEFT;
+                }
                 if (foodClips != null && foodClips.containsKey(CLIP_WALLNUT_PLANT_FOOD)) {
                     return CLIP_WALLNUT_PLANT_FOOD;
                 }
@@ -468,6 +496,15 @@ public class PlantAnimator {
             case ACTIONING:
                 // هر گیاه با اولین کلیپِ اکشنی که دارد اجرا می‌شود
                 Map<String, ClipRef> clips = plantAnimations.get(plant.getPlantType());
+
+                if (plant.getPlantType() == PlantType.SQUASH && clips != null) {
+                    com.workshop.models.gameModels.entities.plants.actions.PlantAction squashAction = plant.getNormalAction();
+                    boolean crushBack = squashAction instanceof com.workshop.models.gameModels.entities.plants.actions.SquashAction
+                            && ((com.workshop.models.gameModels.entities.plants.actions.SquashAction) squashAction).isCrushingBack();
+                    if (crushBack && clips.containsKey(CLIP_SQUASH_BACK)) return CLIP_SQUASH_BACK;
+                    if (clips.containsKey(CLIP_SQUASH_FRONT)) return CLIP_SQUASH_FRONT;
+                    if (clips.containsKey(CLIP_SQUASH_BACK)) return CLIP_SQUASH_BACK;
+                }
 
                 // طبقِ درخواستِ کاربر: SplitPea بسته به جهتِ شلیک (جلو/عقب/هردو)
                 // کلیپِ جداگانهِ خودش را دارد؛ نامِ دقیقِ هر کلیپ را در همین فایل
@@ -542,6 +579,18 @@ public class PlantAnimator {
         String base = plant.getState() == PlantState.HIT ? PlantState.IDLE.name() : plant.getState().name();
         if (isWallNutFamily(plant) && (plant.getState() == PlantState.IDLE || plant.getState() == PlantState.HIT)) {
             return base + "_" + wallNutDamageStage(plant);
+        }
+        if (plant.getPlantType() == PlantType.SQUASH) {
+            com.workshop.models.gameModels.entities.plants.actions.PlantAction squashAction = plant.getNormalAction();
+            if (plant.getState() == PlantState.ACTIONING
+                    && squashAction instanceof com.workshop.models.gameModels.entities.plants.actions.SquashAction) {
+                return base + (((com.workshop.models.gameModels.entities.plants.actions.SquashAction) squashAction).isCrushingBack() ? "_back" : "_front");
+            }
+            com.workshop.models.gameModels.entities.plants.foodEffects.PlantFoodEffect food = plant.getPlantFoodEffect();
+            if (plant.getState() == PlantState.FOOD_EFFECTING
+                    && food instanceof com.workshop.models.gameModels.entities.plants.foodEffects.SquashFoodEffect) {
+                return base + (((com.workshop.models.gameModels.entities.plants.foodEffects.SquashFoodEffect) food).isJumpingLeft() ? "_left" : "_right");
+            }
         }
         return base;
     }
@@ -827,7 +876,7 @@ public class PlantAnimator {
             case ENFORCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENFORCEMINT/ENFORCEMINT.PAM";
             case REINFORCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/REINFORCEMINT/REINFORCEMINT.PAM";
             case ENCHANT_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENCHANTMINT/ENCHANTMINT.PAM";
-            case PIERCE_MINT: return null; // مسیر PAM ندارد — رشته‌ی خالی نگذارید (loadSync("") پوشه را به‌جای فایل می‌خواند و AccessDeniedException می‌دهد)
+            case PIERCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/CONTAINMINT/CONTAINMINT.PAM"; // مسیر PAM ندارد — رشته‌ی خالی نگذارید (loadSync("") پوشه را به‌جای فایل می‌خواند و AccessDeniedException می‌دهد)
             case CAT_TAIL_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/SPEARMINT/SPEARMINT.PAM";
 
             default: return null;

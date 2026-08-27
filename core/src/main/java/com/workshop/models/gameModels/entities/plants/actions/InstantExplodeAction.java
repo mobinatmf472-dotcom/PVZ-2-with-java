@@ -8,8 +8,12 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.enums.ExplosionPattern;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.services.TiledService;
+import com.badlogic.gdx.math.Vector2;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -97,6 +101,31 @@ public class InstantExplodeAction implements PlantAction {
 
         if (explodeOnFinish) {
             explodeOnFinishBlast(plant);
+        }
+
+        if (plant.getPlantType() == PlantType.GRAPESHOT) {
+            spawnGrapeShots(plant);
+        }
+        if (plant.getPlantType() == PlantType.DOOM_SHROOM && plant.getTile() != null) {
+            plant.getTile().setCrater(true);
+            com.workshop.models.gameModels.CurrentGameData.postMessage(
+                    "Doom-shroom left a crater at (" + plant.getTile().getCol() + ", "
+                            + plant.getTile().getRow() + ")!");
+        }
+    }
+
+    private void spawnGrapeShots(Plant plant) {
+        if (plant.getTile() == null) return;
+        float speed = 40f;
+        Vector2[] directions = {
+                new Vector2(speed, 0f),
+                new Vector2(-speed, 0f),
+                new Vector2(0f, speed),
+                new Vector2(0f, -speed)
+        };
+        for (Vector2 direction : directions) {
+            PlantProjectile grape = new PlantProjectile(plant.getTile(), PlantProjectileType.GRAPE, damage, direction);
+            grape.enableBoardBounce(5f);
         }
     }
 

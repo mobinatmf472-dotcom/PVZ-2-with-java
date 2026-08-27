@@ -477,7 +477,7 @@ public class ShootAction implements PlantAction {
             }
         }
         for (Tile tile : aheadTiles) {
-            if (tile.hasGrave()) {
+            if (tile.hasGrave() || tile.hasBarrel()) {
                 return tile.getCol() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
             }
         }
@@ -547,9 +547,17 @@ public class ShootAction implements PlantAction {
         return false;
     }
 
-    // زامبی یا قبرِ خالی در همان محدوده‌ی دید، هر دو هدفِ شلیک‌اند
+    private boolean hasBarrelInTiles(List<Tile> tiles) {
+        if (tiles == null) return false;
+        for (Tile tile : tiles) {
+            if (tile != null && tile.hasBarrel()) return true;
+        }
+        return false;
+    }
+
+    // زامبی، قبر یا بشکه در همان محدوده‌ی دید، همه هدفِ شلیک‌اند
     private boolean hasShootTargetInTiles(List<Tile> tiles) {
-        return hasEnemyInTiles(tiles) || hasGraveInTiles(tiles);
+        return hasEnemyInTiles(tiles) || hasGraveInTiles(tiles) || hasBarrelInTiles(tiles);
     }
 
     private List<Zombie> getAllEnemiesOnBoard() {
