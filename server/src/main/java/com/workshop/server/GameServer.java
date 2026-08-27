@@ -226,6 +226,13 @@ public class GameServer {
                 matchmaking.relayToOpponent(sender.getUsername(), message);
                 break; // جواب لازم ندارد
 
+            case REACTION:
+                // واکنش‌ها (متن/ایموجی/استیکر) — رله‌ی مستقیم به حریف + لاگِ عیب‌یابی: اگر موقعِ
+                // فرستادنِ واکنش این خط توی کنسول دیده نشد، یعنی سرورِ در حال اجرا بیلدِ قدیمی است
+                System.out.println("[SERVER] relay REACTION from " + sender.getUsername());
+                matchmaking.relayToOpponent(sender.getUsername(), message);
+                break; // جواب لازم ندارد
+
             case GAME_OVER:
                 matchmaking.handleGameOver(sender.getUsername(), message);
                 break; // جواب لازم ندارد
