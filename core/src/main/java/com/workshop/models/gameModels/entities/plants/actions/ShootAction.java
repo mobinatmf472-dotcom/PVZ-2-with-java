@@ -9,6 +9,7 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.workshop.models.gameModels.enums.PlantState;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieAttackFx;
 import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.services.TiledService;
 
@@ -122,6 +123,8 @@ public class ShootAction implements PlantAction {
     private float warmthSeconds = 0;
     private float lifespanBonusSeconds = 0;
     private boolean plantLinkedStateInitialized = false;
+
+    private Zombie lockedFxTarget = null;
 
     // coolDownSeconds/animationDurationSeconds/burstDelaySeconds از PlantActionType همانند بقیهٔ
     // اکشن‌ها (MeleeAction, InstantExplodeAction, TrapExplodeAction, WallNutAction,
@@ -274,6 +277,7 @@ public class ShootAction implements PlantAction {
                 if (shotsFired >= burstCount && actioningElapsedSeconds >= minimumActioningSeconds) {
                     shotsFired = 0;
                     actioningElapsedSeconds = 0;
+                    clearLockedFxTarget();
                     plant.setState(PlantState.IDLE);
                 }
                 break;
@@ -294,6 +298,7 @@ public class ShootAction implements PlantAction {
                         burstSecondsTimer = 0;
                         actioningElapsedSeconds = 0;
                         plant.setState(PlantState.ACTIONING);
+                        lockBoardHomingFxTarget(plant);
                         // طبقِ درخواستِ کاربر: جهتِ شلیکِ SplitPea (جلو/عقب/هردو) دقیقاً همین‌جا،
                         // در لحظهِ شروعِ اکشن، یک‌بار مشخص و تا پایانِ همین اکشن ثابت می‌ماند
                         if (plantProjectileType == PlantProjectileType.SPLIT_PEA) {
@@ -388,39 +393,73 @@ public class ShootAction implements PlantAction {
     }
 
     private void executeLightning() {
-        List<Zombie> allEnemies = getEligibleBoardHomingEnemies();
-        if (allEnemies.isEmpty()) return;
-
-        Zombie target;
-        if (prioritizeStrongestTarget) {
-            target = allEnemies.get(0);
-            for (Zombie zombie : allEnemies) {
-                if (zombie.getHp() > target.getHp()) target = zombie;
-            }
-        } else {
-            target = allEnemies.get(new Random().nextInt(allEnemies.size()));
+        Zombie target = lockedFxTarget;
+        if (!isEligibleBoardHomingTarget(target)) {
+            target = pickLightningTarget();
         }
+        if (target == null) return;
         target.takeDamage(damage);
     }
 
     private void executeMagic(Tile startTile) {
         if (damage > 0) {
-            List<Zombie> magicEnemies = getEligibleBoardHomingEnemies();
-            Zombie hypnoTarget = null;
-            for (Zombie zombie : magicEnemies) {
-                if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
-                if (hypnoTarget == null || zombie.getHp() > hypnoTarget.getHp()) hypnoTarget = zombie;
+            Zombie hypnoTarget = lockedFxTarget;
+            if (!isEligibleBoardHomingTarget(hypnoTarget)) {
+                hypnoTarget = pickHypnoTarget();
             }
             if (hypnoTarget != null) {
                 hypnoTarget.setHypnotized(true);
             }
             return;
         }
-        Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
+        Zombie armoredTarget = lockedFxTarget;
+        if (armoredTarget == null || armoredTarget.isDeadOrDying() || !armoredTarget.hasMetallicArmor()) {
+            armoredTarget = findMetalArmoredZombieNearTile(startTile);
+        }
         if (armoredTarget != null && armoredTarget.stealOneMetallicArmor()) {
             com.workshop.models.gameModels.CurrentGameData.postMessage(
                     "Magnet-shroom stole metal from " + armoredTarget.getType() + "!");
         }
+    }
+
+    private void lockBoardHomingFxTarget(Plant plant) {
+        clearLockedFxTarget();
+        if (plantProjectileType == PlantProjectileType.LIGHTNING) {
+            lockedFxTarget = pickLightningTarget();
+            if (lockedFxTarget != null) lockedFxTarget.setAttackFx(ZombieAttackFx.THUNDER_CLOUD);
+        } else if (plantProjectileType == PlantProjectileType.MAGIC && damage > 0) {
+            lockedFxTarget = pickHypnoTarget();
+            if (lockedFxTarget != null) lockedFxTarget.setAttackFx(ZombieAttackFx.CAULIPOWER_FRONT);
+        } else if (plantProjectileType == PlantProjectileType.MAGIC) {
+            lockedFxTarget = plant != null ? findMetalArmoredZombieNearTile(plant.getTile()) : null;
+            if (lockedFxTarget != null) lockedFxTarget.setAttackFx(ZombieAttackFx.MAGNET_FRONT);
+        }
+    }
+
+    private void clearLockedFxTarget() {
+        if (lockedFxTarget != null) lockedFxTarget.clearAttackFx();
+        lockedFxTarget = null;
+    }
+
+    private Zombie pickLightningTarget() {
+        List<Zombie> allEnemies = getEligibleBoardHomingEnemies();
+        if (allEnemies.isEmpty()) return null;
+        if (prioritizeStrongestTarget) {
+            Zombie target = allEnemies.get(0);
+            for (Zombie zombie : allEnemies) {
+                if (zombie.getHp() > target.getHp()) target = zombie;
+            }
+            return target;
+        }
+        return allEnemies.get(new Random().nextInt(allEnemies.size()));
+    }
+
+    private Zombie pickHypnoTarget() {
+        Zombie hypnoTarget = null;
+        for (Zombie zombie : getEligibleBoardHomingEnemies()) {
+            if (hypnoTarget == null || zombie.getHp() > hypnoTarget.getHp()) hypnoTarget = zombie;
+        }
+        return hypnoTarget;
     }
 
     // گلوله‌ی جدید می‌سازد و به سمت هدف پرتاب می‌کند

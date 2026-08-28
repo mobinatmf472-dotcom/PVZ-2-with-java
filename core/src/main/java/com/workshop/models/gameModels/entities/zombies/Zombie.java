@@ -327,6 +327,29 @@ public class Zombie extends CombatLivings implements Moveable {
         return getColumnsAdvanced() >= columns;
     }
 
+    private com.workshop.models.gameModels.enums.ZombieAttackFx attackFx =
+            com.workshop.models.gameModels.enums.ZombieAttackFx.NONE;
+    private float attackFxSeconds = 0f;
+
+    public void setAttackFx(com.workshop.models.gameModels.enums.ZombieAttackFx fx) {
+        this.attackFx = (fx == null)
+                ? com.workshop.models.gameModels.enums.ZombieAttackFx.NONE : fx;
+        this.attackFxSeconds = 0f;
+    }
+
+    public void clearAttackFx() {
+        this.attackFx = com.workshop.models.gameModels.enums.ZombieAttackFx.NONE;
+        this.attackFxSeconds = 0f;
+    }
+
+    public com.workshop.models.gameModels.enums.ZombieAttackFx getAttackFx() {
+        return attackFx;
+    }
+
+    public float getAttackFxSeconds() {
+        return attackFxSeconds;
+    }
+
     // هر فریم حرکت، حمله و توانایی‌های زامبی را بر اساس delta به‌روز می‌کند
     public void update(float delta) {
         if (zombieState == ZombieState.DEAD || zombieState == ZombieState.POWDERED) {
@@ -344,6 +367,9 @@ public class Zombie extends CombatLivings implements Moveable {
         if (spawnTime < 0 && CurrentGameData.getCurrentGameData() != null) {
             spawnTime = CurrentGameData.getCurrentGameData().getElapsedTime();
             if (position != null) spawnX = position.x;
+        }
+        if (attackFx != com.workshop.models.gameModels.enums.ZombieAttackFx.NONE) {
+            attackFxSeconds += delta;
         }
         if (this.hp <= 0) {
             handleDeath();

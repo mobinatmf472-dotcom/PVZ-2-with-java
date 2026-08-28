@@ -8,6 +8,7 @@ import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.ZombieAttackFx;
 import com.workshop.services.TiledService;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -93,6 +94,7 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
         Vector2 spawnOffset = new Vector2(mouthOffset != null ? mouthOffset.x : 0f, 0f);
         for (int index = 0; index < shotCount; index++) {
             Zombie target = validTargets.get(index);
+            if (applyInstantHomingFx(target)) continue;
             spawnArtilleryProjectile(startTile, spawnOffset, target);
         }
     }
@@ -109,6 +111,21 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
             default:
                 return Math.min(targetsCount, zombieCount);
         }
+    }
+
+    private boolean applyInstantHomingFx(Zombie target) {
+        if (target == null) return false;
+        if (projectileType == PlantProjectileType.LIGHTNING) {
+            target.setAttackFx(ZombieAttackFx.THUNDER_CLOUD);
+            target.takeDamage(damage);
+            return true;
+        }
+        if (projectileType == PlantProjectileType.MAGIC) {
+            target.setAttackFx(ZombieAttackFx.CAULIPOWER_FRONT);
+            if (damage > 0) target.setHypnotized(true);
+            return true;
+        }
+        return false;
     }
 
     private void spawnArtilleryProjectile(Tile startTile, Vector2 mouthOffset, Zombie target) {

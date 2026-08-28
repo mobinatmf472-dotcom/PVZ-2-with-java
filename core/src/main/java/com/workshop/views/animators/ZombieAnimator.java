@@ -6,11 +6,13 @@ import com.workshop.models.gameModels.effects.Chilled;
 import com.workshop.models.gameModels.effects.ZombieFrozen;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ArmorType;
+import com.workshop.models.gameModels.enums.ZombieAttackFx;
 import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Rectangle;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
@@ -128,6 +130,26 @@ public class ZombieAnimator {
 
     private ClipRef tornadoEffectClip;
 
+    // =================================================================
+    // TODO (کاربر تکمیل می‌کند): مسیر PAM و اسم کلیپ افکت روی زامبی هدف
+    // Electric Blueberry: ابر رعدوبرق بالای زامبی
+    // Caulipower: انیمیشن جلوی زامبی
+    // Magnet-shroom: انیمیشن جلوی زامبی (جدا از Caulipower)
+    // =================================================================
+    private static final String ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH = "768/INITIAL/EFFECTS/ELECTRICBLUEBERRY_CLOUD_PROJECTILE/ELECTRICBLUEBERRY_CLOUD_PROJECTILE.PAM"; // to do
+    private static final String ELECTRIC_BLUEBERRY_CLOUD_CLIP_NAME = "start"; // to do
+    private static final String CAULIPOWER_TARGET_FX_PAM_PATH = "768/INITIAL/EFFECTS/CAULIPOWER_PROJECTILE/CAULIPOWER_PROJECTILE.PAM"; // to do
+    private static final String CAULIPOWER_TARGET_FX_CLIP_NAME = "animation3"; // to do
+    private static final String MAGNET_TARGET_FX_PAM_PATH = "768/INITIAL/EFFECTS/CAULIPOWER_PROJECTILE/CAULIPOWER_PROJECTILE.PAM"; // to do
+    private static final String MAGNET_TARGET_FX_CLIP_NAME = "animation"; // to do
+
+    private ClipRef electricBlueberryCloudClip;
+    private Rectangle electricBlueberryCloudBounds;
+    private ClipRef caulipowerTargetFxClip;
+    private Rectangle caulipowerTargetFxBounds;
+    private ClipRef magnetTargetFxClip;
+    private Rectangle magnetTargetFxBounds;
+
     private final Map<ZombieType, Map<String, ClipRef>> zombieAnimations = new HashMap<>();
 
     // فالبک نهایی: اولین انیمیشنی که با موفقیت لود شود این‌جا نگه داشته می‌شود تا اگر نوعی
@@ -144,6 +166,7 @@ public class ZombieAnimator {
         loadAllZombieAnimations();
         loadIceEffectClip();
         loadTornadoEffectClip();
+        loadAttackFxClips();
     }
 
     // لود امنِ کلیپِ افکتِ یخِ اضافه؛ تا وقتی TODO بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
@@ -169,6 +192,78 @@ public class ZombieAnimator {
 
     // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
     // drawTornadoEffect بی‌صدا رد می‌شود (بدونِ کرش)
+    private void loadAttackFxClips() {
+        electricBlueberryCloudClip = loadAttackFxClip(ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH,
+                ELECTRIC_BLUEBERRY_CLOUD_CLIP_NAME, "electric blueberry cloud");
+        if (electricBlueberryCloudClip != null && ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH != null) {
+            try {
+                electricBlueberryCloudBounds = pamPlayer.bounds(ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH,
+                        ELECTRIC_BLUEBERRY_CLOUD_CLIP_NAME);
+            } catch (Exception ignored) {}
+        }
+        caulipowerTargetFxClip = loadAttackFxClip(CAULIPOWER_TARGET_FX_PAM_PATH,
+                CAULIPOWER_TARGET_FX_CLIP_NAME, "caulipower target fx");
+        if (caulipowerTargetFxClip != null && CAULIPOWER_TARGET_FX_PAM_PATH != null) {
+            try {
+                caulipowerTargetFxBounds = pamPlayer.bounds(CAULIPOWER_TARGET_FX_PAM_PATH,
+                        CAULIPOWER_TARGET_FX_CLIP_NAME);
+            } catch (Exception ignored) {}
+        }
+        magnetTargetFxClip = loadAttackFxClip(MAGNET_TARGET_FX_PAM_PATH,
+                MAGNET_TARGET_FX_CLIP_NAME, "magnet target fx");
+        if (magnetTargetFxClip != null && MAGNET_TARGET_FX_PAM_PATH != null) {
+            try {
+                magnetTargetFxBounds = pamPlayer.bounds(MAGNET_TARGET_FX_PAM_PATH, MAGNET_TARGET_FX_CLIP_NAME);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private ClipRef loadAttackFxClip(String pamPath, String clipName, String label) {
+        if (pamPath == null || clipName == null) return null;
+        try {
+            pamPlayer.loadSync(pamPath);
+            return pamPlayer.getClip(pamPath, clipName);
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load " + label + " PAM: " + pamPath, e);
+            return null;
+        }
+    }
+
+    private void drawAttackFx(Batch batch, Zombie zombie, float x, float y) {
+        if (zombie == null) return;
+        ZombieAttackFx fx = zombie.getAttackFx();
+        if (fx == null || fx == ZombieAttackFx.NONE) return;
+        float fxTime = zombie.getAttackFxSeconds();
+        switch (fx) {
+            case THUNDER_CLOUD:
+                drawAttackFxClip(batch, electricBlueberryCloudClip, electricBlueberryCloudBounds,
+                        fxTime, x, y + mapServices.getTileHeight() * 0.7f);
+                break;
+            case CAULIPOWER_FRONT:
+                drawAttackFxClip(batch, caulipowerTargetFxClip, caulipowerTargetFxBounds,
+                        fxTime, x + frontOffsetX(zombie), y);
+                break;
+            case MAGNET_FRONT:
+                drawAttackFxClip(batch, magnetTargetFxClip, magnetTargetFxBounds,
+                        fxTime, x + frontOffsetX(zombie), y);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private float frontOffsetX(Zombie zombie) {
+        float offset = mapServices.getTileWidth() * 0.4f;
+        return zombie != null && zombie.isHypnotized() ? offset : -offset;
+    }
+
+    private void drawAttackFxClip(Batch batch, ClipRef clip, Rectangle bounds, float stateTime, float x, float y) {
+        if (clip == null) return;
+        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        float scaleY = UniversalPamScale.scaleY(pamPlayer, mapServices);
+        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
+    }
+
     private void loadTornadoEffectClip() {
         if (TORNADO_EFFECT_PAM_PATH == null || TORNADO_EFFECT_CLIP_NAME == null) return;
         try {
@@ -180,7 +275,7 @@ public class ZombieAnimator {
     }
 
     // رسمِ جلوه‌ی گردباد روی زامبی. برخلافِ drawIceEffect (که داخلِ paintZombie صدا زده می‌شود و با
-    // stateTimeِ خودِ زامبی pause می‌شود)، این متد public است و GameView آن را در یک پاسِ کاملاً
+    // stateTimeِ خودِ زامبی pause می‌شود)، این متد public است و GameView آن را در یک ��اسِ کاملاً
     // جداگانه بعد از رسمِ کل صفحه صدا می‌زند تا طبق درخواستِ کاربر روی همه‌چیزِ دیگرِ صفحه (تایل‌ها/
     // گیاهان/زامبی‌ها/پرتابه‌ها/خورشیدها) کشیده شود؛ stateTimeِ آن هم مستقل و پیوسته جلو می‌رود تا
     // خودِ انیمیشنِ گردباد در طولِ تاخیر کامل پخش شود
@@ -232,7 +327,7 @@ public class ZombieAnimator {
 
                 // کلیپ انیمیشن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
                 // می‌شود (همان PAM خودِ زامبی، فقط اسم کلیپ فرق دارد). تا وقتی آن مپ برای این نوع
-                // پر نشده (null)، این کلیپ لود نمی‌شود و بعداً به idle بازمی‌گردیم
+                // پر نشده (null)، این کلیپ لود نمی‌ش��د و بعداً به idle بازمی‌گردیم
                 String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
                 if (specialAbilityClipName != null) {
                     ClipRef specialAbilityClip = tryGetClip(pamPath, specialAbilityClipName);
@@ -312,6 +407,8 @@ public class ZombieAnimator {
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
                 healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
                 dead, buttered, tint, hitFlash, zombie.isHypnotized());
+
+        drawAttackFx(batch, zombie, x, y);
     }
 
     // نگاشت وضعیت منطقی زامبی به نام کلیپ انیمیشن. طبق اصلاحِ منطق: ضربه‌خوردن دیگر یک
@@ -418,7 +515,7 @@ public class ZombieAnimator {
 
     // ساخت هش‌مپ visibility بر اساس جون بدن و زره‌ها (طبق README کتابخانه):
     //  - هر زره با سه شکل (سالم/ترک‌خورده/درحال‌فروپاشی) و با نسبت جونش انتخاب می‌شود
-    //  - زره‌ای که از بین رفته در لیست زره‌ها نیست، پس اصلاً true نمی‌شود و نمایش داده نمی‌شود
+    //  - زره‌ای که از بین رفته در لیست زره‌ها نیست، پس اصلاً true نمی‌شود و نمایش داده نمی‌��ود
     //  - دست زامبی زیر آستانه‌ی جون پنهان می‌شود (می‌افتد)
     //  - سر زامبی هنگام مرگ پنهان می‌شود (می‌افتد)
     //  - کره روی سر زامبی‌ای که کره خورده نمایش داده می‌شود

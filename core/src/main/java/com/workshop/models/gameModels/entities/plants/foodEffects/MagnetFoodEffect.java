@@ -4,6 +4,7 @@ import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.ZombieAttackFx;
 import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
@@ -38,7 +39,11 @@ public class MagnetFoodEffect implements PlantFoodEffect {
     public void executeEffect(Plant plant) {
         int metalObjectsCollected = 0;
         for (Zombie zombie : getValidEnemies()) {
-            metalObjectsCollected += zombie.stealAllMetallicArmors();
+            int stolen = zombie.stealAllMetallicArmors();
+            if (stolen > 0) {
+                zombie.setAttackFx(ZombieAttackFx.MAGNET_FRONT);
+                metalObjectsCollected += stolen;
+            }
         }
         if (metalObjectsCollected > 0) {
             CurrentGameData.postMessage("Magnet-shroom stole and digested "

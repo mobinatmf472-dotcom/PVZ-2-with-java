@@ -113,8 +113,7 @@ public class MeleeAction implements PlantAction {
         int finalDamage = damage;
 
         if (scalesOverTime) {
-            int stage = Math.min((int) (aliveSeconds / 15.0f) + 1, maxGrowthStage);
-            finalDamage = 15 * stage;
+            finalDamage = 15 * getGrowthStage();
         }
 
         for (Tile tile : targetTiles) {
@@ -132,6 +131,20 @@ public class MeleeAction implements PlantAction {
                 }
             }
         }
+    }
+
+    // Kiwi Beast: مرحله ۱ تا ۲۴ث، مرحله ۲ تا ۷۲ث، بعد مرحله ۳ — مساحت و دمیج با هم بزرگ می‌شوند
+    public int getGrowthStage() {
+        if (!scalesOverTime) return 1;
+        int stage = 1;
+        if (aliveSeconds >= 24f) stage = 2;
+        if (aliveSeconds >= 72f) stage = 3;
+        return Math.min(stage, maxGrowthStage);
+    }
+
+    public int getAoeRadiusTiles() {
+        if (pattern != MeleeTargetPattern.AREA_3X3) return reachTiles;
+        return scalesOverTime ? getGrowthStage() : 1;
     }
 
     public boolean isMeleeFrontActive() {
@@ -240,7 +253,11 @@ public class MeleeAction implements PlantAction {
                 tiles.add(centerTile);
                 break;
             case AREA_3X3:
-                tiles = TiledService.getInstance().getTilesIn3x3Area(centerTile);
+                if (scalesOverTime) {
+                    tiles = TiledService.getInstance().getTilesInRadius(centerTile, getAoeRadiusTiles());
+                } else {
+                    tiles = TiledService.getInstance().getTilesIn3x3Area(centerTile);
+                }
                 break;
             case FRONT_ONLY:
                 List<Tile> ahead = TiledService.getInstance().getTilesAheadInRow(centerTile);

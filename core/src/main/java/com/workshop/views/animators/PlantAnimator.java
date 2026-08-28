@@ -82,11 +82,11 @@ public class PlantAnimator {
     private static final List<String> CLIP_SQUASH_FOOD_LEFT_NAMES = Arrays.asList("plantfood_jump_down_left"); // to do
 
     // Wasabi Whip: ضربه به جلو و ضربه به عقب کلیپ جدا دارند.
-    // to do: اسم دقیق کلیپ ضربه به عقب را از PAM گیاه این‌جا بگذارید
+    // to do: اسم دقیق ��لیپ ضربه به عقب را از PAM گیاه این‌جا بگذارید
     private static final String CLIP_WASABI_WHIP_FRONT = "wasabi_whip_front";
     private static final String CLIP_WASABI_WHIP_BACK = "wasabi_whip_back";
     private static final List<String> CLIP_WASABI_WHIP_FRONT_NAMES = Arrays.asList("attack");
-    private static final List<String> CLIP_WASABI_WHIP_BACK_NAMES = Arrays.asList("attack_back"); // to do
+    private static final List<String> CLIP_WASABI_WHIP_BACK_NAMES = Arrays.asList("attack2"); // to do
 
     // فقط Wall-nut: در فودافکت plantfood_on پخش شود، نه plantfood
     private static final String CLIP_WALLNUT_PLANT_FOOD = "wallnut_plantfood_on";
@@ -197,7 +197,7 @@ public class PlantAnimator {
             pamPlayer.loadSync(pamPath);
             iceEffectClips[index] = pamPlayer.getClip(pamPath, clipName);
             // اندازه‌ی واقعیِ بومِ این افکت را هم می‌خوانیم — این افکت‌ها (که در اصل مالِ زامبی
-            // هستند) بومِ متفاوتی از خودِ گیاه دارند، پس اسکیلِ خودشان باید مستقل حساب شود
+            // هستند) بومِ متفاوتی از خودِ گیاه دارن��، پس اسکیلِ خودشان باید مستقل حساب شود
             iceEffectBounds[index] = pamPlayer.bounds(pamPath, clipName);
         } catch (Exception e) {
             Gdx.app.error("PlantAnimator", "Could not load ice effect PAM: " + pamPath, e);
@@ -255,13 +255,23 @@ public class PlantAnimator {
         }
     }
 
-    // حلقه‌های صدای Kiwi Beast هنگام ضربهٔ صوتی؛ تا TODO بالا پر نشود بی‌صدا رد می‌شود
-    private void drawKiwiBeastSoundRing(Batch batch, float stateTime, float x, float y) {
+    // حلقه‌های صدا باید کل خانه‌های تحت تأثیر را بپوشانند؛ شعاع با رشد Kiwi Beast بزرگ می‌شود
+    private void drawKiwiBeastSoundRing(Batch batch, Plant plant, float stateTime, float x, float y) {
         if (kiwiBeastSoundRingClip == null) return;
+        int radiusTiles = 1;
+        com.workshop.models.gameModels.entities.plants.actions.PlantAction action =
+                plant != null ? plant.getNormalAction() : null;
+        if (action instanceof com.workshop.models.gameModels.entities.plants.actions.MeleeAction) {
+            radiusTiles = Math.max(1,
+                    ((com.workshop.models.gameModels.entities.plants.actions.MeleeAction) action).getAoeRadiusTiles());
+        }
+        int diameterTiles = 2 * radiusTiles + 1;
+        float targetW = mapServices.getTileWidth() * diameterTiles;
+        float targetH = mapServices.getTileHeight() * diameterTiles;
         float scaleX = (kiwiBeastSoundRingBounds != null && kiwiBeastSoundRingBounds.width > 0)
-                ? mapServices.getTileWidth() / kiwiBeastSoundRingBounds.width : mapServices.getEntityScaleX();
+                ? targetW / kiwiBeastSoundRingBounds.width : mapServices.getEntityScaleX() * diameterTiles;
         float scaleY = (kiwiBeastSoundRingBounds != null && kiwiBeastSoundRingBounds.height > 0)
-                ? mapServices.getTileHeight() / kiwiBeastSoundRingBounds.height : mapServices.getEntityScaleY();
+                ? targetH / kiwiBeastSoundRingBounds.height : mapServices.getEntityScaleY() * diameterTiles;
         pamPlayer.draw(batch, kiwiBeastSoundRingClip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
@@ -520,7 +530,7 @@ public class PlantAnimator {
         drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true, plant);
 
         if (plant.getPlantType() == PlantType.KIWIBEAST && plant.getState() == PlantState.ACTIONING) {
-            drawKiwiBeastSoundRing(batch, stateTime, x, y);
+            drawKiwiBeastSoundRing(batch, plant, stateTime, x, y);
         }
 
         // اختاپوس (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر) روی گیاه، بعد از خودِ گیاه کشیده می‌شود
@@ -651,7 +661,7 @@ public class PlantAnimator {
         return false;
     }
 
-    // برای GameView: کلیدِ استیت‌تایمی که با کلیپِ واقعاً رسم‌شده (idle حینِ ضربه) هم‌خوان است — طبق
+    // برای GameView: کلیدِ استیت‌تایمی که با کلیپِ واقعاً رسم‌شده (idle حینِ ضربه) هم��خوان است — طبق
     // درخواست کاربر حینِ ضربه‌خوردن نباید تایمرِ انیمیشن صفر شود؛ چون در این حالت هم کلیپِ نمایشی
     // idle است، اگر گیاه از قبل idle بوده شمارنده‌ی فریمش ادامه پیدا می‌کند و ان��میشن از اول پخش نمی‌شود
     public String resolveAnimStateKey(Plant plant) {
@@ -876,7 +886,7 @@ public class PlantAnimator {
         return null;
     }
 
-    // اسکیلِ دستیِ مخصوصِ هر نوع گیاه — روی همان اسکیلِ UniversalPamScale ضرب می‌شود؛ فعلاً همه ۱ هستند.
+    // اسکیلِ دستیِ مخصوصِ هر نوع گیاه — روی همان اسکیلِ UniversalPamScale ضرب می‌شود؛ فعلاً ��مه ۱ هستند.
     //to do: اگر گیاهی نسبت به بقیه‌ی گیاهان خیلی بزرگ/کوچک بود، برای همان یک مقدار غیر از ۱ اینجا برگردانید
     // (مثلاً: case CHOMPER: return 1.2f;)
     private float manualScaleFor(PlantType type) {
