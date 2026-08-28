@@ -1,6 +1,8 @@
 package com.workshop.models.gameModels.entities.projectile;
 
 import com.workshop.ObjectDTO.ProjectileDTO;
+import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ZombieProjectileType;
 import com.badlogic.gdx.math.Vector2;
@@ -12,18 +14,14 @@ public class ZombieProjectile extends Projectile {
 
     private final Zombie thrower;
     private float targetX = -1;
+    private float targetY = -1;
+    private final int lockedRow;
+    private Plant pendingOctopusPlant;
 
-    // نوع پرتابهِ زامبی (ICE برای Hunter، OCTOPUS برای Wizard). ممکن است null باشد
-    // (مثلاً برای پرتابه‌های عمومی/قدیمی مانند نخودِ PeashooterZombieAbility)؛ آنیمیتور
-    // برای نوع null از رسمِ فالبک استفاده می‌کند.
     private ZombieProjectileType type;
 
-    // مقدار پیش‌فرض آفست پرتاب: هر جا که به‌طور جداگانه یک Vector2 دیگر برای یک پرتاب خاص
-    // مشخص نشود، همین مقدار استفاده می‌شود
     public static final Vector2 DEFAULT_THROW_OFFSET = new Vector2(0f, 0f);
 
-    // throwOffset: نقطه‌ی دقیق پرتاب (مثلاً فاصله‌ی دهن زامبی از مرکزش)؛ مشابه‌ی mouthOffset گیاه، روی زامبی
-    // ذخیره نمی‌شود و فقط همین‌جا، دقیقاً لحظه‌ی ساختن پروچکتایل، ساخته می‌شود
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type, Vector2 throwOffset) {
         super(thrower != null ? thrower.getRow() : 0,
                 applyThrowOffset(
@@ -35,6 +33,9 @@ public class ZombieProjectile extends Projectile {
                 lobbed);
         this.thrower = thrower;
         this.type = type;
+        this.lockedRow = thrower != null ? thrower.getRow() : 0;
+        this.row = this.lockedRow;
+        applyVisualLaunchHeight(throwOffset);
         setSpeed(new Vector2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 
@@ -42,7 +43,6 @@ public class ZombieProjectile extends Projectile {
         this(thrower, damage, lobbed, type, null);
     }
 
-    // سازگاری با فراخوانی‌های قدیمی: بدون نوعی مشخص (پرتابه‌ی عمومی، بدون انیمیشن اختصاصیی یخ/اختاپوس)
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed) {
         this(thrower, damage, lobbed, null, null);
     }
@@ -53,6 +53,9 @@ public class ZombieProjectile extends Projectile {
                 throwOffset), damage, lobbed);
         this.thrower = null;
         this.type = type;
+        this.lockedRow = row;
+        this.row = row;
+        applyVisualLaunchHeight(throwOffset);
         setSpeed(new Vector2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
     }
 
@@ -64,14 +67,35 @@ public class ZombieProjectile extends Projectile {
         this(row, startPosition, damage, lobbed, null, null);
     }
 
-    // throwOffset را (اگر داده شده باشد) روی موقعیت پایه اعمال می‌کند؛ بدون تغییر دادن مقدار پایه
+    // آفست X روی مختصات مدل می‌ماند. آفست Y ردیف را عوض نمی‌کند؛ به‌جای آن ارتفاع بصری (z) را بالا می‌برد
+    // تا با زیاد کردن Y پرتابه از جای بالاتری پرتاب شود، بدون اینکه از ردیف خارج شود.
     private static Vector2 applyThrowOffset(Vector2 basePosition, Vector2 throwOffset) {
         if (throwOffset == null || basePosition == null) return basePosition;
-        return new Vector2(basePosition.x + throwOffset.x, basePosition.y + throwOffset.y);
+        return new Vector2(basePosition.x + throwOffset.x, basePosition.y);
+    }
+
+    private void applyVisualLaunchHeight(Vector2 throwOffset) {
+        if (!isLobbed() || throwOffset == null || throwOffset.y == 0f) return;
+        this.z -= throwOffset.y;
+        // initHeight سرعت اولیه را رو به بالا می‌گذارد؛ اگر ارتفاع پرتاب را خودمان بالا برده‌ایم
+        // نباید دوباره اوج بگیرد، وگرنه بعد از رسیدن به گیاه قوس دوم به سمت بالا دیده می‌شود.
+        if (this.speedZ < 0f) this.speedZ = 0f;
     }
 
     public void setTargetX(float targetX) {
         this.targetX = targetX;
+    }
+
+    public void setTargetY(float targetY) {
+        this.targetY = targetY;
+    }
+
+    public float getTargetX() {
+        return targetX;
+    }
+
+    public float getTargetY() {
+        return targetY;
     }
 
     public Zombie getThrower() {
@@ -86,23 +110,78 @@ public class ZombieProjectile extends Projectile {
         this.type = type;
     }
 
+    public void setPendingOctopusPlant(Plant plant) {
+        this.pendingOctopusPlant = plant;
+    }
+
+    @Override
+    protected float getImpactAnimSeconds() {
+        if (type == ZombieProjectileType.OCTOPUS) return 0.8f;
+        return super.getImpactAnimSeconds();
+    }
+
+    private void applyPendingOctopus() {
+        if (pendingOctopusPlant == null) return;
+        Plant plant = pendingOctopusPlant;
+        pendingOctopusPlant = null;
+        if (plant.getHp() <= 0 || plant.isOctopused()) return;
+        plant.addEffect(new com.workshop.models.gameModels.effects.Octopus());
+    }
+
+    @Override
+    public void destroy() {
+        applyPendingOctopus();
+        super.destroy();
+    }
+
+    @Override
+    public int getRow() {
+        return lockedRow;
+    }
+
     @Override
     public void update(float delta) {
-        updatePhysics(delta);
-
-        if (!isDestroyed() && isLobbed() && targetX >= 0
-                && getPosition() != null && getPosition().x <= targetX) {
-            getPosition().x = targetX;
-            z = Z_GROUND;
-            speedZ = 0f;
+        this.row = lockedRow;
+        if (getPosition() != null) {
+            getPosition().y = lockedRow * TILE_SIZE + TILE_SIZE / 2f;
         }
+
+        if (isLobbed() && !isDestroyed() && targetX >= 0 && getPosition() != null) {
+            if (!hasLanded()) {
+                aimHorizontalSpeedAtTarget(targetX);
+                if (speed != null) speed.y = 0f;
+            } else {
+                snapToTarget();
+            }
+        }
+
+        updatePhysics(delta);
+        this.row = lockedRow;
+        if (getPosition() != null) {
+            getPosition().y = lockedRow * TILE_SIZE + TILE_SIZE / 2f;
+        }
+
+        if (isLobbed() && hasLanded() && getPosition() != null && targetX >= 0f) {
+            snapToTarget();
+        }
+    }
+
+    private void snapToTarget() {
+        if (getPosition() == null) return;
+        getPosition().x = targetX;
+        getPosition().y = lockedRow * TILE_SIZE + TILE_SIZE / 2f;
+        if (speed != null) {
+            speed.x = 0f;
+            speed.y = 0f;
+        }
+        this.row = lockedRow;
     }
 
     public ProjectileDTO toDTO() {
         ProjectileDTO dto = new ProjectileDTO();
         dto.isPlantProjectile = false;
 
-        dto.row = this.row;
+        dto.row = this.lockedRow;
         dto.x = this.position.x;
         dto.y = this.position.y;
         dto.z = this.z;
@@ -115,6 +194,7 @@ public class ZombieProjectile extends Projectile {
         dto.maxTravelTiles = this.maxTravelTiles;
 
         dto.targetX = this.targetX;
+        dto.targetY = this.targetY;
         dto.zombieProjectileType = this.type;
 
         return dto;
@@ -134,6 +214,7 @@ public class ZombieProjectile extends Projectile {
         this.maxTravelTiles = dto.maxTravelTiles;
 
         this.targetX = dto.targetX;
+        this.targetY = dto.targetY;
         this.type = dto.zombieProjectileType;
     }
 }

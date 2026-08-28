@@ -82,7 +82,7 @@ public class PlantAnimator {
     private static final List<String> CLIP_SQUASH_FOOD_LEFT_NAMES = Arrays.asList("plantfood_jump_down_left"); // to do
 
     // Wasabi Whip: ضربه به جلو و ضربه به عقب کلیپ جدا دارند.
-    // to do: اسم دقیق ��لیپ ضربه به عقب را از PAM گیاه این‌جا بگذارید
+    // to do: اسم دقیق ����لیپ ضربه به عقب را از PAM گیاه این‌جا بگذارید
     private static final String CLIP_WASABI_WHIP_FRONT = "wasabi_whip_front";
     private static final String CLIP_WASABI_WHIP_BACK = "wasabi_whip_back";
     private static final List<String> CLIP_WASABI_WHIP_FRONT_NAMES = Arrays.asList("attack");
@@ -142,8 +142,8 @@ public class PlantAnimator {
     // TODO (کاربر تکمیل می‌کند): آدرس فایلِ PAM و نامِ کلیپِ افکتِ اختاپوسی که روی گیاه نمایش
     // داده می‌شود (به‌جای تغییرِ رنگِ گیاه)
     // =================================================================
-    private static final String OCTOPUS_EFFECT_PAM_PATH = "768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM"; // to do
-    private static final String OCTOPUS_EFFECT_CLIP_NAME ="animation3"; // to do
+    private static final String OCTOPUS_EFFECT_PAM_PATH = "768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM";
+    private static final String OCTOPUS_EFFECT_CLIP_NAME = "animation3";
 
     private ClipRef octopusEffectClip;
     // اندازه‌ی واقعیِ بومِ کلیپِ افکتِ اختاپوس (به همان دلیلِ plantBounds بالا)
@@ -197,7 +197,7 @@ public class PlantAnimator {
             pamPlayer.loadSync(pamPath);
             iceEffectClips[index] = pamPlayer.getClip(pamPath, clipName);
             // اندازه‌ی واقعیِ بومِ این افکت را هم می‌خوانیم — این افکت‌ها (که در اصل مالِ زامبی
-            // هستند) بومِ متفاوتی از خودِ گیاه دارن��، پس اسکیلِ خودشان باید مستقل حساب شود
+            // هستند) بومِ متفاوتی از خودِ گیاه دا��ن����، پس اسکیلِ خودشان باید مستقل حساب شود
             iceEffectBounds[index] = pamPlayer.bounds(pamPath, clipName);
         } catch (Exception e) {
             Gdx.app.error("PlantAnimator", "Could not load ice effect PAM: " + pamPath, e);
@@ -237,9 +237,8 @@ public class PlantAnimator {
     // داده می‌شود
     private void drawOctopusEffect(Batch batch, float stateTime, float x, float y) {
         if (octopusEffectClip == null) return;
-        // اسکیل بر اساسِ بومِ واقعیِ کلیپِ افکتِ اختاپوس (نه بومِ فرضیِ ۱۰۰ واحدی)
-        float scaleX = (octopusEffectBounds != null && octopusEffectBounds.width > 0) ? mapServices.getTileWidth() / octopusEffectBounds.width : mapServices.getEntityScaleX();
-        float scaleY = (octopusEffectBounds != null && octopusEffectBounds.height > 0) ? mapServices.getTileHeight() / octopusEffectBounds.height : mapServices.getEntityScaleY();
+        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        float scaleY = UniversalPamScale.scaleY(pamPlayer, mapServices);
         pamPlayer.draw(batch, octopusEffectClip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
@@ -404,7 +403,7 @@ public class PlantAnimator {
 
     // فالبک جستجوی PAM بر اساس نام گیاه، طبق قرارداد فولدرهای اسیت:
     // «768/FULL|INITIAL/PLANT/<NAME>/<NAME>.PAM» (مثل BLAZELEAF/BLAZELEAF.PAM)
-    // تطبیق نام enum با نام فولدر/فایل بعد از حذف اندرلاین و بدون حساسیت به حروف است؛
+    // تطبیق نام enum با نام فولدر/فایل بعد از حذف اندرلاین و ��دون حساسیت به حروف است؛
     // چون بعضی فایل‌ها اندرلاین دارند (مثل PRIMAL_PEASHOOTER.PAM) هر دو حالتِ با/بدون اندرلاین
     // برای نام فولدر و نام فایل امتحان می‌شود
     private String findPamPathByNormalizedName(PlantType type) {
@@ -522,6 +521,13 @@ public class PlantAnimator {
         // یخ‌زده است، طبقِ همان اولویتِ قبلی، تا این دو جلوه با هم تداخل نکنند
         boolean hitFlash = frozenLevel == 0 && plant.getState() == PlantState.HIT;
 
+        // تا وقتی اختاپوس روی گیاه است خودِ گیاه (و یخ/حلقه‌های کیوی) دیده نمی‌شود؛
+        // فقط انیمیشن اختاپوس پخش می‌شود و بعد از ازبین‌رفتنش گیاه دوباره ظاهر می‌شود
+        if (plant.isOctopused()) {
+            drawOctopusEffect(batch, stateTime, x, y);
+            return;
+        }
+
         // یخ (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر متناسب با سطح) باید اول (زیرِ گیاه) کشیده شود
         if (frozenLevel > 0) {
             drawIceEffect(frozenLevel, batch, stateTime, x, y);
@@ -531,11 +537,6 @@ public class PlantAnimator {
 
         if (plant.getPlantType() == PlantType.KIWIBEAST && plant.getState() == PlantState.ACTIONING) {
             drawKiwiBeastSoundRing(batch, plant, stateTime, x, y);
-        }
-
-        // اختاپوس (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر) روی گیاه، بعد از خودِ گیاه کشیده می‌شود
-        if (plant.isOctopused()) {
-            drawOctopusEffect(batch, stateTime, x, y);
         }
     }
 

@@ -13,6 +13,8 @@ import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
+import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbilityTiming;
+import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.FlyingMovement;
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.NormalMovement;
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
 import com.workshop.models.gameModels.enums.*;
@@ -102,6 +104,9 @@ public class Zombie extends CombatLivings implements Moveable {
 
         ZombieAbility ability = type.createAbility(this);
         if (ability != null) {
+            ability.configureTiming(
+                    ZombieAbilityTiming.actionDurationSeconds(type),
+                    ZombieAbilityTiming.cooldownSeconds(type));
             this.abilities.add(ability);
         }
 
@@ -415,7 +420,16 @@ public class Zombie extends CombatLivings implements Moveable {
         com.workshop.services.MioPointService.onZombieKilled(this);
     }
 
+    public boolean shouldPassThroughPlant(Plant plant) {
+        return type == ZombieType.DODO && FlyingMovement.isDodoObstacle(plant);
+    }
+
     private void releaseFinishedTarget() {
+        if (target instanceof Plant plant && shouldPassThroughPlant(plant)) {
+            target = null;
+            zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
+            return;
+        }
         if (target != null && (target.getHp() <= 0
                 || (target instanceof com.workshop.models.gameModels.entities.plants.Plant
                     && ((Plant) target).isCatCursed()))) {
@@ -428,6 +442,10 @@ public class Zombie extends CombatLivings implements Moveable {
     }
 
     private void attackTarget(boolean frozenSolid, float delta) {
+        if (target instanceof Plant plant && shouldPassThroughPlant(plant)) {
+            target = null;
+            return;
+        }
         if (target != null && attackStrategy != null && !frozenSolid) {
             if (type == ZombieType.NEWS_PAPER && (armors == null || armors.isEmpty())) {
                 attackStrategy.attack(target, delta);

@@ -587,7 +587,7 @@ public class ZombieAnimator {
             case BRICK_HEAD: return null;
             case KNIGHT: return null;
 
-            case GARGANTUAR: return "768/FULL/ZOMBIE/DARK_GARGANTUAR/DARK_GARGANTUAR.PAM";//we have 4 item of this name!
+            case GARGANTUAR: return "768/FULL/ZOMBIE/DARK_GARGANTUAR/DARK_GARGANTUAR.PAM";
             case IMP: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_MONK/ZOMBIE_DARK_IMP_MONK.PAM";
 
             case RA: return "768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM";

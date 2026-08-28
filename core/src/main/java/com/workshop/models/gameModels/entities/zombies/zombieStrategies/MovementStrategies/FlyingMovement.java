@@ -34,42 +34,10 @@ public class FlyingMovement extends MovementStrategy {
         }
     }
 
-    // وضعیت پرواز و فرود زامبی دودوسوار را به‌روز می‌کند
+    // دودو برای رد شدن از مانع جلوهٔ پرواز نمی‌گیرد؛ فقط در CollisionService از خوردن مانع صرف‌نظر می‌شود
     private void updateDodoRiderState(Zombie zombie, CurrentGameData gameData) {
         onGround = true;
-
-        for (Entity entity : gameData.getCurrentLivingThings()) {
-            if (!(entity instanceof Plant plant)) {
-                continue;
-            }
-
-            if (plant.getRow() != zombie.getRow()) {
-                continue;
-            }
-
-            if (plant.getPosition() == null || zombie.getPosition() == null) {
-                continue;
-            }
-
-            float dx = zombie.getPosition().x - plant.getPosition().x;
-            if (dx < 0 || dx > 150) {
-                continue;
-            }
-
-            if (isTriggerPlant(plant)) {
-                onGround = false;
-                break;
-            }
-        }
-
-        if (!onGround && !dodoWasFlying) {
-            dodoWasFlying = true;
-            CurrentGameData
-                    .postMessage("Dodo took off and is flying over an obstacle in lane " + zombie.getRow() + "!");
-        } else if (onGround && dodoWasFlying) {
-            dodoWasFlying = false;
-            CurrentGameData.postMessage("Dodo passed the obstacle and landed in lane " + zombie.getRow() + ".");
-        }
+        dodoWasFlying = false;
     }
 
     private void updateProspectorState(CurrentGameData gameData) {
@@ -88,11 +56,7 @@ public class FlyingMovement extends MovementStrategy {
     private void applyDodoRiderMovement(Zombie zombie) {
         float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * com.workshop.models.GeneralApp
             .difficultyIncreaseFactor());
-        if (onGround) {
-            zombie.getSpeed().x = -base;
-        } else {
-            zombie.getSpeed().x = -base * 4;
-        }
+        zombie.getSpeed().x = -base;
     }
 
     private void applyProspectorMovement(Zombie zombie) {
@@ -116,13 +80,13 @@ public class FlyingMovement extends MovementStrategy {
         }
     }
 
-    private boolean isTriggerPlant(Plant plant) {
-        return switch (plant.getPlantType()) {
-            case WALL_NUT, EXPLODE_O_NUT, ENDURIAN, SUN_BEAN,
-                 POTATO_MINE, PRIMAL_POTATO_MINE, CHERRY_BOMB,
-                 SQUASH, GRAPESHOT, ICEBERG_LETTUCE -> true;
-            default -> false;
-        };
+    public static boolean isDodoObstacle(Plant plant) {
+        if (plant == null || plant.getPlantType() == null) return false;
+        com.workshop.models.gameModels.enums.PlantType plantType = plant.getPlantType();
+        if (plantType == com.workshop.models.gameModels.enums.PlantType.TALL_NUT) return false;
+        com.workshop.models.gameModels.enums.PlantCategory category = plantType.getFamily();
+        return category == com.workshop.models.gameModels.enums.PlantCategory.WALL_NUT
+                || category == com.workshop.models.gameModels.enums.PlantCategory.EXPLOSIVE;
     }
 
     public boolean isOnGround() {

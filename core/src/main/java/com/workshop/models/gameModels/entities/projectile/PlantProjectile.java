@@ -257,7 +257,7 @@ public class PlantProjectile extends Projectile {
     // هر فریم سرعتِ افقی را طوری تنظیم می‌کند که دقیقاً هم‌زمان با فرودِ طبیعیِ ارتفاع (z) به
     // targetX برسد — با حلِ همان معادله‌ی فیزیکیِ سقوطِ Projectile.updatePhysics برای زمانِ
     // باقی‌مانده: 0.5*GRAVITY*t^2 + speedZ*t + (z - Z_GROUND) = 0
-    private float remainingFlightTicks() {
+    public float remainingFlightTicks() {
         float a = 0.5f * GRAVITY;
         float b = speedZ;
         float c = z - Z_GROUND;

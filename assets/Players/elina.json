@@ -6,7 +6,7 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 900,
+  "coins": 930,
   "diamonds": 2,
   "pots": 3,
   "foodEffectsHave": 0,
@@ -16,7 +16,7 @@
   "passedMinigames": 0,
   "lastCompletedChapter": 0,
   "lastCompletedLevel": 0,
-  "dailyQuestsDone": 0,
+  "dailyQuestsDone": 1,
   "otherQuestsDone": 2,
   "hardness": 3,
   "openedPlants": [
@@ -104,7 +104,10 @@
     "SNORKEL",
     "PIANO",
     "KNIGHT",
-    "IMP"
+    "IMP",
+    "GARGANTUAR",
+    "IMP_DRAGON",
+    "OCTOPUS"
   ],
   "seedPackets": [
     "PIERCE_MINT",
@@ -137,7 +140,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 210
+      "killedZombies": 216
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -195,22 +198,22 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 10,
+      "targetAmount": 40,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1475,
-      "targetAmount": 4000,
-      "completed": false,
-      "rewardApplied": false
+      "progress": 3000,
+      "targetAmount": 5000,
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 2,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false

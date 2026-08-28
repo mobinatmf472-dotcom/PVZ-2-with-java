@@ -514,6 +514,12 @@ public class ShootAction implements PlantAction {
                     return tile.getCol() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
                 }
             }
+            for (Plant plantOnTile : tile.getPlants()) {
+                if (plantOnTile != null && plantOnTile.isOctopused()) {
+                    if (plantOnTile.getPosition() != null) return plantOnTile.getPosition().x;
+                    return tile.getCol() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
+                }
+            }
         }
         for (Tile tile : aheadTiles) {
             if (tile.hasGrave() || tile.hasBarrel()) {
@@ -594,9 +600,21 @@ public class ShootAction implements PlantAction {
         return false;
     }
 
-    // زامبی، قبر یا بشکه در همان محدوده‌ی دید، همه هدفِ شلیک‌اند
+    private boolean hasOctopusedPlantInTiles(List<Tile> tiles) {
+        if (tiles == null) return false;
+        for (Tile tile : tiles) {
+            if (tile == null) continue;
+            for (Plant plantOnTile : tile.getPlants()) {
+                if (plantOnTile != null && plantOnTile.isOctopused()) return true;
+            }
+        }
+        return false;
+    }
+
+    // زامبی، گیاه اختاپوسی، قبر یا بشکه در همان محدوده‌ی دید، همه هدفِ شلیک‌اند
     private boolean hasShootTargetInTiles(List<Tile> tiles) {
-        return hasEnemyInTiles(tiles) || hasGraveInTiles(tiles) || hasBarrelInTiles(tiles);
+        return hasEnemyInTiles(tiles) || hasOctopusedPlantInTiles(tiles)
+                || hasGraveInTiles(tiles) || hasBarrelInTiles(tiles);
     }
 
     private static final float BOARD_HOMING_MIN_ADVANCE_COLUMNS = 1.5f;

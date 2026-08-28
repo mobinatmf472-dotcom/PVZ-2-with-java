@@ -67,6 +67,10 @@ public abstract class Projectile extends Entity implements Moveable {
     // وقتی پرتابه برخورد می‌کند، حدود یک ثانیه در حالتِ IMPACT می‌ماند و انیمیشنِ برخورد پخش می‌شود
     private static final float IMPACT_ANIM_SECONDS = 0.5f;
 
+    protected float getImpactAnimSeconds() {
+        return IMPACT_ANIM_SECONDS;
+    }
+
     protected int maxTravelTiles = -1;
     protected float startX;
 
@@ -208,9 +212,49 @@ public abstract class Projectile extends Entity implements Moveable {
 
     // فیکسِ باگ: قبلاً z (ارتفاعِ فرضیِ پرتابه‌های منحنی) هیچ‌جا برای رسم استفاده نمی‌شد؛
     // این متد فاصله‌ی فعلی از زمین را برمی‌گرداند تا لایهِ View بتواند قوسِ منجنیقی را واقعاً روی
-    // صفحه نشان دهد (صفر یعنی روی زمین، مقادی��ِ بزرگ‌تر یعنی بالاترِ هوا)
+    // صف��ه نشان دهد (صفر یعنی روی زمین، مقاد����ِ بزرگ‌تر یعنی بالاترِ هوا)
     public float getHeightAboveGround() {
         return lobbed ? Math.max(0f, Z_GROUND - z) : 0f;
+    }
+
+    // زمان باقی‌مانده تا فرود طبیعی ارتفاع (z) بر حسب تیک — همان معادله‌ای که lobberهای گیاه استفاده می‌کنند
+    protected float remainingFlightTicks() {
+        float a = 0.5f * GRAVITY;
+        float b = speedZ;
+        float c = z - Z_GROUND;
+        float discriminant = b * b - 4f * a * c;
+        if (discriminant < 0f || a <= 0f) return -1f;
+        return (-b + (float) Math.sqrt(discriminant)) / (2f * a);
+    }
+
+    protected void aimHorizontalSpeedAtTarget(float targetX) {
+        if (getPosition() == null || speed == null) return;
+        float remainingTicks = remainingFlightTicks();
+        // تا وقتی هنوز در هواست X را روی هدف تله‌پورت نکن؛ وگرنه پرتابه از نظر افقی به گیاه
+        // می‌رسد و بعد قوس z آن را دوباره بالا می‌برد.
+        if (remainingTicks <= 0.01f) {
+            if (Z_GROUND - z <= 8f) {
+                getPosition().x = targetX;
+                speed.x = 0f;
+            }
+            return;
+        }
+        speed.x = (targetX - getPosition().x) / remainingTicks;
+    }
+
+    protected void aimVerticalSpeedAtTarget(float targetY) {
+        if (getPosition() == null || speed == null) return;
+        if (targetY < 0f) {
+            speed.y = 0f;
+            return;
+        }
+        float remainingTicks = remainingFlightTicks();
+        if (remainingTicks <= 0.01f) {
+            getPosition().y = targetY;
+            speed.y = 0f;
+            return;
+        }
+        speed.y = (targetY - getPosition().y) / remainingTicks;
     }
 
     public void destroy() {
@@ -226,9 +270,10 @@ public abstract class Projectile extends Entity implements Moveable {
     public void onHit() {
         if (isDestroyed || projectileState == ProjectileState.IMPACT) return;
         projectileState = ProjectileState.IMPACT;
-        impactSecondsLeft = IMPACT_ANIM_SECONDS;
+        impactSecondsLeft = getImpactAnimSeconds();
         speed = new Vector2(0, 0);
         speedZ = 0f;
+        if (lobbed) z = Z_GROUND;
         notifyHit(this);
     }
 

@@ -130,6 +130,11 @@ public class MeleeAction implements PlantAction {
                     }
                 }
             }
+            for (Plant plantOnTile : new ArrayList<>(tile.getPlants())) {
+                if (plantOnTile != null && plantOnTile.isOctopused()) {
+                    plantOnTile.damageOctopus(finalDamage);
+                }
+            }
         }
     }
 
@@ -165,6 +170,17 @@ public class MeleeAction implements PlantAction {
         meleeBackActive = hasHostileOnTiles(getBackTiles(plant.getTile()));
     }
 
+    private boolean hasOctopusedPlantOnTiles(List<Tile> tiles) {
+        if (tiles == null) return false;
+        for (Tile tile : tiles) {
+            if (tile == null) continue;
+            for (Plant plantOnTile : tile.getPlants()) {
+                if (plantOnTile != null && plantOnTile.isOctopused()) return true;
+            }
+        }
+        return false;
+    }
+
     private boolean hasHostileOnTiles(List<Tile> tiles) {
         if (tiles == null) return false;
         for (Tile tile : tiles) {
@@ -174,7 +190,7 @@ public class MeleeAction implements PlantAction {
                 if (!zombie.isHypnotized() && !zombie.isDeadOrDying()) return true;
             }
         }
-        return false;
+        return hasOctopusedPlantOnTiles(tiles);
     }
 
     private List<Tile> getFrontTiles(Tile centerTile) {
@@ -208,7 +224,7 @@ public class MeleeAction implements PlantAction {
                 }
             }
         }
-        return false;
+        return hasOctopusedPlantOnTiles(targetTiles);
     }
 
     private void applyWarmth(Plant plant) {

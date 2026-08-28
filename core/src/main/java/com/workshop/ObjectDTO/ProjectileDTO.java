@@ -32,5 +32,6 @@ public class ProjectileDTO {
     // مقادیر مخصوص ZombieProjectile
     // ==========================================
     public float targetX; // فقط برای پرتابه‌های منجنیقی زامبی
+    public float targetY;
     public ZombieProjectileType zombieProjectileType;
 }

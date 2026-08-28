@@ -15,6 +15,7 @@ import com.workshop.models.gameModels.enums.GameStrategyType;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.models.gameModels.enums.ZombieTagType;
+import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.FlyingMovement;
 
 public class CollisionService {
     private final Game game;
@@ -30,6 +31,7 @@ public class CollisionService {
         checkZombiesWithZombiesCollisions();
         checkProjectilesWithGrave();
         checkProjectilesWithFrozenPlantIce();
+        checkProjectilesWithOctopusOnPlant();
         checkProjectilesWithPlantsCollisions();
     }
 
@@ -172,6 +174,33 @@ public class CollisionService {
         }
     }
 
+    private void checkProjectilesWithOctopusOnPlant() {
+        List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
+        Tile[][] tiles = game.getCurrentGameData().getGamePlay();
+        if (projectiles == null || tiles == null) return;
+
+        for (Projectile projectile : new ArrayList<>(projectiles)) {
+            if (!(projectile instanceof PlantProjectile)) continue;
+            PlantProjectile plantProj = (PlantProjectile) projectile;
+            if (plantProj.isDestroyed() || plantProj.isImpacting()) continue;
+            if (plantProj.isLobbed() && !plantProj.hasLanded()) continue;
+
+            int row = plantProj.isTargetLocked() ? plantProj.getLockedTargetRow() : plantProj.getRow();
+            int col = plantProj.isTargetLocked() ? plantProj.getLockedTargetCol()
+                    : (int) (plantProj.getPosition().x / TILE_WIDTH);
+            if (!isValidTileCoordinate(col, row, tiles)) continue;
+
+            Tile tile = tiles[row][col];
+            if (tile == null) continue;
+            for (Plant plant : new ArrayList<>(tile.getPlants())) {
+                if (plant == null || !plant.isOctopused()) continue;
+                plant.damageOctopus(plantProj.getDamage());
+                plantProj.onHit();
+                break;
+            }
+        }
+    }
+
     private void checkProjectilesWithFrozenPlantIce() {
         List<Projectile> projectiles = game.getCurrentGameData().getProjectiles();
         Tile[][] tiles = game.getCurrentGameData().getGamePlay();
@@ -225,6 +254,7 @@ public class CollisionService {
                 Plant targetPlant = tile.getTargetPlantForZombie();
                 if (targetPlant != null && targetPlant.getHp() > 0) {
                     if (targetPlant.isCatCursed()) continue;
+                    if (zombie.shouldPassThroughPlant(targetPlant)) continue;
                     if (zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.WIZARD) {
                         targetPlant.getEffects().add(new com.workshop.models.gameModels.effects.CatCurse(zombie));
                         continue;
@@ -379,6 +409,10 @@ public class CollisionService {
 
             int row = projectile.getRow();
             int col = projectile.getColumn();
+            if (projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp
+                    && zp.getTargetX() >= 0f) {
+                col = (int) (zp.getTargetX() / TILE_WIDTH);
+            }
             if (!isValidTileCoordinate(col, row, tiles)) continue;
 
             Tile tile = tiles[row][col];
@@ -500,9 +534,13 @@ public class CollisionService {
                 && ozp.getThrower() != null
                 && ozp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.OCTOPUS;
         if (octopusShot) {
-            targetPlant.addEffect(new com.workshop.models.gameModels.effects.Octopus(
-                    com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getElapsedTime()));
-            projectile.onHit(); return true;
+            com.workshop.models.gameModels.entities.projectile.ZombieProjectile octopusProj =
+                    (com.workshop.models.gameModels.entities.projectile.ZombieProjectile) projectile;
+            if (!targetPlant.isOctopused()) {
+                octopusProj.setPendingOctopusPlant(targetPlant);
+            }
+            projectile.onHit();
+            return true;
         }
         boolean hunterIceShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp
                 && zp.getThrower() != null

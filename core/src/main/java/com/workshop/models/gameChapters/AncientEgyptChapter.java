@@ -22,7 +22,7 @@ public class AncientEgyptChapter extends Chapter {
             {3, 7},
     };
 
-    private static final int[] WAVE_COSTS_LEVEL_1 = {1000, 1500};
+    private static final int[] WAVE_COSTS_LEVEL_1 = {900, 900};
 
     private static final int[] WAVE_COSTS_LEVEL_2 = {1100, 1600, 2100};
 
@@ -42,15 +42,9 @@ public class AncientEgyptChapter extends Chapter {
     public static final float TORNADO_DELAY_SECONDS = 0.6f;
 
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
-            ZombieType.DEFAULT,
-            ZombieType.DEFAULT,
-            ZombieType.DEFAULT,
-            ZombieType.CONE_HEAD,
-            ZombieType.CONE_HEAD,
-            ZombieType.RA
+            ZombieType.OCTOPUS
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
-            ZombieType.DEFAULT,
             ZombieType.DEFAULT,
             ZombieType.CONE_HEAD,
             ZombieType.BUCKET_HEAD,
@@ -72,19 +66,10 @@ public class AncientEgyptChapter extends Chapter {
     );
 
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
-            PlantType.CAULIPOWER,
-            PlantType.ELECTRIC_BLUEBERRY,
-            PlantType.HYPNO_SHROOM,
-            PlantType.CAT_TAIL,
-            PlantType.IMITATER,
-            PlantType.CAULIPOWER,
-            PlantType.ELECTRIC_BLUEBERRY,
-            PlantType.MAGNET_SHROOM,
-            PlantType.TORCHWOOD,
-            PlantType.CHOMPER,
-            PlantType.KIWIBEAST,
             PlantType.PEASHOOTER,
-            PlantType.WALL_NUT
+            PlantType.WALL_NUT,
+            PlantType.TALL_NUT,
+            PlantType.REPEATER
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.ICEBERG_LETTUCE,

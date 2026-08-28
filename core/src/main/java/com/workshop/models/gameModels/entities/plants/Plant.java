@@ -4,6 +4,7 @@ import com.workshop.ObjectDTO.PlantDTO;
 import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.effects.Effect;
+import com.workshop.models.gameModels.effects.Octopus;
 import com.workshop.models.gameModels.effects.PlantFrozen;
 import com.workshop.models.gameModels.entities.CombatLivings;
 import com.workshop.models.gameModels.entities.GridObject;
@@ -292,6 +293,27 @@ public class Plant extends CombatLivings implements GridObject {
         return effects;
     }
 
+    @Override
+    public void addEffect(Effect effect) {
+        if (effect != null && !effects.contains(effect)) {
+            effects.add(effect);
+        }
+    }
+
+    @Override
+    public void removeEffect(Effect effect) {
+        effects.remove(effect);
+    }
+
+    @Override
+    protected void updateEffects(float delta) {
+        if (effects != null) {
+            for (int index = effects.size() - 1; index >= 0; index--) {
+                effects.get(index).update(this, delta);
+            }
+        }
+    }
+
     public PlantFrozen getFrozenEffect() {
         for (Effect effect : effects) {
             if (effect instanceof PlantFrozen) return (PlantFrozen) effect;
@@ -307,10 +329,21 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     public boolean isOctopused() {
+        return getOctopusEffect() != null;
+    }
+
+    public Octopus getOctopusEffect() {
         for (Effect effect : getEffects()) {
-            if (effect instanceof com.workshop.models.gameModels.effects.Octopus) return true;
+            if (effect instanceof Octopus octopus) return octopus;
         }
-        return false;
+        return null;
+    }
+
+    public void damageOctopus(int damage) {
+        Octopus octopus = getOctopusEffect();
+        if (octopus != null) {
+            octopus.damage(this, damage);
+        }
     }
 
     public boolean isFullyFrozen() {

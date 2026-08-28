@@ -405,7 +405,8 @@ public class ProjectileAnimator {
                 return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
             case OCTOPUS:
                 // TODO: پرتابه‌ی اختاپوسیِ زامبی Wizard — آدرسِ PAM و نامِ کلیپِ idle/impact واقعی را اینجا بگذارید
-                return new ProjectileVisualConfig("768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM", "animation", null, DEFAULT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM", "animation",
+                    "768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM", "animation2");
             default:
                 return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
         }

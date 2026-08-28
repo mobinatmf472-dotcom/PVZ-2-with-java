@@ -11,8 +11,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public class BuildGrave implements ZombieAbility {
 
     private static final int GRAVES_TO_BUILD = 2;
-    private static final float CAST_DURATION_SECONDS = 2.0f;
-    private static final float COOLDOWN_SECONDS = 15.0f;
+    private float castDurationSeconds = 2.0f;
+    private float cooldownSeconds = 15.0f;
     private static final int MAX_TRIES = 40;
     private static final int MAX_GRAVES_ON_BOARD = 8;
 
@@ -24,6 +24,16 @@ public class BuildGrave implements ZombieAbility {
 
     public BuildGrave(Zombie self) {
         this.self = self;
+    }
+
+    @Override
+    public void configureTiming(float actionDurationSeconds, float cooldownSeconds) {
+        if (!Float.isNaN(actionDurationSeconds) && actionDurationSeconds > 0f) {
+            this.castDurationSeconds = actionDurationSeconds;
+        }
+        if (!Float.isNaN(cooldownSeconds) && cooldownSeconds > 0f) {
+            this.cooldownSeconds = cooldownSeconds;
+        }
     }
 
     // قبرهای جدید روی زمین می‌سازد
@@ -73,22 +83,17 @@ public class BuildGrave implements ZombieAbility {
         }
 
         if (!isCasting) {
-            if (currentSeconds - lastCastSeconds >= COOLDOWN_SECONDS) {
+            if (currentSeconds - lastCastSeconds >= cooldownSeconds) {
                 isCasting = true;
                 castCounter = 0;
                 lastCastSeconds = currentSeconds;
-                // فیکسِ باگ: قبلاً هیچ‌جا zombieState به USING_ABILITY تغییر نمی‌کرد، پس انیماتور
-                // هیچ‌وقت کلیپِ "power" (طبقِ SPECIAL_ABILITY_CLIP_NAMES برای TOMB_RAISER) را
-                // پخش نمی‌کرد — قبر ساخته می‌شد ولی بدون انیمیشنِ ساختن. حالا دقیقاً هم‌زمان با
-                // شروعِ کست (که CAST_DURATION_SECONDS طول می‌کشد)، انیمیشنِ کارِ خاص برای همان مدت
-                // رزرو می‌شود تا زامبی در طولِ کستینگ در حالِ «ساختن» دیده شود
-                self.triggerAbilityAnimation(CAST_DURATION_SECONDS);
+                self.triggerAbilityAnimation(castDurationSeconds);
             }
             return;
         }
 
         castCounter += delta;
-        if (castCounter >= CAST_DURATION_SECONDS) {
+        if (castCounter >= castDurationSeconds) {
             buildGraves();
             isCasting = false;
             castCounter = 0;

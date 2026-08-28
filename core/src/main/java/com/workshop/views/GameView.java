@@ -23,6 +23,7 @@ import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameChapters.AdventureManager;
@@ -401,6 +402,9 @@ public class GameView {
             renderRowProjectiles(gameData, row, delta);
             renderRowSuns(gameData, row, delta);
         }
+        // قوس lobber اختاپوس چند ردیف را از نظر بصری قطع می‌کند؛ اگر داخل حلقهٔ گسستهٔ ردیف
+        // رسم شود، گیاهان ردیف بعدی روی مسیرش می‌افتند و حرکت تکه تکه دیده می‌شود.
+        renderLobbedZombieProjectiles(gameData, delta);
     }
 
     // موانع ثابت تایل (قبر و بشکه) — روی مرکز تایل و با همان سینک اندازه با تایل (مثل گیاهان)
@@ -567,6 +571,7 @@ public class GameView {
         for (Projectile projectile : gameData.getProjectiles()) {
             Vector2 position = projectile.getPosition();
             if (position == null || projectile.getRow() != row) continue;
+            if (isLobbedZombieProjectile(projectile)) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
             // فیکسِ باگ: قوسِ منجنیقیِ پرتابه‌های lobbed (کلم‌پرت و بقیه‌ی pult ها) قبلاً هیچ‌وقت
@@ -608,6 +613,30 @@ public class GameView {
             if (projectile instanceof PlantProjectile && !bouncingPlantProjectile) {
                 y += PLANT_Y_OFFSET_PIXELS;
             }
+
+            float stateTime = nextStateTime(projectile, projectile.getProjectileState().name(), delta);
+            projectileAnimator.drawProjectile(batch, projectile, stateTime, x, y);
+        }
+    }
+
+    private boolean isLobbedZombieProjectile(Projectile projectile) {
+        return projectile instanceof ZombieProjectile && projectile.isLobbed();
+    }
+
+    private void renderLobbedZombieProjectiles(CurrentGameData gameData, float delta) {
+        for (Projectile projectile : gameData.getProjectiles()) {
+            if (!isLobbedZombieProjectile(projectile)) continue;
+            Vector2 position = projectile.getPosition();
+            if (position == null) continue;
+
+            float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float heightOffset = mapServices.scaleModelYToWorld(projectile.getHeightAboveGround());
+            // مختصات پیوسته، بدون boardYForRow گسسته و بدون افت ناگهانی فرود
+            float y = mapServices.getBoardOriginY()
+                    + Game.ROWS * mapServices.getTileHeight()
+                    - mapServices.scaleModelYToWorld(position.y)
+                    + heightOffset
+                    + PLANT_Y_OFFSET_PIXELS;
 
             float stateTime = nextStateTime(projectile, projectile.getProjectileState().name(), delta);
             projectileAnimator.drawProjectile(batch, projectile, stateTime, x, y);
