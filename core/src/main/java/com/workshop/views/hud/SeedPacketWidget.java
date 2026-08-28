@@ -47,6 +47,8 @@ public class SeedPacketWidget extends Button {
     private static final float MAX_ICON_SCALE = 1f;
 
     private final PlantType type;
+    private final PlantType iconType;   // برای Imitater = گیاه کپی‌شده؛ وگرنه همان type
+    private final boolean grayscaleIcon;
     private final GameHud hud;
     private final PlantAnimator plantAnimator;
     private final boolean usePamIcon;   // آیا PAM این گیاه لود شده و آیکون متحرک رسم شود؟
@@ -62,6 +64,8 @@ public class SeedPacketWidget extends Button {
         super(buildStyle(hud.getSkin(), hud.getPacketBackgroundFallback()));
         this.type = type;
         this.hud = hud;
+        this.iconType = resolveIconType(type);
+        this.grayscaleIcon = (type == PlantType.IMITATER && this.iconType != type);
         float size = GameHud.SEED_PACKET_SIZE;
         Skin skin = hud.getSkin();
 
@@ -69,14 +73,14 @@ public class SeedPacketWidget extends Button {
         // قبل از لیبل‌ها اضافه می‌شود تا زیر متن هزینه و عدد تایمر کول‌داون بماند
         // (ترتیب رسم فرزندها = ترتیب افزودن)؛ اگر PAM گیاه لود نشده باشد، نام گیاه فالبک است
         plantAnimator = hud.getPlantAnimator();
-        usePamIcon = plantAnimator != null && plantAnimator.hasAnimationFor(type);
+        usePamIcon = plantAnimator != null && plantAnimator.hasAnimationFor(iconType);
         iconScale = computeIconScale(size);
         if (usePamIcon) {
             PamIconActor iconActor = new PamIconActor();
             iconActor.setBounds(0, 0, size, size);
             addActor(iconActor);
         } else {
-            Label nameLabel = new Label(type.getPlantName(), skin, "secondary");
+            Label nameLabel = new Label(iconType.getPlantName(), skin, "secondary");
             nameLabel.setAlignment(Align.center);
             nameLabel.setWrap(true);
             nameLabel.setBounds(2f, COST_LABEL_HEIGHT, size - 4f, size - COST_LABEL_HEIGHT - BOOST_LABEL_SIZE - 2f);
@@ -84,7 +88,8 @@ public class SeedPacketWidget extends Button {
         }
 
         // هزینه‌ی خورشید لازم برای کاشت، پایین پاکت (طبق داک)
-        costLabel = new Label(String.valueOf(type.getSunCost()), skin);
+        // Imitater هزینهٔ گیاه کپی‌شده را نشان می‌دهد
+        costLabel = new Label(String.valueOf(iconType.getSunCost()), skin);
         costLabel.setAlignment(Align.center);
         costLabel.setBounds(0, 0, size, COST_LABEL_HEIGHT);
         addActor(costLabel);
@@ -110,13 +115,22 @@ public class SeedPacketWidget extends Button {
         });
     }
 
+    private static PlantType resolveIconType(PlantType type) {
+        if (type != PlantType.IMITATER) return type;
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData != null && gameData.getImitaterCopiedType() != null) {
+            return gameData.getImitaterCopiedType();
+        }
+        return type;
+    }
+
     // اسکیلِ آیکونِ این گیاهِ خاص را طوری حساب می‌کند که اندازه‌ی واقعیِ بومِ idle آن (که برای هر
     // گیاه فرق دارد) دقیقاً داخلِ کادرِ آیکونِ پاکت جا شود؛ فضای لیبلِ هزینه‌ی خورشید در پایینِ پاکت
     // از ارتفاعِ کادر کم می‌شود تا آیکون رویش نیفتد
     private float computeIconScale(float size) {
         if (plantAnimator == null) return PACKET_ICON_SCALE;
 
-        Rectangle bounds = plantAnimator.getPlantBounds(type);
+        Rectangle bounds = plantAnimator.getPlantBounds(iconType);
         if (bounds == null || bounds.width <= 0 || bounds.height <= 0) return PACKET_ICON_SCALE;
 
         float targetWidth = size - ICON_TARGET_PADDING * 2f;
@@ -158,8 +172,8 @@ public class SeedPacketWidget extends Button {
         public void draw(Batch batch, float parentAlpha) {
             Color c = SeedPacketWidget.this.getColor();
             batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
-            plantAnimator.drawPlant(batch, type, "idle", iconAnimTime,
-                    getX() + getWidth() / 2f, getY() + getHeight() * 0.58f, iconScale);
+            plantAnimator.drawPlant(batch, iconType, "idle", iconAnimTime,
+                    getX() + getWidth() / 2f, getY() + getHeight() * 0.58f, iconScale, grayscaleIcon);
             batch.setColor(Color.WHITE);
         }
     }
@@ -172,6 +186,7 @@ public class SeedPacketWidget extends Button {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null) return;
 
+        costLabel.setText(String.valueOf(iconType.getSunCost()));
         float remaining = hud.remainingCooldownSeconds(type, gameData);
         cooldownLabel.setText(remaining > 0.05f ? String.format("%.1f", remaining) : "");
 

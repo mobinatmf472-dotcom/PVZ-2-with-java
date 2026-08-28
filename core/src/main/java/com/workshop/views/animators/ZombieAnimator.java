@@ -109,7 +109,7 @@ public class ZombieAnimator {
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
 
     // =================================================================
-    // TODO: مسیر فایل PAM و نام کلیپِ افکتِ یخِ اضافه‌��ی که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
+    // TODO: مسیر فایل PAM و ��ام کلیپِ افکتِ یخِ اضافه‌��ی که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
     // نمایش داده می‌شود را اینجا وارد کنید (علاوه بر تینتِ آبیِ FROZEN_TINT که از قبل هست).
     // =================================================================
     private static final String ICE_EFFECT_PAM_PATH = "768/INITIAL/EFFECTS/ICEBLOOM_ICE_BLOCK_ZOMBIE/ICEBLOOM_ICE_BLOCK_ZOMBIE.PAM"; // to do
@@ -267,7 +267,7 @@ public class ZombieAnimator {
     //   کلیات سمپل
     public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
         paintZombieInternal(batch, type, state, stateTime, x, y,
-                1f, null, null, false, false, null, false);
+                1f, null, null, false, false, null, false, false);
     }
 
     //  نسخه‌ی کامل
@@ -311,7 +311,7 @@ public class ZombieAnimator {
 
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
                 healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
-                dead, buttered, tint, hitFlash);
+                dead, buttered, tint, hitFlash, zombie.isHypnotized());
     }
 
     // نگاشت وضعیت منطقی زامبی به نام کلیپ انیمیشن. طبق اصلاحِ منطق: ضربه‌خوردن دیگر یک
@@ -366,7 +366,7 @@ public class ZombieAnimator {
     //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند
     private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
                                     float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
-                                    boolean dead, boolean buttered, Color tint, boolean hitFlash) {
+                                    boolean dead, boolean buttered, Color tint, boolean hitFlash, boolean flipX) {
         // زامبی‌های زره‌دارِ صرف، کلیپ‌های بدنه‌ی زامبی پایه را می‌گیرند
         Map<String, ClipRef> clips = zombieAnimations.get(getBaseZombieType(type));
 
@@ -403,8 +403,10 @@ public class ZombieAnimator {
         // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
         if (hitFlash) HitFlashShader.begin(batch);
 
+        float scaleX = mapServices.getEntityScaleX();
+        if (flipX) scaleX = -scaleX;
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, visibilityMap);
+                scaleX, mapServices.getEntityScaleY(), true, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
 

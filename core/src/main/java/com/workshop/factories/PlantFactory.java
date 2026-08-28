@@ -10,17 +10,9 @@ public class PlantFactory {
 
 
     public Plant createImitaterPlant(PlantType copiedType) {
-        Plant plant = new Plant(copiedType.getFirstHp(), copiedType.createAction(), PlantType.IMITATER,
-                copiedType.getTags());
-        plant.setSunCost(copiedType.getSunCost());
-        com.workshop.models.Player player = com.workshop.models.GeneralApp.getCurrentPlayer();
-        if (player != null) {
-            int typeLevel = player.getPlantLevel(copiedType);
-            if (typeLevel > 1) {
-                plant.setLevel(typeLevel);
-            }
-        }
-        return plant;
+        // Imitater روی زمین همان گیاه کپی‌شده است (اکشن، فودافکت، ظاهر و هزینه).
+        // هویت پاکت بذر همچنان IMITATER می‌ماند تا کول‌داون جدا از گیاه اصلی داشته باشد.
+        return createNewPlant(copiedType);
     }
 
     public Plant createNewPlant( PlantType plantType){

@@ -43,12 +43,12 @@ public class PlantAnimator {
 
     // لیستِ نامِ کاندید برای هر حالت — نامِ رایج همیشه اول است؛ هر نامِ خاصِ یک گیاهِ خاص را
     // به‌عنوان آیتِ بعدی (با اولویتِ کمتر) همین‌جا اضافه کنید (مثال: Arrays.asList(CLIP_IDLE, "idle_alt"))
-    private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(CLIP_IDLE, "idle_stage1", "stage1_idle", "attack1","loop");
+    private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(CLIP_IDLE, "idle_stage1", "stage1_idle", "attack1","loop","idle1_1","idle_stage1_");
     private static final List<String> CLIP_SHOOT_NAMES = Arrays.asList(CLIP_SHOOT,"special_stage1");
-    private static final List<String> CLIP_ATTACK_NAMES = Arrays.asList(CLIP_ATTACK);
+    private static final List<String> CLIP_ATTACK_NAMES = Arrays.asList(CLIP_ATTACK,"attack_stage1");
     private static final List<String> CLIP_EXPLODE_NAMES = Arrays.asList(CLIP_EXPLODE);
     private static final List<String> CLIP_SPECIAL_NAMES = Arrays.asList(CLIP_SPECIAL,"special_stage1");
-    private static final List<String> CLIP_PLANT_FOOD_NAMES = Arrays.asList(CLIP_PLANT_FOOD, "idle_plantfood");
+    private static final List<String> CLIP_PLANT_FOOD_NAMES = Arrays.asList(CLIP_PLANT_FOOD, "idle_plantfood","plantfood_loop");
     private static final List<String> CLIP_INTRO_NAMES = Arrays.asList(CLIP_INTRO);
     private static final List<String> CLIP_OUT_NAMES = Arrays.asList(CLIP_OUT, "out");
     private static final List<String> CLIP_PLANT_IDLE_NAMES = Arrays.asList(CLIP_PLANT_IDLE, "plantfood_stage1");
@@ -80,6 +80,13 @@ public class PlantAnimator {
     private static final List<String> CLIP_SQUASH_BACK_NAMES = Arrays.asList("jump_down_left"); // to do
     private static final List<String> CLIP_SQUASH_FOOD_RIGHT_NAMES = Arrays.asList("plantfood_jump_down_right"); // to do
     private static final List<String> CLIP_SQUASH_FOOD_LEFT_NAMES = Arrays.asList("plantfood_jump_down_left"); // to do
+
+    // Wasabi Whip: ضربه به جلو و ضربه به عقب کلیپ جدا دارند.
+    // to do: اسم دقیق کلیپ ضربه به عقب را از PAM گیاه این‌جا بگذارید
+    private static final String CLIP_WASABI_WHIP_FRONT = "wasabi_whip_front";
+    private static final String CLIP_WASABI_WHIP_BACK = "wasabi_whip_back";
+    private static final List<String> CLIP_WASABI_WHIP_FRONT_NAMES = Arrays.asList("attack");
+    private static final List<String> CLIP_WASABI_WHIP_BACK_NAMES = Arrays.asList("attack_back"); // to do
 
     // فقط Wall-nut: در فودافکت plantfood_on پخش شود، نه plantfood
     private static final String CLIP_WALLNUT_PLANT_FOOD = "wallnut_plantfood_on";
@@ -142,6 +149,16 @@ public class PlantAnimator {
     // اندازه‌ی واقعیِ بومِ کلیپِ افکتِ اختاپوس (به همان دلیلِ plantBounds بالا)
     private Rectangle octopusEffectBounds;
 
+    // =================================================================
+    // TODO (کاربر تکمیل می‌کند): مسیر فایل PAM و نام کلیپِ حلقه‌های صدای Kiwi Beast
+    // این افکت هنگام ضربهٔ صوتی (ACTIONING) دور گیاه پخش می‌شود.
+    // =================================================================
+    private static final String KIWIBEAST_SOUND_RING_PAM_PATH = "768/INITIAL/EFFECTS/KIWIBEAST_PF_PULSE/KIWIBEAST_PF_PULSE.PAM"; // to do: مثلاً "768/FULL/EFFECTS/.../....PAM"
+    private static final String KIWIBEAST_SOUND_RING_CLIP_NAME = "animation"; // to do: اسم کلیپ داخل PAM
+
+    private ClipRef kiwiBeastSoundRingClip;
+    private Rectangle kiwiBeastSoundRingBounds;
+
     // مپ اصلی
     private final Map<PlantType, Map<String, ClipRef>> plantAnimations = new HashMap<>();
 
@@ -163,9 +180,10 @@ public class PlantAnimator {
         loadAllPlantAnimations();
         loadIceEffectClips();
         loadOctopusEffectClip();
+        loadKiwiBeastSoundRingClip();
     }
 
-    // لود امنِ هر سه کلیپِ افکتِ یخ؛ تا وقتی TODOهای بالا پر نشده باشند، هرکدام که مسیر/نامِ کلیپش
+    // لود امنِ هر سه کلیپِ افکتِ یخ؛ تا وقتی TODOهای بالا پر نشده باش��د، هرکدام که مسیر/نامِ کلیپش
     // null بماند بارگذاری نمی‌شود و drawIceEffect برای همان سطح بی‌صدا رد می‌شود (بدونِ کرش)
     private void loadIceEffectClips() {
         loadIceEffectClip(0, ICE_EFFECT_LEVEL_1_2_PAM_PATH, ICE_EFFECT_LEVEL_1_CLIP_NAME);
@@ -223,6 +241,28 @@ public class PlantAnimator {
         float scaleX = (octopusEffectBounds != null && octopusEffectBounds.width > 0) ? mapServices.getTileWidth() / octopusEffectBounds.width : mapServices.getEntityScaleX();
         float scaleY = (octopusEffectBounds != null && octopusEffectBounds.height > 0) ? mapServices.getTileHeight() / octopusEffectBounds.height : mapServices.getEntityScaleY();
         pamPlayer.draw(batch, octopusEffectClip, stateTime, x, y, scaleX, scaleY, true, null);
+    }
+
+    private void loadKiwiBeastSoundRingClip() {
+        if (KIWIBEAST_SOUND_RING_PAM_PATH == null || KIWIBEAST_SOUND_RING_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(KIWIBEAST_SOUND_RING_PAM_PATH);
+            kiwiBeastSoundRingClip = pamPlayer.getClip(KIWIBEAST_SOUND_RING_PAM_PATH, KIWIBEAST_SOUND_RING_CLIP_NAME);
+            kiwiBeastSoundRingBounds = pamPlayer.bounds(KIWIBEAST_SOUND_RING_PAM_PATH, KIWIBEAST_SOUND_RING_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("PlantAnimator", "Could not load kiwi beast sound-ring PAM: "
+                    + KIWIBEAST_SOUND_RING_PAM_PATH, e);
+        }
+    }
+
+    // حلقه‌های صدای Kiwi Beast هنگام ضربهٔ صوتی؛ تا TODO بالا پر نشود بی‌صدا رد می‌شود
+    private void drawKiwiBeastSoundRing(Batch batch, float stateTime, float x, float y) {
+        if (kiwiBeastSoundRingClip == null) return;
+        float scaleX = (kiwiBeastSoundRingBounds != null && kiwiBeastSoundRingBounds.width > 0)
+                ? mapServices.getTileWidth() / kiwiBeastSoundRingBounds.width : mapServices.getEntityScaleX();
+        float scaleY = (kiwiBeastSoundRingBounds != null && kiwiBeastSoundRingBounds.height > 0)
+                ? mapServices.getTileHeight() / kiwiBeastSoundRingBounds.height : mapServices.getEntityScaleY();
+        pamPlayer.draw(batch, kiwiBeastSoundRingClip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
     // بارگذاری اولیه تمام انیمیشن‌ها در ابتدای بازی (ایده‌آل برای جلوگیری از افت فریم در حین بازی)
@@ -338,6 +378,11 @@ public class PlantAnimator {
                 MatchedClip squashFoodLeftMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_FOOD_LEFT_NAMES);
                 if (squashFoodLeftMatch != null) clips.put(CLIP_SQUASH_FOOD_LEFT, squashFoodLeftMatch.clip);
 
+                MatchedClip wasabiFrontMatch = tryGetFirstMatchingClip(pamPath, CLIP_WASABI_WHIP_FRONT_NAMES);
+                if (wasabiFrontMatch != null) clips.put(CLIP_WASABI_WHIP_FRONT, wasabiFrontMatch.clip);
+                MatchedClip wasabiBackMatch = tryGetFirstMatchingClip(pamPath, CLIP_WASABI_WHIP_BACK_NAMES);
+                if (wasabiBackMatch != null) clips.put(CLIP_WASABI_WHIP_BACK, wasabiBackMatch.clip);
+
                 if (gainsArmorFromPlantFood(type)) {
                     bindPlantArmor(type, pamPath, wallNutPlantFoodMatch, plantFoodMatch, plantIdleMatch, idleMatch);
                 }
@@ -388,10 +433,16 @@ public class PlantAnimator {
 
     //  نسخه‌ی مقیاس‌دار: بزرگ/کوچک‌نمایی دورِ نقطه‌ی لنگر (x,y) — برای آیکون پاکت در HUD
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale) {
+        drawPlant(batch, type, state, stateTime, x, y, scale, false);
+    }
+
+    public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale,
+            boolean grayscale) {
         // این نسخه فقط برای آیکون‌های HUD (پاکت بذر) است؛ برخلافِ نسخه‌ی ۶-پارامتریِ زیر که برای
         // پیش‌نمایشِ روی زمینِ بازی (نشانگر موس) اسکیلِ تایل را هم اعمال می‌کند، اینجا فقط همان
         // scaleِ ورودی (اندازه‌ی خودِ آیکون) اعمال می‌شود — آیکونِ HUD صریحاً از اسکیلِ تایلِ زمینِ
         // بازی معاف است، وگرنه اشتباهاً با اندازه‌ی تایل هم ضرب می‌شد
+        if (grayscale) GrayscaleShader.begin(batch);
         if (Math.abs(scale - 1f) > 0.001f) {
             Matrix4 oldTransform = batch.getTransformMatrix().cpy();
             batch.setTransformMatrix(oldTransform.cpy()
@@ -403,6 +454,7 @@ public class PlantAnimator {
         } else {
             drawPlantInternal(batch, type, state, stateTime, x, y, false, false, null);
         }
+        if (grayscale) GrayscaleShader.end(batch);
     }
 
     // گرفتن امن کلیپ: اگر PAM آن کلیپ را نداشته باشد null برمی‌گردد (بدون کرش)
@@ -414,7 +466,7 @@ public class PlantAnimator {
         }
     }
 
-    // نگهدارنده‌ی نتیجه‌ی جستجوی چندنامی: هم خودِ کلیپ و هم اینکه کدا�� نامِ کاندید واقعاً برای این گیاه پیدا شد (لازم است چون bounds() هم به همان نامِ دقیق نیاز دارد، نه فقط اسمِ اولِ لیست)
+    // نگهدارنده‌ی نتیجه‌ی ج��تجوی چندنامی: هم خودِ کلیپ و هم اینکه کدا�� نامِ کاندید واقعاً برای این گیاه پیدا شد (لازم است چون bounds() هم به همان نامِ دقیق نیاز دارد، نه فقط اسمِ اولِ لیست)
     private static final class MatchedClip {
         final String matchedName;
         final ClipRef clip;
@@ -467,7 +519,11 @@ public class PlantAnimator {
 
         drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true, plant);
 
-        // اختاپوس (بدونِ هی�� تغییرِ رنگی، فقط افکتِ خودِ کارب��) روی گیاه، بعد از خودِ گیاه کشیده می‌شود
+        if (plant.getPlantType() == PlantType.KIWIBEAST && plant.getState() == PlantState.ACTIONING) {
+            drawKiwiBeastSoundRing(batch, stateTime, x, y);
+        }
+
+        // اختاپوس (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر) روی گیاه، بعد از خودِ گیاه کشیده می‌شود
         if (plant.isOctopused()) {
             drawOctopusEffect(batch, stateTime, x, y);
         }
@@ -519,6 +575,19 @@ public class PlantAnimator {
                 // طبقِ درخواستِ کاربر: SplitPea بسته به جهتِ شلیک (جلو/عقب/هردو)
                 // کلیپِ جداگانهِ خودش را دارد؛ نامِ دقیقِ هر کلیپ را در همین فایل
                 // (بالا، سه ثابتِ CLIP_SPLIT_PEA_FRONT/BACK/BOTH) با نامِ واقعی داخلِ فایل PAM گیاه جایگزین کنید
+                if (plant.getPlantType() == PlantType.WASABI_WHIP && clips != null) {
+                    com.workshop.models.gameModels.entities.plants.actions.PlantAction wasabiAction = plant.getNormalAction();
+                    if (wasabiAction instanceof com.workshop.models.gameModels.entities.plants.actions.MeleeAction) {
+                        com.workshop.models.gameModels.entities.plants.actions.MeleeAction wasabiMelee =
+                                (com.workshop.models.gameModels.entities.plants.actions.MeleeAction) wasabiAction;
+                        if (wasabiMelee.isMeleeBackActive() && !wasabiMelee.isMeleeFrontActive()
+                                && clips.containsKey(CLIP_WASABI_WHIP_BACK)) {
+                            return CLIP_WASABI_WHIP_BACK;
+                        }
+                        if (clips.containsKey(CLIP_WASABI_WHIP_FRONT)) return CLIP_WASABI_WHIP_FRONT;
+                    }
+                }
+
                 if (plant.getPlantType() == PlantType.SPLIT_PEA && clips != null) {
                     com.workshop.models.gameModels.entities.plants.actions.PlantAction splitPeaAction = plant.getNormalAction();
                     if (splitPeaAction instanceof com.workshop.models.gameModels.entities.plants.actions.ShootAction) {
@@ -590,6 +659,15 @@ public class PlantAnimator {
         if (isWallNutFamily(plant) && (plant.getState() == PlantState.IDLE || plant.getState() == PlantState.HIT)) {
             return base + "_" + wallNutDamageStage(plant);
         }
+        if (plant.getPlantType() == PlantType.WASABI_WHIP && plant.getState() == PlantState.ACTIONING) {
+            com.workshop.models.gameModels.entities.plants.actions.PlantAction wasabiAction = plant.getNormalAction();
+            if (wasabiAction instanceof com.workshop.models.gameModels.entities.plants.actions.MeleeAction) {
+                com.workshop.models.gameModels.entities.plants.actions.MeleeAction wasabiMelee =
+                        (com.workshop.models.gameModels.entities.plants.actions.MeleeAction) wasabiAction;
+                if (wasabiMelee.isMeleeBackActive() && !wasabiMelee.isMeleeFrontActive()) return base + "_back";
+                return base + "_front";
+            }
+        }
         if (plant.getPlantType() == PlantType.SQUASH) {
             com.workshop.models.gameModels.entities.plants.actions.PlantAction squashAction = plant.getNormalAction();
             if (plant.getState() == PlantState.ACTIONING
@@ -654,7 +732,7 @@ public class PlantAnimator {
 
     //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند — طبقِ درخواستِ کاربر دیگر هیچ
     //  تغییرِ رنگی (نه برای یخ‌زدگی، نه برای اختاپوس) اینجا اعمال نمی‌شود؛ آن دو جلوه با
-    //  drawIceEffect/drawOctopusEffect جدا و روی همین گیاه رسم می‌شوند
+    //  drawIceEffect/drawOctopusEffect جدا و ر��ی همین گیاه رسم می‌شوند
     private void drawPlantInternal(Batch batch, PlantType type, String state, float stateTime, float x, float y,
                                    boolean hitFlash, boolean applyTileScale, Plant plant) {
         Map<String, ClipRef> clips = plantAnimations.get(type);

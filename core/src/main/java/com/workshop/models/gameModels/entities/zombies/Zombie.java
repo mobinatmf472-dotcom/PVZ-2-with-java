@@ -139,6 +139,35 @@ public class Zombie extends CombatLivings implements Moveable {
         return armorsHp;
     }
 
+    public boolean hasMetallicArmor() {
+        syncArmors();
+        for (ArmorType armorType : armors) {
+            if (armorType != null && armorType.isMetallic()) return true;
+        }
+        return false;
+    }
+
+    // خلع یک شیء فلزی بیرونی (آخرین زره فلزی) همراه با HP متناظرش — بدون CME و بدون به هم ریختن armorsHp
+    public boolean stealOneMetallicArmor() {
+        syncArmors();
+        for (int index = armors.size() - 1; index >= 0; index--) {
+            ArmorType armorType = armors.get(index);
+            if (armorType != null && armorType.isMetallic()) {
+                armors.remove(index);
+                if (index < armorsHp.size()) armorsHp.remove(index);
+                syncArmors();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int stealAllMetallicArmors() {
+        int stolen = 0;
+        while (stealOneMetallicArmor()) stolen++;
+        return stolen;
+    }
+
     // آسیب واردشده به زامبی را با درنظرگرفتن زره اعمال می‌کند
     public void takeDamage(int damage) {
         if (isDeadOrDying()) return;
@@ -285,7 +314,18 @@ public class Zombie extends CombatLivings implements Moveable {
     }
 
     private float spawnTime = -1;
+    private float spawnX = -1f;
     public float getSpawnTime() { return spawnTime; }
+
+    // ستون‌هایی که زامبی از نقطهٔ ورود به سمت خانه جلو آمده (زامبی‌ها به چپ می‌روند)
+    public float getColumnsAdvanced() {
+        if (spawnX < 0f || position == null) return 0f;
+        return (spawnX - position.x) / 100f;
+    }
+
+    public boolean hasAdvancedAtLeast(float columns) {
+        return getColumnsAdvanced() >= columns;
+    }
 
     // هر فریم حرکت، حمله و توانایی‌های زامبی را بر اساس delta به‌روز می‌کند
     public void update(float delta) {
@@ -303,6 +343,7 @@ public class Zombie extends CombatLivings implements Moveable {
         }
         if (spawnTime < 0 && CurrentGameData.getCurrentGameData() != null) {
             spawnTime = CurrentGameData.getCurrentGameData().getElapsedTime();
+            if (position != null) spawnX = position.x;
         }
         if (this.hp <= 0) {
             handleDeath();

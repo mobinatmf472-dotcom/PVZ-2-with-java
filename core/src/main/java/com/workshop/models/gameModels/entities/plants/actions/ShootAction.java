@@ -6,7 +6,6 @@ import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
-import com.workshop.models.gameModels.enums.ArmorType;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.workshop.models.gameModels.enums.PlantState;
 import com.workshop.models.gameModels.enums.PlantType;
@@ -43,7 +42,7 @@ public class ShootAction implements PlantAction {
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CAULIPOWER, new Vector2(-22.0f, 115.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ELECTRIC_BLUEBERRY, new Vector2(20.0f, 35.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.BOWLING_BULB, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CACTUS, new Vector2(40.0f, 53.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CACTUS, new Vector2(44.0f, 42.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FIRE_PEASHOOTER, new Vector2(50.0f, 19.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.STARFRUIT, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.GOO_PEASHOOTER, new Vector2(76.0f, 23.0f));
@@ -389,7 +388,7 @@ public class ShootAction implements PlantAction {
     }
 
     private void executeLightning() {
-        List<Zombie> allEnemies = getAllEnemiesOnBoard();
+        List<Zombie> allEnemies = getEligibleBoardHomingEnemies();
         if (allEnemies.isEmpty()) return;
 
         Zombie target;
@@ -406,7 +405,7 @@ public class ShootAction implements PlantAction {
 
     private void executeMagic(Tile startTile) {
         if (damage > 0) {
-            List<Zombie> magicEnemies = getAllEnemiesOnBoard();
+            List<Zombie> magicEnemies = getEligibleBoardHomingEnemies();
             Zombie hypnoTarget = null;
             for (Zombie zombie : magicEnemies) {
                 if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
@@ -418,8 +417,9 @@ public class ShootAction implements PlantAction {
             return;
         }
         Zombie armoredTarget = findMetalArmoredZombieNearTile(startTile);
-        if (armoredTarget != null) {
-            removeOneMetalArmor(armoredTarget);
+        if (armoredTarget != null && armoredTarget.stealOneMetallicArmor()) {
+            com.workshop.models.gameModels.CurrentGameData.postMessage(
+                    "Magnet-shroom stole metal from " + armoredTarget.getType() + "!");
         }
     }
 
@@ -492,13 +492,13 @@ public class ShootAction implements PlantAction {
 
         switch (plantProjectileType) {
             case LIGHTNING:
-                return hasEnemyInTiles(service.getAllTiles());
+                return hasEligibleBoardHomingTarget();
 
             case HOMING_SPIKE:
                 return hasShootTargetInTiles(service.getAllTiles());
 
             case MAGIC:
-                if (damage > 0) return hasEnemyInTiles(service.getAllTiles());
+                if (damage > 0) return hasEligibleBoardHomingTarget();
                 return findMetalArmoredZombieNearTile(centerTile) != null;
 
             case SPLIT_PEA:
@@ -560,6 +560,8 @@ public class ShootAction implements PlantAction {
         return hasEnemyInTiles(tiles) || hasGraveInTiles(tiles) || hasBarrelInTiles(tiles);
     }
 
+    private static final float BOARD_HOMING_MIN_ADVANCE_COLUMNS = 1.5f;
+
     private List<Zombie> getAllEnemiesOnBoard() {
         List<Zombie> enemies = new ArrayList<>();
         List<Tile> allTiles = TiledService.getInstance().getAllTiles();
@@ -572,29 +574,43 @@ public class ShootAction implements PlantAction {
         }
         return enemies;
     }
+
+    // Caulipower / Electric Blueberry: تا زامبی حداقل ۱.۵ ستون جلو نیاید هدف نمی‌شود
+    private boolean isEligibleBoardHomingTarget(Zombie zombie) {
+        if (zombie == null || zombie.isHypnotized() || zombie.isDeadOrDying()) return false;
+        return zombie.hasAdvancedAtLeast(BOARD_HOMING_MIN_ADVANCE_COLUMNS);
+    }
+
+    private List<Zombie> getEligibleBoardHomingEnemies() {
+        List<Zombie> enemies = new ArrayList<>();
+        for (Zombie zombie : getAllEnemiesOnBoard()) {
+            if (isEligibleBoardHomingTarget(zombie)) enemies.add(zombie);
+        }
+        return enemies;
+    }
+
+    private boolean hasEligibleBoardHomingTarget() {
+        return !getEligibleBoardHomingEnemies().isEmpty();
+    }
     private Zombie findMetalArmoredZombieNearTile(Tile centerTile) {
         if (centerTile == null) return null;
-        for (Tile tile : TiledService.getInstance().getTilesInRadius(centerTile, Math.max(1, rangeInTiles))) {
+        Zombie closest = null;
+        int closestDist = Integer.MAX_VALUE;
+        int radius = Math.max(1, rangeInTiles);
+        for (Tile tile : TiledService.getInstance().getTilesInRadius(centerTile, radius)) {
+            if (tile == null) continue;
+            int dist = Math.max(Math.abs(tile.getRow() - centerTile.getRow()),
+                    Math.abs(tile.getColumn() - centerTile.getColumn()));
             for (Zombie zombie : tile.getZombies()) {
-                if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
-
-                for (ArmorType armorType : zombie.getArmors()) {
-                    if (armorType.isMetallic()) return zombie;
+                if (zombie.isHypnotized() || zombie.isDeadOrDying() || zombie.isSubmerged()) continue;
+                if (!zombie.hasMetallicArmor()) continue;
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closest = zombie;
                 }
             }
         }
-        return null;
-    }
-
-    private void removeOneMetalArmor(Zombie zombie) {
-        if (zombie.getArmors() == null) return;
-
-        for (ArmorType armorType : zombie.getArmors()) {
-            if (armorType.isMetallic()) {
-                zombie.getArmors().remove(armorType);
-                return;
-            }
-        }
+        return closest;
     }
 
     private void initPlantLinkedState(Plant plant) {

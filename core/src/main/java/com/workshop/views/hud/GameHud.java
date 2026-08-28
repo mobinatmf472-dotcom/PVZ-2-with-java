@@ -569,13 +569,25 @@ public class GameHud {
     //  وضعیت قابل‌کاشت‌بودن (برای تیره‌کردن پاکت و پیام خطا)
     // ==================================================================
     public boolean hasEnoughSunFor(PlantType type, CurrentGameData gameData) {
-        return service.hasEnoughSun(gameData.getSunAmount(), type.getSunCost());
+        return service.hasEnoughSun(gameData.getSunAmount(), seedPacketSunCost(type, gameData));
     }
 
     public float remainingCooldownSeconds(PlantType type, CurrentGameData gameData) {
         float lastPlanted = gameData.getLastPlantingTimes().getOrDefault(type.getPlantName(), -100000f);
+        PlantType rechargeType = seedPacketDisplayType(type, gameData);
         return service.getRemainingCooldownSeconds(gameData.getElapsedTime(), lastPlanted,
-                service.effectiveRechargeSeconds(type, gameData));
+                service.effectiveRechargeSeconds(rechargeType, gameData));
+    }
+
+    public PlantType seedPacketDisplayType(PlantType type, CurrentGameData gameData) {
+        if (type == PlantType.IMITATER && gameData != null && gameData.getImitaterCopiedType() != null) {
+            return gameData.getImitaterCopiedType();
+        }
+        return type;
+    }
+
+    public int seedPacketSunCost(PlantType type, CurrentGameData gameData) {
+        return seedPacketDisplayType(type, gameData).getSunCost();
     }
 
     public boolean isPlantableNow(PlantType type, CurrentGameData gameData) {

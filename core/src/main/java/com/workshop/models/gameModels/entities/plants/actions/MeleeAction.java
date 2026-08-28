@@ -37,6 +37,11 @@ public class MeleeAction implements PlantAction {
 
     private int reachTiles = 1;
 
+    // جهت ضربه‌ی همین چرخه‌ی ACTIONING (مثل SplitPea): فقط برای FRONT_AND_BACK
+    // قفل می‌شود تا انیمیشن جلو/عقب Wasabi Whip عوض شود
+    private boolean meleeFrontActive = false;
+    private boolean meleeBackActive = false;
+
     public MeleeAction(int damage, int coolDownInTicks, int animationDurationTicks, MeleeTargetPattern pattern,
             boolean scalesOverTime) {
         this.damage = damage;
@@ -89,6 +94,7 @@ public class MeleeAction implements PlantAction {
                     currentSeconds += delta;
                     if (currentSeconds >= cooldownSeconds) {
                         currentSeconds = 0f;
+                        lockMeleeDirections(plant);
                         plant.setState(PlantState.ACTIONING);
                     }
                 } else {
@@ -126,6 +132,57 @@ public class MeleeAction implements PlantAction {
                 }
             }
         }
+    }
+
+    public boolean isMeleeFrontActive() {
+        return meleeFrontActive;
+    }
+
+    public boolean isMeleeBackActive() {
+        return meleeBackActive;
+    }
+
+    private void lockMeleeDirections(Plant plant) {
+        meleeFrontActive = false;
+        meleeBackActive = false;
+        if (plant == null || plant.getTile() == null || pattern != MeleeTargetPattern.FRONT_AND_BACK) {
+            return;
+        }
+        meleeFrontActive = hasHostileOnTiles(getFrontTiles(plant.getTile()));
+        meleeBackActive = hasHostileOnTiles(getBackTiles(plant.getTile()));
+    }
+
+    private boolean hasHostileOnTiles(List<Tile> tiles) {
+        if (tiles == null) return false;
+        for (Tile tile : tiles) {
+            if (tile == null) continue;
+            for (Zombie zombie : tile.getZombies()) {
+                if (zombie.isSubmerged()) continue;
+                if (!zombie.isHypnotized() && !zombie.isDeadOrDying()) return true;
+            }
+        }
+        return false;
+    }
+
+    private List<Tile> getFrontTiles(Tile centerTile) {
+        List<Tile> tiles = new ArrayList<>();
+        if (centerTile == null) return tiles;
+        tiles.add(centerTile);
+        List<Tile> ahead = TiledService.getInstance().getTilesAheadInRow(centerTile);
+        for (int index = 0; index < Math.min(reachTiles, ahead.size()); index++) {
+            tiles.add(ahead.get(index));
+        }
+        return tiles;
+    }
+
+    private List<Tile> getBackTiles(Tile centerTile) {
+        List<Tile> tiles = new ArrayList<>();
+        if (centerTile == null) return tiles;
+        List<Tile> behind = TiledService.getInstance().getTilesBehindInRow(centerTile);
+        for (int index = 0; index < Math.min(reachTiles, behind.size()); index++) {
+            tiles.add(behind.get(index));
+        }
+        return tiles;
     }
 
     private boolean hasTarget(Plant plant) {
