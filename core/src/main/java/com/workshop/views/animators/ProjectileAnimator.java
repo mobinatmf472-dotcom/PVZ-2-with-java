@@ -187,6 +187,11 @@ public class ProjectileAnimator {
         return UniversalPamScale.scaleY(pamPlayer, mapServices) * manualScale;
     }
 
+    private float drawScaleX(Rectangle bounds, float manualScale, boolean flipX) {
+        float scaleX = scaleXFor(bounds, manualScale);
+        return flipX ? -scaleX : scaleX;
+    }
+
     // اسکیلِ دستیِ مخصوصِ هر نوع پرتابه‌ی گیاه — روی همان اسکیلِ UniversalPamScale ضرب می‌شود؛ فعلاً همه ۱ هستند.
     //to do: اگر پرتابه‌ای نسبت به بقیه‌ی پرتابه‌ها خیلی بزرگ/کوچک بود، برای همان یک مقدار غیر از ۱ اینجا برگردانید
     // (مثلاً: case MELON: return 1.3f;)
@@ -206,6 +211,8 @@ public class ProjectileAnimator {
     private float manualScaleFor(ZombieProjectileType type) {
         if (type == null) return 1f;
         switch (type) {
+            case ZombieProjectileType.ICE:
+                return 0.55f;
             default:
                 return 1f;
         }
@@ -224,11 +231,12 @@ public class ProjectileAnimator {
         if (projectile instanceof PlantProjectile) {
             PlantProjectile plantProj = (PlantProjectile) projectile;
             LoadedProjectileVisual loaded = plantProjAnimations.get(plantProj.getType());
-            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(plantProj.getType()));
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(plantProj.getType()), false);
         } else if (projectile instanceof ZombieProjectile) {
             ZombieProjectile zombieProj = (ZombieProjectile) projectile;
             LoadedProjectileVisual loaded = zombieProjAnimations.get(zombieProj.getType());
-            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(zombieProj.getType()));
+            boolean flipX = zombieProj.getType() == ZombieProjectileType.ICE;
+            drawProjectileInternal(batch, loaded, impacting, stateTime, x, y, manualScaleFor(zombieProj.getType()), flipX);
         }
     }
 
@@ -239,7 +247,7 @@ public class ProjectileAnimator {
      *  - حالتِ عادی (پرواز): همیشه کلیپِ idleِ همان نوع پخش می‌شود.
      */
     private void drawProjectileInternal(Batch batch, LoadedProjectileVisual loaded, boolean impacting,
-                                         float stateTime, float x, float y, float manualScale) {
+                                         float stateTime, float x, float y, float manualScale, boolean flipX) {
         if (loaded == null || (loaded.idleClip == null && loaded.impactClip == null)) {
             // فالبک دیداری: اگر PAM پرتابه به هر دلیلی (مسیر اشتباه/placeholder، نام کلیپ متفاوت،
             // یا نوعِ زامبی/گیاهِ بدونِ پیکربندی) لود نشد، یک گلوله‌ی سبز ساده رسم می‌شود تا پرتابه
@@ -252,15 +260,15 @@ public class ProjectileAnimator {
             if (loaded.hasOwnImpactClip) {
                 // این پرتابه پمِ برخورد اختصاصیِ خودش را دارد
                 pamPlayer.draw(batch, loaded.impactClip, stateTime, x, y,
-                        scaleXFor(loaded.impactBounds, manualScale), scaleYFor(loaded.impactBounds, manualScale), true, null);
+                        drawScaleX(loaded.impactBounds, manualScale, flipX), scaleYFor(loaded.impactBounds, manualScale), true, null);
                 return;
             }
             if (loaded.idleClip != null) {
                 // پمِ برخورد ندارد → همان idle پخش می‌شود ولی چشمک‌زن: فقط یکی‌درمیانِ
-                // فریم‌های وا��عیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
+                // فریم‌های وا����عیِ نمایش رسم می‌شود (در فریم‌های دیگر چیزی رسم نمی‌شود)
                 if (Gdx.graphics.getFrameId() % BLINK_EVERY_N_FRAMES == 0) {
                     pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                            scaleXFor(loaded.idleBounds, manualScale), scaleYFor(loaded.idleBounds, manualScale), true, null);
+                            drawScaleX(loaded.idleBounds, manualScale, flipX), scaleYFor(loaded.idleBounds, manualScale), true, null);
                 }
                 return;
             }
@@ -271,7 +279,7 @@ public class ProjectileAnimator {
         // حالتِ عادی/پرواز
         if (loaded.idleClip != null) {
             pamPlayer.draw(batch, loaded.idleClip, stateTime, x, y,
-                    scaleXFor(loaded.idleBounds, manualScale), scaleYFor(loaded.idleBounds, manualScale), true, null);
+                    drawScaleX(loaded.idleBounds, manualScale, flipX), scaleYFor(loaded.idleBounds, manualScale), true, null);
         } else {
             drawFallbackProjectile(batch, x, y);
         }
@@ -402,7 +410,8 @@ public class ProjectileAnimator {
         switch (type) {
             case ICE:
                 // TODO: پرتابه‌ی یخیِ زامبی Hunter — آدرسِ PAM و نامِ کلیپِ idle/impact واقعی را اینجا بگذارید
-                return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
+                return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_SNOW_PEA/T_SNOW_PEA.PAM", "animation",
+                    "768/FULL/EFFECTS/ZOMBIE_HUNTER_SNOWBALL_SPLAT/ZOMBIE_HUNTER_SNOWBALL_SPLAT.PAM", "animation");
             case OCTOPUS:
                 // TODO: پرتابه‌ی اختاپوسیِ زامبی Wizard — آدرسِ PAM و نامِ کلیپِ idle/impact واقعی را اینجا بگذارید
                 return new ProjectileVisualConfig("768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM", "animation",

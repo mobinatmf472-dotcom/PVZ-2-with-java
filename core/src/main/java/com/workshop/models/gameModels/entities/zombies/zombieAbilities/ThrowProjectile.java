@@ -22,7 +22,7 @@ public class ThrowProjectile implements ZombieAbility {
 
     private static final Map<ZombieType, Vector2> DEFAULT_THROW_OFFSETS = new HashMap<>();
     static {
-        DEFAULT_THROW_OFFSETS.put(ZombieType.HUNTER, new Vector2(0f, 0f));
+        DEFAULT_THROW_OFFSETS.put(ZombieType.HUNTER, new Vector2(-143.0f, 52.0f));
         DEFAULT_THROW_OFFSETS.put(ZombieType.OCTOPUS, new Vector2(-85.0f, 235.0f));
     }
 

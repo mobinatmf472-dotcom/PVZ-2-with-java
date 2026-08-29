@@ -132,6 +132,8 @@ public class PlantAnimator {
     // =================================================================
     private static final String ICE_EFFECT_LEVEL_3_PAM_PATH = "768/FULL/EFFECTS/FROSTBITE_ICE_BLOCK_PLANT/FROSTBITE_ICE_BLOCK_PLANT.PAM"; // to do
     private static final String ICE_EFFECT_LEVEL_3_CLIP_NAME = "freeze_idle"; // to do
+    // سطح ۱ و ۲ این مقدار پیکسل بالاتر از مرکز گیاه رسم می‌شوند — با آزمون‌وخطا عوض کنید
+    private static final float ICE_LEVEL_1_2_Y_OFFSET_PIXELS = 15f;
 
     // هر سه کلیپِ افکتِ یخ را بعد از لود اینجا نگه می‌داریم (اندیس ۰=سطح۱, ۱=سطح۲, ۲=سطح۳)
     private final ClipRef[] iceEffectClips = new ClipRef[3];
@@ -197,7 +199,7 @@ public class PlantAnimator {
             pamPlayer.loadSync(pamPath);
             iceEffectClips[index] = pamPlayer.getClip(pamPath, clipName);
             // اندازه‌ی واقعیِ بومِ این افکت را هم می‌خوانیم — این افکت‌ها (که در اصل مالِ زامبی
-            // هستند) بومِ متفاوتی از خودِ گیاه دا��ن����، پس اسکیلِ خودشان باید مستقل حساب شود
+            // هستند) بومِ متفاوتی از خودِ گیاه دا��ن������، پس اسکیلِ خودشان باید مستقل حساب شود
             iceEffectBounds[index] = pamPlayer.bounds(pamPath, clipName);
         } catch (Exception e) {
             Gdx.app.error("PlantAnimator", "Could not load ice effect PAM: " + pamPath, e);
@@ -226,10 +228,8 @@ public class PlantAnimator {
         if (frozenLevel < 1 || frozenLevel > iceEffectClips.length) return;
         ClipRef clip = iceEffectClips[frozenLevel - 1];
         if (clip == null) return;
-        // اسکیل بر اساسِ بومِ واقعیِ همینِ کلیپِ افکت (نه بومِ فرضیِ ۱۰۰ واحدی)
-        Rectangle bounds = iceEffectBounds[frozenLevel - 1];
-        float scaleX = (bounds != null && bounds.width > 0) ? mapServices.getTileWidth() / bounds.width : mapServices.getEntityScaleX();
-        float scaleY = (bounds != null && bounds.height > 0) ? mapServices.getTileHeight() / bounds.height : mapServices.getEntityScaleY();
+        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        float scaleY = UniversalPamScale.scaleY(pamPlayer, mapServices);
         pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
     }
 
@@ -528,15 +528,19 @@ public class PlantAnimator {
             return;
         }
 
-        // یخ (بدونِ هیچ تغییرِ رنگی، فقط افکتِ خودِ کاربر متناسب با سطح) باید اول (زیرِ گیاه) کشیده شود
-        if (frozenLevel > 0) {
-            drawIceEffect(frozenLevel, batch, stateTime, x, y);
-        }
-
         drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true, plant);
 
         if (plant.getPlantType() == PlantType.KIWIBEAST && plant.getState() == PlantState.ACTIONING) {
             drawKiwiBeastSoundRing(batch, plant, stateTime, x, y);
+        }
+
+        // هر سه سطح یخ روی انیمیشن گیاه رسم می‌شوند (نه زیر آن)
+        if (frozenLevel > 0) {
+            float iceY = y;
+            if (frozenLevel == 1 || frozenLevel == 2) {
+                iceY += ICE_LEVEL_1_2_Y_OFFSET_PIXELS;
+            }
+            drawIceEffect(frozenLevel, batch, stateTime, x, iceY);
         }
     }
 

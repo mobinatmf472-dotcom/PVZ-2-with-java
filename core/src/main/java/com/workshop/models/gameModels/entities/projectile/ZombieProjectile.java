@@ -9,7 +9,7 @@ import com.badlogic.gdx.math.Vector2;
 
 public class ZombieProjectile extends Projectile {
 
-    private static final float STRAIGHT_SPEED = -8f;
+    private static float STRAIGHT_SPEED=-8.0f;
     private static final float LOBBED_SPEED = -5f;
 
     private final Zombie thrower;
@@ -28,7 +28,8 @@ public class ZombieProjectile extends Projectile {
                         thrower != null && thrower.getPosition() != null
                                 ? thrower.getPosition()
                                 : new Vector2(8 * TILE_SIZE, thrower != null ? thrower.getRow() * TILE_SIZE : 0),
-                        throwOffset),
+                        throwOffset,
+                        lobbed),
                 damage,
                 lobbed);
         this.thrower = thrower;
@@ -37,6 +38,8 @@ public class ZombieProjectile extends Projectile {
         this.row = this.lockedRow;
         applyVisualLaunchHeight(throwOffset);
         setSpeed(new Vector2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
+        if (type==ZombieProjectileType.ICE)
+            STRAIGHT_SPEED=-40.0f;
     }
 
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type) {
@@ -50,7 +53,7 @@ public class ZombieProjectile extends Projectile {
     public ZombieProjectile(int row, Vector2 startPosition, int damage, boolean lobbed, ZombieProjectileType type,
             Vector2 throwOffset) {
         super(row, applyThrowOffset(startPosition != null ? startPosition : new Vector2(8 * TILE_SIZE, row * TILE_SIZE),
-                throwOffset), damage, lobbed);
+                throwOffset, lobbed), damage, lobbed);
         this.thrower = null;
         this.type = type;
         this.lockedRow = row;
@@ -67,18 +70,21 @@ public class ZombieProjectile extends Projectile {
         this(row, startPosition, damage, lobbed, null, null);
     }
 
-    // آفست X روی مختصات مدل می‌ماند. آفست Y ردیف را عوض نمی‌کند؛ به‌جای آن ارتفاع بصری (z) را بالا می‌برد
-    // تا با زیاد کردن Y پرتابه از جای بالاتری پرتاب شود، بدون اینکه از ردیف خارج شود.
-    private static Vector2 applyThrowOffset(Vector2 basePosition, Vector2 throwOffset) {
+    // Hunter (مستقیم): آفست X و Y هر دو روی مختصات مدل می‌مانند؛ تغییر Y در حد همان تایل است.
+    // Octopus (lobbed): فقط X روی مدل؛ Y ارتفاع بصری (z) را بالا می‌برد تا ردیف عوض نشود.
+    private static Vector2 applyThrowOffset(Vector2 basePosition, Vector2 throwOffset, boolean lobbed) {
         if (throwOffset == null || basePosition == null) return basePosition;
-        return new Vector2(basePosition.x + throwOffset.x, basePosition.y);
+        float y = lobbed ? basePosition.y : basePosition.y + throwOffset.y;
+        return new Vector2(basePosition.x + throwOffset.x, y);
+    }
+
+    private static Vector2 applyThrowOffset(Vector2 basePosition, Vector2 throwOffset) {
+        return applyThrowOffset(basePosition, throwOffset, true);
     }
 
     private void applyVisualLaunchHeight(Vector2 throwOffset) {
         if (!isLobbed() || throwOffset == null || throwOffset.y == 0f) return;
         this.z -= throwOffset.y;
-        // initHeight سرعت اولیه را رو به بالا می‌گذارد؛ اگر ارتفاع پرتاب را خودمان بالا برده‌ایم
-        // نباید دوباره اوج بگیرد، وگرنه بعد از رسیدن به گیاه قوس دوم به سمت بالا دیده می‌شود.
         if (this.speedZ < 0f) this.speedZ = 0f;
     }
 
@@ -142,7 +148,7 @@ public class ZombieProjectile extends Projectile {
     @Override
     public void update(float delta) {
         this.row = lockedRow;
-        if (getPosition() != null) {
+        if (isLobbed() && getPosition() != null) {
             getPosition().y = lockedRow * TILE_SIZE + TILE_SIZE / 2f;
         }
 
@@ -157,7 +163,7 @@ public class ZombieProjectile extends Projectile {
 
         updatePhysics(delta);
         this.row = lockedRow;
-        if (getPosition() != null) {
+        if (isLobbed() && getPosition() != null) {
             getPosition().y = lockedRow * TILE_SIZE + TILE_SIZE / 2f;
         }
 

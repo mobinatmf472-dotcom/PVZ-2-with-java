@@ -20,15 +20,15 @@ public final class ZombieAbilityTiming {
 
     static {
         // Hunter و Octopus هر دو ThrowProjectile دارند؛ این مقدارها را جدا و مستقل بگذارید
-        COOLDOWN_SECONDS.put(ZombieType.HUNTER, 5.0f);
+        COOLDOWN_SECONDS.put(ZombieType.HUNTER, 10.0f);
         COOLDOWN_SECONDS.put(ZombieType.OCTOPUS, 15.0f);
 
-        ACTION_DURATION_SECONDS.put(ZombieType.HUNTER, 1.0f);
+        ACTION_DURATION_SECONDS.put(ZombieType.HUNTER, 2.10f);
         ACTION_DURATION_SECONDS.put(ZombieType.OCTOPUS, 3.0f);
 
         // چند ثانیه بعد از شروع انیمیشن کار خاص، پرتابه واقعاً پرتاب شود
         // (مثل ShootAction.withProjectileLaunchDelay برای گیاهان)
-        PROJECTILE_LAUNCH_DELAY_SECONDS.put(ZombieType.HUNTER, 0.4f);
+        PROJECTILE_LAUNCH_DELAY_SECONDS.put(ZombieType.HUNTER, 0.83f);
         PROJECTILE_LAUNCH_DELAY_SECONDS.put(ZombieType.OCTOPUS, 1.2f);
     }
 

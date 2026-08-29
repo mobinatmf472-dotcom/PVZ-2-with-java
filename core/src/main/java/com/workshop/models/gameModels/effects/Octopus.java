@@ -5,7 +5,7 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 
 public class Octopus extends Effect {
 
-    public static final int OCTOPUS_HP = 300;
+    public static final int OCTOPUS_HP = 150;
 
     private int hp = OCTOPUS_HP;
 
