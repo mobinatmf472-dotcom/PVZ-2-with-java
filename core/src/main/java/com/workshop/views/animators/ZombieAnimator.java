@@ -67,10 +67,30 @@ public class ZombieAnimator {
                 new String[]{"zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02"});
         ARMOR_PARTS.put(ArmorType.BLOCK,
                 new String[]{"zombie_armor_brick_norm", "zombie_armor_brick_damage_01", "zombie_armor_brick_damage_02"});
-        ARMOR_PARTS.put(ArmorType.HELMET,
-                new String[]{"_zombie_armor_crown_states", "_zombie_armor_crown_states", "_zombie_armor_crown_states"});
-        ARMOR_PARTS.put(ArmorType.CHAIN_MAIL,
-                new String[]{"zombie_shoulder_armor", "zombie_shoulder_armor", "zombie_shoulder_armor"});
+        // شوالیه روی همان PAMِ DEFAULT است؛ این پارتیکل‌ها پیش‌فرض نامرئی‌اند و باید همه‌شان با هم true شوند.
+        // اگر حتی یکی از لایه‌های chain mail از لیست حذف شود، زره دیده نمی‌شود.
+        // کلاهخود شوالیه در دیتای بازی «Crown» است؛ روی همین PAM بقیه زره‌ها zombie_armor_*_norm هستند.
+        // مثل chain mail همه لایه‌های مرتبط باید همزمان true شوند.
+        ARMOR_PARTS.put(ArmorType.HELMET, new String[]{
+                "zombie_crown_armor", "_zombie_crown_armor", "zombie_armor_crown", "_zombie_armor_crown",
+                "_zombie_armor_crown_states", "zombie_armor_crown_states", "zombie_dark_crown_armor",
+                "_zombie_dark_armor_crown", "zombie_armor_crown_norm", "zombie_crown_armor_norm",
+                "zombie_dark_armor_crown_norm", "_zombie_dark_armor_crown_states", "_zombie_armor_crown_norm",
+                "zombie_helmet_armor", "_zombie_helmet_armor", "zombie_armor_helmet", "_zombie_armor_helmet",
+                "_zombie_armor_helmet_states", "zombie_armor_helmet_norm", "zombie_dark_helmet_armor",
+                "_zombie_dark_armor_helmet", "zombie_helmet_armor_norm", "zombie_dark_armor_helmet_norm",
+                "_zombie_dark_armor_helmet_states", "zombie_knight_armor", "_zombie_knight_armor",
+                "zombie_armor_knight", "_zombie_armor_knight", "_zombie_armor_knight_states",
+                "zombie_dark_knight_armor", "_zombie_dark_armor_knight", "zombie_armor_knight_norm",
+                "zombie_knight_armor_norm", "zombie_armor_knight_helmet", "_zombie_armor_knight_helmet",
+                "zombie_knight_helmet", "_zombie_knight_helmet", "zombie_dark_knight_helmet",
+                "_zombie_dark_knight_helmet", "zombie_armor_helmet_dark"
+        });
+        ARMOR_PARTS.put(ArmorType.CHAIN_MAIL, new String[]{
+                "zombie_shoulder_armor", "_zombie_shoulder_armor", "zombie_armor_shoulder",
+                "_zombie_armor_shoulder", "_zombie_armor_shoulder_states", "zombie_dark_shoulder_armor",
+                "_zombie_dark_armor_shoulder", "zombie_armor_chainmail", "zombie_shoulder_armor_norm"
+        });
         ARMOR_PARTS.put(ArmorType.NEWSPAPER,
                 new String[]{"_zombie_newspaper", "_zombie_newspaper_dmg1", "_zombie_newspaper_dmg2"});
         ARMOR_PARTS.put(ArmorType.BARREL,
@@ -125,6 +145,7 @@ public class ZombieAnimator {
     private static final Color CHILLED_TINT = new Color(0.7f, 0.85f, 1f, 1f);      // کندشده: آبی ملایم
     private static final Color NEAR_FINISH_TINT = new Color(1f, 0.65f, 0.65f, 1f); // نزدیک خط پایان: قرمز
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
+    private static final Color SUBMERGED_TINT = new Color(0.45f, 0.7f, 1f, 1f);    // غواص زیر آب
 
     // =================================================================
     // TODO: مسیر فایل PAM و ��ام کلیپِ افکتِ یخِ اضافه‌��ی که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
@@ -376,9 +397,10 @@ public class ZombieAnimator {
                 }
 
                 fillMissingBodyClips(clips);
-                zombieAnimations.put(type, clips);
-
-                if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
+                if (!clips.isEmpty()) {
+                    zombieAnimations.put(type, clips);
+                    if (fallbackClips == null) fallbackClips = clips;
+                }
             }
         }
     }
@@ -547,6 +569,7 @@ public class ZombieAnimator {
         }
 
         Color tint = resolveTint(zombie, frozen, chilled);
+        boolean submerged = zombie.isSubmerged();
         // طبق اصلاحِ باگ: فلشِ سفیدِ ضربه دیگر با ضرب‌رنگِ batch.setColor(مقادیرِ >۱) پیاده نمی‌شود،
         // چون آن مقادیر توسطِ Color.set(...) به بازه‌ی [0,1] کلمپ می‌شدند و عملاً هیچ تغییری در
         // رنگ ایجاد نمی‌کردند (۱.۶ => ۱.۰ یعنی بدونِ تینت). حالا از شیدرِ اختصاصیِ HitFlashShader
@@ -554,7 +577,7 @@ public class ZombieAnimator {
         // اگر یخ‌زده/کندشده باشد، همان تینتِ رنگی دیده می‌شود و فلشِ سفید موقتاً سرکوب می‌شود.
         // همچنین اگر زامبی دارد می‌میرد/در حالِ مردن است (dead)، فلش سرکوب می‌شود تا انیمیشنِ
         // مرگ (CLIP_DEATH) همیشه با رنگِ طبیعی خودش دیده شود، حتی اگر ضربه‌ی کشنده همزمان با مرگ رسیده باشد
-        boolean hitFlash = !frozen && !chilled && !dead && zombie.isHit();
+        boolean hitFlash = !frozen && !chilled && !submerged && !dead && zombie.isHit();
 
         // یخ باید اول (زیرِ زامبی) کشیده شود و بعد خودِ زامبیِ آبی‌شدهِ و ثابت/pause‌شده رویش کشیده شود
         if (frozen) {
@@ -613,9 +636,10 @@ public class ZombieAnimator {
         return key;
     }
 
-    // انتخاب رنگ جلوه بر اساس وضعیت زامبی (اولویت: یخ‌زده > کندشده > آسیب > نزدیک پایان > هیپنوتیزم)
+    // انتخاب رنگ جلوه بر اساس وضعیت زامبی (اولویت: یخ‌زده > زیر آب > کندشده > نزدیک پایان > هیپنوتیزم)
     private Color resolveTint(Zombie zombie, boolean frozen, boolean chilled) {
         if (frozen) return FROZEN_TINT;
+        if (zombie != null && zombie.isSubmerged()) return SUBMERGED_TINT;
         if (chilled) return CHILLED_TINT;
         if (zombie.isNearFinishLine()) return NEAR_FINISH_TINT;
         if (zombie.isHypnotized()) return HYPNOTIZED_TINT;
@@ -667,7 +691,7 @@ public class ZombieAnimator {
         if (clip == null) return;
 
         Map<String, Boolean> visibilityMap =
-                buildVisibilityMap(healthPercent, armors, armorsHp, dead, buttered);
+                buildVisibilityMap(type, healthPercent, armors, armorsHp, dead, buttered);
 
         // تغییر رنگ موقت بچ برای جلوه‌های وضعیت و برگرداندن آن بعد از رسم
         Color oldColor = null;
@@ -700,14 +724,19 @@ public class ZombieAnimator {
     //  - کره روی سر زامبی‌ای که کره خورده نمایش داده می‌شود
     //  نکته: خودِ پرتاب‌شدن عضو جد��افتاده یک افکت جداست که ویو بازی می‌تواند
     //  لحظه‌ی عبور از آستانه، یک انیمیشن سقوط برایش پخش کند؛ اینجا فقط نمایش/پنهان‌شدگی مدیریت می‌شود.
-    private Map<String, Boolean> buildVisibilityMap(float healthPercent, List<ArmorType> armors,
+    private Map<String, Boolean> buildVisibilityMap(ZombieType type, float healthPercent, List<ArmorType> armors,
                                                     List<Integer> armorsHp, boolean dead, boolean buttered) {
         Map<String, Boolean> visibilityMap = new HashMap<>();
 
+        List<ArmorType> effectiveArmors = armors;
+        if (type == ZombieType.KNIGHT && (effectiveArmors == null || effectiveArmors.isEmpty())) {
+            effectiveArmors = List.of(ArmorType.HELMET, ArmorType.CHAIN_MAIL);
+        }
+
         // زره‌ها: شکل زره بر اساس نسبت جون فعلی به جون اولیه‌ی خودش
-        if (armors != null) {
-            for (int i = 0; i < armors.size(); i++) {
-                ArmorType armor = armors.get(i);
+        if (effectiveArmors != null) {
+            for (int i = 0; i < effectiveArmors.size(); i++) {
+                ArmorType armor = effectiveArmors.get(i);
                 if (armor == ArmorType.ARCADE_MACHINE) continue;
                 String[] parts = ARMOR_PARTS.get(armor);
                 if (parts == null) continue;
@@ -716,6 +745,14 @@ public class ZombieAnimator {
                 int currentHp = (armorsHp != null && i < armorsHp.size()) ? armorsHp.get(i) : maxHp;
                 float armorRatio = maxHp > 0 ? (float) currentHp / maxHp : 0f;
 
+                if (armor == ArmorType.HELMET || armor == ArmorType.CHAIN_MAIL) {
+                    // این زره‌ها چند لایهٔ همزمان دارند؛ نباید hide-all/show-one رویشان اجرا شود
+                    // چون خاموش کردن حتی یک لایه کل شکل را غیب می‌کند.
+                    for (String part : parts) {
+                        if (part != null && !part.isEmpty()) visibilityMap.put(part, true);
+                    }
+                    continue;
+                }
                 String armorPart;
                 if (armorRatio > DAMAGED_ARMOR_PERCENT) {
                     armorPart = parts[0]; // سالم
@@ -732,7 +769,7 @@ public class ZombieAnimator {
             }
         }
 
-        if (!hasNewspaperArmor(armors)) {
+        if (!hasNewspaperArmor(effectiveArmors)) {
             String[] newspaperParts = ARMOR_PARTS.get(ArmorType.NEWSPAPER);
             if (newspaperParts != null) {
                 for (String part : newspaperParts) {
@@ -775,7 +812,7 @@ public class ZombieAnimator {
 
     private String getPamPathForZombie(ZombieType type) {
         switch (type) {
-            case DEFAULT: return "768/FULL/ZOMBIE/ZOMBIE_DARK_BASIC/ZOMBIE_DARK_BASIC.PAM";
+            case DEFAULT: return "768/FULL/ZOMBIE/ZOMBIE_DARK_BASIC_BRICK/ZOMBIE_DARK_BASIC_BRICK.PAM";
             case CONE_HEAD: return null;
             case BUCKET_HEAD: return null;
             case BRICK_HEAD: return null;

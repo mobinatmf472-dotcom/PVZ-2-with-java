@@ -114,7 +114,9 @@
     "WIZARD",
     "KING",
     "TROGLOBITE",
-    "ARCADE"
+    "ARCADE",
+    "FISHERMAN",
+    "JUGGLER"
   ],
   "seedPackets": [
     "PIERCE_MINT",
@@ -205,7 +207,7 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 20,
+      "targetAmount": 40,
       "completed": true,
       "rewardApplied": true
     },
@@ -213,7 +215,7 @@
       "questName": "Daily Sun Collector",
       "category": "DAILY",
       "progress": 3000,
-      "targetAmount": 3000,
+      "targetAmount": 4000,
       "completed": true,
       "rewardApplied": true
     },

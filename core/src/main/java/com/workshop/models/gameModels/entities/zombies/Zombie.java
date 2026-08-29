@@ -486,9 +486,12 @@ public class Zombie extends CombatLivings implements Moveable {
 
     private void moveWhenNoTarget(float delta) {
         if (target == null) {
-            if (type == ZombieType.FISHERMAN && position != null && speed != null
-                    && position.x <= (Game.PLAYABLE_COLS - 1) * 100f) {
-                speed.x = 0;
+            if (type == ZombieType.FISHERMAN && position != null && speed != null) {
+                float stopX = (Game.PLAYABLE_COLS - 1) * 100f + 50f;
+                if (position.x <= stopX) {
+                    position.x = stopX;
+                    speed.x = 0;
+                }
             }
             // فیکسِ باگ: تا وقتی تایمرِ USING_ABILITY تمام نشده این‌جا حالت را برنگردان — وگرنه
             // همان فریمی که یک توانایی حالت را به USING_ABILITY تغییر می‌داد، همین‌جا (چون target
@@ -503,7 +506,17 @@ public class Zombie extends CombatLivings implements Moveable {
             // `speed` keeps its old per-tick meaning; scale by delta * TICKS_PER_SECOND
             // so continuous movement matches the previous per-tick pace.
             float ticksElapsed = delta * Game.TICKS_PER_SECOND;
-            changePosition(new Vector2(speed.x * ticksElapsed, speed.y * ticksElapsed));
+            float dx = speed.x * ticksElapsed;
+            changePosition(new Vector2(dx, speed.y * ticksElapsed));
+            if (type == ZombieType.FISHERMAN && position != null) {
+                float stopX = (Game.PLAYABLE_COLS - 1) * 100f + 50f;
+                if (position.x <= stopX) {
+                    position.x = stopX;
+                    if (speed != null) speed.x = 0;
+                    dx = 0f;
+                }
+            }
+            pushIceChain(dx);
         }
     }
 
@@ -576,7 +589,10 @@ public class Zombie extends CombatLivings implements Moveable {
     public boolean isHasEatenPlant() { return hasEatenPlant; }
     public void setHasEatenPlant(boolean hasEatenPlant) { this.hasEatenPlant = hasEatenPlant; }
 
-    public static final float ARCADE_MACHINE_FRONT_OFFSET = 90f;
+    public static final float ARCADE_MACHINE_FRONT_OFFSET = 170f;
+    private static final float ICE_CONNECT_GAP = 120f;
+    private static final float ICE_FRONT_INSET = 50f;
+    private static final float PLANT_HIT_RADIUS = 50f;
 
     public boolean isPushingArcadeMachine() {
         return type == ZombieType.ARCADE
@@ -584,10 +600,12 @@ public class Zombie extends CombatLivings implements Moveable {
                 && armors.contains(ArmorType.ARCADE_MACHINE);
     }
 
+    public boolean isPushingIceBlocks() {
+        return type == ZombieType.TROGLOBITE && !getPushedIceChain().isEmpty();
+    }
+
     public boolean isPushingObject() {
-        return hasTag(ZombieTagType.ICE_OR_ARCADE_PUSHER)
-                && armors != null
-                && !armors.isEmpty();
+        return isPushingArcadeMachine() || isPushingIceBlocks();
     }
 
     public float getCollisionX() {
@@ -598,6 +616,69 @@ public class Zombie extends CombatLivings implements Moveable {
                     : position.x - ARCADE_MACHINE_FRONT_OFFSET;
         }
         return position.x;
+    }
+
+    public float getPushFrontX() {
+        if (position == null) return 0f;
+        if (isPushingArcadeMachine()) {
+            return isHypnotized()
+                    ? position.x + ARCADE_MACHINE_FRONT_OFFSET
+                    : position.x - ARCADE_MACHINE_FRONT_OFFSET;
+        }
+        List<Zombie> iceChain = getPushedIceChain();
+        if (!iceChain.isEmpty()) {
+            Zombie leftmost = iceChain.get(iceChain.size() - 1);
+            if (leftmost.getPosition() != null) {
+                return leftmost.getPosition().x - ICE_FRONT_INSET;
+            }
+        }
+        return position.x;
+    }
+
+    public List<Zombie> getPushedIceChain() {
+        List<Zombie> chain = new ArrayList<>();
+        if (type != ZombieType.TROGLOBITE || position == null) return chain;
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null || gameData.getZombies() == null) return chain;
+
+        List<Zombie> inFront = new ArrayList<>();
+        for (Zombie other : gameData.getZombies()) {
+            if (other == null || other == this || other.isDeadOrDying()) continue;
+            if (other.getRow() != getRow()) continue;
+            if (!other.isFrozenSolid()) continue;
+            if (other.getPosition() == null) continue;
+            if (other.getPosition().x >= position.x) continue;
+            inFront.add(other);
+        }
+        inFront.sort((a, b) -> Float.compare(b.getPosition().x, a.getPosition().x));
+        float cursor = position.x;
+        for (Zombie ice : inFront) {
+            if (cursor - ice.getPosition().x <= ICE_CONNECT_GAP) {
+                chain.add(ice);
+                cursor = ice.getPosition().x;
+            } else {
+                break;
+            }
+        }
+        return chain;
+    }
+
+    private void pushIceChain(float dx) {
+        if (dx == 0f) return;
+        for (Zombie ice : getPushedIceChain()) {
+            if (ice.getPosition() == null) continue;
+            ice.getPosition().x += dx;
+            ice.getPosition().y = position.y;
+            ice.setRow(getRow());
+        }
+    }
+
+    public boolean pushFrontReached(Plant plant) {
+        if (plant == null || plant.getPosition() == null || position == null) return false;
+        if (plant.getRow() != getRow()) return false;
+        float frontX = getPushFrontX();
+        return frontX <= plant.getPosition().x + PLANT_HIT_RADIUS
+                && position.x >= plant.getPosition().x;
     }
 
     public Vector2 getSpeed() { return speed; }

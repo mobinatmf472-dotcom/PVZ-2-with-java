@@ -36,7 +36,7 @@ public enum ZombieType {
     HUNTER("Hunter", ZombieAbilityType.THROW_PROJECTILE, ZombieTagsMap.HUNTER, ZombieAttackStrategyType.BITE, 700, 100,
             0.12, 500, List.of()),
     TROGLOBITE("Troglobite", ZombieAbilityType.NONE, ZombieTagsMap.TROGLOBITE, ZombieAttackStrategyType.BITE, 470, 100,
-            0.185, 600, List.of(ArmorType.ICE_BLOCK)),
+            0.185, 600, List.of()),
 
     FISHERMAN("Fisherman", ZombieAbilityType.FISH_PLANT, ZombieTagsMap.FISHERMAN, ZombieAttackStrategyType.BITE, 1000,
             100, 0.185, 700, List.of()),

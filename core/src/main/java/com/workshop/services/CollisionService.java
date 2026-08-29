@@ -49,6 +49,7 @@ public class CollisionService {
             if (plantProj.getType() == PlantProjectileType.GRAPE) {
                 for (Zombie zombie : zombies) {
                     if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
+                    if (zombie.isSubmerged()) continue;
                     if (plantProj.hasAlreadyHit(zombie)) continue;
                     if (!isHitting(plantProj, zombie)) continue;
                     plantProj.markHit(zombie);
@@ -250,9 +251,20 @@ public class CollisionService {
 
             if (zombie.isFlyingNow()) continue;
 
-            int collideCol = zombie.isPushingArcadeMachine()
-                    ? (int) (zombie.getCollisionX() / TILE_WIDTH)
-                    : zombie.getColumn();
+            if (zombie.isPushingObject()) {
+                List<Plant> plants = game.getCurrentGameData().getPlants();
+                if (plants != null) {
+                    for (Plant plant : new ArrayList<>(plants)) {
+                        if (plant == null || plant.getHp() <= 0) continue;
+                        if (plant.isCatCursed()) continue;
+                        if (zombie.shouldPassThroughPlant(plant)) continue;
+                        if (zombie.pushFrontReached(plant)) plant.die();
+                    }
+                }
+                continue;
+            }
+
+            int collideCol = zombie.getColumn();
             if (isValidTileCoordinate(collideCol, zombie.getRow(), tiles)) {
                 Tile tile = tiles[zombie.getRow()][collideCol];
 
@@ -265,10 +277,6 @@ public class CollisionService {
                         continue;
                     }
                     if (tryAllstarFirstKick(zombie, targetPlant)) continue;
-                    if (zombie.isPushingObject()) {
-                        targetPlant.die();
-                        continue;
-                    }
                     zombie.prepareForAttacking(targetPlant);
                 }
             }
@@ -289,18 +297,19 @@ public class CollisionService {
             if (normalZombie.isDeadOrDying()) continue;
             for (Zombie hypnotizedZombie : hypnotizedZombies) {
                 if (hypnotizedZombie.isDeadOrDying()) continue;
-                int collideCol = normalZombie.isPushingArcadeMachine()
-                        ? (int) (normalZombie.getCollisionX() / TILE_WIDTH)
-                        : normalZombie.getColumn();
+                if (normalZombie.isPushingObject()) {
+                    if (normalZombie.getRow() == hypnotizedZombie.getRow()
+                            && hypnotizedZombie.getPosition() != null
+                            && normalZombie.getPushFrontX() <= hypnotizedZombie.getPosition().x + 50f
+                            && normalZombie.getPosition().x >= hypnotizedZombie.getPosition().x) {
+                        hypnotizedZombie.takeDamage(hypnotizedZombie.getHp());
+                    }
+                    continue;
+                }
                 if (normalZombie.getRow() == hypnotizedZombie.getRow() &&
-                    hypnotizedZombie.getColumn() == collideCol) {
+                    hypnotizedZombie.getColumn() == normalZombie.getColumn()) {
 
                     if (tryAllstarFirstKick(normalZombie, hypnotizedZombie)) continue;
-                    if (normalZombie.isPushingObject()) {
-                        hypnotizedZombie.takeDamage(hypnotizedZombie.getHp());
-                        continue;
-                    }
-
                     normalZombie.prepareForAttacking(hypnotizedZombie);
                     hypnotizedZombie.prepareForAttacking(normalZombie);
                 }
@@ -521,13 +530,20 @@ public class CollisionService {
                     ? plantProj.isReadyToHitGroundTarget() && isHitting(plantProj, zombie)
                     : isHitting(plantProj, zombie);
             boolean movingLeft = plantProj.getSpeed() != null && plantProj.getSpeed().x < 0;
+            float zombieHitX = projectileHitX(zombie);
             if (canHit && (hitTarget == null || (movingLeft
-                    ? zombie.getCollisionX() > hitTarget.getCollisionX()
-                    : zombie.getCollisionX() < hitTarget.getCollisionX())))
+                    ? zombieHitX > projectileHitX(hitTarget)
+                    : zombieHitX < projectileHitX(hitTarget))))
                 hitTarget = zombie;
         }
         return hitTarget;
     }
+
+    private float projectileHitX(Zombie zombie) {
+        if (zombie == null || zombie.getPosition() == null) return 0f;
+        return zombie.getPosition().x;
+    }
+
     private void applyProjectileHit(PlantProjectile plantProj, Zombie hitTarget, List<Zombie> zombies) {
         plantProj.markHit(hitTarget);
         if (!plantProj.consumePierce()) plantProj.onHit();
