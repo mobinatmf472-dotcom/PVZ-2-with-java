@@ -6,18 +6,18 @@
   "gender": "Male",
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
-  "coins": 1775,
-  "diamonds": 1837,
+  "coins": 2625,
+  "diamonds": 2000,
   "pots": 18,
   "foodEffectsHave": 0,
-  "gamesPlayed": 18261,
-  "levelsPassed": 13732,
+  "gamesPlayed": 19283,
+  "levelsPassed": 14754,
   "highestMewpoint": 125,
   "mioPointPlayed": true,
-  "passedMinigames": 1146,
+  "passedMinigames": 1147,
   "lastCompletedChapter": 2,
   "lastCompletedLevel": 1,
-  "dailyQuestsDone": 47,
+  "dailyQuestsDone": 53,
   "otherQuestsDone": 9,
   "hardness": 3,
   "openedPlants": [
@@ -100,7 +100,8 @@
     "SQUASH_ZOMBIE",
     "ARCADE",
     "NEWS_PAPER",
-    "BARREL_ROLLER"
+    "BARREL_ROLLER",
+    "PIANO"
   ],
   "seedPackets": [
     "ELECTRIC_BLUEBERRY",
@@ -201,7 +202,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 353
+      "killedZombies": 362
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -265,15 +266,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 30,
+      "targetAmount": 50,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 700,
-      "targetAmount": 3000,
+      "progress": 1650,
+      "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
     },
@@ -320,10 +321,10 @@
     {
       "questName": "Blooming in Limits",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Win after Win",
@@ -344,43 +345,43 @@
     {
       "questName": "No OCD",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Cloudy Day",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "One Column Less",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Defenseless Row",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Defenseless Cross",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     }
   ],
-  "questDailyDate": "2026-08-27"
+  "questDailyDate": "2026-08-29"
 }

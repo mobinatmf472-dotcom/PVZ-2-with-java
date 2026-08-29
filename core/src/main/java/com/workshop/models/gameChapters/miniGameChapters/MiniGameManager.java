@@ -18,6 +18,7 @@ public class MiniGameManager {
     private final BeghouledChapter beghouledChapter;
 
     private MiniGameChapter currentChapter;
+    private final CouchPlayChapter couchPlayChapter;
 
     private MiniGameManager() {
         vaseBreakerChapter = new VaseBreakerChapter();
@@ -25,6 +26,7 @@ public class MiniGameManager {
         iZombieChapter = new IZombieChapter();
         zombotanyChapter = new ZombotanyChapter();
         beghouledChapter = new BeghouledChapter();
+        couchPlayChapter = new CouchPlayChapter();
     }
 
     public static MiniGameManager getInstance() {
@@ -48,6 +50,25 @@ public class MiniGameManager {
 
     public String startIZombie(int level) {
         return startGameFromChapter(iZombieChapter, level);
+    }
+
+    /**
+     * Couch Play: بازی IZombieVersus محلی روی یک دستگاه.
+     * استراتژی I_ZOMBIE_VERSUS را مستقیماً روی مرحله‌ی اول IZombie راه‌اندازی می‌کند.
+     */
+    public String startIZombieVersus() {
+        try {
+            couchPlayChapter.setCurrentLevel(1);
+            Game game = couchPlayChapter.buildLevel(1);
+            this.currentGame = game;
+            this.currentChapter = couchPlayChapter;
+            Player player = GeneralApp.getCurrentPlayer();
+            if (player != null) player.getRamApp().setCurrentGame(game);
+            AdventureManager.getInstance().enterChapter(couchPlayChapter.getChapterName());
+            return "Couch Play started";
+        } catch (Exception e) {
+            return "Error starting Couch Play: " + e.getMessage();
+        }
     }
 
     public String startZombotany(int level) {

@@ -295,6 +295,15 @@ public class TravelLogMenuView implements Screen {
                 Uimanager.setScreen(new ChoosePlantView(null));
             }));
             content.add(zombotanyBtn).width(280).height(45).padBottom(10).row();
+
+            // ---- Couch Play ----
+            com.badlogic.gdx.scenes.scene2d.ui.TextButton couchBtn =
+                new com.badlogic.gdx.scenes.scene2d.ui.TextButton("Couch Play (2P Local)", skin, "purple");
+            couchBtn.addListener(clickHandler(() -> {
+                close.run();
+                Uimanager.setScreen(new com.workshop.views.screens.CouchPlayScreen(Uimanager.getMain()));
+            }));
+            content.add(couchBtn).width(280).height(45).padBottom(10).row();
         });
     }
 }
