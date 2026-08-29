@@ -54,7 +54,7 @@ public enum ZombieType {
     IMP_DRAGON("Imp Dragon", ZombieAbilityType.NONE, ZombieTagsMap.IMP_DRAGON, ZombieAttackStrategyType.BITE, 190, 100,
             0.185, 150, List.of()),
 
-    ALLSTAR("Allstar", ZombieAbilityType.NONE, ZombieTagsMap.ALLSTAR, ZombieAttackStrategyType.KILL, 1100, 100, 0.16,
+    ALLSTAR("Allstar", ZombieAbilityType.NONE, ZombieTagsMap.ALLSTAR, ZombieAttackStrategyType.BITE, 1100, 100, 0.16,
             1000, List.of()),
     ARCADE("Arcade", ZombieAbilityType.NONE, ZombieTagsMap.ARCADE, ZombieAttackStrategyType.BITE, 490, 100, 0.19, 600,
             List.of(ArmorType.ARCADE_MACHINE)),

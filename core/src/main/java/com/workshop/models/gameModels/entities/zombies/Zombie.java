@@ -60,6 +60,30 @@ public class Zombie extends CombatLivings implements Moveable {
         this.abilityAnimationSecondsRemaining = Math.max(this.abilityAnimationSecondsRemaining, durationSeconds);
     }
 
+    private CombatLivings pendingAllstarKickTarget;
+
+    public void beginAllstarKick(CombatLivings target, float durationSeconds) {
+        this.pendingAllstarKickTarget = target;
+        triggerAbilityAnimation(durationSeconds);
+    }
+
+    public boolean hasPendingAllstarKick() {
+        return pendingAllstarKickTarget != null;
+    }
+
+    private void finishAllstarKickIfNeeded() {
+        if (pendingAllstarKickTarget == null) return;
+        if (abilityAnimationSecondsRemaining > 0f) return;
+        CombatLivings kickTarget = pendingAllstarKickTarget;
+        pendingAllstarKickTarget = null;
+        hasEatenPlant = true;
+        if (kickTarget instanceof Plant plant && plant.getHp() > 0) {
+            plant.die();
+        } else if (kickTarget instanceof Zombie hypnotized && !hypnotized.isDeadOrDying()) {
+            hypnotized.takeDamage(Math.max(1, hypnotized.getHp()));
+        }
+    }
+
     private ArrayList<ArmorType> armors;
     private ArrayList<Integer> armorsHp;
 
@@ -191,6 +215,10 @@ public class Zombie extends CombatLivings implements Moveable {
                 remainingDamage -= currentArmorHp;
                 armors.remove(index);
                 armorsHp.remove(index);
+                // شوالیه: کلاهخود و شانه‌بند با یک ضربه با هم غیب نشوند
+                if (type == ZombieType.KNIGHT) {
+                    remainingDamage = 0;
+                }
             }
         }
 
@@ -407,6 +435,7 @@ public class Zombie extends CombatLivings implements Moveable {
             abilityAnimationSecondsRemaining = Math.max(0f, abilityAnimationSecondsRemaining - delta);
             zombieState = ZombieState.USING_ABILITY;
         }
+        finishAllstarKickIfNeeded();
 
         updateEffects(delta);
 
@@ -546,6 +575,30 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public boolean isHasEatenPlant() { return hasEatenPlant; }
     public void setHasEatenPlant(boolean hasEatenPlant) { this.hasEatenPlant = hasEatenPlant; }
+
+    public static final float ARCADE_MACHINE_FRONT_OFFSET = 90f;
+
+    public boolean isPushingArcadeMachine() {
+        return type == ZombieType.ARCADE
+                && armors != null
+                && armors.contains(ArmorType.ARCADE_MACHINE);
+    }
+
+    public boolean isPushingObject() {
+        return hasTag(ZombieTagType.ICE_OR_ARCADE_PUSHER)
+                && armors != null
+                && !armors.isEmpty();
+    }
+
+    public float getCollisionX() {
+        if (position == null) return 0f;
+        if (isPushingArcadeMachine()) {
+            return isHypnotized()
+                    ? position.x + ARCADE_MACHINE_FRONT_OFFSET
+                    : position.x - ARCADE_MACHINE_FRONT_OFFSET;
+        }
+        return position.x;
+    }
 
     public Vector2 getSpeed() { return speed; }
     public void setSpeed(Vector2 speed) { this.speed = speed; }

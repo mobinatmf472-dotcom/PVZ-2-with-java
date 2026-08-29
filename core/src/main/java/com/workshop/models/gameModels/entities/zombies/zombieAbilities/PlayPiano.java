@@ -39,6 +39,7 @@ public class PlayPiano implements ZombieAbility {
             if (currentSeconds - lastPerformedSeconds >= coolDownSeconds) {
                 isPlaying = true;
                 durationCounter = 0;
+                if (self != null) self.triggerAbilityAnimation(PLAY_DURATION_SECONDS);
             }
             return;
         }

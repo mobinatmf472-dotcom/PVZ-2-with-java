@@ -5,6 +5,7 @@ import java.util.List;
 import com.workshop.models.Game;
 import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.effects.*;
+import com.workshop.models.gameModels.entities.CombatLivings;
 import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
@@ -231,11 +232,12 @@ public class CollisionService {
 
     private boolean isHitting(Projectile projectile, Zombie zombie) {
         if (projectile.getPosition() == null || zombie.getPosition() == null) return false;
-        // تیرِ روبه‌جلو وقتی از چپ به زامبی رسیده؛ تیرِ روبه‌عقب وقتی از راست به زامبی رسیده
+        float hitX = zombie.getCollisionX();
+        // تیرِ روبه‌جلو وقتی از چپ به زامبی/دستگاه رسیده؛ تیرِ روبه‌عقب وقتی از راست رسیده
         if (projectile.getSpeed() != null && projectile.getSpeed().x < 0) {
-            return projectile.getPosition().x <= zombie.getPosition().x;
+            return projectile.getPosition().x <= hitX;
         }
-        return projectile.getPosition().x >= zombie.getPosition().x;
+        return projectile.getPosition().x >= hitX;
     }
 
     private void checkZombiesWithPlantsCollisions() {
@@ -248,8 +250,11 @@ public class CollisionService {
 
             if (zombie.isFlyingNow()) continue;
 
-            if (isValidTileCoordinate(zombie.getColumn(), zombie.getRow(), tiles)) {
-                Tile tile = tiles[zombie.getRow()][zombie.getColumn()];
+            int collideCol = zombie.isPushingArcadeMachine()
+                    ? (int) (zombie.getCollisionX() / TILE_WIDTH)
+                    : zombie.getColumn();
+            if (isValidTileCoordinate(collideCol, zombie.getRow(), tiles)) {
+                Tile tile = tiles[zombie.getRow()][collideCol];
 
                 Plant targetPlant = tile.getTargetPlantForZombie();
                 if (targetPlant != null && targetPlant.getHp() > 0) {
@@ -259,8 +264,8 @@ public class CollisionService {
                         targetPlant.getEffects().add(new com.workshop.models.gameModels.effects.CatCurse(zombie));
                         continue;
                     }
-                    if (zombie.hasTag(ZombieTagType.ICE_OR_ARCADE_PUSHER)
-                            && zombie.getArmors() != null && !zombie.getArmors().isEmpty()) {
+                    if (tryAllstarFirstKick(zombie, targetPlant)) continue;
+                    if (zombie.isPushingObject()) {
                         targetPlant.die();
                         continue;
                     }
@@ -284,11 +289,14 @@ public class CollisionService {
             if (normalZombie.isDeadOrDying()) continue;
             for (Zombie hypnotizedZombie : hypnotizedZombies) {
                 if (hypnotizedZombie.isDeadOrDying()) continue;
+                int collideCol = normalZombie.isPushingArcadeMachine()
+                        ? (int) (normalZombie.getCollisionX() / TILE_WIDTH)
+                        : normalZombie.getColumn();
                 if (normalZombie.getRow() == hypnotizedZombie.getRow() &&
-                    normalZombie.getColumn() == hypnotizedZombie.getColumn()) {
+                    hypnotizedZombie.getColumn() == collideCol) {
 
-                    if (normalZombie.hasTag(ZombieTagType.ICE_OR_ARCADE_PUSHER)
-                            && normalZombie.getArmors() != null && !normalZombie.getArmors().isEmpty()) {
+                    if (tryAllstarFirstKick(normalZombie, hypnotizedZombie)) continue;
+                    if (normalZombie.isPushingObject()) {
                         hypnotizedZombie.takeDamage(hypnotizedZombie.getHp());
                         continue;
                     }
@@ -298,6 +306,17 @@ public class CollisionService {
                 }
             }
         }
+    }
+
+    private static final float ALLSTAR_KICK_SECONDS = 1.2f;
+
+    private boolean tryAllstarFirstKick(Zombie zombie, CombatLivings target) {
+        if (zombie == null || target == null) return false;
+        if (zombie.getType() != com.workshop.models.gameModels.enums.ZombieType.ALLSTAR) return false;
+        if (zombie.isHasEatenPlant()) return false;
+        if (zombie.hasPendingAllstarKick()) return true;
+        zombie.beginAllstarKick(target, ALLSTAR_KICK_SECONDS);
+        return true;
     }
 
     private boolean isValidTileCoordinate(int column, int row, Tile[][] tiles) {
@@ -503,8 +522,8 @@ public class CollisionService {
                     : isHitting(plantProj, zombie);
             boolean movingLeft = plantProj.getSpeed() != null && plantProj.getSpeed().x < 0;
             if (canHit && (hitTarget == null || (movingLeft
-                    ? zombie.getPosition().x > hitTarget.getPosition().x
-                    : zombie.getPosition().x < hitTarget.getPosition().x)))
+                    ? zombie.getCollisionX() > hitTarget.getCollisionX()
+                    : zombie.getCollisionX() < hitTarget.getCollisionX())))
                 hitTarget = zombie;
         }
         return hitTarget;

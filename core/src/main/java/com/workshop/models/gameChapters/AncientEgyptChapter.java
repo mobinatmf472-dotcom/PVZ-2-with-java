@@ -22,7 +22,7 @@ public class AncientEgyptChapter extends Chapter {
             {3, 7},
     };
 
-    private static final int[] WAVE_COSTS_LEVEL_1 = {200, 800};
+    private static final int[] WAVE_COSTS_LEVEL_1 = {550, 550};
 
     private static final int[] WAVE_COSTS_LEVEL_2 = {1100, 1600, 2100};
 
@@ -42,7 +42,7 @@ public class AncientEgyptChapter extends Chapter {
     public static final float TORNADO_DELAY_SECONDS = 0.6f;
 
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
-            ZombieType.CONE_HEAD
+           ZombieType.KNIGHT
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
             ZombieType.DEFAULT,

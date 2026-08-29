@@ -111,7 +111,10 @@
     "ALLSTAR",
     "NEWS_PAPER",
     "BRICK_HEAD",
-    "WIZARD"
+    "WIZARD",
+    "KING",
+    "TROGLOBITE",
+    "ARCADE"
   ],
   "seedPackets": [
     "PIERCE_MINT",
@@ -144,7 +147,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 226
+      "killedZombies": 230
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -202,17 +205,17 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 10,
+      "targetAmount": 20,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1900,
-      "targetAmount": 5000,
-      "completed": false,
-      "rewardApplied": false
+      "progress": 3000,
+      "targetAmount": 3000,
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Pro Plant Player",

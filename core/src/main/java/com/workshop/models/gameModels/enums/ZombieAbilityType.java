@@ -12,7 +12,7 @@ public enum ZombieAbilityType {
     KNIGHT_ZOMBIES { @Override public ZombieAbility createAbility(Zombie zombie)
     { return new KnightZombies(zombie); } },
 
-    PLAY_PIANO { @Override public ZombieAbility createAbility(Zombie zombie) { return new PlayPiano(zombie, 50); } },
+    PLAY_PIANO { @Override public ZombieAbility createAbility(Zombie zombie) { return new PlayPiano(zombie, 100); } },
     STEAL_SUN_FROM_BOARD { @Override public ZombieAbility createAbility(Zombie zombie)
     { return new StealSunFromBoard(zombie); } },
     STEAL_SUN_FROM_PLAYER { @Override public ZombieAbility createAbility(Zombie zombie)

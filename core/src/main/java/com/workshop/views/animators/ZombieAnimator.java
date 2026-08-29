@@ -39,11 +39,11 @@ public class ZombieAnimator {
     // برای هر زامبی اولین اسمی که در PAM خودش وجود داشته باشد انتخاب می‌شود.
     // نام رایج را اول نگه دارید؛ اسم خاص یک زامبی را بعداً به همین لیست اضافه کنید.
     private static final List<String> CLIP_WALK_NAMES = Arrays.asList(
-        "walk_newspaper", CLIP_WALK);
+        "walk_newspaper", CLIP_WALK, "walking", "run", "push", "animation","idle");
     private static final List<String> CLIP_EAT_NAMES = Arrays.asList(
-        "eat_newspaper", CLIP_EAT);
+        "eat_newspaper", CLIP_EAT, "attack", "bite", "chew");
     private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(
-        "idle_newspaper", CLIP_IDLE);
+        "idle_newspaper", CLIP_IDLE, "loop", "animation", "play");
     private static final List<String> CLIP_DEATH_NAMES = Arrays.asList(
             CLIP_DEATH, "die", "normal_death", "death_normal", "dying", "death_newspaper");
 
@@ -118,7 +118,7 @@ public class ZombieAnimator {
     // نشان داده می‌شوند
     private static final Set<ZombieType> SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES = EnumSet.of(
             ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
-            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS);
+            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS, ZombieType.PIANO);
 
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
@@ -145,6 +145,21 @@ public class ZombieAnimator {
     private static final String TORNADO_EFFECT_CLIP_NAME = "loop"; // to do
 
     private ClipRef tornadoEffectClip;
+
+    // دستگاه آرکید فایل PAM جدا از خود زامبی دارد و جلوی زامبی رسم می‌شود.
+    // مسیر و اسم کلیپ را اینجا وارد کنید.
+    private static final String ARCADE_MACHINE_PAM_PATH = "768/FULL/EFFECTS/80S_ARCADE_CABINET/80S_ARCADE_CABINET.PAM"; // to do مثلاً "768/FULL/ZOMBIE/ZOMBIE_80S_ARCADE_MACHINE/ZOMBIE_80S_ARCADE_MACHINE.PAM"
+    private static final String ARCADE_MACHINE_CLIP_NAME = "idle"; // to do
+    private static final float ARCADE_MACHINE_FRONT_OFFSET_TILES = 1.0f;
+    private static final float ARCADE_MACHINE_EXTRA_PIXELS = 20f;
+    private ClipRef arcadeMachineClip;
+
+    // پیانو فایل PAM جدا از خود زامبی پیانیست دارد
+    private static final String PIANO_INSTRUMENT_PAM_PATH = "768/FULL/ZOMBIE/PIANO/PIANO.PAM";
+    private static final String PIANO_INSTRUMENT_IDLE_CLIP = "idle";
+    private static final String PIANO_INSTRUMENT_PLAY_CLIP = "play";
+    private ClipRef pianoInstrumentIdleClip;
+    private ClipRef pianoInstrumentPlayClip;
 
     // =================================================================
     // TODO (کاربر تکمیل می‌کند): مسیر PAM و اسم کلیپ افکت روی زامبی هدف
@@ -183,6 +198,18 @@ public class ZombieAnimator {
         loadIceEffectClip();
         loadTornadoEffectClip();
         loadAttackFxClips();
+        loadArcadeMachineClip();
+        loadPianoInstrumentClips();
+    }
+
+    private void loadArcadeMachineClip() {
+        if (ARCADE_MACHINE_PAM_PATH == null || ARCADE_MACHINE_CLIP_NAME == null) return;
+        try {
+            pamPlayer.loadSync(ARCADE_MACHINE_PAM_PATH);
+            arcadeMachineClip = pamPlayer.getClip(ARCADE_MACHINE_PAM_PATH, ARCADE_MACHINE_CLIP_NAME);
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load arcade machine PAM: " + ARCADE_MACHINE_PAM_PATH, e);
+        }
     }
 
     // لود امنِ کلیپِ افکتِ یخِ اضافه؛ تا وقتی TODO بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
@@ -207,7 +234,7 @@ public class ZombieAnimator {
                 UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
     }
 
-    // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
+    // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگ��اری نمی‌کند و
     // drawTornadoEffect بی‌صدا رد می‌شود (بدونِ کرش)
     private void loadAttackFxClips() {
         electricBlueberryCloudClip = loadAttackFxClip(ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH,
@@ -311,17 +338,9 @@ public class ZombieAnimator {
             // (CONE_HEAD/BUCKET_HEAD/BRICK_HEAD/NEWS_PAPER) با بهانه‌ی نگاشت به بدنه‌ی پایه رد
             // می‌شدند و چون DEFAULT هم مسیر ندارد، عملاً هیچ‌کدامشان هرگز رندر نمی‌شدند
             Map<String, ClipRef> clips = new HashMap<>();
-            String pamPath = getPamPathForZombie(type);
+            String pamPath = loadFirstAvailablePamPath(type);
 
             if (pamPath != null) {
-                // loadSync هم ممکن است exception بیندازد (مسیر خراب، فایل پوشه باشد و...)؛
-                // در آن صورت فقط همین زامبی رد می‌شود تا کل بازی کرش نکند
-                try {
-                    pamPlayer.loadSync(pamPath);
-                } catch (Exception e) {
-                    Gdx.app.error("ZombieAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
-                    continue;
-                }
 
                 // مهم: getClip برای کلیپ‌هایی که در PAM نیستند exception می‌اندازد (نه null)؛
                 // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد
@@ -356,6 +375,7 @@ public class ZombieAnimator {
                     if (specialAbilityClip != null) clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
                 }
 
+                fillMissingBodyClips(clips);
                 zombieAnimations.put(type, clips);
 
                 if (fallbackClips == null && !clips.isEmpty()) fallbackClips = clips;
@@ -417,6 +437,85 @@ public class ZombieAnimator {
         return armors != null && armors.contains(ArmorType.NEWSPAPER);
     }
 
+    private String loadFirstAvailablePamPath(ZombieType type) {
+        for (String path : getPamPathsForZombie(type)) {
+            if (path == null) continue;
+            try {
+                pamPlayer.loadSync(path);
+                return path;
+            } catch (Exception e) {
+                Gdx.app.error("ZombieAnimator", "Could not load PAM for " + type + ": " + path, e);
+            }
+        }
+        return null;
+    }
+
+    private String[] getPamPathsForZombie(ZombieType type) {
+        String primary = getPamPathForZombie(type);
+        if (type == ZombieType.PIANO) {
+            return new String[] {
+                    "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM",
+                    primary
+            };
+        }
+        if (type == ZombieType.KING) {
+            return new String[] {
+                    primary,
+                    "768/FULL/ZOMBIE/ZOMBIE_KING/ZOMBIE_KING.PAM",
+                    "768/FULL/ZOMBIE/KING/KING.PAM"
+            };
+        }
+        return primary == null ? new String[0] : new String[] { primary };
+    }
+
+    private void fillMissingBodyClips(Map<String, ClipRef> clips) {
+        ClipRef any = null;
+        for (ClipRef clip : clips.values()) {
+            if (clip != null) {
+                any = clip;
+                break;
+            }
+        }
+        if (any == null) return;
+        if (!clips.containsKey(CLIP_WALK)) clips.put(CLIP_WALK, any);
+        if (!clips.containsKey(CLIP_IDLE)) clips.put(CLIP_IDLE, any);
+        if (!clips.containsKey(CLIP_EAT)) clips.put(CLIP_EAT, any);
+    }
+
+    private void loadPianoInstrumentClips() {
+        if (PIANO_INSTRUMENT_PAM_PATH == null) return;
+        try {
+            pamPlayer.loadSync(PIANO_INSTRUMENT_PAM_PATH);
+            pianoInstrumentIdleClip = tryGetClip(PIANO_INSTRUMENT_PAM_PATH, PIANO_INSTRUMENT_IDLE_CLIP);
+            pianoInstrumentPlayClip = tryGetClip(PIANO_INSTRUMENT_PAM_PATH, PIANO_INSTRUMENT_PLAY_CLIP);
+            if (pianoInstrumentPlayClip == null) pianoInstrumentPlayClip = pianoInstrumentIdleClip;
+            if (pianoInstrumentIdleClip == null) pianoInstrumentIdleClip = pianoInstrumentPlayClip;
+        } catch (Exception e) {
+            Gdx.app.error("ZombieAnimator", "Could not load piano instrument PAM: " + PIANO_INSTRUMENT_PAM_PATH, e);
+        }
+    }
+
+    private void drawPianoInstrument(Batch batch, Zombie zombie, float stateTime, float x, float y) {
+        if (zombie == null || zombie.getType() != ZombieType.PIANO) return;
+        boolean playing = zombie.getZombieState() == ZombieState.USING_ABILITY;
+        ClipRef clip = playing ? pianoInstrumentPlayClip : pianoInstrumentIdleClip;
+        if (clip == null) return;
+        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        if (zombie.isHypnotized()) scaleX = -scaleX;
+        pamPlayer.draw(batch, clip, stateTime, x, y,
+                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
+    }
+
+    private void drawArcadeMachine(Batch batch, Zombie zombie, float stateTime, float x, float y) {
+        if (arcadeMachineClip == null || zombie == null || !zombie.isPushingArcadeMachine()) return;
+        float offset = mapServices.getTileWidth() * ARCADE_MACHINE_FRONT_OFFSET_TILES + ARCADE_MACHINE_EXTRA_PIXELS;
+        float machineX = zombie.isHypnotized() ? x + offset : x - offset;
+        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
+        if (zombie.isHypnotized()) scaleX = -scaleX;
+        pamPlayer.draw(batch, arcadeMachineClip, stateTime, machineX, y,
+                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
+    }
+
     //   کلیات سمپل
     public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
         paintZombieInternal(batch, type, state, stateTime, x, y,
@@ -462,10 +561,12 @@ public class ZombieAnimator {
             drawIceEffect(batch, stateTime, x, y);
         }
 
+        drawPianoInstrument(batch, zombie, stateTime, x, y);
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
                 healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
                 dead, buttered, tint, hitFlash, zombie.isHypnotized());
 
+        drawArcadeMachine(batch, zombie, stateTime, x, y);
         drawAttackFx(batch, zombie, x, y);
     }
 
@@ -499,12 +600,13 @@ public class ZombieAnimator {
             case HIT:
             case FLYING:
             default:
+                if (zombie != null && zombie.getType() == ZombieType.PIANO) return CLIP_IDLE;
                 return newspaper ? CLIP_WALK_NEWSPAPER : CLIP_WALK;
         }
     }
 
     // برای GameView: چون zombieState دیگر با ضربه‌خوردن عوض نمی‌شود، همین مقدار همیشه هم‌خوان
-    // با کلیپِ واقعاً رسم‌شده است و کلیدِ nextStateTime هرگز با ورود/خروج از حالتِ ضربه عوض نمی‌شود
+    // با کلیپِ واقعاً رسم‌شده است و کلیدِ nextStateTime هرگز با ورود/خروج از حالتِ ضربه عو�� نمی‌شود
     public String resolveAnimStateKey(Zombie zombie) {
         String key = zombie.getZombieState().name();
         if (hasNewspaperArmor(zombie)) key += "_newspaper";
@@ -521,7 +623,7 @@ public class ZombieAnimator {
     }
 
 
-    //  متد اصلی رسم که بقیه‌ی نسخه‌ها در نهایت آن را صدا می‌زنند
+    //  متد اصلی رسم که بقیه‌ی نسخه‌ها د�� نهایت آن را صدا می‌زنند
     private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
                                     float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
                                     boolean dead, boolean buttered, Color tint, boolean hitFlash, boolean flipX) {
@@ -548,6 +650,19 @@ public class ZombieAnimator {
         }
         if (clip == null) {
             clip = clips.get(CLIP_WALK);
+        }
+        if (clip == null) clip = clips.get(CLIP_IDLE);
+        if (clip == null) {
+            for (ClipRef candidate : clips.values()) {
+                if (candidate != null) {
+                    clip = candidate;
+                    break;
+                }
+            }
+        }
+        if (clip == null && fallbackClips != null && fallbackClips != clips) {
+            clip = fallbackClips.get(CLIP_WALK);
+            if (clip == null) clip = fallbackClips.get(CLIP_IDLE);
         }
         if (clip == null) return;
 
@@ -593,6 +708,7 @@ public class ZombieAnimator {
         if (armors != null) {
             for (int i = 0; i < armors.size(); i++) {
                 ArmorType armor = armors.get(i);
+                if (armor == ArmorType.ARCADE_MACHINE) continue;
                 String[] parts = ARMOR_PARTS.get(armor);
                 if (parts == null) continue;
 
@@ -650,6 +766,7 @@ public class ZombieAnimator {
             case CONE_HEAD:
             case BUCKET_HEAD:
             case BRICK_HEAD:
+            case KNIGHT:
                 return ZombieType.DEFAULT;
             default:
                 return type;
@@ -681,7 +798,7 @@ public class ZombieAnimator {
 
             case JUGGLER: return "768/FULL/ZOMBIE/ZOMBIE_DARK_JESTER/ZOMBIE_DARK_JESTER.PAM";
             case WIZARD: return "768/FULL/ZOMBIE/ZOMBIE_DARK_WIZARD/ZOMBIE_DARK_WIZARD.PAM";
-            case KING: return "768/FULL/ZOMBIE/ZOMBIE_DARK_KING/ZOMBIE_DARK_KING.PAM";
+            case KING: return "768/FULL/ZOMBIE/ZOMBIE_DARK_KING/ZOMBIE_DARK_KING.PAM"; // fallback paths in getPamPathsForZombie
             case IMP_DRAGON: return "768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_DRAGON/ZOMBIE_DARK_IMP_DRAGON.PAM";
 
             case ALLSTAR: return "768/FULL/ZOMBIE/ZOMBIE_MODERN_ALLSTAR/ZOMBIE_MODERN_ALLSTAR.PAM";
