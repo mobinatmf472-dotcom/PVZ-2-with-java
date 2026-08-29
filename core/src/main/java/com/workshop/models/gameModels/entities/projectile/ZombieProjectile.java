@@ -9,7 +9,8 @@ import com.badlogic.gdx.math.Vector2;
 
 public class ZombieProjectile extends Projectile {
 
-    private static float STRAIGHT_SPEED=-8.0f;
+    private static final float STRAIGHT_SPEED = -8.0f;
+    private static final float ICE_STRAIGHT_SPEED = -40.0f;
     private static final float LOBBED_SPEED = -5f;
 
     private final Zombie thrower;
@@ -37,9 +38,7 @@ public class ZombieProjectile extends Projectile {
         this.lockedRow = thrower != null ? thrower.getRow() : 0;
         this.row = this.lockedRow;
         applyVisualLaunchHeight(throwOffset);
-        setSpeed(new Vector2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
-        if (type==ZombieProjectileType.ICE)
-            STRAIGHT_SPEED=-40.0f;
+        setSpeed(new Vector2(lobbed ? LOBBED_SPEED : straightSpeedFor(type), 0));
     }
 
     public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type) {
@@ -59,7 +58,11 @@ public class ZombieProjectile extends Projectile {
         this.lockedRow = row;
         this.row = row;
         applyVisualLaunchHeight(throwOffset);
-        setSpeed(new Vector2(lobbed ? LOBBED_SPEED : STRAIGHT_SPEED, 0));
+        setSpeed(new Vector2(lobbed ? LOBBED_SPEED : straightSpeedFor(type), 0));
+    }
+
+    private static float straightSpeedFor(ZombieProjectileType type) {
+        return type == ZombieProjectileType.ICE ? ICE_STRAIGHT_SPEED : STRAIGHT_SPEED;
     }
 
     public ZombieProjectile(int row, Vector2 startPosition, int damage, boolean lobbed, ZombieProjectileType type) {

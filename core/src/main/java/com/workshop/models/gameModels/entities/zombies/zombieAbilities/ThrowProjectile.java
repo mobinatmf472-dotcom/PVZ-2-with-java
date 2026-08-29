@@ -108,6 +108,7 @@ public class ThrowProjectile implements ZombieAbility {
         Plant nearest = null;
         for (Plant plant : gameData.getPlants()) {
             if (!isPlantInThrowRange(plant)) continue;
+            if (plant.isFullyFrozen()) continue;
             if (nearest == null || plant.getPosition().x > nearest.getPosition().x) {
                 nearest = plant;
             }
@@ -140,6 +141,7 @@ public class ThrowProjectile implements ZombieAbility {
 
     private boolean isStillValidThrowTarget(Plant plant) {
         if (!isPlantInThrowRange(plant)) return false;
+        if (isHunter() && plant.isFullyFrozen()) return false;
         if (isOctopus() && plant.isOctopused()) return false;
         return true;
     }
@@ -189,6 +191,10 @@ public class ThrowProjectile implements ZombieAbility {
         if (isCasting) {
             castElapsedSeconds += delta;
             if (!hasThrownThisCast && castElapsedSeconds >= getProjectileLaunchDelaySeconds()) {
+                if (isHunter()) {
+                    lockedTargets.clear();
+                    lockedTargets.addAll(findHunterTargets());
+                }
                 for (Plant target : lockedTargets) {
                     if (isStillValidThrowTarget(target)) throwAt(target);
                 }

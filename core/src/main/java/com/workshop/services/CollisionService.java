@@ -418,10 +418,33 @@ public class CollisionService {
             Tile tile = tiles[row][col];
             if (tile == null) continue;
 
-            Plant targetPlant = tile.getTargetPlantForZombie();
+            Plant targetPlant = findProjectilePlantTarget(tile, projectile);
             if (targetPlant != null && targetPlant.getHp() > 0)
                 applyProjectileToPlant(projectile, targetPlant);
         }
+    }
+
+    private Plant findProjectilePlantTarget(Tile tile, Projectile projectile) {
+        if (tile == null) return null;
+        boolean hunterIceShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp
+                && zp.getThrower() != null
+                && zp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.HUNTER;
+        if (!hunterIceShot) return tile.getTargetPlantForZombie();
+
+        ArrayList<Plant> plants = tile.getPlants();
+        if (plants == null || plants.isEmpty()) return null;
+        for (int index = plants.size() - 1; index >= 0; index--) {
+            Plant plant = plants.get(index);
+            if (plant == null || plant.getHp() <= 0 || plant.isFullyFrozen()) continue;
+            if (plant.hasTag(com.workshop.models.gameModels.enums.PlantTag.CAN_PLANT_ON_OTHERS)) {
+                return plant;
+            }
+        }
+        for (int index = plants.size() - 1; index >= 0; index--) {
+            Plant plant = plants.get(index);
+            if (plant != null && plant.getHp() > 0 && !plant.isFullyFrozen()) return plant;
+        }
+        return null;
     }
 
     public static boolean checkZombieCollisionWithProjectile(Projectile projectile, Zombie zombie) {
@@ -546,6 +569,7 @@ public class CollisionService {
                 && zp.getThrower() != null
                 && zp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.HUNTER;
         if (hunterIceShot) {
+            if (targetPlant.isFullyFrozen()) return false;
             targetPlant.increaseFreezeLevel();
             if (targetPlant.isFullyFrozen())
                 com.workshop.models.gameModels.CurrentGameData.postMessage(targetPlant.getPlantType().getPlantName()

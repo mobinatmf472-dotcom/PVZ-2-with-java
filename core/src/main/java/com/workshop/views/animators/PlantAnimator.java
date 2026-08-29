@@ -135,6 +135,9 @@ public class PlantAnimator {
     // سطح ۱ و ۲ این مقدار پیکسل بالاتر از مرکز گیاه رسم می‌شوند — با آزمون‌وخطا عوض کنید
     private static final float ICE_LEVEL_1_2_Y_OFFSET_PIXELS = 15f;
 
+    private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);
+    private static final Color CAT_CURSE_TINT = new Color(0.75f, 0.55f, 1f, 1f);
+
     // هر سه کلیپِ افکتِ یخ را بعد از لود اینجا نگه می‌داریم (اندیس ۰=سطح۱, ۱=سطح۲, ۲=سطح۳)
     private final ClipRef[] iceEffectClips = new ClipRef[3];
     // اندازه‌ی واقعیِ بومِ همین سه کلیپ (به همان دلیلِ plantBounds بالا)
@@ -198,7 +201,7 @@ public class PlantAnimator {
         try {
             pamPlayer.loadSync(pamPath);
             iceEffectClips[index] = pamPlayer.getClip(pamPath, clipName);
-            // اندازه‌ی واقعیِ بومِ این افکت را هم می‌خوانیم — این افکت‌ها (که در اصل مالِ زامبی
+            // اندازه��ی واقعیِ بومِ این افکت را هم می‌خوانیم — این افکت‌ها (که در اصل مالِ زامبی
             // هستند) بومِ متفاوتی از خودِ گیاه دا��ن������، پس اسکیلِ خودشان باید مستقل حساب شود
             iceEffectBounds[index] = pamPlayer.bounds(pamPath, clipName);
         } catch (Exception e) {
@@ -516,10 +519,10 @@ public class PlantAnimator {
             frozenLevel = frozenEffect.getLevel();
         }
 
-        // طبقِ درخواستِ کاربر: یخ‌زدگی هیچ تغییرِ رنگی روی گیاه ایجاد نمی‌کند؛ فقط فلشِ سفیدِ آسیب
-        // (جلوه‌ی لحظه‌ایِ زیبایی، با شیدرِ سفیدکننده) همچنان مثلِ قبل کار می‌کند — به‌جز وقتی گی��ه
-        // یخ‌زده است، طبقِ همان اولویتِ قبلی، تا این دو جلوه با هم تداخل نکنند
-        boolean hitFlash = frozenLevel == 0 && plant.getState() == PlantState.HIT;
+        boolean fullyFrozen = frozenLevel >= 3;
+        boolean catCursed = plant.isCatCursed();
+        boolean hitFlash = frozenLevel == 0 && !catCursed && plant.getState() == PlantState.HIT;
+        Color tint = catCursed ? CAT_CURSE_TINT : (fullyFrozen ? FROZEN_TINT : null);
 
         // تا وقتی اختاپوس روی گیاه است خودِ گیاه (و یخ/حلقه‌های کیوی) دیده نمی‌شود؛
         // فقط انیمیشن اختاپوس پخش می‌شود و بعد از ازبین‌رفتنش گیاه دوباره ظاهر می‌شود
@@ -528,24 +531,27 @@ public class PlantAnimator {
             return;
         }
 
-        drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true, plant);
+        // سطح ۳: بلوک یخ زیر گیاه، خود گیاه آبی — مثل یخ‌زدگی زامبی
+        if (fullyFrozen) {
+            drawIceEffect(frozenLevel, batch, stateTime, x, y);
+        }
 
-        if (plant.getPlantType() == PlantType.KIWIBEAST && plant.getState() == PlantState.ACTIONING) {
+        drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true, plant, tint);
+
+        if (plant.getPlantType() == PlantType.KIWIBEAST && plant.getState() == PlantState.ACTIONING && !catCursed) {
             drawKiwiBeastSoundRing(batch, plant, stateTime, x, y);
         }
 
-        // هر سه سطح یخ روی انیمیشن گیاه رسم می‌شوند (نه زیر آن)
-        if (frozenLevel > 0) {
-            float iceY = y;
-            if (frozenLevel == 1 || frozenLevel == 2) {
-                iceY += ICE_LEVEL_1_2_Y_OFFSET_PIXELS;
-            }
+        // سطح ۱ و ۲ همچنان overlay روی گیاه هستند
+        if (frozenLevel > 0 && !fullyFrozen) {
+            float iceY = y + ICE_LEVEL_1_2_Y_OFFSET_PIXELS;
             drawIceEffect(frozenLevel, batch, stateTime, x, iceY);
         }
     }
 
     // نگاشت وضعیت منطقی گیاه به نام کلیپ انیمیشن
     private String resolveState(Plant plant) {
+        if (plant != null && plant.isCatCursed()) return CLIP_IDLE;
         switch (plant.getState()) {
             case FOOD_EFFECTING: {
                 Map<String, ClipRef> foodClips = plantAnimations.get(plant.getPlantType());
@@ -670,6 +676,7 @@ public class PlantAnimator {
     // درخواست کاربر حینِ ضربه‌خوردن نباید تایمرِ انیمیشن صفر شود؛ چون در این حالت هم کلیپِ نمایشی
     // idle است، اگر گیاه از قبل idle بوده شمارنده‌ی فریمش ادامه پیدا می‌کند و ان��میشن از اول پخش نمی‌شود
     public String resolveAnimStateKey(Plant plant) {
+        if (plant != null && plant.isCatCursed()) return PlantState.IDLE.name() + "_cat";
         String base = plant.getState() == PlantState.HIT ? PlantState.IDLE.name() : plant.getState().name();
         if (isWallNutFamily(plant) && (plant.getState() == PlantState.IDLE || plant.getState() == PlantState.HIT)) {
             return base + "_" + wallNutDamageStage(plant);
@@ -750,6 +757,11 @@ public class PlantAnimator {
     //  drawIceEffect/drawOctopusEffect جدا و ر��ی همین گیاه رسم می‌شوند
     private void drawPlantInternal(Batch batch, PlantType type, String state, float stateTime, float x, float y,
                                    boolean hitFlash, boolean applyTileScale, Plant plant) {
+        drawPlantInternal(batch, type, state, stateTime, x, y, hitFlash, applyTileScale, plant, null);
+    }
+
+    private void drawPlantInternal(Batch batch, PlantType type, String state, float stateTime, float x, float y,
+                                   boolean hitFlash, boolean applyTileScale, Plant plant, Color tint) {
         Map<String, ClipRef> clips = plantAnimations.get(type);
 
         if (clips == null) return;
@@ -757,6 +769,12 @@ public class PlantAnimator {
         // اول به دنبال حالت درخواستی (مثلا "shoot") می‌گردد، اگر نبود به "idle" سوئیچ می‌کند
         ClipRef clip = clips.getOrDefault(state, clips.get(CLIP_IDLE));
         if (clip == null) return;
+
+        Color oldColor = null;
+        if (tint != null) {
+            oldColor = new Color(batch.getColor());
+            batch.setColor(tint.r, tint.g, tint.b, oldColor.a);
+        }
 
         // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
         if (hitFlash) HitFlashShader.begin(batch);
@@ -782,6 +800,10 @@ public class PlantAnimator {
         }
 
         if (hitFlash) HitFlashShader.end(batch);
+
+        if (oldColor != null) {
+            batch.setColor(oldColor);
+        }
     }
 
     // مثل زره زامبی: پارتیکل زره پیش‌فرض پنهان است. اسم‌هایی که در PAM نیستند نادیده گرفته می‌شوند.

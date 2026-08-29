@@ -16,6 +16,7 @@ import com.badlogic.gdx.math.Rectangle;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -30,6 +31,21 @@ public class ZombieAnimator {
     private static final String CLIP_IDLE = "idle";
     private static final String CLIP_DEATH = "death";
     private static final String CLIP_SPECIAL_ABILITY = "special_ability";
+    private static final String CLIP_WALK_NEWSPAPER = "walk_newspaper";
+    private static final String CLIP_EAT_NEWSPAPER = "eat_newspaper";
+    private static final String CLIP_IDLE_NEWSPAPER = "idle_newspaper";
+
+    // مثل PlantAnimator: هر حالت به‌جای یک اسم ثابت، یک لیست نام کاندید (به ترتیب اولویت) دارد.
+    // برای هر زامبی اولین اسمی که در PAM خودش وجود داشته باشد انتخاب می‌شود.
+    // نام رایج را اول نگه دارید؛ اسم خاص یک زامبی را بعداً به همین لیست اضافه کنید.
+    private static final List<String> CLIP_WALK_NAMES = Arrays.asList(
+        "walk_newspaper", CLIP_WALK);
+    private static final List<String> CLIP_EAT_NAMES = Arrays.asList(
+        "eat_newspaper", CLIP_EAT);
+    private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(
+        "idle_newspaper", CLIP_IDLE);
+    private static final List<String> CLIP_DEATH_NAMES = Arrays.asList(
+            CLIP_DEATH, "die", "normal_death", "death_normal", "dying", "death_newspaper");
 
 
     private static final float ARM_LOSS_HEALTH_PERCENT = 0f;
@@ -38,25 +54,25 @@ public class ZombieAnimator {
 
    //to do
     private static final String ARM_PART = "zombie_arm_outer_lower";
-    private static final String HEAD_PART = "zombie_head";
-    private static final String BUTTER_PART = "zombie_butter";
+    private static final String HEAD_PART = "zombie_skull";
+    private static final String BUTTER_PART = "butter";
 
 
     private static final Map<ArmorType, String[]> ARMOR_PARTS = new EnumMap<>(ArmorType.class);
     //to do
     static {
         ARMOR_PARTS.put(ArmorType.CONE,
-                new String[]{"zombie_armor_cone_norm", "zombie_armor_cone_dmg1", "zombie_armor_cone_dmg2"});
+                new String[]{"zombie_armor_cone_norm", "zombie_armor_cone_damage_01", "zombie_armor_cone_damage_02"});
         ARMOR_PARTS.put(ArmorType.BUCKET,
-                new String[]{"zombie_armor_bucket_norm", "zombie_armor_bucket_dmg1", "zombie_armor_bucket_dmg2"});
+                new String[]{"zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02"});
         ARMOR_PARTS.put(ArmorType.BLOCK,
-                new String[]{"zombie_armor_block_norm", "zombie_armor_block_dmg1", "zombie_armor_block_dmg2"});
+                new String[]{"zombie_armor_brick_norm", "zombie_armor_brick_damage_01", "zombie_armor_brick_damage_02"});
         ARMOR_PARTS.put(ArmorType.HELMET,
-                new String[]{"zombie_armor_helmet_norm", "zombie_armor_helmet_dmg1", "zombie_armor_helmet_dmg2"});
+                new String[]{"_zombie_armor_crown_states", "_zombie_armor_crown_states", "_zombie_armor_crown_states"});
         ARMOR_PARTS.put(ArmorType.CHAIN_MAIL,
-                new String[]{"zombie_armor_chainmail_norm", "zombie_armor_chainmail_dmg1", "zombie_armor_chainmail_dmg2"});
+                new String[]{"zombie_shoulder_armor", "zombie_shoulder_armor", "zombie_shoulder_armor"});
         ARMOR_PARTS.put(ArmorType.NEWSPAPER,
-                new String[]{"zombie_armor_newspaper_norm", "zombie_armor_newspaper_dmg1", "zombie_armor_newspaper_dmg2"});
+                new String[]{"_zombie_newspaper", "_zombie_newspaper_dmg1", "_zombie_newspaper_dmg2"});
         ARMOR_PARTS.put(ArmorType.BARREL,
                 new String[]{"zombie_armor_barrel_norm", "zombie_armor_barrel_dmg1", "zombie_armor_barrel_dmg2"});
         ARMOR_PARTS.put(ArmorType.ARCADE_MACHINE,
@@ -89,7 +105,7 @@ public class ZombieAnimator {
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JUGGLER, null);
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.WIZARD, null);
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.KING, null);
-        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PIANO, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PIANO, "play");
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.BARREL_ROLLER, null);
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PEASHOOTER_ZOMBIE, null);
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JALAPENO_ZOMBIE, null);
@@ -181,13 +197,14 @@ public class ZombieAnimator {
         }
     }
 
-    // رسمِ افکتِ یخِ اضافه دقیقاً با همان stateTimeِ زامبی (که وقتی کاملاً یخ‌زده باشد، طبق فیکسِ
+    // رسمِ افکتِ یخِ اضافه دقی��اً با همان stateTimeِ زامبی (که وقتی کاملاً یخ‌زده باشد، طبق فیکسِ
     // GameView.nextStateTime دیگر جلو نمی‌رود)؛ یعنی این افکت هم مثلِ بقیه‌ی زامبی کاملاً
     // ثابت/pause می‌ماند، نه اینکه جدا و پیوسته در حالِ پخش باشد
     private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
         if (iceEffectClip == null) return;
         pamPlayer.draw(batch, iceEffectClip, stateTime, x, y,
-                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                UniversalPamScale.scaleX(pamPlayer, mapServices),
+                UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
     }
 
     // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگذاری نمی‌کند و
@@ -282,7 +299,8 @@ public class ZombieAnimator {
     public void drawTornadoEffect(Batch batch, float stateTime, float x, float y) {
         if (tornadoEffectClip == null) return;
         pamPlayer.draw(batch, tornadoEffectClip, stateTime, x, y,
-                mapServices.getEntityScaleX(), mapServices.getEntityScaleY(), true, null);
+                UniversalPamScale.scaleX(pamPlayer, mapServices),
+                UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
     }
 
 
@@ -308,21 +326,25 @@ public class ZombieAnimator {
                 // مهم: getClip برای کلیپ‌هایی که در PAM نیستند exception می‌اندازد (نه null)؛
                 // پس هر کلیپ با tryGetClip گرفته می‌شود تا نبودنش فقط به معنای ردشدن باشد
 
-                //  حالت پیش‌فرض زامبی
-                ClipRef walkClip = tryGetClip(pamPath, CLIP_WALK);
+                // کلیپ‌های روزنامه جدا لود می‌شوند تا بعد از بین رفتن زره، انیمیشن walk/‌eat/‌idle بدون روزنامه پخش شود
+                putClipIfPresent(clips, pamPath, CLIP_WALK_NEWSPAPER);
+                putClipIfPresent(clips, pamPath, CLIP_EAT_NEWSPAPER);
+                putClipIfPresent(clips, pamPath, CLIP_IDLE_NEWSPAPER);
+
+                // حالت پیش‌فرض زامبی — walk عادی، بدون اینکه walk_newspaper جایش را بگیرد
+                ClipRef walkClip = tryGetClipExcluding(pamPath, CLIP_WALK_NAMES, CLIP_WALK_NEWSPAPER);
                 if (walkClip != null) clips.put(CLIP_WALK, walkClip);
 
                 // کلیپ خوردن گیاه
-                ClipRef eatClip = tryGetClip(pamPath, CLIP_EAT);
+                ClipRef eatClip = tryGetClipExcluding(pamPath, CLIP_EAT_NAMES, CLIP_EAT_NEWSPAPER);
                 if (eatClip != null) clips.put(CLIP_EAT, eatClip);
 
                 // کلیپ بیکار
-                ClipRef idleClip = tryGetClip(pamPath, CLIP_IDLE);
+                ClipRef idleClip = tryGetClipExcluding(pamPath, CLIP_IDLE_NAMES, CLIP_IDLE_NEWSPAPER);
                 if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
 
                 // کلیپ مرگ — نامش در بعضی PAMها «death» نیست؛ چند نام رایج به‌ترتیب امتحان می‌شود
-                // (قبلاً اگر «death» نبود، بی‌صدا به کلیپ walk برمی‌گشتیم و انیمیشن مرگ هرگز دیده نمی‌شد)
-                ClipRef deathClip = tryGetClipAny(pamPath, CLIP_DEATH, "die", "normal_death", "death_normal", "dying");
+                ClipRef deathClip = tryGetFirstMatchingClip(pamPath, CLIP_DEATH_NAMES);
                 if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
                 // کلیپ انیمیشن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
@@ -357,6 +379,42 @@ public class ZombieAnimator {
             if (clip != null) return clip;
         }
         return null;
+    }
+
+    // مثل PlantAnimator: از اول لیست شروع می‌شود و اولین نامی که در PAM همین زامبی باشد برمی‌گردد
+    private ClipRef tryGetFirstMatchingClip(String pamPath, List<String> candidateNames) {
+        if (candidateNames == null) return null;
+        for (String candidateName : candidateNames) {
+            ClipRef clip = tryGetClip(pamPath, candidateName);
+            if (clip != null) return clip;
+        }
+        return null;
+    }
+
+    private void putClipIfPresent(Map<String, ClipRef> clips, String pamPath, String clipName) {
+        ClipRef clip = tryGetClip(pamPath, clipName);
+        if (clip != null) clips.put(clipName, clip);
+    }
+
+    private ClipRef tryGetClipExcluding(String pamPath, List<String> candidateNames, String excludedName) {
+        if (candidateNames == null) return null;
+        for (String candidateName : candidateNames) {
+            if (candidateName == null || candidateName.equals(excludedName)) continue;
+            ClipRef clip = tryGetClip(pamPath, candidateName);
+            if (clip != null) return clip;
+        }
+        return null;
+    }
+
+    private boolean hasNewspaperArmor(Zombie zombie) {
+        return zombie != null
+                && zombie.getType() == ZombieType.NEWS_PAPER
+                && zombie.getArmors() != null
+                && zombie.getArmors().contains(ArmorType.NEWSPAPER);
+    }
+
+    private boolean hasNewspaperArmor(List<ArmorType> armors) {
+        return armors != null && armors.contains(ArmorType.NEWSPAPER);
     }
 
     //   کلیات سمپل
@@ -421,11 +479,12 @@ public class ZombieAnimator {
     }
 
     private String resolveClipForState(Zombie zombie, ZombieState state) {
+        boolean newspaper = hasNewspaperArmor(zombie);
         switch (state) {
             case ATTACKING:
-                return CLIP_EAT;
+                return newspaper ? CLIP_EAT_NEWSPAPER : CLIP_EAT;
             case IDLE:
-                return CLIP_IDLE;
+                return newspaper ? CLIP_IDLE_NEWSPAPER : CLIP_IDLE;
             case DEAD:
             case POWDERED:
                 //to do
@@ -440,14 +499,16 @@ public class ZombieAnimator {
             case HIT:
             case FLYING:
             default:
-                return CLIP_WALK;
+                return newspaper ? CLIP_WALK_NEWSPAPER : CLIP_WALK;
         }
     }
 
     // برای GameView: چون zombieState دیگر با ضربه‌خوردن عوض نمی‌شود، همین مقدار همیشه هم‌خوان
     // با کلیپِ واقعاً رسم‌شده است و کلیدِ nextStateTime هرگز با ورود/خروج از حالتِ ضربه عوض نمی‌شود
     public String resolveAnimStateKey(Zombie zombie) {
-        return zombie.getZombieState().name();
+        String key = zombie.getZombieState().name();
+        if (hasNewspaperArmor(zombie)) key += "_newspaper";
+        return key;
     }
 
     // انتخاب رنگ جلوه بر اساس وضعیت زامبی (اولویت: یخ‌زده > کندشده > آسیب > نزدیک پایان > هیپنوتیزم)
@@ -464,14 +525,14 @@ public class ZombieAnimator {
     private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
                                     float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
                                     boolean dead, boolean buttered, Color tint, boolean hitFlash, boolean flipX) {
-        // زامبی‌های زره‌دارِ صرف، کلیپ‌های بدنه‌ی زامبی پایه را می‌گیرند
-        Map<String, ClipRef> clips = zombieAnimations.get(getBaseZombieType(type));
-
-        // اگر بدنه‌ی پایه لود نشده بود (مثلاً DEFAULT مسیر PAM ندارد)، اول PAM خودِ نوع و در
-        // بدترین حالت فالبکِ اولین زامبیِ لودشده استفاده می‌شود تا هیچ زامبی‌ای نامرئی نماند؛
-        // قبلاً همین‌جا بی‌صدا return می‌شد و زامبی با وجود زنده‌بودن در منطق بازی دیده نمی‌شد
-        if (clips == null) clips = zombieAnimations.get(type);
-        if (clips == null) clips = fallbackClips;
+        // اول PAM خود همین نوع؛ زره‌دارهای بدون فایل جدا (مخروطی/سطلی/بلوکی) بعداً به بدنه‌ی پایه می‌روند.
+        // Newspaper فایل PAM جدا دارد و نباید با DEFAULT عوض شود.
+        Map<String, ClipRef> clips = zombieAnimations.get(type);
+        if (clips == null || clips.isEmpty()) {
+            ZombieType baseType = getBaseZombieType(type);
+            if (baseType != type) clips = zombieAnimations.get(baseType);
+        }
+        if (clips == null || clips.isEmpty()) clips = fallbackClips;
 
         if (clips == null) return;
 
@@ -479,6 +540,9 @@ public class ZombieAnimator {
         // (چون اسمش در SPECIAL_ABILITY_CLIP_NAMES پر نشده یا در PAM نبود) اول به idle و در نهایت
         // (برای بقیه‌ی حالت‌ها) به walk سوئیچ می‌کند
         ClipRef clip = clips.get(state);
+        if (clip == null && CLIP_WALK_NEWSPAPER.equals(state)) clip = clips.get(CLIP_WALK);
+        if (clip == null && CLIP_EAT_NEWSPAPER.equals(state)) clip = clips.get(CLIP_EAT);
+        if (clip == null && CLIP_IDLE_NEWSPAPER.equals(state)) clip = clips.get(CLIP_IDLE);
         if (clip == null && CLIP_SPECIAL_ABILITY.equals(state)) {
             clip = clips.get(CLIP_IDLE);
         }
@@ -500,10 +564,10 @@ public class ZombieAnimator {
         // فلشِ سفیدِ آسیب با شیدرِ اختصاصی (نه ضرب‌رنگ) — دلیل در توضیحاتِ HitFlashShader
         if (hitFlash) HitFlashShader.begin(batch);
 
-        float scaleX = mapServices.getEntityScaleX();
+        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
         if (flipX) scaleX = -scaleX;
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                scaleX, mapServices.getEntityScaleY(), true, visibilityMap);
+                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
 
@@ -544,7 +608,20 @@ public class ZombieAnimator {
                 } else {
                     armorPart = parts[2]; // درحال‌فروپاشی
                 }
+                // اول همه مراحل زره پنهان می‌شوند تا شکل قبلی/پیش‌فرض روی روزنامه نماند
+                for (String part : parts) {
+                    visibilityMap.put(part, false);
+                }
                 visibilityMap.put(armorPart, true);
+            }
+        }
+
+        if (!hasNewspaperArmor(armors)) {
+            String[] newspaperParts = ARMOR_PARTS.get(ArmorType.NEWSPAPER);
+            if (newspaperParts != null) {
+                for (String part : newspaperParts) {
+                    visibilityMap.put(part, false);
+                }
             }
         }
 
@@ -566,13 +643,13 @@ public class ZombieAnimator {
         return visibilityMap;
     }
 
-    // زامبی‌هایی که ظاهرشان = زامبی پایه + زره هستند، به زامبی پایه نگاشت می‌شوند
+    // زامبی‌هایی که ظاهرشان = زامبی پایه + زره هستند، به زامبی پایه نگاشت می‌شوند.
+    // Newspaper فایل و کلیپ جدا دارد؛ فقط مخروط/سطل/بلوک از بدنه‌ی DEFAULT استفاده می‌کنند.
     private ZombieType getBaseZombieType(ZombieType type) {
         switch (type) {
             case CONE_HEAD:
             case BUCKET_HEAD:
             case BRICK_HEAD:
-            case NEWS_PAPER:
                 return ZombieType.DEFAULT;
             default:
                 return type;
@@ -581,9 +658,9 @@ public class ZombieAnimator {
 
     private String getPamPathForZombie(ZombieType type) {
         switch (type) {
-            case DEFAULT: return null;
-            case CONE_HEAD: return "768/FULL/ZOMBIE/LNY_CONEHEAD_ZOMBIE/LNY_CONEHEAD_ZOMBIE.PAM";
-            case BUCKET_HEAD: return "768/FULL/ZOMBIE/LNY_BUCKETHEAD_ZOMBIE/LNY_BUCKETHEAD_ZOMBIE.PAM";
+            case DEFAULT: return "768/FULL/ZOMBIE/ZOMBIE_DARK_BASIC/ZOMBIE_DARK_BASIC.PAM";
+            case CONE_HEAD: return null;
+            case BUCKET_HEAD: return null;
             case BRICK_HEAD: return null;
             case KNIGHT: return null;
 

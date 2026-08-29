@@ -7,7 +7,7 @@
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
   "coins": 930,
-  "diamonds": 2,
+  "diamonds": 0,
   "pots": 3,
   "foodEffectsHave": 0,
   "gamesPlayed": 2,
@@ -107,7 +107,11 @@
     "IMP",
     "GARGANTUAR",
     "IMP_DRAGON",
-    "OCTOPUS"
+    "OCTOPUS",
+    "ALLSTAR",
+    "NEWS_PAPER",
+    "BRICK_HEAD",
+    "WIZARD"
   ],
   "seedPackets": [
     "PIERCE_MINT",
@@ -140,7 +144,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 216
+      "killedZombies": 226
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -198,22 +202,22 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 40,
+      "targetAmount": 10,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 3000,
+      "progress": 1900,
       "targetAmount": 5000,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 2,
+      "progress": 0,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -315,5 +319,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-28"
+  "questDailyDate": "2026-08-29"
 }
