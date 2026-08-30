@@ -475,9 +475,11 @@ public class GameView {
             if (position == null || zombie.getRow() != row) continue;
 
             float x = mapServices.getBoardOriginX() + mapServices.scaleModelXToWorld(position.x);
+            float heightOffset = mapServices.scaleModelYToWorld(zombie.getHeightAboveGround());
             float y = boardYForRow(row)
                     + mapServices.scaleModelYToWorld(position.y - row * HandleMapServices.MODEL_UNITS_PER_TILE)
-                    + mapServices.getTileHeight() * ZOMBIE_ANCHOR_LIFT_TILES; // بالا بردن لنگر تا زامبی داخل ردیف بنشیند، نه روی خط
+                    + mapServices.getTileHeight() * ZOMBIE_ANCHOR_LIFT_TILES // بالا بردن لنگر تا زامبی داخل ردیف بنشیند، نه روی خط
+                    + heightOffset;
 
             // زامبیِ یخ‌زده (isFrozenSolid) هم دقیقاً مثلِ گیاه: delta صفر می‌شود تا انیمیشنش
             // (راه‌رفتن/idle/...) روی همان فریمِ فعلی pause بماند، نه فقط کندتر شود؛ همین کار برای

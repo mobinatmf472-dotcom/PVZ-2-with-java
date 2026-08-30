@@ -110,7 +110,7 @@ public class ZombieAnimator {
     // =================================================================
     private static final Map<ZombieType, String> SPECIAL_ABILITY_CLIP_NAMES = new EnumMap<>(ZombieType.class);
     static {
-        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.GARGANTUAR, "fire"); // to do — پرتاب ایمپ
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.GARGANTUAR, "fire"); // کلیپ اول پرتاب ایمپ؛ cannon_fire جدا لود می‌شود
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.ALLSTAR, "kick"); // to do — تکل/حمله‌ی فوتبالیست
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.RA, "power"); // to do — دزدیدن خورشید از زمین
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TURQUOISE, "power"); // to do — دزدیدن خورشید از بازیکن
@@ -393,7 +393,16 @@ public class ZombieAnimator {
                 String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
                 if (specialAbilityClipName != null) {
                     ClipRef specialAbilityClip = tryGetClip(pamPath, specialAbilityClipName);
-                    if (specialAbilityClip != null) clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
+                    if (specialAbilityClip != null) {
+                        clips.put(CLIP_SPECIAL_ABILITY, specialAbilityClip);
+                        clips.put(specialAbilityClipName, specialAbilityClip);
+                    }
+                }
+                // کلیپ‌های دومرحله‌ای گارگانتوار: smash_left بعد eat، cannon_fire بعد fire
+                if (type == ZombieType.GARGANTUAR) {
+                    putClipIfPresent(clips, pamPath, "smash_left");
+                    putClipIfPresent(clips, pamPath, "cannon_fire");
+                    putClipIfPresent(clips, pamPath, "fire");
                 }
 
                 fillMissingBodyClips(clips);
@@ -436,6 +445,12 @@ public class ZombieAnimator {
     private void putClipIfPresent(Map<String, ClipRef> clips, String pamPath, String clipName) {
         ClipRef clip = tryGetClip(pamPath, clipName);
         if (clip != null) clips.put(clipName, clip);
+    }
+
+    private boolean isOneShotClip(String state) {
+        return "smash_left".equals(state)
+                || "cannon_fire".equals(state)
+                || "fire".equals(state);
     }
 
     private ClipRef tryGetClipExcluding(String pamPath, List<String> candidateNames, String excludedName) {
@@ -607,6 +622,8 @@ public class ZombieAnimator {
         boolean newspaper = hasNewspaperArmor(zombie);
         switch (state) {
             case ATTACKING:
+                String attackClip = zombie != null ? zombie.getAttackAnimClipName() : null;
+                if (attackClip != null) return attackClip;
                 return newspaper ? CLIP_EAT_NEWSPAPER : CLIP_EAT;
             case IDLE:
                 return newspaper ? CLIP_IDLE_NEWSPAPER : CLIP_IDLE;
@@ -615,9 +632,8 @@ public class ZombieAnimator {
                 //to do
                 return CLIP_DEATH;
             case USING_ABILITY:
-                // طبق درخواست کاربر: فقط غول‌پیکر/فوتبالیست/خورشید‌دزدها(Ra,Turquoise)/غواص/شکارچی/
-                // اختاپوس‌پرت‌کن موقع اجرای کار خاص انیمیشن جدای خودشان را می‌گیرند؛ برای ��قیه‌ی
-                // زامبی‌ها (حتی اگر کار خاص دیگری هم داشته باشند) idle کافی است
+                String abilityClip = zombie != null ? zombie.getAbilityAnimClipName() : null;
+                if (abilityClip != null) return abilityClip;
                 return SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES.contains(zombie.getType())
                         ? CLIP_SPECIAL_ABILITY : CLIP_IDLE;
             case MOVING:
@@ -634,6 +650,8 @@ public class ZombieAnimator {
     public String resolveAnimStateKey(Zombie zombie) {
         String key = zombie.getZombieState().name();
         if (hasNewspaperArmor(zombie)) key += "_newspaper";
+        String clip = resolveClipForState(zombie, zombie.getZombieState());
+        if (clip != null) key += "_" + clip;
         return key;
     }
 
@@ -674,6 +692,13 @@ public class ZombieAnimator {
         if (clip == null && CLIP_SPECIAL_ABILITY.equals(state)) {
             clip = clips.get(CLIP_IDLE);
         }
+        if (clip == null && "cannon_fire".equals(state)) {
+            clip = clips.get(CLIP_SPECIAL_ABILITY);
+            if (clip == null) clip = clips.get("fire");
+        }
+        if (clip == null && "smash_left".equals(state)) {
+            clip = clips.get(CLIP_EAT);
+        }
         if (clip == null) {
             clip = clips.get(CLIP_WALK);
         }
@@ -707,8 +732,9 @@ public class ZombieAnimator {
 
         float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
         if (flipX) scaleX = -scaleX;
+        boolean loop = !isOneShotClip(state);
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, visibilityMap);
+                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), loop, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
 
@@ -781,7 +807,7 @@ public class ZombieAnimator {
             }
         }
 
-        // افتادن دست با کمتر شدن جون از آستانه (برای بعضی زامبی‌ها طبق PDF)
+        // افتادن دست با کمتر شدن ج��ن از آستانه (برای بعضی زامبی‌ها طبق PDF)
         if (dead || healthPercent <= ARM_LOSS_HEALTH_PERCENT) {
             visibilityMap.put(ARM_PART, false);
         }
@@ -806,7 +832,7 @@ public class ZombieAnimator {
         return visibilityMap;
     }
 
-    // زامبی‌هایی که ظاهرشان = زامبی پایه + زره هستند، به زامبی پایه نگاشت می‌شوند.
+    // زامبی‌هایی که ظاهرشان = زامبی پایه + زره هستند، به زامبی پ��یه نگاشت می‌شوند.
     // Newspaper فایل و کلیپ جدا دارد؛ فقط مخروط/سطل/بلوک از بدنه‌ی DEFAULT استفاده می‌کنند.
     private ZombieType getBaseZombieType(ZombieType type) {
         switch (type) {

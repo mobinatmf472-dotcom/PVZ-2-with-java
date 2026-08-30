@@ -10,4 +10,12 @@ public interface ZombieAbility {
       */
      default void configureTiming(float actionDurationSeconds, float cooldownSeconds) {
      }
+
+     /**
+      * نام کلیپ PAM که همین الان باید برای کار خاص پخش شود.
+      * {@code null} یعنی انیماتور از نگاشت پیش‌فرض حالت USING_ABILITY استفاده کند.
+      */
+     default String getCurrentAnimClipName() {
+          return null;
+     }
 }

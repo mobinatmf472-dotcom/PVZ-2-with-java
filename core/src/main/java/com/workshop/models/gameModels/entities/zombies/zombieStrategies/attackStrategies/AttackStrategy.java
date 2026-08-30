@@ -9,4 +9,11 @@ public interface AttackStrategy {
     public default void nullPlant(CombatLivings target){
         target =null;
     }
+
+    /**
+     * نام کلیپ PAM حمله. {@code null} یعنی انیماتور همان کلیپ پیش‌فرض eat را نشان دهد.
+     */
+    default String getCurrentAnimClipName() {
+        return null;
+    }
 }

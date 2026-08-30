@@ -98,11 +98,13 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // --- Fake z-axis physics (thrown imps), same convention as Projectile ---
     public static final float Z_GROUND = 100f;
-    private static final float THROW_GRAVITY = 0.6f; // per-tick units, scaled by delta * TICKS_PER_SECOND
-    private static final float THROW_INITIAL_SPEED_Z = -12f; // per-tick upward
+    // همان GRAVITY / speedZ اولیه‌ی پرتابه‌های lobber و اختاپوس تا قوس پرواز شبیه آن‌ها باشد
+    private static final float THROW_GRAVITY = 6.0f;
+    private static final float THROW_INITIAL_SPEED_Z = -40f;
     private float z = Z_GROUND;
     private float speedZ = 0f;
     private boolean airborne = false;
+    private float throwTargetX = -1f;
 
     // --- death visuals ---
     private boolean killedByExplosion = false;
@@ -448,7 +450,10 @@ public class Zombie extends CombatLivings implements Moveable {
         updateEffects(delta);
 
         releaseFinishedTarget();
-        attackTarget(frozenSolid, delta);
+        // وسط کار خاص (مثلاً پرتاب ایمپ) حمله قطع شود تا smash و throw با هم قاطی نشوند
+        if (abilityAnimationSecondsRemaining <= 0f) {
+            attackTarget(frozenSolid, delta);
+        }
         moveWhenNoTarget(delta);
     }
 
@@ -557,27 +562,90 @@ public class Zombie extends CombatLivings implements Moveable {
     public float getZ() { return z; }
     public boolean isKilledByExplosion() { return killedByExplosion; }
 
+    public float getHeightAboveGround() {
+        return airborne ? Math.max(0f, Z_GROUND - z) : 0f;
+    }
+
+    public AttackStrategy getAttackStrategy() {
+        return attackStrategy;
+    }
+
+    public String getAttackAnimClipName() {
+        return attackStrategy != null ? attackStrategy.getCurrentAnimClipName() : null;
+    }
+
+    public String getAbilityAnimClipName() {
+        if (abilities == null) return null;
+        for (ZombieAbility ability : abilities) {
+            String clipName = ability.getCurrentAnimClipName();
+            if (clipName != null) return clipName;
+        }
+        return null;
+    }
+
     // این زامبی را با یک قوس فرضی روی محور z به سمت targetX پرتاب می‌کند (پرتاب ایمپ)
     public void launchTowards(float targetX) {
+        launchTowards(targetX, null);
+    }
+
+    public void launchTowards(float targetX, Vector2 throwOffset) {
         if (position == null) return;
         airborne = true;
         zombieState = ZombieState.FLYING;
-        speedZ = THROW_INITIAL_SPEED_Z;
-        // flight lasts until z returns to the ground: t = -2*speedZ/gravity = 40 ticks
-        float flightTicks = -2f * THROW_INITIAL_SPEED_Z / THROW_GRAVITY;
-        float distance = targetX - position.x;
-        speed = new Vector2(distance / flightTicks, 0);
+        this.throwTargetX = targetX;
+        this.z = Z_GROUND - 20f;
+        this.speedZ = THROW_INITIAL_SPEED_Z;
+        if (throwOffset != null && throwOffset.y != 0f) {
+            this.z -= throwOffset.y;
+        }
+        if (speed == null) speed = new Vector2();
+        speed.x = 0f;
+        speed.y = 0f;
+        aimThrownHorizontalSpeed();
+    }
+
+    private float remainingThrowFlightTicks() {
+        float a = 0.5f * THROW_GRAVITY;
+        float b = speedZ;
+        float c = z - Z_GROUND;
+        float discriminant = b * b - 4f * a * c;
+        if (discriminant < 0f || a <= 0f) return -1f;
+        return (-b + (float) Math.sqrt(discriminant)) / (2f * a);
+    }
+
+    private void aimThrownHorizontalSpeed() {
+        if (position == null || throwTargetX < 0f) return;
+        if (speed == null) speed = new Vector2();
+        float remainingTicks = remainingThrowFlightTicks();
+        if (remainingTicks <= 0.01f) {
+            if (Z_GROUND - z <= 8f) {
+                position.x = throwTargetX;
+                speed.x = 0f;
+            }
+            return;
+        }
+        speed.x = (throwTargetX - position.x) / remainingTicks;
+        speed.y = 0f;
     }
 
     private void updateThrownPhysics(float delta) {
         float ticksElapsed = delta * Game.TICKS_PER_SECOND;
-        changePosition(new Vector2(speed.x * ticksElapsed, speed.y * ticksElapsed));
+        if (position != null) {
+            position.y = row * 100f + 50f;
+        }
+        aimThrownHorizontalSpeed();
+        changePosition(new Vector2(speed != null ? speed.x * ticksElapsed : 0f, 0f));
         speedZ += THROW_GRAVITY * ticksElapsed;
         z += speedZ * ticksElapsed;
         if (z >= Z_GROUND) {
             z = Z_GROUND;
             speedZ = 0f;
             airborne = false;
+            if (position != null && throwTargetX >= 0f) {
+                position.x = throwTargetX;
+                position.y = row * 100f + 50f;
+            }
+            throwTargetX = -1f;
             speed = new Vector2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
             zombieState = ZombieState.MOVING;
             CurrentGameData.postMessage(type + " landed!");
