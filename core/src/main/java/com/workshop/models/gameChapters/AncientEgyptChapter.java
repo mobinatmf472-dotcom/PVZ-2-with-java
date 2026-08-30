@@ -22,7 +22,7 @@ public class AncientEgyptChapter extends Chapter {
             {3, 7},
     };
 
-    private static final int[] WAVE_COSTS_LEVEL_1 = {250, 250};
+    private static final int[] WAVE_COSTS_LEVEL_1 = {1000, 1500};
 
     private static final int[] WAVE_COSTS_LEVEL_2 = {1100, 1600, 2100};
 
@@ -42,68 +42,72 @@ public class AncientEgyptChapter extends Chapter {
     public static final float TORNADO_DELAY_SECONDS = 0.6f;
 
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
-           ZombieType.EXPLORER
+        ZombieType.DEFAULT,
+        ZombieType.DEFAULT,
+        ZombieType.DEFAULT,
+        ZombieType.CONE_HEAD,
+        ZombieType.CONE_HEAD,
+        ZombieType.RA
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_2 = List.of(
-            ZombieType.DEFAULT,
-            ZombieType.CONE_HEAD,
-            ZombieType.BUCKET_HEAD,
-            ZombieType.BUCKET_HEAD,
-            ZombieType.RA,
-            ZombieType.RA,
-            ZombieType.TURQUOISE,
-            ZombieType.IMP,
-            ZombieType.TOMB_RAISER
+        ZombieType.DEFAULT,
+        ZombieType.DEFAULT,
+        ZombieType.CONE_HEAD,
+        ZombieType.BUCKET_HEAD,
+        ZombieType.BUCKET_HEAD,
+        ZombieType.RA,
+        ZombieType.RA,
+        ZombieType.TURQUOISE,
+        ZombieType.IMP,
+        ZombieType.TOMB_RAISER
     );
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_3 = List.of(
-            ZombieType.DEFAULT,
-            ZombieType.BRICK_HEAD,
-            ZombieType.BUCKET_HEAD,
-            ZombieType.RA,
-            ZombieType.EXPLORER,
-            ZombieType.TOMB_RAISER,
-            ZombieType.GARGANTUAR
+        ZombieType.DEFAULT,
+        ZombieType.BRICK_HEAD,
+        ZombieType.BUCKET_HEAD,
+        ZombieType.RA,
+        ZombieType.EXPLORER,
+        ZombieType.TOMB_RAISER,
+        ZombieType.GARGANTUAR
     );
 
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_1 = List.of(
-            PlantType.PEASHOOTER,
-            PlantType.WALL_NUT,
-            PlantType.TALL_NUT,
-            PlantType.REPEATER,
-            PlantType.SNOW_PEA,
-            PlantType.FIRE_PEASHOOTER,
-            PlantType.POTATO_MINE,
-            PlantType.THREEPEATER,
-            PlantType.BOWLING_BULB,
-            PlantType.STARFRUIT
+        PlantType.WALL_NUT,
+        PlantType.TALL_NUT,
+        PlantType.ENDURIAN,
+        PlantType.GARLIC,
+        PlantType.SWEET_POTATO,
+        PlantType.EXPLODE_O_NUT,
+        PlantType.PUMPKIN,
+        PlantType.SUN_BEAN
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
-            PlantType.ICEBERG_LETTUCE,
-            PlantType.ICE_SHROOM,
-            PlantType.HOT_POTATO,
-            PlantType.GRAVE_BUSTER,
-            PlantType.CABBAGE_PULT,
-            PlantType.ICEBERG_LETTUCE,
-            PlantType.REPEATER,
-            PlantType.TWIN_SUNFLOWER,
-            PlantType.GRAVE_BUSTER,
-            PlantType.BONK_CHOY,
-            PlantType.ENCHANT_MINT
+        PlantType.SUNFLOWER,
+        PlantType.PEASHOOTER,
+        PlantType.WALL_NUT,
+        PlantType.POTATO_MINE,
+        PlantType.CABBAGE_PULT,
+        PlantType.ICEBERG_LETTUCE,
+        PlantType.REPEATER,
+        PlantType.TWIN_SUNFLOWER,
+        PlantType.GRAVE_BUSTER,
+        PlantType.BONK_CHOY,
+        PlantType.ENCHANT_MINT
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_3 = List.of(
-            PlantType.SUNFLOWER,
-            PlantType.TWIN_SUNFLOWER,
-            PlantType.PEASHOOTER,
-            PlantType.REPEATER,
-            PlantType.SNOW_PEA,
-            PlantType.POTATO_MINE,
-            PlantType.SQUASH,
-            PlantType.BONK_CHOY,
-            PlantType.CABBAGE_PULT,
-            PlantType.KERNEL_PULT,
-            PlantType.CHERRY_BOMB,
-            PlantType.ICEBERG_LETTUCE,
-            PlantType.GRAVE_BUSTER
+        PlantType.SUNFLOWER,
+        PlantType.TWIN_SUNFLOWER,
+        PlantType.PEASHOOTER,
+        PlantType.REPEATER,
+        PlantType.SNOW_PEA,
+        PlantType.POTATO_MINE,
+        PlantType.SQUASH,
+        PlantType.BONK_CHOY,
+        PlantType.CABBAGE_PULT,
+        PlantType.KERNEL_PULT,
+        PlantType.CHERRY_BOMB,
+        PlantType.ICEBERG_LETTUCE,
+        PlantType.GRAVE_BUSTER
     );
 
     public AncientEgyptChapter() {
