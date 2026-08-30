@@ -90,6 +90,11 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean isUnderWater = false;
     private boolean hasEatenPlant = false;
     private boolean isHypnotized;
+    private boolean torchLit = false;
+    private boolean dynamiteLit = false;
+    private boolean comingFromBehind = false;
+    private static final float PROSPECTOR_DYNAMITE_SECONDS = 10f;
+    public static final float EXPLORER_BURN_RANGE = 100f;
 
     // --- Fake z-axis physics (thrown imps), same convention as Projectile ---
     public static final float Z_GROUND = 100f;
@@ -144,6 +149,8 @@ public class Zombie extends CombatLivings implements Moveable {
         this.position = new Vector2(xPosition, yPosition);
         this.speed = new Vector2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
         this.isHypnotized = false;
+        this.torchLit = hasTag(ZombieTagType.HAD_BURNER);
+        this.dynamiteLit = type == ZombieType.PROSPECTOR;
     }
 
     private void syncArmors() {
@@ -401,6 +408,7 @@ public class Zombie extends CombatLivings implements Moveable {
             spawnTime = CurrentGameData.getCurrentGameData().getElapsedTime();
             if (position != null) spawnX = position.x;
         }
+        updateProspectorDynamite();
         if (attackFx != com.workshop.models.gameModels.enums.ZombieAttackFx.NONE) {
             attackFxSeconds += delta;
         }
@@ -498,9 +506,10 @@ public class Zombie extends CombatLivings implements Moveable {
             // معمولاً null است) بلافاصله دوباره MOVING می‌شد و انیماتور هرگز کلیپِ کارِ خاص را نمی‌دید
             if (abilityAnimationSecondsRemaining <= 0f) {
                 zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
-            } else {
+            } else if (!(type == ZombieType.JUGGLER && isJugglerSpinning())) {
                 // فیکسِ باگ: زامبی وقتی در حالِ انجامِ یک توانایی خاص (USING_ABILITY) است باید
                 // کاملاً بی‌حرکت بماند، نه اینکه همچنان طبقِ speed جلو برود
+                // ژانگولر حین spin باید سریع‌تر جلو برود، نه اینکه وایسد
                 return;
             }
             // `speed` keeps its old per-tick meaning; scale by delta * TICKS_PER_SECOND
@@ -536,7 +545,12 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // The view tints zombies near the house (e.g. reddish) so the player notices the danger.
     public boolean isNearFinishLine() {
+        if (comingFromBehind) return false;
         return !isDeadOrDying() && position != null && position.x <= NEAR_FINISH_LINE_X;
+    }
+
+    public boolean isIgnoredByForwardProjectiles() {
+        return isComingFromBehind();
     }
 
     public boolean isAirborne() { return airborne; }
@@ -741,6 +755,60 @@ public class Zombie extends CombatLivings implements Moveable {
     public boolean hasTag(ZombieTagType tag) {
         if (tags == null) return false;
         return tags.contains(tag);
+    }
+
+    public boolean isTorchLit() { return torchLit; }
+
+    public void extinguishTorch() {
+        if (!hasTag(ZombieTagType.HAD_BURNER)) return;
+        torchLit = false;
+    }
+
+    public void lightTorch() {
+        if (!hasTag(ZombieTagType.HAD_BURNER)) return;
+        torchLit = true;
+    }
+
+    public boolean isDynamiteLit() { return dynamiteLit; }
+
+    public boolean isComingFromBehind() { return comingFromBehind; }
+
+    public void extinguishDynamite() {
+        if (type != ZombieType.PROSPECTOR || comingFromBehind) return;
+        dynamiteLit = false;
+    }
+
+    private void updateProspectorDynamite() {
+        if (type != ZombieType.PROSPECTOR || comingFromBehind || !dynamiteLit) return;
+        if (spawnTime < 0 || CurrentGameData.getCurrentGameData() == null) return;
+        if (CurrentGameData.getCurrentGameData().getElapsedTime() - spawnTime < PROSPECTOR_DYNAMITE_SECONDS) return;
+        explodeProspector();
+    }
+
+    private void explodeProspector() {
+        dynamiteLit = false;
+        comingFromBehind = true;
+        if (position != null) position.x = 50f;
+        float base = (float) (Math.abs(type.getSpeedPerTick()) * GeneralApp.difficultyIncreaseFactor());
+        if (speed != null) speed.x = base;
+        CurrentGameData.postMessage(type + " dynamite exploded and landed at the house!");
+    }
+
+    public boolean isJugglerSpinning() {
+        for (ZombieAbility ability : abilities) {
+            if (ability instanceof com.workshop.models.gameModels.entities.zombies.zombieAbilities.DefenceSpin spin
+                    && spin.isSpinning()) return true;
+        }
+        return false;
+    }
+
+    public void beginJugglerSpin() {
+        for (ZombieAbility ability : abilities) {
+            if (ability instanceof com.workshop.models.gameModels.entities.zombies.zombieAbilities.DefenceSpin spin) {
+                spin.beginSpin();
+                return;
+            }
+        }
     }
 
     public boolean isHypnotized() { return isHypnotized; }

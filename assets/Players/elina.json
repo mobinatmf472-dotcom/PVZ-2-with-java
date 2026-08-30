@@ -116,7 +116,8 @@
     "TROGLOBITE",
     "ARCADE",
     "FISHERMAN",
-    "JUGGLER"
+    "JUGGLER",
+    "PROSPECTOR"
   ],
   "seedPackets": [
     "PIERCE_MINT",
@@ -149,7 +150,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 230
+      "killedZombies": 231
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -207,22 +208,22 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 40,
+      "targetAmount": 20,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 3000,
-      "targetAmount": 4000,
-      "completed": true,
-      "rewardApplied": true
+      "progress": 850,
+      "targetAmount": 3000,
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -324,5 +325,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-29"
+  "questDailyDate": "2026-08-30"
 }

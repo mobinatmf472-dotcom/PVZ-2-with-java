@@ -14,8 +14,11 @@ import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.enums.GameStrategyType;
 import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.models.gameModels.enums.ZombieTagType;
+import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.entities.zombies.zombieAbilities.DefenceSpin;
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.FlyingMovement;
 
 public class CollisionService {
@@ -50,6 +53,7 @@ public class CollisionService {
                 for (Zombie zombie : zombies) {
                     if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
                     if (zombie.isSubmerged()) continue;
+                    if (isIgnoredByForwardProjectile(plantProj, zombie)) continue;
                     if (plantProj.hasAlreadyHit(zombie)) continue;
                     if (!isHitting(plantProj, zombie)) continue;
                     plantProj.markHit(zombie);
@@ -61,6 +65,7 @@ public class CollisionService {
                 for (Zombie zombie : zombies) {
                     if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
                     if (zombie.isSubmerged()) continue; // fume is not lobbed and an underwater Snorkel is safe
+                    if (isIgnoredByForwardProjectile(plantProj, zombie)) continue;
                     if (plantProj.getRow() == zombie.getRow() && isHitting(plantProj, zombie)
                         && !plantProj.hasAlreadyHit(zombie)) {
                         plantProj.markHit(zombie);
@@ -233,12 +238,19 @@ public class CollisionService {
 
     private boolean isHitting(Projectile projectile, Zombie zombie) {
         if (projectile.getPosition() == null || zombie.getPosition() == null) return false;
+        if (isIgnoredByForwardProjectile(projectile, zombie)) return false;
         float hitX = zombie.getCollisionX();
         // تیرِ روبه‌جلو وقتی از چپ به زامبی/دستگاه رسیده؛ تیرِ روبه‌عقب وقتی از راست رسیده
         if (projectile.getSpeed() != null && projectile.getSpeed().x < 0) {
             return projectile.getPosition().x <= hitX;
         }
         return projectile.getPosition().x >= hitX;
+    }
+
+    private boolean isIgnoredByForwardProjectile(Projectile projectile, Zombie zombie) {
+        if (zombie == null || !zombie.isIgnoredByForwardProjectiles()) return false;
+        if (projectile == null || projectile.getSpeed() == null) return true;
+        return projectile.getSpeed().x >= 0;
     }
 
     private void checkZombiesWithPlantsCollisions() {
@@ -261,6 +273,11 @@ public class CollisionService {
                         if (zombie.pushFrontReached(plant)) plant.die();
                     }
                 }
+                continue;
+            }
+
+            if (zombie.getType() == ZombieType.EXPLORER) {
+                handleExplorerPlantCollision(zombie);
                 continue;
             }
 
@@ -519,6 +536,7 @@ public class CollisionService {
         Zombie hitTarget = null;
         for (Zombie zombie : zombies) {
             if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
+            if (isIgnoredByForwardProjectile(plantProj, zombie)) continue;
             if (zombie.isSubmerged() && !plantProj.isLobbed()) continue;
             if (zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) continue;
             if (zombie.hasTag(ZombieTagType.FIRE_IMMUNE)
@@ -545,6 +563,9 @@ public class CollisionService {
     }
 
     private void applyProjectileHit(PlantProjectile plantProj, Zombie hitTarget, List<Zombie> zombies) {
+        if (tryJugglerReflect(plantProj, hitTarget)) return;
+        applyExplorerTorchFromProjectile(plantProj, hitTarget);
+        applyProspectorIceFromProjectile(plantProj, hitTarget);
         plantProj.markHit(hitTarget);
         if (!plantProj.consumePierce()) plantProj.onHit();
         if (plantProj.getType() == PlantProjectileType.POISON_PEA) {
@@ -559,7 +580,74 @@ public class CollisionService {
         applyFireEffect(plantProj, hitTarget);
         applySplashDamage(plantProj, hitTarget, zombies);
     }
+
+    private boolean tryJugglerReflect(PlantProjectile plantProj, Zombie hitTarget) {
+        if (hitTarget == null || hitTarget.getType() != ZombieType.JUGGLER) return false;
+        if (!DefenceSpin.canReflect(plantProj)) return false;
+        hitTarget.beginJugglerSpin();
+        DefenceSpin.reflectProjectile(plantProj);
+        return true;
+    }
+
+    private void applyExplorerTorchFromProjectile(PlantProjectile plantProj, Zombie hitTarget) {
+        if (hitTarget == null || hitTarget.getType() != ZombieType.EXPLORER) return;
+        if (isIcyProjectile(plantProj)) hitTarget.extinguishTorch();
+        if (isFireProjectile(plantProj)) hitTarget.lightTorch();
+    }
+
+    private void applyProspectorIceFromProjectile(PlantProjectile plantProj, Zombie hitTarget) {
+        if (hitTarget == null || hitTarget.getType() != ZombieType.PROSPECTOR) return;
+        if (isIcyProjectile(plantProj)) hitTarget.extinguishDynamite();
+    }
+
+    private boolean isIcyProjectile(PlantProjectile plantProj) {
+        return plantProj != null && (plantProj.getType() == PlantProjectileType.SNOW_PEA
+                || plantProj.getType() == PlantProjectileType.WINTER_MELON);
+    }
+
+    private boolean isFireProjectile(PlantProjectile plantProj) {
+        return plantProj != null && (plantProj.getType() == PlantProjectileType.FIRE_PEA
+                || plantProj.getType() == PlantProjectileType.PEPPER);
+    }
+
+    private boolean isIcePlant(Plant plant) {
+        if (plant == null || plant.getPlantType() == null) return false;
+        PlantType type = plant.getPlantType();
+        return type == PlantType.ICEBERG_LETTUCE || type == PlantType.ICE_SHROOM
+                || type == PlantType.SNOW_PEA || type == PlantType.WINTER_MELON;
+    }
+
+    private boolean isFirePlant(Plant plant) {
+        if (plant == null || plant.getPlantType() == null) return false;
+        PlantType type = plant.getPlantType();
+        return type == PlantType.JALAPENO || type == PlantType.FIRE_PEASHOOTER
+                || type == PlantType.TORCHWOOD || type == PlantType.PEPPER_PULT;
+    }
+
+    private void handleExplorerPlantCollision(Zombie zombie) {
+        if (zombie.getPosition() == null) return;
+        List<Plant> plants = game.getCurrentGameData().getPlants();
+        if (plants == null) return;
+        Plant closest = null;
+        float bestDist = Zombie.EXPLORER_BURN_RANGE;
+        for (Plant plant : plants) {
+            if (plant == null || plant.getHp() <= 0 || plant.getPosition() == null) continue;
+            if (plant.getRow() != zombie.getRow() || plant.isCatCursed()) continue;
+            if (plant.getPosition().x >= zombie.getPosition().x) continue;
+            float dist = zombie.getPosition().x - plant.getPosition().x;
+            if (dist < bestDist) {
+                bestDist = dist;
+                closest = plant;
+            }
+        }
+        if (closest == null) return;
+        if (isIcePlant(closest)) zombie.extinguishTorch();
+        if (isFirePlant(closest)) zombie.lightTorch();
+        if (zombie.isTorchLit()) closest.die();
+        else zombie.prepareForAttacking(closest);
+    }
     private void applySnowEffect(PlantProjectile plantProj, Zombie hitTarget) {
+        if (isIcyProjectile(plantProj)) hitTarget.extinguishDynamite();
         if ((plantProj.getType() == PlantProjectileType.SNOW_PEA
                 || plantProj.getType() == PlantProjectileType.WINTER_MELON)
                 && game.getStrategyType() != GameStrategyType.FROZEN_LAND) {

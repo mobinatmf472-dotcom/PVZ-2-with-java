@@ -9,11 +9,6 @@ import com.workshop.models.gameModels.enums.ZombieType;
 public class FlyingMovement extends MovementStrategy {
 
     private boolean onGround = true;
-    private boolean dynamiteActive = false;
-    private float activationSeconds = -1;
-
-    private static final float PROSPECTOR_ACTIVATION_DELAY_SECONDS = 1.0f;
-
     private boolean dodoWasFlying = false;
 
     @Override
@@ -41,16 +36,7 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     private void updateProspectorState(CurrentGameData gameData) {
-        if (!dynamiteActive) {
-            onGround = true;
-            return;
-        }
-
-        float currentSeconds = gameData.getElapsedTime();
-
-        if (activationSeconds != -1 && currentSeconds - activationSeconds >= PROSPECTOR_ACTIVATION_DELAY_SECONDS) {
-            onGround = false;
-        }
+        onGround = true;
     }
 
     private void applyDodoRiderMovement(Zombie zombie) {
@@ -60,24 +46,10 @@ public class FlyingMovement extends MovementStrategy {
     }
 
     private void applyProspectorMovement(Zombie zombie) {
+        if (zombie.getSpeed() == null) return;
         float base = (float) (Math.abs(zombie.getType().getSpeedPerTick()) * com.workshop.models.GeneralApp
             .difficultyIncreaseFactor());
-        if (!dynamiteActive) {
-            zombie.getSpeed().x = -base;
-            return;
-        }
-
-        if (!onGround) {
-            zombie.getSpeed().x = -base * 8;
-
-            if (zombie.getPosition().x <= 0) {
-                onGround = true;
-                dynamiteActive = false;
-                zombie.getSpeed().x = -base;
-            }
-        } else {
-            zombie.getSpeed().x = -base;
-        }
+        zombie.getSpeed().x = zombie.isComingFromBehind() ? base : -base;
     }
 
     public static boolean isDodoObstacle(Plant plant) {

@@ -122,7 +122,7 @@ public class ZombieAnimator {
         // فعلاً چون در SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES نیستند فقط idle نشانشان می‌دهد،
         // ولی اسم کلیپشان را هم می‌توانید همینجا از الان وارد کنید
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.FISHERMAN, null);
-        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JUGGLER, null);
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JUGGLER, "spin");
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.WIZARD, null);
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.KING, null);
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.PIANO, "play");
@@ -138,14 +138,14 @@ public class ZombieAnimator {
     // نشان داده می‌شوند
     private static final Set<ZombieType> SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES = EnumSet.of(
             ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
-            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS, ZombieType.PIANO);
+            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS, ZombieType.PIANO, ZombieType.JUGGLER);
 
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
-    private static final Color CHILLED_TINT = new Color(0.7f, 0.85f, 1f, 1f);      // کندشده: آبی ملایم
+    private static final Color CHILLED_TINT = new Color(0.62f, 0.98f, 1f, 1f);      // کندشده: یخی روشن
     private static final Color NEAR_FINISH_TINT = new Color(1f, 0.65f, 0.65f, 1f); // نزدیک خط پایان: قرمز
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
-    private static final Color SUBMERGED_TINT = new Color(0.45f, 0.7f, 1f, 1f);    // غواص زیر آب
+    private static final Color SUBMERGED_TINT = new Color(0.18f, 0.42f, 0.78f, 1f); // غواص زیر آب: آبی تیره
 
     // =================================================================
     // TODO: مسیر فایل PAM و ��ام کلیپِ افکتِ یخِ اضافه‌��ی که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
@@ -387,7 +387,7 @@ public class ZombieAnimator {
                 ClipRef deathClip = tryGetFirstMatchingClip(pamPath, CLIP_DEATH_NAMES);
                 if (deathClip != null) clips.put(CLIP_DEATH, deathClip);
 
-                // کلیپ انیمیشن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
+                // کلیپ انیمی��ن «کار خاص»؛ اسمش برای هر زامبی از SPECIAL_ABILITY_CLIP_NAMES خوانده
                 // می‌شود (همان PAM خودِ زامبی، فقط اسم کلیپ فرق دارد). تا وقتی آن مپ برای این نوع
                 // پر نشده (null)، این کلیپ لود نمی‌ش��د و بعداً به idle بازمی‌گردیم
                 String specialAbilityClipName = SPECIAL_ABILITY_CLIP_NAMES.get(type);
@@ -541,7 +541,7 @@ public class ZombieAnimator {
     //   کلیات سمپل
     public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
         paintZombieInternal(batch, type, state, stateTime, x, y,
-                1f, null, null, false, false, null, false, false);
+                1f, null, null, false, false, null, false, false, null);
     }
 
     //  نسخه‌ی کامل
@@ -585,9 +585,10 @@ public class ZombieAnimator {
         }
 
         drawPianoInstrument(batch, zombie, stateTime, x, y);
+        boolean flipX = zombie.isHypnotized() ^ zombie.isComingFromBehind();
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
                 healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
-                dead, buttered, tint, hitFlash, zombie.isHypnotized());
+                dead, buttered, tint, hitFlash, flipX, zombie);
 
         drawArcadeMachine(batch, zombie, stateTime, x, y);
         drawAttackFx(batch, zombie, x, y);
@@ -650,7 +651,8 @@ public class ZombieAnimator {
     //  متد اصلی رسم که بقیه‌ی نسخه‌ها د�� نهایت آن را صدا می‌زنند
     private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
                                     float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
-                                    boolean dead, boolean buttered, Color tint, boolean hitFlash, boolean flipX) {
+                                    boolean dead, boolean buttered, Color tint, boolean hitFlash, boolean flipX,
+                                    Zombie zombie) {
         // اول PAM خود همین نوع؛ زره‌دارهای بدون فایل جدا (مخروطی/سطلی/بلوکی) بعداً به بدنه‌ی پایه می‌روند.
         // Newspaper فایل PAM جدا دارد و نباید با DEFAULT عوض شود.
         Map<String, ClipRef> clips = zombieAnimations.get(type);
@@ -691,7 +693,7 @@ public class ZombieAnimator {
         if (clip == null) return;
 
         Map<String, Boolean> visibilityMap =
-                buildVisibilityMap(type, healthPercent, armors, armorsHp, dead, buttered);
+                buildVisibilityMap(type, healthPercent, armors, armorsHp, dead, buttered, zombie);
 
         // تغییر رنگ موقت بچ برای جلوه‌های وضعیت و برگرداندن آن بعد از رسم
         Color oldColor = null;
@@ -725,7 +727,8 @@ public class ZombieAnimator {
     //  نکته: خودِ پرتاب‌شدن عضو جد��افتاده یک افکت جداست که ویو بازی می‌تواند
     //  لحظه‌ی عبور از آستانه، یک انیمیشن سقوط برایش پخش کند؛ اینجا فقط نمایش/پنهان‌شدگی مدیریت می‌شود.
     private Map<String, Boolean> buildVisibilityMap(ZombieType type, float healthPercent, List<ArmorType> armors,
-                                                    List<Integer> armorsHp, boolean dead, boolean buttered) {
+                                                    List<Integer> armorsHp, boolean dead, boolean buttered,
+                                                    Zombie zombie) {
         Map<String, Boolean> visibilityMap = new HashMap<>();
 
         List<ArmorType> effectiveArmors = armors;
@@ -791,6 +794,13 @@ public class ZombieAnimator {
         // کره روی سر زامبی
         if (buttered) {
             visibilityMap.put(BUTTER_PART, true);
+        }
+
+        if (zombie != null && type == ZombieType.EXPLORER) {
+            visibilityMap.put("torch_end_lit", zombie.isTorchLit());
+        }
+        if (zombie != null && type == ZombieType.PROSPECTOR) {
+            visibilityMap.put("sideburn1", zombie.isDynamiteLit());
         }
 
         return visibilityMap;

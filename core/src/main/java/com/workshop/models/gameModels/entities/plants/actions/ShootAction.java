@@ -304,8 +304,8 @@ public class ShootAction implements PlantAction {
                         if (plantProjectileType == PlantProjectileType.SPLIT_PEA) {
                             Tile centerTile = plant.getTile();
                             TiledService tiledService = TiledService.getInstance();
-                            splitPeaFrontActive = hasShootTargetInTiles(tiledService.getTilesAheadInRow(centerTile));
-                            splitPeaBackActive = hasShootTargetInTiles(tiledService.getTilesBehindInRow(centerTile));
+                            splitPeaFrontActive = hasShootTargetInTiles(tiledService.getTilesAheadInRow(centerTile), false);
+                            splitPeaBackActive = hasShootTargetInTiles(tiledService.getTilesBehindInRow(centerTile), true);
                         }
                         // Kernel-pult (و هر گیاه دیگری با پرتابهِ جایگزین): نوع پرتابه همین‌جا یک‌بار
                         // رول می‌شود تا انیمیشن و پرتابهِ واقعی در کل این اکشن یکی باشند
@@ -509,7 +509,8 @@ public class ShootAction implements PlantAction {
 
         for (Tile tile : aheadTiles) {
             for (Zombie zombie : tile.getZombies()) {
-                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
+                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()
+                        && !zombie.isIgnoredByForwardProjectiles()) {
                     if (zombie.getPosition() != null) return zombie.getPosition().x;
                     return tile.getCol() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;
                 }
@@ -540,45 +541,45 @@ public class ShootAction implements PlantAction {
                 return hasEligibleBoardHomingTarget();
 
             case HOMING_SPIKE:
-                return hasShootTargetInTiles(service.getAllTiles());
+                return hasShootTargetInTiles(service.getAllTiles(), false);
 
             case MAGIC:
                 if (damage > 0) return hasEligibleBoardHomingTarget();
                 return findMetalArmoredZombieNearTile(centerTile) != null;
 
             case SPLIT_PEA:
-                return hasShootTargetInTiles(service.getTilesAheadInRow(centerTile)) ||
-                        hasShootTargetInTiles(service.getTilesBehindInRow(centerTile));
+                return hasShootTargetInTiles(service.getTilesAheadInRow(centerTile), false) ||
+                        hasShootTargetInTiles(service.getTilesBehindInRow(centerTile), true);
 
             case THREE_PEA:
                 combinedSight.addAll(service.getThreeRowsTiles(centerTile));
-                return hasShootTargetInTiles(combinedSight);
+                return hasShootTargetInTiles(combinedSight, false);
 
             case STAR:
                 combinedSight.addAll(service.getStarPatternTiles(centerTile));
-                return hasShootTargetInTiles(combinedSight);
+                return hasShootTargetInTiles(combinedSight, false);
 
             case DIAGONAL_PEA:
                 combinedSight.addAll(service.getDiagonalTiles(centerTile));
-                return hasShootTargetInTiles(combinedSight);
+                return hasShootTargetInTiles(combinedSight, false);
 
             default:
                 List<Tile> aheadTiles = service.getTilesAheadInRow(centerTile);
                 if (rangeInTiles > 0 && aheadTiles.size() > rangeInTiles) {
                     aheadTiles = aheadTiles.subList(0, rangeInTiles);
                 }
-                return hasShootTargetInTiles(aheadTiles);
+                return hasShootTargetInTiles(aheadTiles, false);
         }
     }
 
-    private boolean hasEnemyInTiles(List<Tile> tiles) {
+    private boolean hasEnemyInTiles(List<Tile> tiles, boolean includeComingFromBehind) {
         if (tiles == null) return false;
         for (Tile tile : tiles) {
             if (tile == null) continue;
             for (Zombie zombie : tile.getZombies()) {
-                if (!zombie.isDeadOrDying() && !zombie.isHypnotized()) {
-                    return true;
-                }
+                if (zombie.isDeadOrDying() || zombie.isHypnotized()) continue;
+                if (!includeComingFromBehind && zombie.isIgnoredByForwardProjectiles()) continue;
+                return true;
             }
         }
         return false;
@@ -613,7 +614,11 @@ public class ShootAction implements PlantAction {
 
     // زامبی، گیاه اختاپوسی، قبر یا بشکه در همان محدوده‌ی دید، همه هدفِ شلیک‌اند
     private boolean hasShootTargetInTiles(List<Tile> tiles) {
-        return hasEnemyInTiles(tiles) || hasOctopusedPlantInTiles(tiles)
+        return hasShootTargetInTiles(tiles, false);
+    }
+
+    private boolean hasShootTargetInTiles(List<Tile> tiles, boolean includeComingFromBehind) {
+        return hasEnemyInTiles(tiles, includeComingFromBehind) || hasOctopusedPlantInTiles(tiles)
                 || hasGraveInTiles(tiles) || hasBarrelInTiles(tiles);
     }
 

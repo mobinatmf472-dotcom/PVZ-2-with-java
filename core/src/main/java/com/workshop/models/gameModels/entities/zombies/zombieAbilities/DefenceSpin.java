@@ -1,116 +1,109 @@
 
 package com.workshop.models.gameModels.entities.zombies.zombieAbilities;
+
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.entities.projectile.Projectile;
-import com.workshop.models.gameModels.entities.zombies.Zombie;
-import com.workshop.models.GeneralApp;
-import com.workshop.models.gameModels.entities.Entity;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
-import com.workshop.services.CollisionService;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
+import com.badlogic.gdx.math.Vector2;
 
 import java.util.ArrayList;
-import com.badlogic.gdx.math.Vector2;
+import java.util.List;
 
 public class DefenceSpin implements ZombieAbility {
 
     private static final float DETECTION_RANGE = 400f;
     private static final float SPIN_DURATION_SECONDS = 1.5f;
-    private static final float COOLDOWN_SECONDS = 0f;
+    private static final float SPIN_ANIMATION_SECONDS = 0.4f;
 
     private final Zombie self;
-
     private boolean isSpinning = false;
     private float spinStartSeconds = -1;
-    private float lastSpinSeconds = -9999;
-
     private Vector2 originalSpeed;
-    private final ArrayList<Projectile> comingProjectiles;
+    private final ArrayList<Projectile> comingProjectiles = new ArrayList<>();
 
     public DefenceSpin(Zombie self) {
         this.self = self;
-        this.comingProjectiles = new ArrayList<>();
+    }
+
+    public static boolean canReflect(PlantProjectile projectile) {
+        if (projectile == null || projectile.isDestroyed() || projectile.isImpacting()) return false;
+        if (projectile.isLobbed() || projectile.isReflected()) return false;
+        PlantProjectileType type = projectile.getType();
+        return type != PlantProjectileType.FUME && type != PlantProjectileType.GRAPE;
+    }
+
+    public static void reflectProjectile(PlantProjectile projectile) {
+        if (projectile == null || projectile.getSpeed() == null) return;
+        if (projectile.getSpeed().x > 0) {
+            projectile.setSpeed(new Vector2(-Math.abs(projectile.getSpeed().x), projectile.getSpeed().y));
+        }
+        projectile.setReflected(true);
     }
 
     private void scanIncomingProjectiles() {
         comingProjectiles.clear();
+        if (self.getPosition() == null) return;
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null || gameData.getProjectiles() == null) return;
 
-        for (Entity entity : GeneralApp.getCurrentGameData().getCurrentLivingThings()) {
-            if (!(entity instanceof PlantProjectile)) continue;
-
-            Projectile projectile = (Projectile) entity;
-
-            float dx = self.getPosition().x - projectile.getPosition().x;
-            float dy = Math.abs(self.getPosition().y - projectile.getPosition().y);
-
-            if (!projectile.isLobbed() && projectile.getRow() == self.getRow()
-                    && dx >= 0 && dx <= DETECTION_RANGE && projectile.getSpeed().x > 0) {
-                comingProjectiles.add(projectile);
-            }
+        List<Projectile> projectiles = gameData.getProjectiles();
+        for (Projectile projectile : projectiles) {
+            if (!(projectile instanceof PlantProjectile plantProj)) continue;
+            if (!canReflect(plantProj) || plantProj.getPosition() == null || plantProj.getSpeed() == null) continue;
+            if (plantProj.getRow() != self.getRow()) continue;
+            if (plantProj.getSpeed().x <= 0) continue;
+            float dx = self.getPosition().x - plantProj.getPosition().x;
+            if (dx >= 0 && dx <= DETECTION_RANGE) comingProjectiles.add(plantProj);
         }
+    }
+
+    public void beginSpin() {
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        float now = gameData != null ? gameData.getElapsedTime() : 0f;
+        startSpin(now);
     }
 
     private void startSpin(float currentSeconds) {
-        isSpinning = true;
-        spinStartSeconds = currentSeconds;
-
-        originalSpeed = new Vector2(self.getSpeed().x, self.getSpeed().y);
-
-        self.setSpeed(new Vector2(self.getSpeed().x * 2, self.getSpeed().y));
-        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("juggler is spinning."));
-    }
-
-    private void deflectProjectiles() {
-        for (Projectile projectile : comingProjectiles) {
-            if (CollisionService.checkZombieCollisionWithProjectile(projectile, self)) {
-
-                if (projectile.getSpeed().x > 0) {
-                    projectile.setSpeed(new Vector2(projectile.getSpeed().x * -1, projectile.getSpeed().y));
-                    if (projectile instanceof PlantProjectile) {
-                        ((PlantProjectile) projectile).setReflected(true);
-                    }
-                }
+        if (!isSpinning) {
+            isSpinning = true;
+            if (self.getSpeed() != null) {
+                originalSpeed = new Vector2(self.getSpeed().x, self.getSpeed().y);
+                self.setSpeed(new Vector2(self.getSpeed().x * 2f, self.getSpeed().y));
             }
+            CurrentGameData.postMessage("juggler is spinning.");
         }
+        spinStartSeconds = currentSeconds;
+        self.triggerAbilityAnimation(SPIN_ANIMATION_SECONDS);
     }
 
-    private void stopSpin(float currentSeconds) {
+    private void stopSpin() {
         isSpinning = false;
-        lastSpinSeconds = currentSeconds;
-
-        if (originalSpeed != null) {
-            self.setSpeed(originalSpeed);
+        if (originalSpeed != null && self.getSpeed() != null) {
+            self.setSpeed(new Vector2(originalSpeed.x, originalSpeed.y));
         }
+        originalSpeed = null;
     }
 
     @Override
-    // هر فریم چرخش دفاعی زامبی برای دفع گلوله‌ها را مدیریت می‌کند
     public void update(float delta) {
-        float currentSeconds = CurrentGameData.getCurrentGameData().getElapsedTime();
-
-        scanIncomingProjectiles();
-
-        if (!isSpinning) {
-            boolean cooldownFinished = currentSeconds - lastSpinSeconds >= COOLDOWN_SECONDS;
-            boolean hasThreat = !comingProjectiles.isEmpty();
-
-            if (cooldownFinished && hasThreat) {
-                startSpin(currentSeconds);
-            }
+        if (self.isDeadOrDying() || self.getPosition() == null) {
+            if (isSpinning) stopSpin();
             return;
         }
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null) return;
+        float currentSeconds = gameData.getElapsedTime();
 
-        deflectProjectiles();
+        scanIncomingProjectiles();
+        if (!comingProjectiles.isEmpty()) startSpin(currentSeconds);
 
-        if (!comingProjectiles.isEmpty()) {
-            spinStartSeconds = currentSeconds;
-        }
-
-        if (currentSeconds - spinStartSeconds >= SPIN_DURATION_SECONDS) {
-            stopSpin(currentSeconds);
-        }
+        if (!isSpinning) return;
+        self.triggerAbilityAnimation(SPIN_ANIMATION_SECONDS);
+        if (currentSeconds - spinStartSeconds >= SPIN_DURATION_SECONDS) stopSpin();
     }
+
     public boolean isSpinning() {
         return isSpinning;
     }
