@@ -138,7 +138,17 @@ public class CollisionService {
                         }
                     } else {
                         currentTile.getGrave().decreaseHP(plantProj.getDamage());
-                        plantProj.onHit();
+                        // Tebgh darkhast-e karbar: Bowling Bulb ba barkhord be ghabr ham nabud
+                        // nemishavad, faghat monharef mishavad va be masirash edame midahad
+                        // (har se noe-e piaz-e Bowling Bulb -- Cyan/Blue/Orange -- hamin raftar ro daran)
+                        if (plantProj.getType() == PlantProjectileType.BULB
+                                || plantProj.getType() == PlantProjectileType.BULB_FOOD_EFFECT
+                                || plantProj.getType() == PlantProjectileType.BULB_BLUE
+                                || plantProj.getType() == PlantProjectileType.BULB_ORANGE) {
+                            plantProj.deflectDiagonallyOnce();
+                        } else {
+                            plantProj.onHit();
+                        }
                         // قبلاً قبر با جونِ صفر فقط از رندر حذف می‌شد ولی روی تایل می‌ماند (تایل برای
                         // همیشه غیرقابل‌کاشت!) و پاداشش هم آزاد نمی‌شد، چون Tile.update هرگز صدا زده
                         // نمی‌شود؛ حالا نابودی قبر همین‌جا کامل انجام می‌شود — مثل بشکه در ادامه
@@ -168,7 +178,16 @@ public class CollisionService {
                             }
                         } else {
                             barrel.decreaseHP(plantProj.getDamage());
-                            plantProj.onHit();
+                            // Mesle ghabr, Bowling Bulb ba barkhord be barrel ham nabud nemishavad
+                            // (har se noe-e piaz-e Bowling Bulb -- Cyan/Blue/Orange -- hamin raftar ro daran)
+                            if (plantProj.getType() == PlantProjectileType.BULB
+                                    || plantProj.getType() == PlantProjectileType.BULB_FOOD_EFFECT
+                                    || plantProj.getType() == PlantProjectileType.BULB_BLUE
+                                    || plantProj.getType() == PlantProjectileType.BULB_ORANGE) {
+                                plantProj.deflectDiagonallyOnce();
+                            } else {
+                                plantProj.onHit();
+                            }
                             if (barrel.getHp() <= 0) {
                                 dataTiles[row][col].setBarrel(null);
                                 // when the barrel breaks, two imps come out of it in this row
@@ -577,7 +596,17 @@ public class CollisionService {
         applyExplorerTorchFromProjectile(plantProj, hitTarget);
         applyProspectorIceFromProjectile(plantProj, hitTarget);
         plantProj.markHit(hitTarget);
-        if (!plantProj.consumePierce()) plantProj.onHit();
+        // Tebgh darkhast-e karbar: Bowling Bulb be jaye nabud shodan, faghat damage mizanad va
+        // yek bar ba zaviye-ye 45 daraje monharef mishavad va be masirash edame midahad
+        // (har se noe-e piaz-e Bowling Bulb -- Cyan/Blue/Orange -- hamin raftar ro daran)
+        if (plantProj.getType() == PlantProjectileType.BULB
+                || plantProj.getType() == PlantProjectileType.BULB_FOOD_EFFECT
+                || plantProj.getType() == PlantProjectileType.BULB_BLUE
+                || plantProj.getType() == PlantProjectileType.BULB_ORANGE) {
+            plantProj.deflectDiagonallyOnce();
+        } else if (!plantProj.consumePierce()) {
+            plantProj.onHit();
+        }
         if (plantProj.getType() == PlantProjectileType.POISON_PEA) {
             damageZombieFromPlantProjectile(hitTarget, plantProj);
             hitTarget.addEffect(new Poisoned(game.getElapsedTime(), plantProj.getDamage()));

@@ -91,7 +91,7 @@ public class ShootAction implements PlantAction {
     private float actioningElapsedSeconds = 0;
 
     // طبقِ درخواستِ کاربر: مشخص می‌کند در همین چرخهِ شلیکِ SplitPea، آیا جلو و/یا عقبِ گیاه
-    // هدف وجود دارد؛ این دو فقط یک‌بار در لحظهِ شروعِ ACTIONING محاسبه و ثابت نگه داشته می‌شوند
+    // هدف وجود دارد؛ این دو فقط یک‌بار در لحظهِ شروعِ ACTIONING م��اسبه و ثابت نگه داشته می‌شوند
     // (نه هر فریم) تا هم تصمیمِ تعدادِ شلیک‌ها و هم انتخابِ کلیپِ انیمیشنِ متناظر (در PlantAnimator)
     // در طولِ کلِ این اکشن یکسان و باثبات بماند
     private boolean splitPeaFrontActive = false;
@@ -111,6 +111,26 @@ public class ShootAction implements PlantAction {
     private PlantProjectileType altProjectileType = null;
     private int altDamage = 0;
     private int altProbability = 0;
+
+    // Tebgh md: Bowling Bulb (PlantProjectileType.BULB=Cyan) do laye-ye digar-e piaz dare --
+    // Blue va Orange -- ke har kodam dore-ye zamani-e khodesh ro dare (masalan har 5 sanie /
+    // har 10 sanie) va damage-e mostaghel; setup az PlantActionType ba
+    // withBowlingBulbTiers(...) anjam mishavad. Agar bulbTier2Type null bemune, in giah
+    // hamishe faghat noe-e asli (this.plantProjectileType) ro partab mikone (raftar-e ghabli)
+    private PlantProjectileType bulbTier2Type = null;
+    private int bulbTier2Damage = 0;
+    private float bulbTier2IntervalSeconds = 0f;
+    private float bulbTier2Timer = 0f;
+
+    private PlantProjectileType bulbTier3Type = null;
+    private int bulbTier3Damage = 0;
+    private float bulbTier3IntervalSeconds = 0f;
+    private float bulbTier3Timer = 0f;
+
+    // Dar lahze-ye shoru-e har ACTIONING (mesle pendingShootAlt-e Kernel-pult) yek-bar
+    // mohasebe mishavad ke in dor kodam noe partab beshe; null yani noe-e asli (Cyan)
+    private PlantProjectileType pendingBulbOverrideType = null;
+    private int pendingBulbOverrideDamage = 0;
 
     private float currentSeconds = 0;
 
@@ -213,6 +233,29 @@ public class ShootAction implements PlantAction {
         return this;
     }
 
+    // Tebgh md: Bowling Bulb -- laye-ye 2 (Blue) va laye-ye 3 (Orange) ro tanzim mikone.
+    // Faraghani: har chand sanie yek-bar (interval seconds) in laye ba'ad az laye-ye asli
+    // (Cyan, hamun plantProjectileType/damage-e constructor) jaygozin mishe. Bayad ba'ad az
+    // new ShootAction(coolDown, animDuration, PlantProjectileType.BULB, cyanDamage) sede
+    // zade beshe (dar PlantActionType.BOWLING_BULB)
+    public ShootAction withBowlingBulbTiers(PlantProjectileType tier2Type, int tier2Damage,
+            float tier2IntervalSeconds, PlantProjectileType tier3Type, int tier3Damage,
+            float tier3IntervalSeconds) {
+        this.bulbTier2Type = tier2Type;
+        this.bulbTier2Damage = tier2Damage;
+        this.bulbTier2IntervalSeconds = tier2IntervalSeconds;
+        this.bulbTier3Type = tier3Type;
+        this.bulbTier3Damage = tier3Damage;
+        this.bulbTier3IntervalSeconds = tier3IntervalSeconds;
+        return this;
+    }
+
+    // PlantAnimator az in baraye entekhab-e clip-e sahih-e partab (Cyan/Blue/Orange) estefade
+    // mikone -- daghighan hamun olgoo-ye isShootingAltProjectile()-e Kernel-pult
+    public PlantProjectileType getPendingBulbOverrideType() {
+        return pendingBulbOverrideType;
+    }
+
     private float getFirstShotDelaySeconds() {
         return projectileLaunchDelaySeconds >= 0f ? projectileLaunchDelaySeconds : animationDurationSeconds;
     }
@@ -245,6 +288,16 @@ public class ShootAction implements PlantAction {
                 warmthSeconds = 0;
                 applyWarmth(plant);
             }
+        }
+
+        // Tebgh md: taymerhaye laye-ye Blue/Orange-e Bowling Bulb, mesle warmthSeconds-e
+        // PEPPER, sarf-e nazar az state-e giah (idle ya actioning) har farame bala miran ta
+        // dore-ye zamani-shun (masalan har 5/10 sanie) daghigh va vaghei bemune
+        if (bulbTier2Type != null) {
+            bulbTier2Timer += delta;
+        }
+        if (bulbTier3Type != null) {
+            bulbTier3Timer += delta;
         }
 
         switch (plant.getState()) {
@@ -313,6 +366,22 @@ public class ShootAction implements PlantAction {
                         if (this.altProjectileType != null && this.altProbability > 0) {
                             pendingShootAlt = new Random().nextInt(100) < this.altProbability;
                         }
+
+                        // Tebgh md: Bowling Bulb -- entekhab-e in ke in dor Cyan/Blue/Orange partab
+                        // beshe daghighan hamin-ja (shoru-e ACTIONING) yek-bar ghofl mishe. Orange
+                        // (bishtarin dore, ghavitarin) avaliat dare; agar amade nabashe, Blue barresi
+                        // mishe; agar hich kodum amade nabashan, hamun noe-e asli (Cyan) partab mishe
+                        pendingBulbOverrideType = null;
+                        if (bulbTier3Type != null && bulbTier3Timer >= bulbTier3IntervalSeconds) {
+                            pendingBulbOverrideType = bulbTier3Type;
+                            pendingBulbOverrideDamage = bulbTier3Damage;
+                            bulbTier3Timer = 0f;
+                            bulbTier2Timer = 0f;
+                        } else if (bulbTier2Type != null && bulbTier2Timer >= bulbTier2IntervalSeconds) {
+                            pendingBulbOverrideType = bulbTier2Type;
+                            pendingBulbOverrideDamage = bulbTier2Damage;
+                            bulbTier2Timer = 0f;
+                        }
                     }
                 } else if (currentSeconds < coolDownSeconds) {
                     currentSeconds += delta;
@@ -333,12 +402,28 @@ public class ShootAction implements PlantAction {
                 break;
 
             case THREE_PEA:
-                // هر یک از این سه پرتاب، آفست دهن مخصوص به خودش را دارد؛ برای اینکه یکی از آن‌ها
-                // از نقطه‌ای دیگر شلیک شود، کافی است به‌جای PlantProjectile.DEFAULT_MOUTH_OFFSET
-                // یک Vector2 دلخواه (مثلاً new Vector2(5f, 10f)) بدهید
-                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(60f,21f));
-                spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(21f,62f));
-                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(-3.0f,10.0f));
+                // Threepeater se piaz-e KAAMELAN yeksan (har se PlantProjectileType.THREE_PEA)
+                // ra hamzaman be samt-e se radif mikhabad; tanha tafavot-e in se shot, zaviye/
+                // mahal-e spawn ast, na noe-e piaz (bar khalaf-e Bowling Bulb ke vaghean se noe-e
+                // motafavet -- Cyan/Blue/Orange -- dare; nagah konid be ShootAction case BULB)
+                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(60f,21f), PlantProjectileType.THREE_PEA);
+                spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,0f), PlantProjectileType.THREE_PEA);
+                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(59.0f, 16.0f), PlantProjectileType.THREE_PEA);
+                break;
+
+            case BULB:
+                // Tebgh md: Bowling Bulb se noe-e motafavet-e piaz dare (Cyan=BULB, Blue=BULB_BLUE,
+                // Orange=BULB_ORANGE) ke har bar faghat YEKI az anha partab mishavad; entekhab-e
+                // in ke kodam noe in dor partab shavad, dar lahze-ye shoru-e ACTIONING (paayin,
+                // dar update()) yek-bar mohasebe va dar pendingBulbOverrideType negah dashte
+                // mishavad -- daghighan hamun olgooy-e pendingShootAlt-e Kernel-pult
+                Vector2 bulbOffset = DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plant.getPlantType(),
+                        PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                if (pendingBulbOverrideType != null) {
+                    spawnProj(startTile, null, bulbOffset, pendingBulbOverrideType, pendingBulbOverrideDamage);
+                } else {
+                    spawnProj(startTile, null, bulbOffset);
+                }
                 break;
 
             case STAR:
@@ -467,10 +552,25 @@ public class ShootAction implements PlantAction {
     // روی خود گیاه یا در این متد ذخیره نمی‌شود؛ فقط همین‌جا، دقیقاً لحظهٌ ساختن
     // پروچکتایل، به‌کار می‌رود؛ به همین دلیل هر فراخوانی می‌تواند مقدار مختصصی به خودش بدهد
     private void spawnProj(Tile startTile, Vector2 customSpeed, Vector2 mouthOffset) {
-        PlantProjectileType typeToShoot = this.plantProjectileType;
-        int damageToDeal = this.damage;
+        spawnProj(startTile, customSpeed, mouthOffset, null);
+    }
 
-        if (this.altProjectileType != null && pendingShootAlt) {
+    // In overload baraye halathaie ke faghat noe-e projectile avaz mishe (damage hamun
+    // this.damage mimune) estefade mishavad -- masalan STAR/DIAGONAL_PEA nist chun anha az
+    // overload-e 3-vorodi estefade mikonan; agar overrideType null bashad, daghighan mesle
+    // ghabl raftar mikonad (this.plantProjectileType / altProjectileType)
+    private void spawnProj(Tile startTile, Vector2 customSpeed, Vector2 mouthOffset, PlantProjectileType overrideType) {
+        spawnProj(startTile, customSpeed, mouthOffset, overrideType, this.damage);
+    }
+
+    // Tebgh md: Bowling Bulb -- in overload ejaze mide ham noe-e projectile ham damage-esh
+    // hamzaman avaz beshe (Cyan/Blue/Orange se damage-e mostaghel daran: 40/120/180)
+    private void spawnProj(Tile startTile, Vector2 customSpeed, Vector2 mouthOffset, PlantProjectileType overrideType,
+            int overrideDamage) {
+        PlantProjectileType typeToShoot = overrideType != null ? overrideType : this.plantProjectileType;
+        int damageToDeal = overrideType != null ? overrideDamage : this.damage;
+
+        if (overrideType == null && this.altProjectileType != null && pendingShootAlt) {
             typeToShoot = this.altProjectileType;
             damageToDeal = this.altDamage;
         }
@@ -487,7 +587,7 @@ public class ShootAction implements PlantAction {
         }
 
         // فیکسِ باگ: پرتابه‌های منجنیقی (کلم‌پرت و بقیه‌ی pult ها) قبلاً هیچ هدفی قفل نمی‌شدند و
-        // فقط با سرعتِ ثابت مستقیم می‌رفتند جلو — گاهی از کنارِ هدف رد می‌شدند بدونِ اینکه هیچ‌وقت
+        // فقط با سرعتِ ثابت مستقیم می‌رفتند جلو — گاهی از کنارِ هدف رد می‌شدند بدونِ اینکه ه��چ‌وقت
         // درست «فرود» بیایند و ضربه بزنند. حالا دقیقاً مثلِ ZombieProjectile، نزدیک‌ترین
         // زامبی/قبرِ روبه‌رو در همان ردیف پیدا می‌شود و پرتابه دقیقاً روی مرکزِ همان تایل قفل و
         // فرود می‌آید.

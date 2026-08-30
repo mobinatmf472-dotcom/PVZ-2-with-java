@@ -164,13 +164,18 @@ public abstract class Projectile extends Entity implements Moveable {
         if (speed.y != 0) {
             // 🌟 باگ‌فیکس: لبهٔ بالا/پایینِ همان آبجکتِ مستطیلی هم «انتهای زمین»
             // است؛ پس اینجا هم به‌جای نابودیِ خشکِ قبلی، از مسیرِ برخورد (onHit) رد می‌شود
-            if (position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY()) {
+            boolean outOfVerticalBounds = position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY();
+            // Rotobaga/Starfruit (va Bowling Bulb-e monharef shode) bayad az marz-e zamin
+            // rad shode va kamelan kharej shavand, na inke nabud ya baztab shavand
+            if (outOfVerticalBounds && !shouldPassThroughBoardEdge()) {
                 clampInsideBoardEdge();
                 if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
                 else onHit();
                 return;
             }
-            this.row = (int) (position.y / TILE_SIZE);
+            if (!outOfVerticalBounds) {
+                this.row = (int) (position.y / TILE_SIZE);
+            }
         }
 
         if (maxTravelTiles > 0 && Math.abs(position.x - startX) > (float) maxTravelTiles * TILE_SIZE) {
@@ -193,10 +198,15 @@ public abstract class Projectile extends Entity implements Moveable {
         // destroy() و حذف از CurrentGameData. قبلاً تیر از زمین بیرون می‌زد، تا x=2000
         // ادامه می‌داد و بی‌هیچ انیمیشنی ناپدید می‌شد.
         if (hasReachedBoardEnd()) {
-            clampInsideBoardEdge();
-            if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
-            else onHit();
-            return;
+            if (shouldPassThroughBoardEdge()) {
+                // be jaye nabudi/baztab, be masirash edame mideh va az zamin kharej mishavad;
+                // tor-e imani-ye payin (kheili dur az zamin) ba'dan nabudesh mikonad
+            } else {
+                clampInsideBoardEdge();
+                if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
+                else onHit();
+                return;
+            }
         }
 
         // تورِ ایمنی: اگر پرتابه‌ای (مانندِ پرتابهٔ بازیابی‌شده از سیو با مختصاتِ
@@ -327,6 +337,12 @@ public abstract class Projectile extends Entity implements Moveable {
     }
 
     protected boolean shouldBounceOnBoardEdge() {
+        return false;
+    }
+
+    // Faghat Rotobaga/Starfruit (va Bowling Bulb-e monharef shode) in ra true mikonand;
+    // baghiye-ye projectile-ha (giah ya zombie) hamchenan nabud/baztab-e ghabli ra darand
+    protected boolean shouldPassThroughBoardEdge() {
         return false;
     }
 

@@ -146,6 +146,8 @@ public class ZombieAnimator {
     private static final Color NEAR_FINISH_TINT = new Color(1f, 0.65f, 0.65f, 1f); // نزدیک خط پایان: قرمز
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);   // هیپنوتیزم: بنفش
     private static final Color SUBMERGED_TINT = new Color(0.18f, 0.42f, 0.78f, 1f); // غواص زیر آب: آبی تیره
+    // طبقِ درخواستِ کاربر: زامبی‌هایی که بعدِ مرگ فودافکت رها می‌کنند (glowing) از همان لحظه‌ی ورودشان به بازی سبز دیده می‌شوند
+    private static final Color GLOWING_TINT = new Color(0.45f, 1f, 0.45f, 1f);
 
     // =================================================================
     // TODO: مسیر فایل PAM و ��ام کلیپِ افکتِ یخِ اضافه‌��ی که روی زامبیِ کاملاً یخ‌زده (isFrozenSolid)
@@ -662,6 +664,9 @@ public class ZombieAnimator {
         if (chilled) return CHILLED_TINT;
         if (zombie.isNearFinishLine()) return NEAR_FINISH_TINT;
         if (zombie.isHypnotized()) return HYPNOTIZED_TINT;
+        // طبقِ درخواستِ کاربر: کمترین اولویت، چون فقط یک نشانه‌ی دائمیِ هویتی است، نه یک وضعیتِ موقتِ نبرد؛
+        // اگر زامبی هم‌زمان یکی از حالت‌های بالا را هم داشت، همان حالت مهم‌تر است
+        if (zombie != null && zombie.isGlowing()) return GLOWING_TINT;
         return null;
     }
 

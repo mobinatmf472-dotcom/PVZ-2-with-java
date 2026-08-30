@@ -17,7 +17,10 @@ public class AreaDamageFoodEffect implements PlantFoodEffect {
     public AreaDamageFoodEffect(int damage, int radius, float animationSeconds) {
         this.damage = damage;
         this.radius = radius;
-        this.animationSeconds = animationSeconds;
+        // ورودی مثل بقیه‌ی افکت‌ها (GatlingShootFoodEffect/ArtilleryFoodEffect) به واحد قدیمیِ
+        // تیک می‌رسد (هر ۱۰ تیک = ۱ ثانیه)؛ قبلاً این تبدیل انجام نمی‌شد و AreaDamageFoodEffect
+        // به‌جای ۲ ثانیه، ۲۰ ثانیه صبر می‌کرد تا ضربه بزند (که عملاً یعنی در بازه‌ی فودافکت هیچ‌وقت اجرا نمی‌شد)
+        this.animationSeconds = animationSeconds / 10f;
     }
 
     @Override

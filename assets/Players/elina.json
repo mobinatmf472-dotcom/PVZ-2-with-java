@@ -6,17 +6,17 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 2430,
-  "diamonds": 65,
-  "pots": 3,
+  "coins": 3330,
+  "diamonds": 165,
+  "pots": 4,
   "foodEffectsHave": 0,
-  "gamesPlayed": 4,
-  "levelsPassed": 2,
+  "gamesPlayed": 6,
+  "levelsPassed": 3,
   "highestMewpoint": 0,
   "passedMinigames": 0,
   "lastCompletedChapter": 1,
   "lastCompletedLevel": 1,
-  "dailyQuestsDone": 7,
+  "dailyQuestsDone": 9,
   "otherQuestsDone": 3,
   "hardness": 3,
   "openedPlants": [
@@ -153,7 +153,7 @@
       "chapterName": "Dark Ages",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 0
+      "killedZombies": 13
     },
     "Frozen Caves": {
       "chapterName": "Frozen Caves",
@@ -165,7 +165,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 247
+      "killedZombies": 268
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -223,17 +223,17 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 50,
+      "targetAmount": 40,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 2625,
-      "targetAmount": 4000,
-      "completed": false,
-      "rewardApplied": false
+      "progress": 3000,
+      "targetAmount": 5000,
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Pro Plant Player",
@@ -278,10 +278,10 @@
     {
       "questName": "Blooming in Limits",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Win after Win",
@@ -302,10 +302,10 @@
     {
       "questName": "No OCD",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Cloudy Day",

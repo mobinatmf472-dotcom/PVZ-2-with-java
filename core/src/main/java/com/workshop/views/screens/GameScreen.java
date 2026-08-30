@@ -85,7 +85,12 @@ public class GameScreen implements Screen {
         npcDialogueView = new NpcDialogueView(gameView.getPamPlayer());
         npcDialogueController = new NpcDialogueController(npcDialogueView);
         // Enterِ روی آخرین دیالوگ -> گفتگو بسته می‌شود و بازی شروع می‌شود
-        npcDialogueController.setOnFinished(() -> paused = false);
+        // طبقِ درخواستِ کاربر: بعدِ تمام‌شدنِ دیالوگِ NPC، قبل از شروعِ واقعیِ بازی، توالیِ
+        // «Ready / Set / Plant!» درستِ وسطِ صفحه نشان داده می‌شود
+        npcDialogueController.setOnFinished(() -> {
+            paused = false;
+            gameView.showReadySetPlant();
+        });
 
         // اول Stage ویو می‌آید تا کلیک روی ویجت‌های اسکین‌دار (پاکت‌ها، بیل، غذای گیاه)
         // توسط ClickListener های خودشان مصرف شود؛ کلیک‌های باقی‌مانده (روی زمین یا
@@ -136,6 +141,8 @@ public class GameScreen implements Screen {
                     // Enterِ روی دیالوگ چهارم onFinished را صدا می‌زند و بازی شروع می‌شود.
                     if (!npcDialogueController.startIfNeeded(gameData)) {
                         paused = false; // مرحله دیالوگ ندارد (مینی‌گیم) -> مستقیم شروع
+                        // این مرحله دیالوگ ندارد، پس Ready/Set/Plant همین‌جا (بلافاصله) نشان داده می‌شود
+                        gameView.showReadySetPlant();
                     }
                 }
             });
@@ -310,6 +317,13 @@ public class GameScreen implements Screen {
             String scoreAnnouncement = gameEngine.consumeScoreAnnouncement();
             if (scoreAnnouncement != null && !scoreAnnouncement.isEmpty()) {
                 gameView.showAnnouncement(scoreAnnouncement.trim());
+            }
+
+            // طبقِ درخواستِ کاربر: پیامِ «Collect plantfood!» باید سفید باشد (نه قرمز مثلِ پیامِ
+            // عمومیِ بالا)، پس از کانالِ جداگانه‌ی CurrentGameData.consumeCollectPlantFoodMessage
+            // خوانده می‌شود، نه از frameMessages
+            if (com.workshop.models.gameModels.CurrentGameData.consumeCollectPlantFoodMessage()) {
+                gameView.showMessage("Collect plantfood!", Color.WHITE);
             }
         }
         // نکته (طبق کامنت خودتون): پیش‌بردن elapsedTime و پاک‌سازی موجودیت‌های مرده فقط داخل

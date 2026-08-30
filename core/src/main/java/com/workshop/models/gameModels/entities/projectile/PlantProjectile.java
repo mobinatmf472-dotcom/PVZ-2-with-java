@@ -35,6 +35,16 @@ public class PlantProjectile extends Projectile {
     private float bounceLifetimeSeconds = -1f;
     private float bounceAgeSeconds = 0f;
 
+    // فیکس باگ (Rotobaga/Starfruit): این پرتابه‌ها بین چند ردیف حرکت می‌کنند
+    // با فرمول گسسته‌ی boardYForRow رسم شوند حرکتشان تکه‌تکه به‌نظر میرسد. این
+    // پرچم باعث می‌شود GameView مثل Grapeshotی کمانه‌کننده، y را با مختصات مطلق رسم کند
+    private boolean continuousRowMovement = false;
+    // طبق درخواست کاربر: Rotobaga/Starfruit و Bowling Bulb (پس از انحراف) نباید با برخورد به لبه‌های
+    // زمین نابود شوند/بازتاب پیدا کنند، بلکه مسیرشان را ادامه دهند
+    private boolean passThroughBoardEdge = false;
+    // طبق درخواست کاربر: پرتابه Bowling Bulb فقط یک‌بار منحرف می‌شود
+    private boolean deflected = false;
+
     // mouthOffset: فاصلهٔ دهن گیاه از وسط گیاه (بر حسب x و y)؛ این بردار روی خود گیاه ذخیره نمی‌شود
     // و صرفاً همین‌جا، دقیقاً لحظهٔ ساختن پروچکتایل، ساخته می‌شود؛ به همین دلیل هر پرتاب (حتی چند پرتاب هم‌زمان از یک گیاه) می‌تواند مقدار متفاوتی داشته باشد.
     public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vector2 customSpeed,
@@ -61,6 +71,14 @@ public class PlantProjectile extends Projectile {
             this.diagonalTargetRow = startTile.getRow() + rowDelta;
             this.diagonalTargetY = this.diagonalTargetRow * TILE_SIZE + TILE_SIZE / 2f;
             this.stopDiagonalAtRowCenter = true;
+        }
+
+        // فیکس باگ (Rotobaga/Starfruit): این دو نوع همیشه بین چند ردیف حرکت می‌کنند; پس هم رسمشان
+        // باید پیوسته باشد و هم نباید با برخورد به لبه‌های زمین نابود/بازتاب شوند، بلکه
+        // باید کاملا از زمین خارج شوند
+        if (type == PlantProjectileType.STAR || type == PlantProjectileType.DIAGONAL_PEA) {
+            this.continuousRowMovement = true;
+            this.passThroughBoardEdge = true;
         }
     }
 
@@ -150,6 +168,33 @@ public class PlantProjectile extends Projectile {
     @Override
     protected boolean shouldBounceOnBoardEdge() {
         return bouncing;
+    }
+
+    public boolean isContinuousRowMovement() {
+        return continuousRowMovement;
+    }
+
+    @Override
+    protected boolean shouldPassThroughBoardEdge() {
+        return passThroughBoardEdge;
+    }
+
+    public boolean isDeflected() {
+        return deflected;
+    }
+
+    // طبق درخواست کاربر: Bowling Bulb بهجای نابود شدن در اولین برخورد با زامبی/قبر/بشکه، فقط
+    // یک‌بار با زاویه 45 درجه (تصادفی رو به بالا یا پایین) نسبت به محور افقی منحرف می‌شود و به
+    // حرکتش ادامه می‌دهد
+    public void deflectDiagonallyOnce() {
+        if (deflected || speed == null) return;
+        deflected = true;
+        float horizontalSpeed = Math.abs(speed.x);
+        boolean deflectUpward = new java.util.Random().nextBoolean();
+        speed.x = Math.signum(speed.x) * horizontalSpeed;
+        speed.y = deflectUpward ? horizontalSpeed : -horizontalSpeed;
+        this.continuousRowMovement = true;
+        this.passThroughBoardEdge = true;
     }
 
     @Override

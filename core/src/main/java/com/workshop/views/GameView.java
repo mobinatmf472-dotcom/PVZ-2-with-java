@@ -332,6 +332,11 @@ public class GameView {
         hud.showAnnouncement(text);
     }
 
+    // توالیِ «Ready / Set / Plant!» درستِ وسطِ صفحه (نگاه کنید به GameHud.showReadySetPlant)
+    public void showReadySetPlant() {
+        hud.showReadySetPlant();
+    }
+
     public void render(CurrentGameData gameData, float delta) {
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -588,7 +593,13 @@ public class GameView {
                     && ((PlantProjectile) projectile).isBouncing();
             boolean crossRowLob = projectile instanceof PlantProjectile
                     && ((PlantProjectile) projectile).isCrossRowLob();
-            if (crossRowLob || bouncingPlantProjectile) {
+            // Rotobaga/Starfruit (va Bowling Bulb-e monharef shode) hamishe bein-e chand
+            // radif harekat mikonand; agar faghat ba boardYForRow-e gosaste rasm shavand
+            // harekatshan tike-tike be nazar miresad, pas hamin masir-e rasm-e peyvaste
+            // (mokhtasat-e motlagh-e model) barayeshan ham estefade mishavad
+            boolean smoothMultiRowProjectile = projectile instanceof PlantProjectile
+                    && ((PlantProjectile) projectile).isContinuousRowMovement();
+            if (crossRowLob || bouncingPlantProjectile || smoothMultiRowProjectile) {
                 // حبه‌های Grapeshot بین ردیف‌ها کمانه می‌کنند؛ y باید پیوسته و دقیقاً روی
                 // لبه‌ی بالا/پایینِ زمین شطرنجی برگردد، نه با لیفتِ فرودِ lobber که هر دو
                 // برخورد را بالاتر از مستطیلِ بازی نشان می‌داد.
@@ -674,7 +685,7 @@ public class GameView {
         int row = hover[0];
         int col = hover[1];
         // ستونِ فرضیِ اسپاون (ستون دهم، اندیس Game.PLAYABLE_COLS) اصلاً قابل‌کاشت نیست؛
-        // worldToTile فقط تا Game.TOTAL_COLS محدودیت دارد (چون برای منطق حرکت/اسپاونِ زامبی به
+        // worldToTile فقط تا Game.TOTAL_COLS محدودیت دارد (چون برای منطق حرک��/اسپاونِ زامبی به
         // آن ستون هم نیاز هست)، پس اینجا جداگانه آن را از هایلایتِ روی صفحه خارج می‌کنیم
         if (col >= Game.PLAYABLE_COLS) return;
 

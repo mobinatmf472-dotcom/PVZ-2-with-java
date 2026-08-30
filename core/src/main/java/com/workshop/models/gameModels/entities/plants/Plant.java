@@ -272,7 +272,11 @@ public class Plant extends CombatLivings implements GridObject {
             plantFoodEffect.update(this, delta);
 
             if (plantFoodEffect.isFinished()) {
-                this.state = PlantState.IDLE;
+                // برخی افکت‌ها (مثل HypnoShroomFoodEffect) ممکن است حینِ update() خودِ گیاه را
+                // با dying() بکشند؛ در آن صورت نباید state دوباره به IDLE برگردد
+                if (this.state != PlantState.DEAD) {
+                    this.state = PlantState.IDLE;
+                }
                 plantFoodEffect.reset();
             }
         }

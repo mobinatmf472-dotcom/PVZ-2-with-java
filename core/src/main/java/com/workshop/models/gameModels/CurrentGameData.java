@@ -150,6 +150,21 @@ public class CurrentGameData {
         return queued;
     }
 
+    // طبقِ درخواستِ کاربر: پیامِ «Collect plantfood!» باید مثلِ اعلانِ امتیازی (scoreAnnouncement)
+    // یک کانالِ کاملاً جدا از پیام‌های عمومیِ بالا (که همیشه قرمز نشان داده می‌شوند) داشته باشد تا
+    // بتواند سفید نشان داده شود؛ GameScreen هر فریم این را می‌خواند و روی messageLabel سفید می‌نویسد
+    private static volatile boolean collectPlantFoodPending = false;
+
+    public static void postCollectPlantFoodMessage() {
+        collectPlantFoodPending = true;
+    }
+
+    public static boolean consumeCollectPlantFoodMessage() {
+        if (!collectPlantFoodPending) return false;
+        collectPlantFoodPending = false;
+        return true;
+    }
+
     public void spawnZombie(Zombie zombie) {
         if (zombie == null) return;
         if (GeneralApp.getCurrentPlayer() != null) {

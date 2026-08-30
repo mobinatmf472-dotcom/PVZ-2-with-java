@@ -125,6 +125,12 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
             if (damage > 0) target.setHypnotized(true);
             return true;
         }
+        if (projectileType == PlantProjectileType.CHOMPER_BITE) {
+            // بلعیدنِ آنیِ Chomper: برخلافِ MAGIC، زامبی هیپنوتیزم نمی‌شود، همان‌جا کشته می‌شود
+            // (دقیقاً مثلِ حمله‌ی نرمالِ Chomper که با دمیج ۹۹۹۹ زامبی را نابود می‌کند)
+            target.takeDamage(damage);
+            return true;
+        }
         return false;
     }
 

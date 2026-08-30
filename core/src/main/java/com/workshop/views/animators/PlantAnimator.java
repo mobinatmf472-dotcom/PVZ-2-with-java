@@ -6,6 +6,7 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.enums.PlantCategory;
 import com.workshop.models.gameModels.enums.PlantState;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -70,6 +71,17 @@ public class PlantAnimator {
     private static final String CLIP_KERNEL_PULT_BUTTER = "kernel_pult_attack2";
     private static final List<String> CLIP_KERNEL_PULT_KERNEL_NAMES = Arrays.asList("attack");
     private static final List<String> CLIP_KERNEL_PULT_BUTTER_NAMES = Arrays.asList("attack2");
+
+    // Tebgh md: Bowling Bulb se anime-ye partab-e mokhtalef dare (Cyan/Blue/Orange) --
+    // //to do: nam-haye vagheiye clip-e har kodum ra tebgh PAM-e vaghei-e in giah (vaghti
+    // asset-esh ezafe shod) jaygozin konid; fe'lan hamun "attack"/"attack2"/"attack3" ra
+    // emtehan mikonim va agar peida nashan, hamun default (CLIP_SHOOT/CLIP_ATTACK) estefade mishe
+    private static final String CLIP_BOWLING_BULB_CYAN = "bowling_bulb_attack_cyan";
+    private static final String CLIP_BOWLING_BULB_BLUE = "bowling_bulb_attack_blue";
+    private static final String CLIP_BOWLING_BULB_ORANGE = "bowling_bulb_attack_orange";
+    private static final List<String> CLIP_BOWLING_BULB_CYAN_NAMES = Arrays.asList("special"); //to do
+    private static final List<String> CLIP_BOWLING_BULB_BLUE_NAMES = Arrays.asList("special2"); //to do
+    private static final List<String> CLIP_BOWLING_BULB_ORANGE_NAMES = Arrays.asList("special3"); //to do
 
     // Squash: له کردن جلو/عقب و پرش چپ/راست فودافکت — نام دقیق کلیپ PAM را در لیست‌ها بگذارید
     private static final String CLIP_SQUASH_FRONT = "squash_front";
@@ -371,6 +383,17 @@ public class PlantAnimator {
                 MatchedClip kernelPultButterMatch = tryGetFirstMatchingClip(pamPath, CLIP_KERNEL_PULT_BUTTER_NAMES);
                 if (kernelPultButterMatch != null) clips.put(CLIP_KERNEL_PULT_BUTTER, kernelPultButterMatch.clip);
 
+                // Tebgh md: se clip-e partab-e Bowling Bulb (Cyan/Blue/Orange) -- //to do: vaghti
+                // asset-e vaghei ezafe shod, in bakhsh ro ba nam-haye vaghei check konid
+                MatchedClip bowlingBulbCyanMatch = tryGetFirstMatchingClip(pamPath, CLIP_BOWLING_BULB_CYAN_NAMES);
+                if (bowlingBulbCyanMatch != null) clips.put(CLIP_BOWLING_BULB_CYAN, bowlingBulbCyanMatch.clip);
+
+                MatchedClip bowlingBulbBlueMatch = tryGetFirstMatchingClip(pamPath, CLIP_BOWLING_BULB_BLUE_NAMES);
+                if (bowlingBulbBlueMatch != null) clips.put(CLIP_BOWLING_BULB_BLUE, bowlingBulbBlueMatch.clip);
+
+                MatchedClip bowlingBulbOrangeMatch = tryGetFirstMatchingClip(pamPath, CLIP_BOWLING_BULB_ORANGE_NAMES);
+                if (bowlingBulbOrangeMatch != null) clips.put(CLIP_BOWLING_BULB_ORANGE, bowlingBulbOrangeMatch.clip);
+
                 // طبقِ درخواستِ کاربر: دو کلیپِ آسیبِ Wall-nut (یک‌سوم میانی / یک‌سوم پایانیِ HP)
                 MatchedClip wallNutDamage1Match = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_DAMAGE1_NAMES);
                 if (wallNutDamage1Match != null) clips.put(CLIP_WALLNUT_DAMAGE1, wallNutDamage1Match.clip);
@@ -509,7 +532,7 @@ public class PlantAnimator {
         drawPlant(batch, plant, resolveState(plant), stateTime, x, y);
     }
 
-    // نسخه‌ی کامل با حالت دلخواه: اگر خواستید حالت انیمیشن را دستی بدهید ولی
+    // نسخه‌ی کامل با حال�� دلخواه: اگر خواستید حالت انیمیشن را دستی بدهید ولی
     // جزئیات بصری (یخ‌زدگی، اختاپوس) همچنان خودکار از روی موجودیت حساب می‌شود
     public void drawPlant(Batch batch, Plant plant, String state, float stateTime, float x, float y) {
         // اجباری: سطح یخ‌زدگی گیاه (۰ تا ۳)
@@ -542,7 +565,7 @@ public class PlantAnimator {
             drawKiwiBeastSoundRing(batch, plant, stateTime, x, y);
         }
 
-        // سطح ۱ و ۲ همچنان overlay روی گیاه هستند
+        // ��طح ۱ و ۲ همچنان overlay روی گیاه هستند
         if (frozenLevel > 0 && !fullyFrozen) {
             float iceY = y + ICE_LEVEL_1_2_Y_OFFSET_PIXELS;
             drawIceEffect(frozenLevel, batch, stateTime, x, iceY);
@@ -635,6 +658,29 @@ public class PlantAnimator {
                         }
                         if (clips.containsKey(CLIP_KERNEL_PULT_KERNEL)) {
                             return CLIP_KERNEL_PULT_KERNEL;
+                        }
+                    }
+                }
+
+                // Tebgh md: Bowling Bulb bayad daghighan hamun tier-e partab-e in dor
+                // (Cyan/Blue/Orange -- pendingBulbOverrideType-e ShootAction) ro anime konad,
+                // hamun olgoo-ye Kernel-pult-e balaee
+                if (plant.getPlantType() == PlantType.BOWLING_BULB && clips != null) {
+                    com.workshop.models.gameModels.entities.plants.actions.PlantAction bowlingBulbAction = plant.getNormalAction();
+                    if (bowlingBulbAction instanceof com.workshop.models.gameModels.entities.plants.actions.ShootAction) {
+                        com.workshop.models.gameModels.entities.plants.actions.ShootAction bowlingBulbShootAction =
+                                (com.workshop.models.gameModels.entities.plants.actions.ShootAction) bowlingBulbAction;
+                        PlantProjectileType pendingBulbType = bowlingBulbShootAction.getPendingBulbOverrideType();
+                        if (pendingBulbType == PlantProjectileType.BULB_ORANGE
+                                && clips.containsKey(CLIP_BOWLING_BULB_ORANGE)) {
+                            return CLIP_BOWLING_BULB_ORANGE;
+                        }
+                        if (pendingBulbType == PlantProjectileType.BULB_BLUE
+                                && clips.containsKey(CLIP_BOWLING_BULB_BLUE)) {
+                            return CLIP_BOWLING_BULB_BLUE;
+                        }
+                        if (clips.containsKey(CLIP_BOWLING_BULB_CYAN)) {
+                            return CLIP_BOWLING_BULB_CYAN;
                         }
                     }
                 }
@@ -781,9 +827,9 @@ public class PlantAnimator {
 
         // applyTileScale فقط برای رسمِ واقعیِ گیاه روی زمینِ بازی true است (چه گیاهِ کاشته‌شده، چه
         // پیش‌نمایشِ کنارِ نشانگرِ موس)؛ برای آیکونِ HUD (پاکتِ بذر) false است چون آن آیکون اندازه‌ی
-        // خودش را دارد و نباید با اندازه‌ی تایلِ زمینِ بازی ضرب شود.
+        // خودش را دارد و نباید ��ا اندازه‌ی تایلِ زمینِ بازی ضرب شود.
         // طبقِ دستورِ صریحِ کاربر: دیگر از بومِ واقعیِ خودِ گیاه (plantBounds) استفاده نمی‌شود؛ به‌جای آن
-        // همان مدلِ UniversalPamScale که برای زامبی/پرتابه/قبر/... استفاده می‌شود اینجا هم به‌کار می‌رود،
+        // همان مدلِ UniversalPamScale که ب��ای زامبی/پرتابه/قبر/... استفاده می‌شود اینجا هم به‌کار می‌رود،
         // به‌همراه اسکیلِ دستیِ مخصوصِ همین نوع گیاه (manualScaleFor) که کاربر جدا تنظیم می‌کند
         float scaleX = 1f;
         float scaleY = 1f;
@@ -914,7 +960,7 @@ public class PlantAnimator {
     }
 
     // اسکیلِ دستیِ مخصوصِ هر نوع گیاه — روی همان اسکیلِ UniversalPamScale ضرب می‌شود؛ فعلاً ��مه ۱ هستند.
-    //to do: اگر گیاهی نسبت به بقیه‌ی گیاهان خیلی بزرگ/کوچک بود، برای همان یک مقدار غیر از ۱ اینجا برگردانید
+    //to do: اگر گیاهی نسبت به بقیه‌ی گیاهان خیلی بزرگ/کوچک بود، برای همان یک مقدار غیر از ۱ اینجا برگردان��د
     // (مثلاً: case CHOMPER: return 1.2f;)
     private float manualScaleFor(PlantType type) {
         if (type == null) return 1f;

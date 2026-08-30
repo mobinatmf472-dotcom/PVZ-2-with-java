@@ -121,6 +121,12 @@ public class Zombie extends CombatLivings implements Moveable {
     // glowing zombie (doc: 5% chance on spawn; drops a plant food on death)
     private final boolean glowing = Math.random() < 0.05;
 
+    // طبقِ درخواستِ کاربر: زامبی‌هایی که فودافکت رها می‌کنند (glowing) باید از همان لحظه‌ی ورود
+    // به بازی ظاهرِ متمایز (سبز) داشته باشند؛ ZombieAnimator.resolveTint این را چک می‌کند
+    public boolean isGlowing() {
+        return glowing;
+    }
+
     // زامبی را بر اساس نوعش می‌سازد و توانایی‌هایش را تنظیم می‌کند
     public Zombie(ZombieType type, float xPosition, float yPosition) {
         super((int) Math.round(type.getFirstHp() * GeneralApp.difficultyIncreaseFactor()));
@@ -311,6 +317,9 @@ public class Zombie extends CombatLivings implements Moveable {
             if (foodTile != null) {
                 new com.workshop.models.gameModels.entities.PlantFoodDrop(foodTile);
                 CurrentGameData.postMessage(type + " dropped a plant food! pick it up from the ground.");
+                // طبقِ درخواستِ کاربر: پیامِ سفیدِ «Collect plantfood!» پایینِ صفحه (جدا از پیامِ
+                // قرمزِ بالا) هر بار که این زامبی غذای گیاه روی زمین می‌اندازد نشان داده شود
+                CurrentGameData.postCollectPlantFoodMessage();
             } else {
                 gameData.increasePlantFood();
             }
@@ -816,6 +825,17 @@ public class Zombie extends CombatLivings implements Moveable {
     public List<ZombieAbility> getAbilities() { return abilities; }
 
     public CombatLivings getTarget() { return target; }
+
+    // فیکسِ باگ: اگر بازیکن گیاهی را که همین الان توسطِ این زامبی خورده می‌شود با بیل بکند،
+    // زامبی نباید به «خوردن» ادامه دهد. GameMechanismServices.removePlant این متد را برایِ همه‌ی
+    // زامبی‌ها صدا می‌زند؛ اگر هدفِ فعلیِ همین زامبی دقیقاً همان گیاهِ کنده‌شده باشد، هدف پاک شده
+    // و زامبی به حرکتِ عادی برمی‌گردد (نه اینکه بی‌هدف در حالتِ حمله بماند)
+    public void forceStopAttackingIfTargeting(CombatLivings removedTarget) {
+        if (removedTarget != null && target == removedTarget) {
+            target = null;
+            zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
+        }
+    }
 
     public void prepareForAttacking(CombatLivings target) {
         this.target = target;

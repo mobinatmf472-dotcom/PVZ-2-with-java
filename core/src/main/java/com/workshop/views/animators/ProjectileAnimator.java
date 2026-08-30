@@ -202,6 +202,10 @@ public class ProjectileAnimator {
                 return 0.6f;
             case PlantProjectileType.BUTTER:
                 return 0.5f;
+            // Tebgh darkhast-e karbar: faghat projectile-e food-effect-e Bowling Bulb kami
+            // bozorgtar az halat-e adi (BULB) rasm mishavad; adad ra dar surat-e niaz avaz konid
+            case PlantProjectileType.BULB_FOOD_EFFECT:
+                return 1.3f; //to do
            default:
                 return 1f;
         }
@@ -344,12 +348,33 @@ public class ProjectileAnimator {
                 return new ProjectileVisualConfig("768/FULL/EFFECTS/CITRON_CITRUS_ORB/CITRON_CITRUS_ORB.PAM", "Citron_Citrus_Orb",
                     "768/FULL/EFFECTS/CITRON_CITRUS_ORB_HIT/CITRON_CITRUS_ORB_HIT.PAM", DEFAULT_CLIP_NAME);// نمیدونم اینجا چه خبره
             case BULB:
+                // Cyan -- noe-e asli/pishfarz-e Bowling Bulb (har 2 sanie)
                 return new ProjectileVisualConfig("768/FULL/EFFECTS/BOWLINGBULB_PROJECTILE1/BOWLINGBULB_PROJECTILE1.PAM", DEFAULT_CLIP_NAME,
                     null, DEFAULT_CLIP_NAME);
+            case BULB_FOOD_EFFECT:
+                // Tebgh darkhast-e karbar: daghighan hamun PAM-e BULB, faghat ba scale-e
+                // dasti-e bozorgtar dar manualScaleFor rasm mishavad (chun faghat baraye
+                // food-effect-e Gatling-e in giah estefade mishavad)
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/BOWLINGBULB_PROJECTILE1/BOWLINGBULB_PROJECTILE1.PAM", DEFAULT_CLIP_NAME,
+                    null, DEFAULT_CLIP_NAME);
+            case BULB_BLUE:
+                // Tebgh md: noe-e Blue-e Bowling Bulb (har 5 sanie) -- //to do: masir-e PAM va
+                // nam-e clip-e partab/barkhord-e vagheiesh ra inja bezarid; fe'lan fallback-e
+                // sade (hamun projectile-e Cyan) rasm mishavad
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/BOWLINGBULB_PROJECTILE2/BOWLINGBULB_PROJECTILE2.PAM", DEFAULT_CLIP_NAME,
+                    null, DEFAULT_CLIP_NAME); //to do
+            case BULB_ORANGE:
+                // Tebgh md: noe-e Orange-e Bowling Bulb (har 10 sanie) -- //to do: masir-e PAM va
+                // nam-e clip-e partab/barkhord-e vagheiesh ra inja bezarid; fe'lan fallback-e
+                // sade (hamun projectile-e Cyan) rasm mishavad
+                return new ProjectileVisualConfig("768/FULL/EFFECTS/BOWLINGBULB_PROJECTILE3/BOWLINGBULB_PROJECTILE3.PAM", DEFAULT_CLIP_NAME,
+                    null, DEFAULT_CLIP_NAME); //to do
             case SPLIT_PEA:
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_PEA_PROJECTILE/T_PEA_PROJECTILE.PAM",DEFAULT_CLIP_NAME,
                 "768/INITIAL/EFFECTS/T_SPLAT_PEA/T_SPLAT_PEA.PAM", DEFAULT_CLIP_NAME);
             case THREE_PEA:
+                // Threepeater har se shakhe (soteon/radif) hamin YEK noe-ye piaz-e yeksan ro
+                // partab mikone (bar khalaf-e Bowling Bulb)
                 return new ProjectileVisualConfig("768/INITIAL/EFFECTS/T_PEA_PROJECTILE/T_PEA_PROJECTILE.PAM",DEFAULT_CLIP_NAME,
                     "768/INITIAL/EFFECTS/T_SPLAT_PEA/T_SPLAT_PEA.PAM", DEFAULT_CLIP_NAME);
             case STAR:

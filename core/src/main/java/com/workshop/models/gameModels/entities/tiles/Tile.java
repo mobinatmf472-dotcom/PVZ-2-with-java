@@ -239,12 +239,20 @@ public class Tile extends Entity {
         if (grave == null) return "";
         String released = "";
         if (grave.getBonus() == Grave.GraveBonus.SUN_50) {
-            CurrentGameData.getCurrentGameData().increaseSun(50);
-            com.workshop.services.QuestService.onSunCollected(50);
-            released = " It also released 50 sun!";
+            // فیکسِ باگ (طبقِ درخواستِ کاربر): پاداشِ خورشیدِ قبر دیگر مستقیم به منابعِ بازیکن
+            // اضافه نمی‌شود؛ دقیقاً مثلِ خورشیدهایی که از گیاهان تولید می‌شوند (مثلاً
+            // ProduceSunAction) روی همینِ تایل ظاهر می‌شود تا بازیکن خودش کلیکش کند و جمعش کند.
+            // SunType.SPECIAL همان مقدارِ ۵۰ سانِ قبلی (GraveBonus.SUN_50) را حفظ می‌کند.
+            // Sun.collect() خودش در لحظه‌ی جمع‌شدن هم sunAmount را زیاد می‌کند و هم
+            // QuestService.onSunCollected را صدا می‌زند
+            new Sun(this, 5.0f, com.workshop.models.gameModels.enums.SunType.SPECIAL, true);
+            released = " It also released a sun! Collect it from the ground.";
         } else if (grave.getBonus() == Grave.GraveBonus.PLANT_FOOD) {
-            CurrentGameData.getCurrentGameData().increasePlantFood();
-            released = " It also released a plant food!";
+            // فیکسِ باگ: مثلِ بالا، غذای گیاه هم دیگر مستقیم اضافه نمی‌شود، بلکه با همان مکانیزمِ
+            // افتادنِ غذای گیاهِ زامبیِ درخشان (PlantFoodDrop) روی زمین می‌افتد تا بازیکن کالکتش کند
+            new com.workshop.models.gameModels.entities.PlantFoodDrop(this);
+            CurrentGameData.postCollectPlantFoodMessage();
+            released = " It also released a plant food! Collect it from the ground.";
         }
         grave = null;
         return released;

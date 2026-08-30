@@ -23,11 +23,13 @@ import java.util.Map;
  * کلاس مسئول رندر کردن آیتم‌های قابل جمع‌آوری (خورشید و غذای گیاه) که با کلیک بازیکن برداشته
  * می‌شوند و به مقدار خورشید/غذای گیاهش اضافه می‌کنند.
  *
- * هر ۳ نوع خورشید (NORMAL/SPECIAL/RADIO_ACTIVE) با یک فایل PAM مشترک کار می‌کنند (طبق درخواست)؛
- * تفاوت ظاهری‌شان فقط با اندازه (بر اساس نوع/مقدار خورشید) و رنگِ تینتِ batch ایجاد می‌شود، نه با
- * فایل‌های جدا. مدل (Sun.update) وقتی خورشید رادیواکتیو به زمین می‌رسد خودش را NORMAL می‌کند؛ این
- * کلاس همان لحظه را تشخیص می‌دهد و طیِ چند فریم (نه یک‌دفعه) رنگ و اندازه را نرم از قرمز/بزرگ به
- * زرد/عادی می‌برد.
+ * طبقِ درخواستِ کاربر: خورشیدِ عادی و ویژه دیگر رنگِ متفاوت ندارند و فقط از نظرِ اندازه با هم
+ * فرق دارند (هر دو همان یک فایلِ PAM مشترکِ SUN.PAM را استفاده می‌کنند). خورشیدِ رادیواکتیو
+ * برخلافِ آن دو، فایلِ PAM کاملاً جداگانه‌ی خودش را دارد (پایین‌تر: RADIOACTIVE_SUN_PAM_PATH/
+ * RADIOACTIVE_SUN_CLIP_NAME — فعلاً TODO). مدل (Sun.update) وقتی خورشیدِ رادیواکتیو به زمین
+ * می‌رسد نوعش را خودش به NORMAL تبدیل می‌کند؛ همان لحظه این کلاس هم بی‌درنگ از فایلِ PAM
+ * رادیواکتیو به فایلِ PAM مشترکِ عادی/ویژه سوییچ می‌کند (بدونِ هیچ گذارِ رنگی، چون رنگ دیگر
+ * معنایی ندارد).
  */
 public class CollectibleAnimator {
 
@@ -38,31 +40,33 @@ public class CollectibleAnimator {
     // (به‌ترتیب ۲۵/۵۰/۱۵۰ طبق SunType و Sun.setValue)، پس مقیاسِ رسم را مستقیماً از روی همین نوع تعیین
     // می‌کنیم تا «هرچه مقدار خورشید بیشتر، خورشید بزرگ‌تر دیده شود».
     private static final float NORMAL_SUN_SCALE = 1f;
-    private static final float SPECIAL_SUN_SCALE = 1.25f;
+    private static final float SPECIAL_SUN_SCALE = 1.4f;
     private static final float RADIOACTIVE_SUN_SCALE = 1.6f;
 
-    // رنگِ هر نوع خورشید: عادی رنگِ خودِ انیمیشن (زرد) است پس تینتی رویش اعمال نمی‌شود (WHITE = خنثی)
+    // طبقِ درخواستِ کاربر: دیگر هیچ خورشیدی تینتِ رنگیِ متفاوت ندارد (نه ویژه، نه رادیواکتیو)؛
+    // تنها تفاوتِ ظاهریِ عادی/ویژه با اندازه (بالا) ایجاد می‌شود، و رادیواکتیو هم دیگر با تینتِ
+    // قرمز روی همین فایل رسم نمی‌شود، بلکه فایلِ PAM کاملاً جداگانه‌ی خودش را دارد (پایین‌تر)
     private static final Color NORMAL_SUN_TINT = Color.WHITE;
-    private static final Color SPECIAL_SUN_TINT = new Color(1f, 0.6f, 0.15f, 1f);      // نارنجی
-    private static final Color RADIOACTIVE_SUN_TINT = new Color(1f, 0.15f, 0.15f, 1f); // قرمز
 
-    // مدتِ زمانِ (ثانیه) نرم‌شدنِ گذارِ رادیواکتیو -> عادی هنگامِ فرود روی زمین (رنگ و اندازه با هم)
-    private static final float RADIOACTIVE_LANDING_FADE_SECONDS = 0.6f;
+    //to do: مسیرِ فایلِ PAM مخصوصِ خورشیدِ رادیواکتیو (متفاوت با فایلِ خورشیدِ عادی/ویژه که در
+    //       getPamPathForSun است) را جایگزینِ null کنید
+    private static final String RADIOACTIVE_SUN_PAM_PATH = "768/FULL/EFFECTS/SUN_BOMB/SUN_BOMB.PAM";
+    //to do: نامِ کلیپِ انیمیشنِ خورشیدِ رادیواکتیو داخلِ همان فایلِ PAM را اینجا بنویسید (اگر آن
+    //       فایل فقط یک انیمیشن دارد، همین یک اسم برای هر دو حالتِ افتادن/رویِ‌زمین امتحان می‌شود)
+    private static final String RADIOACTIVE_SUN_CLIP_NAME = "animation";
 
-    // کش انیمیشنِ خورشید — چون هر ۳ نوع از یک فایل PAM مشترک استفاده می‌کنند، دیگر نیازی به Map جدا
-    // به تفکیکِ SunType نیست (برخلاف نسخه‌ی قبلی)
+    // کش انیمیشنِ خورشیدِ عادی/ویژه (فایلِ PAM مشترک)
     private final Map<String, ClipRef> sunAnimations = new HashMap<>();
     // اندازه‌ی واقعیِ بومِ هرکدام از کلیپ‌های بالا — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
     private final Map<String, Rectangle> sunBounds = new HashMap<>();
 
+    // کشِ انیمیشنِ خورشیدِ رادیواکتیو — فایلِ PAM کاملاً جدا از sunAnimations بالا (طبقِ درخواستِ کاربر)
+    private final Map<String, ClipRef> radioactiveSunAnimations = new HashMap<>();
+    private final Map<String, Rectangle> radioactiveSunBounds = new HashMap<>();
+
     // کش کردن انیمیشن غذای گیاه (چون فقط یک نوع است، نیازی به Map تودرتو نیست)
     private final Map<String, ClipRef> plantFoodAnimations = new HashMap<>();
     private final Map<String, Rectangle> plantFoodBounds = new HashMap<>();
-
-    // ردیابیِ لحظه‌ی گذارِ رادیواکتیو -> عادی به تفکیکِ هر موجودیتِ خورشید (برای گذارِ نرمِ رنگ/اندازه).
-    // چون Sun اکوالز/هش‌کدِ خودش را اورراید نمی‌کند، مقایسه بر اساسِ آیدنتیتیِ خودِ آبجکت (رفتار پیش‌فرض HashMap) درست است.
-    private final Map<Sun, SunType> lastObservedSunType = new HashMap<>();
-    private final Map<Sun, Float> landingFadeElapsed = new HashMap<>();
 
     private final PamPlayer pamPlayer;
     private final HandleMapServices mapServices;
@@ -94,6 +98,32 @@ public class CollectibleAnimator {
                 }
             } catch (Exception e) {
                 Gdx.app.error("CollectibleAnimator", "Could not load PAM for SUN", e);
+            }
+        }
+
+        // ۱.۵ لود کردنِ فایلِ PAM جداگانه‌ی خورشیدِ رادیواکتیو (طبقِ درخواستِ کاربر) — تا وقتی
+        // RADIOACTIVE_SUN_PAM_PATH خالی است (پر نشده)، این بخش کاری نمی‌کند و رادیواکتیو با
+        // فالبکِ دایره‌ی زرد (بزرگ‌تر) رسم می‌شود تا هیچ‌وقت نامرئی نماند
+        String radioactiveSunPamPath = getPamPathForRadioactiveSun();
+        if (radioactiveSunPamPath != null) {
+            try {
+                pamPlayer.loadSync(radioactiveSunPamPath);
+
+                ClipMatch fallMatch = tryGetClipAnyWithName(radioactiveSunPamPath, CLIP_FALL,
+                        RADIOACTIVE_SUN_CLIP_NAME, "fall", "falling", "drop", "idle");
+                if (fallMatch != null) {
+                    radioactiveSunAnimations.put(CLIP_FALL, fallMatch.clip);
+                    cacheBounds(radioactiveSunBounds, radioactiveSunPamPath, CLIP_FALL, fallMatch.clipName);
+                }
+
+                ClipMatch idleMatch = tryGetClipAnyWithName(radioactiveSunPamPath, CLIP_IDLE,
+                        RADIOACTIVE_SUN_CLIP_NAME, "main", "animation", "spawn");
+                if (idleMatch != null) {
+                    radioactiveSunAnimations.put(CLIP_IDLE, idleMatch.clip);
+                    cacheBounds(radioactiveSunBounds, radioactiveSunPamPath, CLIP_IDLE, idleMatch.clipName);
+                }
+            } catch (Exception e) {
+                Gdx.app.error("CollectibleAnimator", "Could not load PAM for RADIOACTIVE SUN", e);
             }
         }
 
@@ -172,48 +202,59 @@ public class CollectibleAnimator {
     /**
      * رسم موجودیتِ خورشید در هر فریم.
      *
-     * @param delta ثانیه‌های سپری‌شده از فریمِ قبل — فقط برای جلو بردنِ گذارِ نرمِ رنگ/اندازه‌ی
-     *              «رادیواکتیو -> عادی» لازم است، مستقل از stateTime انیمیشنِ PAM
+     * @param delta دیگر برای هیچ گذارِ رنگی/اندازه‌ای استفاده نمی‌شود (طبقِ درخواستِ کاربر آن
+     *              گذارِ نرم حذف شد)؛ فقط برای سازگاری با امضای قبلی نگه داشته شده است
      */
     public void drawSun(Batch batch, Sun sun, float stateTime, float delta, float x, float y) {
         // اگر جمع شده، نباید رسم شود
         if (sun.getSunState() == SunState.COLLECTED) return;
 
+        // طبقِ درخواستِ کاربر: خورشیدِ رادیواکتیو فایلِ PAM کاملاً جداگانه‌ی خودش را دارد؛ به‌محضِ
+        // اینکه Sun.update نوعش را (هنگامِ فرود روی زمین) به NORMAL تبدیل کند، اینجا هم بی‌درنگ به
+        // فایلِ PAM مشترکِ عادی/ویژه سوییچ می‌کند (بدونِ هیچ گذارِ نرمی، چون رنگ/فایل دیگر یکی نیست)
+        if (sun.getSunType() == SunType.RADIO_ACTIVE) {
+            drawRadioactiveSun(batch, sun, stateTime, x, y);
+            return;
+        }
+
         // تشخیصِ انیمیشن بر اساسِ وضعیتِ روی‌زمین‌بودن یا در‌حالِ‌سقوط‌بودن
         String clipKey = (sun.getSunState() == SunState.ON_GROUND) ? CLIP_IDLE : CLIP_FALL;
         ClipRef clip = sunAnimations.getOrDefault(clipKey, sunAnimations.get(CLIP_IDLE));
 
-        // ۰ = تازه فرود آمده (قرمز/بزرگ) ... ۱ = گذار کامل شده (زرد/عادی)
-        float fadeProgress = updateLandingFade(sun, delta);
-
-        Color tint = resolveSunTint(sun, fadeProgress);
-        float scale = resolveSunScale(sun, fadeProgress);
+        float scale = resolveScaleForType(sun.getSunType());
 
         if (clip == null) {
             // فالبک دیداری: اگر PAM خورشید به هر دلیلی (مسیر اشتباه، نام کلیپ متفاوت) لود نشد،
             // یک دایره‌ی زرد رسم می‌شود تا خورشید هرگز نامرئی نماند — این‌طوری فوراً مشخص است که
             // مشکل از منطق تولید نیست، بلکه از مسیر/کلیپ فایل PAM است
-            drawFallbackSun(batch, x, y, tint, scale);
+            drawFallbackSun(batch, x, y, NORMAL_SUN_TINT, scale);
             return;
         }
 
         String usedClipKey = sunAnimations.containsKey(clipKey) ? clipKey : CLIP_IDLE;
         Rectangle bounds = sunBounds.get(usedClipKey);
-        drawTintedAndScaled(batch, clip, bounds, stateTime, x, y, tint, scale, true);
+        drawTintedAndScaled(batch, clip, bounds, stateTime, x, y, NORMAL_SUN_TINT, scale, true);
     }
 
-    // اندازه‌ی خورشید بر اساسِ نوعش تعیین می‌شود (نوع = ردهٔ مقدارِ خورشید)؛ اگر همین الان از رادیواکتیو
-    // به عادی تبدیل شده، اندازه هم مثل رنگ نرم و طیِ چند فریم به اندازه‌ی عادی می‌رسد (نه یک‌دفعه)
-    private float resolveSunScale(Sun sun, float fadeProgress) {
-        float targetScale = resolveScaleForType(sun.getSunType());
+    // رسمِ خورشیدِ رادیواکتیو با فایلِ PAM جداگانه‌ی خودش (بدونِ هیچ تینتی، طبقِ درخواستِ کاربر)؛
+    // اگر آن فایل هنوز لود نشده باشد (RADIOACTIVE_SUN_PAM_PATH پر نشده)، فالبکِ دایره‌ی زرد
+    // (با اندازه‌ی بزرگ‌ترِ RADIOACTIVE_SUN_SCALE) رسم می‌شود تا خورشید هیچ‌وقت نامرئی نماند
+    private void drawRadioactiveSun(Batch batch, Sun sun, float stateTime, float x, float y) {
+        String clipKey = (sun.getSunState() == SunState.ON_GROUND) ? CLIP_IDLE : CLIP_FALL;
+        ClipRef clip = radioactiveSunAnimations.getOrDefault(clipKey, radioactiveSunAnimations.get(CLIP_IDLE));
 
-        if (sun.getSunType() == SunType.NORMAL && fadeProgress < 1f) {
-            float fromScale = RADIOACTIVE_SUN_SCALE; // اندازه‌ی قبل از فرود (وقتی هنوز رادیواکتیو بود)
-            return fromScale + (targetScale - fromScale) * fadeProgress;
+        if (clip == null) {
+            drawFallbackSun(batch, x, y, NORMAL_SUN_TINT, RADIOACTIVE_SUN_SCALE);
+            return;
         }
-        return targetScale;
+
+        String usedClipKey = radioactiveSunAnimations.containsKey(clipKey) ? clipKey : CLIP_IDLE;
+        Rectangle bounds = radioactiveSunBounds.get(usedClipKey);
+        drawTintedAndScaled(batch, clip, bounds, stateTime, x, y, NORMAL_SUN_TINT, RADIOACTIVE_SUN_SCALE, true);
     }
 
+    // اندازه‌ی خورشیدِ عادی/ویژه بر اساسِ نوعش تعیین می‌شود؛ رادیواکتیو دیگر از این متد رد نمی‌شود
+    // (drawRadioactiveSun مستقیماً از RADIOACTIVE_SUN_SCALE استفاده می‌کند)
     private float resolveScaleForType(SunType type) {
         switch (type) {
             case SPECIAL:
@@ -226,50 +267,9 @@ public class CollectibleAnimator {
         }
     }
 
-    // رنگِ خورشید: عادی = بدونِ تینت (زردِ خودِ انیمیشن)، ویژه = نارنجی، رادیواکتیو = قرمز؛
-    // گذارِ رادیواکتیو -> عادی هنگامِ فرود، نرم بینِ قرمز و زرد (نه یک‌دفعه) درون‌یابی می‌شود
-    private Color resolveSunTint(Sun sun, float fadeProgress) {
-        if (sun.getSunType() == SunType.SPECIAL) return SPECIAL_SUN_TINT;
-        if (sun.getSunType() == SunType.RADIO_ACTIVE) return RADIOACTIVE_SUN_TINT;
-
-        // NORMAL: اگر همین الان از رادیواکتیو فرود آمده، رنگ را نرم بینِ قرمز و «بدونِ تینت» درون‌یابی کن
-        if (fadeProgress < 1f) {
-            Color from = RADIOACTIVE_SUN_TINT;
-            Color to = NORMAL_SUN_TINT;
-            return new Color(
-                    from.r + (to.r - from.r) * fadeProgress,
-                    from.g + (to.g - from.g) * fadeProgress,
-                    from.b + (to.b - from.b) * fadeProgress,
-                    1f);
-        }
-        return NORMAL_SUN_TINT;
-    }
-
-    // تشخیصِ لحظه‌ی تبدیلِ رادیواکتیو -> عادی (هنگامِ فرود روی زمین، طبقِ Sun.update) و جلو بردنِ
-    // تایمرِ گذارِ نرم؛ خروجی بینِ ۰ (تازه فرود آمده) تا ۱ (گذار کامل شده) است
-    private float updateLandingFade(Sun sun, float delta) {
-        SunType previousType = lastObservedSunType.get(sun);
-        SunType currentType = sun.getSunType();
-
-        boolean justLandedFromRadioactive = previousType == SunType.RADIO_ACTIVE && currentType == SunType.NORMAL;
-        if (justLandedFromRadioactive) {
-            landingFadeElapsed.put(sun, 0f);
-        }
-        lastObservedSunType.put(sun, currentType);
-
-        Float elapsed = landingFadeElapsed.get(sun);
-        if (elapsed == null) {
-            return 1f; // هیچ‌وقت رادیواکتیو نبوده یا گذارش قبلاً تمام شده
-        }
-
-        elapsed += delta;
-        if (elapsed >= RADIOACTIVE_LANDING_FADE_SECONDS) {
-            landingFadeElapsed.remove(sun); // گذار تمام شد؛ دیگر لازم نیست ردیابی شود
-            return 1f;
-        }
-
-        landingFadeElapsed.put(sun, elapsed);
-        return elapsed / RADIOACTIVE_LANDING_FADE_SECONDS;
+    // مسیرِ فایلِ PAM جداگانه‌ی خورشیدِ رادیواکتیو (TODO؛ در بالای کلاس تعریف شده)
+    private String getPamPathForRadioactiveSun() {
+        return RADIOACTIVE_SUN_PAM_PATH;
     }
 
     // بافت فالبک خورشید (دایره‌ی زرد) — فقط وقتی PAM خورشید در دسترس نباشد ساخته و رسم می‌شود
@@ -346,8 +346,9 @@ public class CollectibleAnimator {
     // TODO (مسیرِ فایل‌های PAM): مسیرِ دقیقِ فایل‌ها را جایگزینِ null کنید.
     // =================================================================
 
-    // مسیرِ مشترکِ فایلِ PAM خورشید — هر ۳ نوع خورشید (عادی/ویژه/رادیواکتیو) از همین یک فایل استفاده
-    // می‌کنند؛ تفاوتِ ظاهری‌شان با اندازه (resolveSunScale) و رنگ (resolveSunTint) در همین کلاس ایجاد می‌شود
+    // مسیرِ مشترکِ فایلِ PAM خورشیدِ عادی/ویژه — طبقِ درخواستِ کاربر این دو نوع فقط با اندازه
+    // (resolveScaleForType) فرق دارند، نه رنگ. خورشیدِ رادیواکتیو دیگر از این فایل استفاده
+    // نمی‌کند؛ فایلِ جداگانه‌ی خودش را دارد (getPamPathForRadioactiveSun بالاتر)
     private String getPamPathForSun() {
         return "768/INITIAL/EFFECTS/SUN/SUN.PAM";
     }

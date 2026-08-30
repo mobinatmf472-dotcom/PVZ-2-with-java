@@ -31,7 +31,7 @@ public enum PlantFoodEffectType {
     ELECTRIC_BLUEBERRY { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(3,
             PlantProjectileType.LIGHTNING, 5000, 10); } },
     BOWLING_BULB { @Override public PlantFoodEffect createEffect() { return new GatlingShootFoodEffect(3, 10,
-            PlantProjectileType.BULB, 180, null); } },
+            PlantProjectileType.BULB_FOOD_EFFECT, 180, null); } },
     CACTUS { @Override public PlantFoodEffect createEffect() { return new PermanentBuffFoodEffect("PIERCE_UP", 10); } },
     FIRE_PEASHOOTER { @Override public PlantFoodEffect createEffect() { return new GatlingShootFoodEffect(60, 2,
             PlantProjectileType.FIRE_PEA, 40, null); } },
@@ -45,8 +45,7 @@ public enum PlantFoodEffectType {
             PlantProjectileType.SPORE, 20, null); } },
     PUFF_SHROOM { @Override public PlantFoodEffect createEffect() { return new GatlingShootFoodEffect(30, 2,
             PlantProjectileType.SPORE, 20, null); } },
-    FUME_SHROOM { @Override public PlantFoodEffect createEffect() { return new GatlingShootFoodEffect(30, 2,
-            PlantProjectileType.FUME, 20, null); } },
+    FUME_SHROOM { @Override public PlantFoodEffect createEffect() { return new KnockbackFoodEffect(150f, 5); } },
 
     CABBAGE_PULT { @Override public PlantFoodEffect createEffect() {
             return ArtilleryFoodEffect.randomFourOrFive(PlantProjectileType.CABBAGE, 40, 10); } },
@@ -60,8 +59,8 @@ public enum PlantFoodEffectType {
     PEPPER_PULT { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(3,
             PlantProjectileType.PEPPER, 50, 10); } },
 
-    POTATO_MINE { @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 10); } },
-    PRIMAL_POTATO_MINE { @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 10); } },
+    POTATO_MINE { @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 0.6f); } },
+    PRIMAL_POTATO_MINE { @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 0.53f); } },
     CHERRY_BOMB { @Override public PlantFoodEffect createEffect() { return null; } },
     SQUASH { @Override public PlantFoodEffect createEffect() { return new SquashFoodEffect(); } },
     GRAPESHOT { @Override public PlantFoodEffect createEffect() { return null; } },
@@ -71,14 +70,13 @@ public enum PlantFoodEffectType {
             PlantProjectileType.MAGIC, 9999, 10); } },
     ICEBERG_LETTUCE { @Override public PlantFoodEffect createEffect() { return new BoardWideDebuffFoodEffect("FREEZE",
             10); } },
-    HYPNO_SHROOM { @Override public PlantFoodEffect createEffect() { return new PermanentBuffFoodEffect("GARGANTUAR",
-            10); } },
+    HYPNO_SHROOM { @Override public PlantFoodEffect createEffect() { return new HypnoShroomFoodEffect(10); } },
 
     BONK_CHOY { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(15, 1, 20); } },
-    PHAT_BEET { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(30, 2, 20); } },
+    PHAT_BEET { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(30, 2, 2); } },
     CHOMPER { @Override public PlantFoodEffect createEffect() { return new ArtilleryFoodEffect(3,
-            PlantProjectileType.MAGIC, 9999, 10); } },
-    WASABI_WHIP { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(40, 1, 20); } },
+            PlantProjectileType.CHOMPER_BITE, 9999, 10); } },
+    WASABI_WHIP { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(40, 1, 0.37f); } },
     KIWIBEAST { @Override public PlantFoodEffect createEffect() { return new AreaDamageFoodEffect(60, 2, 20); } },
 
     WALL_NUT { @Override public PlantFoodEffect createEffect() { return new ArmorFoodEffect(4000, 3); } },

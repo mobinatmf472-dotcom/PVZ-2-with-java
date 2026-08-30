@@ -75,6 +75,16 @@ public class GameMechanismServices {
     public void removePlant(Plant plant, Tile tile, CurrentGameData gameData) {
         if (tile != null) tile.removePlant(plant);
         gameData.unregisterEntity(plant);
+        // فیکسِ باگ: اگر یک زامبی همین الان مشغولِ خوردنِ همین گیاه بود، با کنده‌شدنِ گیاه باید
+        // بلافاصله دست از خوردن بکشد؛ وگرنه به‌طورِ نامرئی به «خوردنِ» گیاهی که دیگر وجود ندارد
+        // ادامه می‌داد. همه‌ی زامبی‌ها چک می‌شوند (نه فقط زامبی‌های همان تایل) چون ممکن است tile
+        // این‌جا null باشد یا زامبی هنوز کاملاً روی همان تایل ثبت نشده باشد.
+        if (gameData != null && gameData.getZombies() != null) {
+            for (com.workshop.models.gameModels.entities.zombies.Zombie zombie
+                    : new java.util.ArrayList<>(gameData.getZombies())) {
+                zombie.forceStopAttackingIfTargeting(plant);
+            }
+        }
     }
 
     public float getRemainingCooldownSeconds(float currentSeconds,

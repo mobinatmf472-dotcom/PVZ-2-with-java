@@ -74,9 +74,20 @@ public class GameHud {
     private static final float PAUSE_SIZE = 56f;
     private static final float PAUSE_PAD = 16f;
     private static final float MESSAGE_WIDTH = 600f;
-    private static final float MESSAGE_HEIGHT = 60f;
+    // فیکسِ باگ: طولِ برخی پیام‌ها (مثلِ پاداشِ کوئست) از MESSAGE_WIDTH با فونتِ کاملِ اندازه‌ی
+    // استایلِ "big_outline" بیرون می‌زد؛ MESSAGE_HEIGHT بزرگ‌تر شد (جا برای چند خط) و
+    // MESSAGE_FONT_SCALE فونت را کمی کوچک‌تر می‌کند؛ wrap هم در buildMessageLabel فعال می‌شود
+    private static final float MESSAGE_HEIGHT = 130f;
+    private static final float MESSAGE_FONT_SCALE = 0.7f;
     private static final float MESSAGE_Y = 140f;
     private static final float MESSAGE_DURATION = 2.5f;
+    // متنِ «Ready / Set / Plant!» درستِ وسطِ صفحه، بعدِ تمام‌شدنِ دیالوگِ NPC (یا بلافاصله اگر
+    // مرحله دیالوگ ندارد)؛ با همان فونتِ سایرِ متن‌های وسطِ بازی (استایلِ "big_outline") ولی قرمز
+    private static final float READY_SET_PLANT_WIDTH = 600f;
+    private static final float READY_SET_PLANT_HEIGHT = 90f;
+    private static final String[] READY_SET_PLANT_WORDS = {"Ready", "Set", "Plant!"};
+    private static final float READY_SET_PLANT_WORD_SECONDS = 0.9f; // هر کلمه چند ثانیه دیده می‌شود
+    private static final float READY_SET_PLANT_GAP_SECONDS = 0.25f; // فاصله‌ی خالیِ کوتاه بینِ کلمه‌ها
     // اعلان‌ها (طبق داک فاز ۲؛ مثل اعلامِ موج جدید) همان مکانیزم پیامِ بالا را دارند (استایل،
     // تایمر و مخفی‌شدنِ خودکار) ولی طبق درخواستِ کاربر وسط و بالای صفحه نشان داده می‌شوند
     private static final float ANNOUNCEMENT_WIDTH = 600f;
@@ -154,6 +165,11 @@ public class GameHud {
 
     private float messageTimer = 0f;
     private float announcementTimer = 0f;
+    // وضعیتِ نمایشِ متوالیِ «Ready / Set / Plant!» — دقیقاً وسطِ صفحه، بعدِ دیالوگِ NPC
+    private Label readySetPlantLabel;
+    private int readySetPlantWordIndex = -1;   // ‎-1 یعنی غیرفعال
+    private boolean readySetPlantInGap = false;
+    private float readySetPlantTimer = 0f;
 
     public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight,
                    PlantAnimator plantAnimator, CollectibleAnimator collectibleAnimator) {
@@ -183,6 +199,7 @@ public class GameHud {
         buildPauseButton();
         buildMessageLabel();
         buildAnnouncementLabel();
+        buildReadySetPlantLabel();
         buildLoveYourPlantsLabel();
         buildTimedWarLabel();
         buildSeedBar();
@@ -351,9 +368,36 @@ public class GameHud {
     private void buildMessageLabel() {
         messageLabel = new Label("", skin, "big_outline");
         messageLabel.setAlignment(Align.center);
+        // فیکسِ باگ: فونتِ کمی کوچک‌تر + wrap فعال، تا پیام‌های بلند (مثلِ پاداشِ کوئست) به‌جای
+        // بیرون‌زدن از عرضِ صفحه، خودشان را به خطِ بعد بشکنند
+        messageLabel.setFontScale(MESSAGE_FONT_SCALE);
+        messageLabel.setWrap(true);
         messageLabel.setBounds(worldWidth / 2f - MESSAGE_WIDTH / 2f, MESSAGE_Y, MESSAGE_WIDTH, MESSAGE_HEIGHT);
         messageLabel.setVisible(false);
         stage.addActor(messageLabel);
+    }
+
+    // برچسبِ «Ready / Set / Plant!» — دقیقاً وسطِ صفحه (نه پایین مثلِ messageLabel، نه بالا مثلِ
+    // announcementLabel)، با همان استایلِ فونتِ سایرِ متن‌های وسطِ بازی ("big_outline") ولی قرمز
+    private void buildReadySetPlantLabel() {
+        readySetPlantLabel = new Label("", skin, "big_outline");
+        readySetPlantLabel.setAlignment(Align.center);
+        readySetPlantLabel.setColor(Color.RED);
+        readySetPlantLabel.setBounds(worldWidth / 2f - READY_SET_PLANT_WIDTH / 2f,
+                worldHeight / 2f - READY_SET_PLANT_HEIGHT / 2f,
+                READY_SET_PLANT_WIDTH, READY_SET_PLANT_HEIGHT);
+        readySetPlantLabel.setVisible(false);
+        stage.addActor(readySetPlantLabel);
+    }
+
+    // GameScreen این را بعدِ تمام‌شدنِ دیالوگِ NPC (یا بلافاصله اگر مرحله دیالوگ نداشته باشد) صدا
+    // می‌زند تا توالیِ سه‌کلمه‌ایِ Ready -> Set -> Plant! با فاصله‌ی کوتاهِ خالی بینِ هرکدام شروع شود
+    public void showReadySetPlant() {
+        readySetPlantWordIndex = 0;
+        readySetPlantInGap = false;
+        readySetPlantTimer = READY_SET_PLANT_WORD_SECONDS;
+        readySetPlantLabel.setText(READY_SET_PLANT_WORDS[0]);
+        readySetPlantLabel.setVisible(true);
     }
 
     // برچسبِ اعلان‌ها (طبق داک فاز ۲؛ مثل اعلامِ موج جدید) — همان استایل «big_outline»، ولی
@@ -429,6 +473,14 @@ public class GameHud {
         // رنگ زرد وقتی حالت برداشت یا غذا فعال است (استایل‌های اسکین حالت checked ندارند)
         shovelButton.setColor(mode == GameInputHandler.Mode.SHOVEL ? SELECTED_TINT : Color.WHITE);
         plantFoodButton.setColor(mode == GameInputHandler.Mode.PLANT_FOOD ? SELECTED_TINT : Color.WHITE);
+        // فیکسِ باگ: ImageButton زیرِ پوست خودش یک دکمه‌ی toggle است — با هر کلیکِ مستقیمِ روی
+        // دکمه (جدا از رنگی که بالا ست می‌کنیم)، isChecked داخلی‌اش عوض می‌شود. وقتی حالت با یک
+        // اکشنِ برنامه‌ای (اعمال‌شدنِ غذای گیاه روی گیاه، یا کلیک بیرون از زمین برای لغو) از
+        // PLANT_FOOD/SHOVEL خارج می‌شود، آن isChecked داخلی هم‌قدم نمی‌آمد و دکمه تا کلیکِ دستیِ
+        // بعدی تیره/فعال باقی می‌ماند. این‌جا هر فریم isChecked را دقیقاً هم‌راستا با mode واقعی
+        // نگه می‌داریم تا هیچ‌وقت گیر نکند.
+        shovelButton.setChecked(mode == GameInputHandler.Mode.SHOVEL);
+        plantFoodButton.setChecked(mode == GameInputHandler.Mode.PLANT_FOOD);
 
         plantFoodCountLabel.setText("x" + gameData.getPlantFoodCount());
 
@@ -450,8 +502,35 @@ public class GameHud {
             }
         }
 
+        updateReadySetPlant(delta);
         updateLoveYourPlantsLabel(gameData);
         updateTimedWarLabel(gameData);
+    }
+
+    // هر فریم توالیِ Ready -> (فاصله) -> Set -> (فاصله) -> Plant! -> مخفی را جلو می‌برد؛ فقط وقتی
+    // showReadySetPlant صدا زده شده باشد فعال می‌شود (readySetPlantWordIndex >= 0)
+    private void updateReadySetPlant(float delta) {
+        if (readySetPlantWordIndex < 0) return;
+
+        readySetPlantTimer -= delta;
+        if (readySetPlantTimer > 0f) return;
+
+        if (readySetPlantInGap) {
+            readySetPlantWordIndex++;
+            if (readySetPlantWordIndex >= READY_SET_PLANT_WORDS.length) {
+                readySetPlantWordIndex = -1;
+                readySetPlantLabel.setVisible(false);
+                return;
+            }
+            readySetPlantInGap = false;
+            readySetPlantLabel.setText(READY_SET_PLANT_WORDS[readySetPlantWordIndex]);
+            readySetPlantLabel.setVisible(true);
+            readySetPlantTimer = READY_SET_PLANT_WORD_SECONDS;
+        } else {
+            readySetPlantInGap = true;
+            readySetPlantLabel.setVisible(false);
+            readySetPlantTimer = READY_SET_PLANT_GAP_SECONDS;
+        }
     }
 
     // فقط در مرحله‌ی LOVE_YOUR_PLANTS فعال می‌شود: تعدادِ قابل‌قبولِ باقی‌مانده‌ی ازدست

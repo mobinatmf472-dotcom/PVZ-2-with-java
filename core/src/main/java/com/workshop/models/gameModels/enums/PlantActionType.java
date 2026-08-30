@@ -32,8 +32,12 @@ public enum PlantActionType {
             PlantProjectileType.MAGIC, 9999); } },
     ELECTRIC_BLUEBERRY { @Override public PlantAction createAction() { return new ShootAction(100, 10,
             PlantProjectileType.LIGHTNING, 5000); } },
+    // Tebgh md: Bowling Bulb se noe-e piaz dare -- Cyan (BULB, damage 40, har 2 sanie -- hamun
+    // coolDownSeconds-e paayin) / Blue (BULB_BLUE, damage 120, har 5 sanie) / Orange
+    // (BULB_ORANGE, damage 180, har 10 sanie) -- ke har bar faghat YEKI az anha partab mishe
     BOWLING_BULB { @Override public PlantAction createAction() { return new ShootAction(20, 5, PlantProjectileType.BULB,
-            40); } },
+            40).withBowlingBulbTiers(PlantProjectileType.BULB_BLUE, 120, 5f, PlantProjectileType.BULB_ORANGE, 180,
+            10f); } },
     CACTUS { @Override public PlantAction createAction() { return new ShootAction(15, 5, PlantProjectileType.SPIKE,
             30); } },
     FIRE_PEASHOOTER { @Override public PlantAction createAction() { return new ShootAction(15, 5,
