@@ -93,6 +93,8 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean torchLit = false;
     private boolean dynamiteLit = false;
     private boolean comingFromBehind = false;
+    private boolean barrelDroppedAsObstacle = false;
+    private boolean hasThrownImp = false;
     private static final float PROSPECTOR_DYNAMITE_SECONDS = 10f;
     public static final float EXPLORER_BURN_RANGE = 100f;
 
@@ -206,8 +208,17 @@ public class Zombie extends CombatLivings implements Moveable {
         return stolen;
     }
 
-    // آسیب واردشده به زامبی را با درنظرگرفتن زره اعمال می‌کند
+    // آسیب واردشده به زامبی را با درنظرگرفتن زره اعمال می‌کند.
+    // دبهٔ Barrel Roller فقط با تیر مستقیم shooter آسیب می‌بیند؛ بقیهٔ ضربه‌ها از دبه رد می‌شوند.
     public void takeDamage(int damage) {
+        applyDamage(damage, false);
+    }
+
+    public void takeDamageHittingBarrel(int damage) {
+        applyDamage(damage, true);
+    }
+
+    private void applyDamage(int damage, boolean hitBarrel) {
         if (isDeadOrDying()) return;
 
         syncArmors();
@@ -215,6 +226,8 @@ public class Zombie extends CombatLivings implements Moveable {
 
         for (int index = armors.size() - 1; index >= 0; index--) {
             if (remainingDamage <= 0) break;
+            ArmorType armorType = armors.get(index);
+            if (!hitBarrel && armorType == ArmorType.BARREL) continue;
 
             int currentArmorHp = armorsHp.get(index);
             if (currentArmorHp > remainingDamage) {
@@ -283,18 +296,7 @@ public class Zombie extends CombatLivings implements Moveable {
             }
         }
 
-        if (type == ZombieType.BARREL_ROLLER && getArmors().contains(ArmorType.BARREL)
-                && CurrentGameData.getCurrentGameData() != null) {
-            Tile[][] gamePlay = CurrentGameData.getCurrentGameData().getGamePlay();
-            int barrelRow = getRow();
-            int barrelCol = getColumn();
-            if (barrelRow >= 0
-                    && barrelRow < gamePlay.length && barrelCol >= 0 && barrelCol < gamePlay[barrelRow].length
-                    && gamePlay[barrelRow][barrelCol] != null && !gamePlay[barrelRow][barrelCol].hasBarrel()) {
-                gamePlay[barrelRow][barrelCol].setBarrel(new com.workshop.models.gameModels.entities.Barrel());
-                CurrentGameData.postMessage(String.format("The barrel remains at (%d, %d)", barrelCol, barrelRow));
-            }
-        }
+        dropBarrelAsObstacleIfNeeded();
 
         com.workshop.models.gameModels.CurrentGameData.postMessage(type + " died!");
         if (killedByExplosion) {
@@ -823,6 +825,56 @@ public class Zombie extends CombatLivings implements Moveable {
     public boolean hasTag(ZombieTagType tag) {
         if (tags == null) return false;
         return tags.contains(tag);
+    }
+
+    public boolean didDropBarrelAsObstacle() {
+        return barrelDroppedAsObstacle;
+    }
+
+    public boolean hasAttachedBarrel() {
+        return type == ZombieType.BARREL_ROLLER
+                && !barrelDroppedAsObstacle
+                && getArmors().contains(ArmorType.BARREL);
+    }
+
+    public boolean hasThrownImp() {
+        return hasThrownImp;
+    }
+
+    public void markImpThrown() {
+        this.hasThrownImp = true;
+    }
+
+    private void dropBarrelAsObstacleIfNeeded() {
+        if (type != ZombieType.BARREL_ROLLER || barrelDroppedAsObstacle) return;
+        syncArmors();
+        int barrelIndex = armors.indexOf(ArmorType.BARREL);
+        if (barrelIndex < 0) return;
+
+        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
+        if (gameData == null) return;
+        Tile[][] gamePlay = gameData.getGamePlay();
+        int barrelRow = getRow();
+        int barrelCol = getColumn();
+        if (gamePlay == null || barrelRow < 0 || barrelRow >= gamePlay.length
+                || barrelCol < 0 || barrelCol >= gamePlay[barrelRow].length
+                || gamePlay[barrelRow][barrelCol] == null) {
+            return;
+        }
+
+        int remainingBarrelHp = barrelIndex < armorsHp.size() ? armorsHp.get(barrelIndex) : ArmorType.BARREL.getHp();
+        if (!gamePlay[barrelRow][barrelCol].hasBarrel()) {
+            com.workshop.models.gameModels.entities.Barrel leftover =
+                    new com.workshop.models.gameModels.entities.Barrel();
+            leftover.setHp(Math.max(1, remainingBarrelHp));
+            gamePlay[barrelRow][barrelCol].setBarrel(leftover);
+            CurrentGameData.postMessage(String.format("The barrel remains at (%d, %d)", barrelCol, barrelRow));
+        }
+
+        armors.remove(barrelIndex);
+        if (barrelIndex < armorsHp.size()) armorsHp.remove(barrelIndex);
+        syncArmors();
+        barrelDroppedAsObstacle = true;
     }
 
     public boolean isTorchLit() { return torchLit; }

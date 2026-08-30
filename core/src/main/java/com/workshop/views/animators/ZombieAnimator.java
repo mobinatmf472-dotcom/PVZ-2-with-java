@@ -755,7 +755,7 @@ public class ZombieAnimator {
     private Map<String, Boolean> buildVisibilityMap(ZombieType type, float healthPercent, List<ArmorType> armors,
                                                     List<Integer> armorsHp, boolean dead, boolean buttered,
                                                     Zombie zombie) {
-        Map<String, Boolean> visibilityMap = new HashMap<>();
+        ZombiePartVisibility visibilityMap = new ZombiePartVisibility();
 
         List<ArmorType> effectiveArmors = armors;
         if (type == ZombieType.KNIGHT && (effectiveArmors == null || effectiveArmors.isEmpty())) {
@@ -767,6 +767,8 @@ public class ZombieAnimator {
             for (int i = 0; i < effectiveArmors.size(); i++) {
                 ArmorType armor = effectiveArmors.get(i);
                 if (armor == ArmorType.ARCADE_MACHINE) continue;
+                // دبه پیش‌فرض مرئی است؛ نمایش/پنهان شدنش پایین‌تر با hideContaining("barrel") است
+                if (armor == ArmorType.BARREL) continue;
                 String[] parts = ARMOR_PARTS.get(armor);
                 if (parts == null) continue;
 
@@ -822,11 +824,17 @@ public class ZombieAnimator {
             visibilityMap.put(BUTTER_PART, true);
         }
 
-        if (zombie != null && type == ZombieType.EXPLORER) {
-            visibilityMap.put("torch_end_lit", zombie.isTorchLit());
+        if (zombie != null && type == ZombieType.EXPLORER && !zombie.isTorchLit()) {
+            visibilityMap.hideContaining("torch_fire_");
         }
-        if (zombie != null && type == ZombieType.PROSPECTOR) {
-            visibilityMap.put("sideburn1", zombie.isDynamiteLit());
+        if (zombie != null && type == ZombieType.PROSPECTOR && !zombie.isDynamiteLit()) {
+            visibilityMap.hideContaining("dynamite");
+        }
+        if (zombie != null && type == ZombieType.BARREL_ROLLER && !zombie.hasAttachedBarrel()) {
+            visibilityMap.hideContaining("barrel","zombie");
+        }
+        if (zombie != null && type == ZombieType.GARGANTUAR && zombie.hasThrownImp()) {
+            visibilityMap.hideContaining("imp");
         }
 
         return visibilityMap;

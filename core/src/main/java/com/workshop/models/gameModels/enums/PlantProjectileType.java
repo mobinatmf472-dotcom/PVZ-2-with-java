@@ -35,4 +35,27 @@ public enum PlantProjectileType {
     public boolean isLobbed() {
         return isLobbed;
     }
+
+    /**
+     * تیر مستقیم گیاهان shooter (Peashooter و خانواده).
+     * Strike-through / lobber / homing / انفجاری جزء این مجموعه نیستند.
+     */
+    public boolean isStraightShooter() {
+        switch (this) {
+            case PEA:
+            case SNOW_PEA:
+            case FIRE_PEA:
+            case POISON_PEA:
+            case SPLIT_PEA:
+            case THREE_PEA:
+            case STAR:
+            case DIAGONAL_PEA:
+            case PLASMA:
+            case BULB:
+            case SPORE:
+                return true;
+            default:
+                return false;
+        }
+    }
 }

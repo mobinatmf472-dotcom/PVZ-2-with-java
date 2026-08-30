@@ -69,7 +69,7 @@ public class CollisionService {
                     if (plantProj.getRow() == zombie.getRow() && isHitting(plantProj, zombie)
                         && !plantProj.hasAlreadyHit(zombie)) {
                         plantProj.markHit(zombie);
-                        zombie.takeDamage(plantProj.getDamage());
+                        damageZombieFromPlantProjectile(zombie, plantProj);
                     }
                 }
                 continue;
@@ -562,6 +562,16 @@ public class CollisionService {
         return zombie.getPosition().x;
     }
 
+    private void damageZombieFromPlantProjectile(Zombie zombie, PlantProjectile plantProj) {
+        if (zombie == null || plantProj == null) return;
+        int damage = plantProj.getDamage();
+        if (plantProj.getType() != null && plantProj.getType().isStraightShooter()) {
+            zombie.takeDamageHittingBarrel(damage);
+        } else {
+            zombie.takeDamage(damage);
+        }
+    }
+
     private void applyProjectileHit(PlantProjectile plantProj, Zombie hitTarget, List<Zombie> zombies) {
         if (tryJugglerReflect(plantProj, hitTarget)) return;
         applyExplorerTorchFromProjectile(plantProj, hitTarget);
@@ -569,12 +579,13 @@ public class CollisionService {
         plantProj.markHit(hitTarget);
         if (!plantProj.consumePierce()) plantProj.onHit();
         if (plantProj.getType() == PlantProjectileType.POISON_PEA) {
+            damageZombieFromPlantProjectile(hitTarget, plantProj);
             hitTarget.addEffect(new Poisoned(game.getElapsedTime(), plantProj.getDamage()));
         } else if (plantProj.getType() == PlantProjectileType.BUTTER) {
             hitTarget.addEffect(new Butter(game.getElapsedTime()));
-            hitTarget.takeDamage(plantProj.getDamage());
+            damageZombieFromPlantProjectile(hitTarget, plantProj);
         } else {
-            hitTarget.takeDamage(plantProj.getDamage());
+            damageZombieFromPlantProjectile(hitTarget, plantProj);
         }
         applySnowEffect(plantProj, hitTarget);
         applyFireEffect(plantProj, hitTarget);

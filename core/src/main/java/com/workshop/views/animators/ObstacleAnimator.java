@@ -128,7 +128,7 @@ public class ObstacleAnimator {
         Map<String, ClipRef> clips = new HashMap<>();
 
         // نام کلیپ در بعضی PAMها ممکن است «idle» نباشد — چند نام رایج امتحان می‌شود
-        ClipRef idleClip = tryGetClipAny(pamPath, CLIP_IDLE, "undamaged", "main", "animation", "gravestone", "grave");
+        ClipRef idleClip = tryGetClipAny(pamPath, CLIP_IDLE, "undamaged", "main", "animation", "gravestone", "grave","roll");
         if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
 
         ClipRef spawnClip = tryGetClipAny(pamPath, CLIP_SPAWN, "raise", "idle");

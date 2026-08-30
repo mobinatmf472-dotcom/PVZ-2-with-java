@@ -6,18 +6,18 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 930,
-  "diamonds": 0,
+  "coins": 2430,
+  "diamonds": 65,
   "pots": 3,
   "foodEffectsHave": 0,
-  "gamesPlayed": 2,
-  "levelsPassed": 0,
+  "gamesPlayed": 4,
+  "levelsPassed": 2,
   "highestMewpoint": 0,
   "passedMinigames": 0,
-  "lastCompletedChapter": 0,
-  "lastCompletedLevel": 0,
-  "dailyQuestsDone": 1,
-  "otherQuestsDone": 2,
+  "lastCompletedChapter": 1,
+  "lastCompletedLevel": 1,
+  "dailyQuestsDone": 7,
+  "otherQuestsDone": 3,
   "hardness": 3,
   "openedPlants": [
     "SUNFLOWER",
@@ -50,7 +50,6 @@
     "WINTER_MELON",
     "PEPPER_PULT",
     "POTATO_MINE",
-    "PRIMAL_POTATO_MINE",
     "CHERRY_BOMB",
     "SQUASH",
     "GRAPESHOT",
@@ -117,7 +116,8 @@
     "ARCADE",
     "FISHERMAN",
     "JUGGLER",
-    "PROSPECTOR"
+    "PROSPECTOR",
+    "BARREL_ROLLER"
   ],
   "seedPackets": [
     "PIERCE_MINT",
@@ -129,7 +129,22 @@
     "GRAPESHOT",
     "GRAPESHOT",
     "JALAPENO",
-    "CITRON"
+    "CITRON",
+    "PRIMAL_SUNFLOWER",
+    "TORCHWOOD",
+    "GARLIC",
+    "PRIMAL_SUNFLOWER",
+    "KERNEL_PULT",
+    "SEA_SHROOM",
+    "EXPLODE_O_NUT",
+    "REPEATER",
+    "CAT_TAIL",
+    "ICEBERG_LETTUCE",
+    "GARLIC",
+    "SQUASH",
+    "ELECTRIC_BLUEBERRY",
+    "CAULIPOWER",
+    "FUME_SHROOM"
   ],
   "plantLevels": {},
   "activeGameSaves": [],
@@ -150,7 +165,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 231
+      "killedZombies": 247
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -175,10 +190,10 @@
     {
       "questName": "Economic Herbivore",
       "category": "MAIN",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Defense Master",
@@ -208,15 +223,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 20,
+      "targetAmount": 50,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 850,
-      "targetAmount": 3000,
+      "progress": 2625,
+      "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
     },
@@ -247,18 +262,18 @@
     {
       "questName": "Symmetry",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Family Massacre",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Blooming in Limits",
@@ -295,34 +310,34 @@
     {
       "questName": "Cloudy Day",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "One Column Less",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Defenseless Row",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     },
     {
       "questName": "Defenseless Cross",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 1,
-      "completed": false,
-      "rewardApplied": false
+      "completed": true,
+      "rewardApplied": true
     }
   ],
   "questDailyDate": "2026-08-30"

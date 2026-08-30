@@ -164,6 +164,7 @@ public class ThrowImp implements ZombieAbility {
         Zombie imp = new Zombie(ZombieType.IMP, spawnX, spawnY);
         imp.launchTowards(targetX, offset);
         gameData.spawnZombie(imp);
+        self.markImpThrown();
         CurrentGameData.postMessage("zombie threw imp");
     }
 
