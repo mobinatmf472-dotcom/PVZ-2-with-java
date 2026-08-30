@@ -55,6 +55,11 @@ public class ObstacleAnimator {
     private static final String BARREL_PART_DMG = null;
     private static final String BARREL_PART_CRIT = null;
 
+    // نامِ واقعیِ کلیپِ حالتِ سکون/غلتیدنِ دبه در فایلِ PAM؛ این فایل اصلاً کلیپی به نامِ «idle»
+    // ندارد (کلیپ‌های موجودش فقط roll و die هستند). قبر و دبه فایل‌های کاملاً متفاوتی هستند، برای
+    // همین دیگر یک لیستِ کاندیدِ idle مشترک بین‌شان استفاده نمی‌شود.
+    private static final String BARREL_CLIP_ROLL = "roll";
+
 
     // هر نوع پاداشِ قبر یک فایل PAM جدا دارد؛ کش بر اساس GraveBonus است، نه یک کلید ثابت
     private final Map<Grave.GraveBonus, Map<String, ClipRef>> graveAnimations = new EnumMap<>(Grave.GraveBonus.class);
@@ -78,41 +83,75 @@ public class ObstacleAnimator {
         // یک فایل PAM جدا برای هر نوعِ پاداشِ قبر (NONE / SUN_50 / PLANT_FOOD)
         for (Grave.GraveBonus bonus : Grave.GraveBonus.values()) {
             String pamPath = getPamPathForGrave(bonus);
-            Map<String, ClipRef> clips = loadClips(pamPath, "GRAVE(" + bonus + ")");
-            if (clips != null) {
-                graveAnimations.put(bonus, clips);
-                graveBounds.put(bonus, loadBoundsForClips(pamPath, clips));
+            // کاندیدهای idle مخصوصِ قبر: در این فایل‌ها کلیپِ idle واقعاً «undamaged» نام دارد
+            LoadedClips loaded = loadClips(pamPath, "GRAVE(" + bonus + ")",
+                    CLIP_IDLE, "undamaged", "main", "animation", "gravestone", "grave");
+            if (!loaded.clips.isEmpty()) {
+                graveAnimations.put(bonus, loaded.clips);
+                graveBounds.put(bonus, loadBoundsForClips(pamPath, loaded.clips, loaded.realNames));
             }
         }
 
         String barrelPamPath = getPamPathForBarrel();
-        Map<String, ClipRef> barrelClips = loadClips(barrelPamPath, "BARREL");
-        if (barrelClips != null) {
-            barrelAnimations.putAll(barrelClips);
-            barrelBounds.putAll(loadBoundsForClips(barrelPamPath, barrelClips));
+        // کاندیدِ idle مخصوصِ دبه: در این فایل کلیپِ idle واقعاً «roll» نام دارد (نه undamaged/idle)
+        LoadedClips barrelLoaded = loadClips(barrelPamPath, "BARREL", CLIP_IDLE, BARREL_CLIP_ROLL);
+        if (!barrelLoaded.clips.isEmpty()) {
+            barrelAnimations.putAll(barrelLoaded.clips);
+            barrelBounds.putAll(loadBoundsForClips(barrelPamPath, barrelLoaded.clips, barrelLoaded.realNames));
         }
     }
 
     // اندازه‌ی واقعیِ بومِ هرکدام از کلیپ‌های لودشده — دقیقاً همان تکنیکِ PlantAnimator.plantBounds؛
     // چون بومِ فایلِ PAمِ قبر/دبه با فرمولِ ثابتِ mapServices.getEntityScale یکی نیست، اسکیلِ دقیق
     // باید از رویِ همینِ اندازه‌ی واقعی حساب شود (به scaleXFor/scaleYFor نگاه کنید)
-    private Map<String, Rectangle> loadBoundsForClips(String pamPath, Map<String, ClipRef> clips) {
+    private Map<String, Rectangle> loadBoundsForClips(String pamPath, Map<String, ClipRef> clips, Map<String, String> realClipNames) {
         Map<String, Rectangle> bounds = new HashMap<>();
         if (pamPath == null) return bounds;
         for (String clipName : clips.keySet()) {
+            // مهم: بومِ کلیپ باید با نامِ واقعی‌اش داخلِ فایلِ PAM خوانده شود، نه با نامِ مستعارِ
+            // داخلیِ ما (مثلاً alias «idle» ممکن است واقعاً «undamaged» یا «roll» باشد). قبلاً همین‌جا
+            // مستقیماً clipName (که همان کلیدِ نقشه/alias بود) به pamPlayer.bounds داده می‌شد؛ چون هیچ
+            // کلیپی لفظاً «idle» در این فایل‌ها وجود ندارد، همیشه IllegalArgumentException می‌گرفت که
+            // فقط لاگ می‌شد ولی هر بار روی کنسول چاپ می‌شد (این دقیقاً منشأ ارورهای تکراری بود)
+            String realName = realClipNames.getOrDefault(clipName, clipName);
             try {
-                Rectangle b = pamPlayer.bounds(pamPath, clipName);
+                Rectangle b = pamPlayer.bounds(pamPath, realName);
                 if (b != null && b.width > 0 && b.height > 0) bounds.put(clipName, b);
             } catch (Exception e) {
-                Gdx.app.error("ObstacleAnimator", "Could not read bounds for " + clipName + ": " + pamPath, e);
+                Gdx.app.error("ObstacleAnimator", "Could not read bounds for " + clipName + " (real clip: " + realName + "): " + pamPath, e);
             }
         }
         return bounds;
     }
 
-    // لود امن یک فایل PAM و برداشتنِ کلیپ‌های idle/spawn آن (اگر مسیر null بود یا لود شکست خورد، null برمی‌گرداند)
-    private Map<String, ClipRef> loadClips(String pamPath, String debugLabel) {
-        if (pamPath == null) return null;
+    // نگهداریِ کلیپ‌های پیداشده به‌همراهِ نامِ واقعیِ هرکدام در فایلِ PAM؛ نامِ واقعی ممکن است با
+    // aliasِ داخلی که در clips ذخیره شده فرق داشته باشد (مثلاً alias «idle» با نامِ واقعیِ
+    // «undamaged» برای قبر یا «roll» برای دبه) — دقیقاً همین تفاوت بود که باعثِ ارورهای مکررِ
+    // "Could not read bounds for idle" می‌شد، چون قبلاً به‌جای نامِ واقعی، alias مستقیماً به
+    // pamPlayer.bounds داده می‌شد
+    private static final class LoadedClips {
+        final Map<String, ClipRef> clips = new HashMap<>();
+        final Map<String, String> realNames = new HashMap<>();
+    }
+
+    // جفتِ یک کلیپِ پیداشده به‌همراهِ نامِ واقعی‌ای که در PAM پیدا شد
+    private static final class ClipMatch {
+        final String clipName;
+        final ClipRef clip;
+
+        ClipMatch(String clipName, ClipRef clip) {
+            this.clipName = clipName;
+            this.clip = clip;
+        }
+    }
+
+    // لود امن یک فایل PAM و برداشتنِ کلیپ‌های idle/spawn آن (اگر مسیر null بود یا لود شکست خورد، خروجی خالی برمی‌گرداند)
+    // idleCandidates: نام‌های واقعیِ محتملِ کلیپِ idle مخصوصِ همین یک نوع فایل PAM، به‌ترتیبِ اولویت —
+    // قبر و دبه فایل‌های کاملاً متفاوتی هستند، برای همین هرکدام لیستِ کاندیدِ خودشان را می‌فرستند
+    // (قبلاً یک لیستِ مشترک برای همه استفاده می‌شد که «roll» هم به‌صورتِ نامربوط داخلِ آن بود)
+    private LoadedClips loadClips(String pamPath, String debugLabel, String... idleCandidates) {
+        LoadedClips result = new LoadedClips();
+        if (pamPath == null) return result;
 
         boolean loadFailed = false;
         try {
@@ -125,25 +164,32 @@ public class ObstacleAnimator {
             loadFailed = true;
         }
 
-        Map<String, ClipRef> clips = new HashMap<>();
+        // نام کلیپ در بعضی PAMها ممکن است «idle» نباشد — کاندیدهای مخصوصِ همین نوع فایل امتحان می‌شود
+        ClipMatch idleMatch = tryGetClipAnyWithName(pamPath, idleCandidates);
+        if (idleMatch != null) {
+            result.clips.put(CLIP_IDLE, idleMatch.clip);
+            result.realNames.put(CLIP_IDLE, idleMatch.clipName);
+        }
 
-        // نام کلیپ در بعضی PAMها ممکن است «idle» نباشد — چند نام رایج امتحان می‌شود
-        ClipRef idleClip = tryGetClipAny(pamPath, CLIP_IDLE, "undamaged", "main", "animation", "gravestone", "grave","roll");
-        if (idleClip != null) clips.put(CLIP_IDLE, idleClip);
-
-        ClipRef spawnClip = tryGetClipAny(pamPath, CLIP_SPAWN, "raise", "idle");
-        if (spawnClip != null) clips.put(CLIP_SPAWN, spawnClip);
+        ClipMatch spawnMatch = tryGetClipAnyWithName(pamPath, CLIP_SPAWN, "raise", "idle");
+        if (spawnMatch != null) {
+            result.clips.put(CLIP_SPAWN, spawnMatch.clip);
+            result.realNames.put(CLIP_SPAWN, spawnMatch.clipName);
+        }
 
         // مراحل آسیب قبر ممکن است به‌جای لایه (Part) به‌صورت کلیپ جدا در PAM باشند؛ اگر هستند
         // با همان نام‌ها به‌عنوان کلیپ هم نگه می‌داریم تا drawGrave مستقیم استفاده‌شان کند
         for (String stageName : GRAVE_DAMAGE_PARTS) {
             if (stageName == null) continue;
             ClipRef stageClip = tryGetClip(pamPath, stageName);
-            if (stageClip != null) clips.put(stageName, stageClip);
+            if (stageClip != null) {
+                result.clips.put(stageName, stageClip);
+                result.realNames.put(stageName, stageName);
+            }
         }
 
         // لاگ دقیق برای تشخیص: «فایل نیست» با «فایل هست ولی نام کلیپ فرق دارد» متفاوت لاگ می‌شود
-        if (clips.isEmpty()) {
+        if (result.clips.isEmpty()) {
             if (loadFailed) {
                 Gdx.app.error("ObstacleAnimator", "Could not load PAM for " + debugLabel + ": " + pamPath
                         + " — فایل در این مسیر پیدا نشد؛ نام پوشه/فایل را در فولدر GRAVESTONES چک کنید");
@@ -152,14 +198,14 @@ public class ObstacleAnimator {
                         + " — فایل هست ولی نام کلیپ‌هایش با کاندیدها نمی‌خواند؛ نام کلیپ داخل PAM را چک کنید");
             }
         }
-        return clips;
+        return result;
     }
 
-    // چند نام کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپ موجود را برمی‌گرداند
-    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
+    // چند نامِ کاندید را به‌ترتیب امتحان می‌کند و اولین کلیپِ موجود را به‌همراهِ نامِ واقعی‌اش برمی‌گرداند
+    private ClipMatch tryGetClipAnyWithName(String pamPath, String... clipNames) {
         for (String name : clipNames) {
             ClipRef clip = tryGetClip(pamPath, name);
-            if (clip != null) return clip;
+            if (clip != null) return new ClipMatch(name, clip);
         }
         return null;
     }
