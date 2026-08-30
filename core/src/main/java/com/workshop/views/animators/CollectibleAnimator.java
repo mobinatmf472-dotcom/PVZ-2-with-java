@@ -3,6 +3,7 @@ package com.workshop.views.animators;
 import com.badlogic.gdx.math.Rectangle;
 import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -64,9 +65,9 @@ public class CollectibleAnimator {
     private final Map<String, ClipRef> radioactiveSunAnimations = new HashMap<>();
     private final Map<String, Rectangle> radioactiveSunBounds = new HashMap<>();
 
-    // کش کردن انیمیشن غذای گیاه (چون فقط یک نوع است، نیازی به Map تودرتو نیست)
-    private final Map<String, ClipRef> plantFoodAnimations = new HashMap<>();
-    private final Map<String, Rectangle> plantFoodBounds = new HashMap<>();
+    // غذای گیاه دیگر با فایل PAM رسم نمی‌شود: فقط یک عکسِ ثابت (بدون انیمیشن) روی زمین رسم می‌شود؛
+    // مسیرش با getImagePathForPlantFood پایین تعیین می‌شود
+    private Texture plantFoodImageTexture = null;
 
     private final PamPlayer pamPlayer;
     private final HandleMapServices mapServices;
@@ -127,26 +128,24 @@ public class CollectibleAnimator {
             }
         }
 
-        // ۲. لود کردنِ انیمیشنِ غذای گیاه
-        String foodPamPath = getPamPathForPlantFood();
-        if (foodPamPath != null) {
-            try {
-                pamPlayer.loadSync(foodPamPath);
+        // ۲. لود کردنِ عکسِ غذای گیاه (بدون فایل PAM — فقط یک عکسِ ثابت، طبقِ درخواستِ کاربر)
+        loadPlantFoodImage();
+    }
 
-                ClipMatch fallMatch = tryGetClipAnyWithName(foodPamPath, CLIP_FALL, "fall", "falling", "drop", "idle");
-                if (fallMatch != null) {
-                    plantFoodAnimations.put(CLIP_FALL, fallMatch.clip);
-                    cacheBounds(plantFoodBounds, foodPamPath, CLIP_FALL, fallMatch.clipName);
-                }
-
-                ClipMatch idleMatch = tryGetClipAnyWithName(foodPamPath, CLIP_IDLE, "main", "animation", "spawn");
-                if (idleMatch != null) {
-                    plantFoodAnimations.put(CLIP_IDLE, idleMatch.clip);
-                    cacheBounds(plantFoodBounds, foodPamPath, CLIP_IDLE, idleMatch.clipName);
-                }
-            } catch (Exception e) {
-                Gdx.app.error("CollectibleAnimator", "Could not load PAM for PLANT_FOOD", e);
+    // مسیرِ عکسِ غذای گیاهِ روی زمین را می‌خواند و در plantFoodImageTexture ذخیره می‌کند؛ اگر فایل پیدا نشد یا
+    // لود شکست خورد، همان مربعِ سبزرنگِ قبلی فالبک (drawFallbackPlantFood) می‌ماند
+    private void loadPlantFoodImage() {
+        String imagePath = getImagePathForPlantFood();
+        if (imagePath == null) return;
+        try {
+            FileHandle file = Gdx.files.internal(imagePath);
+            if (file.exists()) {
+                plantFoodImageTexture = new Texture(file);
+            } else {
+                Gdx.app.error("CollectibleAnimator", "Plant food image not found: " + imagePath);
             }
+        } catch (Exception e) {
+            Gdx.app.error("CollectibleAnimator", "Could not load image for PLANT_FOOD: " + imagePath, e);
         }
     }
 
@@ -331,15 +330,36 @@ public class CollectibleAnimator {
         // اگر جمع شده است، نباید رسم شود
         if (food.getState() == PlantFoodDropState.COLLECTED) return;
 
-        String clipKey = (food.getState() == PlantFoodDropState.ON_GROUND) ? CLIP_IDLE : CLIP_FALL;
-        ClipRef clip = plantFoodAnimations.getOrDefault(clipKey, plantFoodAnimations.get(CLIP_IDLE));
-        if (clip == null) return;
+        // دیگر از فایل PAM استفاده نمی‌شود — همیشه همان یک عکسِ ثابت (plantFoodImageTexture) بدون توجّه
+        // به حالتِ افتادن/روی‌زمین رسم می‌شود (حرکت/محوو‌شدن خودِ مختصاتِ x,y در renderRowPlantFood تأمین می‌شود)
+        if (plantFoodImageTexture == null) {
+            // فالبک دیداری: تا وقتی مسیرِ عکس (getImagePathForPlantFood) ست نشده یا فایل پیدا نشده
+            drawFallbackPlantFood(batch, x, y);
+            return;
+        }
 
-        String usedClipKey = plantFoodAnimations.containsKey(clipKey) ? clipKey : CLIP_IDLE;
-        Rectangle bounds = plantFoodBounds.get(usedClipKey);
         float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
         float scaleY = UniversalPamScale.scaleY(pamPlayer, mapServices);
-        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX, scaleY, true, null);
+        float drawWidth = plantFoodImageTexture.getWidth() * scaleX;
+        float drawHeight = plantFoodImageTexture.getHeight() * scaleY;
+        batch.draw(plantFoodImageTexture, x - drawWidth / 2f, y - drawHeight / 2f, drawWidth, drawHeight);
+    }
+
+    // بافتِ فالبکِ غذای گیاه (دایره‌ی سبز) — فقط وقتی PAM غذای گیاه در دسترس نباشد (فعلاً مسیرش
+    // TODO است) ساخته و رسم می‌شود؛ دقیقاً همان الگوی drawFallbackSun
+    private Texture fallbackPlantFoodTexture = null;
+
+    private void drawFallbackPlantFood(Batch batch, float x, float y) {
+        if (fallbackPlantFoodTexture == null) {
+            int size = 40;
+            Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
+            pixmap.setColor(0.25f, 0.85f, 0.25f, 1f);
+            pixmap.fillCircle(size / 2, size / 2, size / 2 - 2);
+            fallbackPlantFoodTexture = new Texture(pixmap);
+            pixmap.dispose();
+        }
+        float drawSize = 40f;
+        batch.draw(fallbackPlantFoodTexture, x - drawSize / 2f, y - drawSize / 2f, drawSize, drawSize);
     }
 
     // =================================================================
@@ -353,8 +373,9 @@ public class CollectibleAnimator {
         return "768/INITIAL/EFFECTS/SUN/SUN.PAM";
     }
 
-    private String getPamPathForPlantFood() {
-        // TODO: مسیرِ دقیقِ فایلِ PAM مربوط به برگِ سبزرنگِ غذای گیاه را جایگزینِ null کنید
-        return null;
+    // مسیرِ عکسِ (مثلاً PNG) غذای گیاهِ روی زمین — مسیرِ نسبی به پوشهِ assets اینترنال پروژه (مثل SHOVEL_CURSOR_PATH در GameView).
+    private String getImagePathForPlantFood() {
+        // TODO: مسیرِ دقیقِ فایلِ عکسِ غذای گیاه را اینجا بنویسید (مثال: "Exports/plantfood.png")
+        return "Exports/plantfood_icon.png";
     }
 }

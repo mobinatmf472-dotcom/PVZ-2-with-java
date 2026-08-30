@@ -6,17 +6,17 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 3330,
-  "diamonds": 165,
+  "coins": 4130,
+  "diamonds": 295,
   "pots": 4,
   "foodEffectsHave": 0,
-  "gamesPlayed": 6,
-  "levelsPassed": 3,
+  "gamesPlayed": 9,
+  "levelsPassed": 6,
   "highestMewpoint": 0,
   "passedMinigames": 0,
   "lastCompletedChapter": 1,
   "lastCompletedLevel": 1,
-  "dailyQuestsDone": 9,
+  "dailyQuestsDone": 13,
   "otherQuestsDone": 3,
   "hardness": 3,
   "openedPlants": [
@@ -153,7 +153,7 @@
       "chapterName": "Dark Ages",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 13
+      "killedZombies": 14
     },
     "Frozen Caves": {
       "chapterName": "Frozen Caves",
@@ -165,7 +165,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 268
+      "killedZombies": 276
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -230,15 +230,15 @@
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 3000,
-      "targetAmount": 5000,
-      "completed": true,
-      "rewardApplied": true
+      "progress": 75,
+      "targetAmount": 4000,
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -262,18 +262,18 @@
     {
       "questName": "Symmetry",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Family Massacre",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Blooming in Limits",
@@ -318,10 +318,10 @@
     {
       "questName": "One Column Less",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Row",
@@ -334,11 +334,11 @@
     {
       "questName": "Defenseless Cross",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-30"
+  "questDailyDate": "2026-08-31"
 }

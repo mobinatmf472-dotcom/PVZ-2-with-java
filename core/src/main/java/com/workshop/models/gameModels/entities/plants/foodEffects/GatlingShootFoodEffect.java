@@ -74,11 +74,14 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
                 break;
 
             case STAR:
-                spawnGatlingProjectile(startTile, new Vector2(0f, baseSpeed), mouthOffset);
-                spawnGatlingProjectile(startTile, new Vector2(0f, -baseSpeed), mouthOffset);
-                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), mouthOffset);
-                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 4f), mouthOffset);
-                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, -4f), mouthOffset);
+                // FIX: tebghe darkhast-e karbar, sor'at va mahal-e khoruj-e in 5 partab bayad
+                // DAGHIGHAN mesle ShootAction.executeAction case STAR bashad (na meghdar-e
+                // jodagane-ye ghabli ke faghat 3 jahat-e sath-i-e mokhtalef dasht)
+                spawnGatlingProjectile(startTile, new Vector2(0f, baseSpeed), new Vector2(-10.0f, 40.0f));
+                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), new Vector2(-40.0f, 0f));
+                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed / 2, -baseSpeed / 2), new Vector2(-8.0f, -40.0f));
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed / 2, -baseSpeed / 2), new Vector2(15.0f, -25.0f));
+                spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f), new Vector2(37.0f, 20.0f));
                 break;
 
             case DIAGONAL_PEA:

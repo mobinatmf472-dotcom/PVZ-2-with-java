@@ -20,6 +20,7 @@ import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.Barrel;
 import com.workshop.models.gameModels.entities.Grave;
 import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.PlantFoodDrop;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
@@ -406,6 +407,7 @@ public class GameView {
             // ۳) تیرها و خورشیدهای این ردیف (روی گیاهان و زامبی‌ها رسم می‌شوند)
             renderRowProjectiles(gameData, row, delta);
             renderRowSuns(gameData, row, delta);
+            renderRowPlantFood(gameData, row, delta);
         }
         // قوس lobber اختاپوس چند ردیف را از نظر بصری قطع می‌کند؛ اگر داخل حلقهٔ گسستهٔ ردیف
         // رسم شود، گیاهان ردیف بعدی روی مسیرش می‌افتند و حرکت تکه تکه دیده می‌شود.
@@ -671,6 +673,25 @@ public class GameView {
 
             float stateTime = nextStateTime(sun, sun.getSunState().name(), delta);
             collectibleAnimator.drawSun(batch, sun, stateTime, delta, x, y);
+        }
+    }
+
+    // FIX: ghazaye giyahi-ye oftade rooye zamin (vaghti ghabr-e daraye PLANT_FOOD az bein
+    // mire) ghablan hich ja render nemishod (halghe-ye render sedaash nemizad), baraye hamin
+    // ham hich chizi rooye zamin nemioftad va ham click roosh chizi jam nemikard; in metod
+    // daghighan ham-olgoo ba renderRowSuns bala ast
+    private void renderRowPlantFood(CurrentGameData gameData, int row, float delta) {
+        for (PlantFoodDrop food : gameData.getPlantFoodDrops()) {
+            Tile tile = food.getTile();
+            Vector2 position = food.getPosition();
+            if (tile == null || position == null || tile.getRow() != row) continue;
+
+            float x = mapServices.xForCol(tile.getCol()) + mapServices.getTileWidth() / 2f;
+            float y = boardYForRow(row) + mapServices.getTileHeight() / 2f
+                    + mapServices.scaleModelYToWorld(row * HandleMapServices.MODEL_UNITS_PER_TILE - position.y);
+
+            float stateTime = nextStateTime(food, food.getState().name(), delta);
+            collectibleAnimator.drawPlantFood(batch, food, stateTime, x, y);
         }
     }
 

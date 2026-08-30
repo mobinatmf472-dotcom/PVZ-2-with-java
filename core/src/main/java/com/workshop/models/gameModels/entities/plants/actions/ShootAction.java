@@ -37,7 +37,7 @@ public class ShootAction implements PlantAction {
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.THREEPEATER, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SNOW_PEA, new Vector2(50.0f, 19.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ROTOBAGA, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEA_POD, new Vector2(27.0f, 26.0f));
+        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEA_POD, new Vector2(22.0f, -26.0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SPLIT_PEA, new Vector2(0f, 0f));
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CITRON, new Vector2(0f, 0f));// خودش 0 و 0 عه
         DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CAULIPOWER, new Vector2(-22.0f, 115.0f));
@@ -406,9 +406,14 @@ public class ShootAction implements PlantAction {
                 // ra hamzaman be samt-e se radif mikhabad; tanha tafavot-e in se shot, zaviye/
                 // mahal-e spawn ast, na noe-e piaz (bar khalaf-e Bowling Bulb ke vaghean se noe-e
                 // motafavet -- Cyan/Blue/Orange -- dare; nagah konid be ShootAction case BULB)
-                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(60f,21f), PlantProjectileType.THREE_PEA);
+                // FIX: shakhe-ye BALAI (offset-e ba bishtarin y, (60,21)) bayad ROO BE BALA
+                // shelik kone (speed.y manfi -> row kam mishe -> tasvir bala mire) ta pichak be
+                // vasat-e tile-e balaei beresad; shakhe-ye PAEENI (mokhtasat-e (0,0)) bayad ROO
+                // BE PAEEN shelik kone (speed.y mosbat -> row ziad mishe) ta be vasat-e tile-e
+                // paeeni beresad; shakhe-ye vasat (59,16) hamchenan mostaghim mire (speed.y=0)
+                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(60f,21f), PlantProjectileType.THREE_PEA);
                 spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,0f), PlantProjectileType.THREE_PEA);
-                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(59.0f, 16.0f), PlantProjectileType.THREE_PEA);
+                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(59.0f, 16.0f), PlantProjectileType.THREE_PEA);
                 break;
 
             case BULB:
@@ -427,11 +432,11 @@ public class ShootAction implements PlantAction {
                 break;
 
             case STAR:
-                spawnProj(startTile, new Vector2(0f, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(0f, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(-baseSpeed, 0f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(baseSpeed, 4f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(baseSpeed, -4f), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                spawnProj(startTile, new Vector2(0f, baseSpeed), new Vector2(-10.0f,40.0f));
+                spawnProj(startTile, new Vector2(-baseSpeed, 0f), new Vector2(-40.0f,0f));
+                spawnProj(startTile, new Vector2(-baseSpeed/2, -baseSpeed/2), new Vector2(-8.0f,-40.0f));
+                spawnProj(startTile, new Vector2(baseSpeed/2, -baseSpeed/2), new Vector2(15.0f,-25.0f));
+                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(37.0f,20.0f));
                 break;
 
             case DIAGONAL_PEA:

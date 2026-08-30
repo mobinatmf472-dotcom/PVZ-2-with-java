@@ -75,7 +75,7 @@ public class AncientEgyptChapter extends Chapter {
             PlantType.POTATO_MINE,
             PlantType.THREEPEATER,
             PlantType.BOWLING_BULB,
-            PlantType.KIWIBEAST
+            PlantType.STARFRUIT
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
             PlantType.ICEBERG_LETTUCE,
