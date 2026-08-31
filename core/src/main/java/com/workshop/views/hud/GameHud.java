@@ -25,6 +25,7 @@ import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.services.GameMechanismServices;
+import com.workshop.services.SettingsService;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.PlantAnimator;
 import com.workshop.views.Uimanager;
@@ -138,6 +139,12 @@ public class GameHud {
 
     // برای محاسبه‌ی وضعیت کول‌داون/خورشید پاکت‌ها (فقط خواندنی)
     private final GameMechanismServices service = new GameMechanismServices();
+    // تشخیصِ فعال‌بودنِ حالتِ دیباگ برای نمایش/مخفی‌کردنِ دکمه‌های چیت (sunCheatButton/plantFoodCheatButton)
+    private final SettingsService settingsService = new SettingsService();
+    // وضعیتِ فعلیِ قابلیتِ نمایشِ دکمه‌های بیل/غذای گیاه (setToolButtonsVisible) — در
+    // مینی‌گیم‌هایی مثل I,Zombie/Bowling فالس می‌شود؛ دکمه‌ِ چیتِ غذای گیاه باید همانجا
+    // مخفی بماند حتی اگر حالتِ دیباگ فعال است.
+    private boolean toolButtonsVisible = true;
 
     private final List<com.workshop.views.hud.SeedPacketWidget> seedPacketWidgets = new ArrayList<>();
     private List<PlantType> builtSeedBarTypes = new ArrayList<>();
@@ -309,6 +316,23 @@ public class GameHud {
             }
         });
         stage.addActor(plantFoodCheatButton);
+
+        // طبقِ درخواستِ کاربر: این دکمه‌های چیت فقط وقتی حالتِ دیباگ فعال است باید دیده شوند؛
+        // وضعیتِ اولیه اینجا ست می‌شود، ولی چون دیباگ‌مد ممکن است حینِ بازی از منوی تنظیمات عوض کند،
+        // هر فریم درون update(...) هم دوباره با مقدارِ زنده‌ِ isDebugMode هم‌راستِ می‌شود.
+        applyCheatButtonVisibility();
+    }
+
+    // همیشه هر دو شرط را با هم حساب می‌کند: دکمه‌ی چیتِ خورشید فقط به حالتِ دیباگ، ولی
+    // دکمه‌ی چیتِ غذای گیاه همزمان به وضعیتِ toolButtonsVisible (مینی‌گیم‌ها) هم نیاز دارد
+    private void applyCheatButtonVisibility() {
+        boolean debugMode = settingsService.isDebugMode();
+        sunCheatButton.setVisible(debugMode);
+        sunCheatButton.setTouchable(debugMode ? com.badlogic.gdx.scenes.scene2d.Touchable.enabled : com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+
+        boolean showPlantFoodCheat = debugMode && toolButtonsVisible;
+        plantFoodCheatButton.setVisible(showPlantFoodCheat);
+        plantFoodCheatButton.setTouchable(showPlantFoodCheat ? com.badlogic.gdx.scenes.scene2d.Touchable.enabled : com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
     }
 
     // ==================================================================
@@ -485,6 +509,10 @@ public class GameHud {
 
         plantFoodCountLabel.setText("x" + gameData.getPlantFoodCount());
 
+        // هر فریم وضعیتِ دکمه‌های چیت را با حالتِ فعلیِ دیباگ هم‌راست نگه می‌داریم تا اگر بازیکن از منوی
+        // توقف/تنظیمات حالتِ دیباگ را عوض کند، دکمه‌ها بدون نیاز به ریستارتِ بازی فوراً ظاهر/مخفی شوند
+        applyCheatButtonVisibility();
+
         // شمارنده‌ی خورشید: انیمیشن جلو می‌رود و عدد زیر آیکون هر فریم تازه می‌شود
         sunIconAnimTime += delta;
         sunCountLabel.setText(String.valueOf(gameData.getSunAmount()));
@@ -627,7 +655,10 @@ public class GameHud {
         if (shovelButton != null) shovelButton.setVisible(visible);
         if (plantFoodButton != null) plantFoodButton.setVisible(visible);
         if (plantFoodCountLabel != null) plantFoodCountLabel.setVisible(visible);
-        if (plantFoodCheatButton != null) plantFoodCheatButton.setVisible(visible);
+        this.toolButtonsVisible = visible;
+        // FIX: قبلاً اینجا plantFoodCheatButton بدون توجّه به حالتِ دیباگ visible می‌شد (یعنی با خروج از یک مینی‌گیم دکمه‌ی
+        // چیت حتی بدون دیباگ دوباره ظاهر می‌شد)؛ حالا هم با وضعیتِ فعلیِ دیباگ هم‌راست می‌شود
+        applyCheatButtonVisibility();
     }
 
     // توسط ClickListener ویجت پاکت صدا زده می‌شود
