@@ -651,6 +651,12 @@ public class GameHud {
      * در مینی‌گیم‌هایی مثل I, Zombie و Wall-nut Bowling اصلاً گیاهی کاشته نمی‌شود که بخواهیم با بیل
      * بکنیم یا بهش غذای گیاه بدهیم، پس این دو دکمه فقط جا می‌گرفتند و گمراه‌کننده بودند.
      */
+    public void setSunCounterVisible(boolean visible) {
+        if (sunIconActor   != null) sunIconActor.setVisible(visible);
+        if (sunCountLabel  != null) sunCountLabel.setVisible(visible);
+        if (sunCheatButton != null) sunCheatButton.setVisible(visible);
+    }
+
     public void setToolButtonsVisible(boolean visible) {
         if (shovelButton != null) shovelButton.setVisible(visible);
         if (plantFoodButton != null) plantFoodButton.setVisible(visible);

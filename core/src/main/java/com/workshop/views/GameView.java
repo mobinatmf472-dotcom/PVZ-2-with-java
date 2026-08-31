@@ -33,9 +33,12 @@ import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameChapters.AdventureManager;
 import com.workshop.models.gameChapters.Chapter;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.models.Vase;
+import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.services.HandleMapServices;
 import com.workshop.services.SettingsService;
 import com.workshop.views.animators.CollectibleAnimator;
@@ -185,6 +188,11 @@ public class GameView {
     // HUD اسکین‌دار (Scene2D): پاکت‌ها، دکمه‌ی بیل، دکمه‌ی غذا، پیام خطا
     private final GameHud hud;
     private final SettingsService settingsService = new SettingsService();
+    private boolean redLineForced = false;
+    private Supplier<PlantType>  couchPlantCursorFn;
+    private Supplier<ZombieType> couchZombieCursorFn;
+    private IntSupplier          couchZombieRowFn;
+    private IntSupplier          couchZombieColFn;
 
     // هندلر ورودی — ویو فقط حالت تعامل را از آن می‌خواند (نشانگر موس و هایلایت)
     private GameInputHandler inputHandler;
@@ -294,6 +302,17 @@ public class GameView {
 
     // مینی‌گیم‌هایی که گیاه کاشته نمی‌شود (I, Zombie / Wall-nut Bowling) با این متد دکمه‌ی
     // بیل و غذای گیاه را از HUD برمی‌دارند
+    public void setRedLineForced(boolean v)  { this.redLineForced = v; }
+    public void setSunCounterVisible(boolean v) { hud.setSunCounterVisible(v); }
+    public void setCouchPlayCursors(Supplier<PlantType>  plantFn,
+                                    Supplier<ZombieType> zombieFn,
+                                    IntSupplier rowFn, IntSupplier colFn) {
+        couchPlantCursorFn  = plantFn;
+        couchZombieCursorFn = zombieFn;
+        couchZombieRowFn    = rowFn;
+        couchZombieColFn    = colFn;
+    }
+
     public void setToolButtonsVisible(boolean visible) {
         hud.setToolButtonsVisible(visible);
     }
@@ -457,6 +476,7 @@ public class GameView {
 
         // هایلایت خانه‌ی هدف (زیر موجودیت‌ها، بالای پس‌زمینه)
         renderInteractionHighlight();
+        renderRedLine();
 
         // الزامی طبق README کتابخانه: به‌روزرسانی صف لود بافت‌ها در هر فریم
         textureBank.update();
@@ -474,6 +494,7 @@ public class GameView {
             // مغزهای مینی‌گیم I, Zombie (ستون سمت چپ زمین) + علامت ضربدر خورده‌شدن
             renderBrainColumn();
             renderCursorAttachment(delta);
+            renderCouchPlayCursors(delta);
         }
         batch.end();
 
@@ -483,7 +504,6 @@ public class GameView {
         }
         // ‫راهنمای مسیر گردوهای بولینگ: روی زمین و زیر HUD رسم می‌شود تا منطق حرکتشان دیده شود.‬
         if (gameData != null) renderBowlingGuides(gameData);
-        renderRedLine();
         hud.render(delta);
     }
 
@@ -526,7 +546,7 @@ public class GameView {
     }
 
     private void renderRedLine() {
-        if (!settingsService.isShowGrid()) return;
+        if (!redLineForced) return;
 
         int redLineColumn = 3; // The line appears at the start of column 3
 
@@ -538,7 +558,7 @@ public class GameView {
         // A semi-transparent red color
         shapeRenderer.setColor(1f, 0f, 0f, 0.6f);
 
-        float lineX = redLineColumn * 100 + 200;
+        float lineX = redLineColumn * 100 + 400 - 30;
         float lineWidth = 4f; // Thickness of the line in pixels
         float boardHeight = 9 * 100 - 350;
 
@@ -931,6 +951,26 @@ public class GameView {
     //  نماد کنار نشانگر موس (طبق داک):
     //  کاشت -> انیمیشن بیکار گیاه | برداشت -> نماد بیلچه | غذا -> نماد برگ
     // ==================================================================
+    private void renderCouchPlayCursors(float delta) {
+        if (couchPlantCursorFn == null) return;
+        cursorAnimTime += delta;
+        // P1: plant ghost follows mouse
+        PlantType selPlant = couchPlantCursorFn.get();
+        if (selPlant != null) {
+            Vector2 mouse = screenToWorld(Gdx.input.getX(), Gdx.input.getY());
+            plantAnimator.drawPlant(batch, selPlant, "idle", cursorAnimTime, mouse.x, mouse.y);
+        }
+        // P2: zombie ghost on keyboard-cursor tile
+        ZombieType selZombie = couchZombieCursorFn != null ? couchZombieCursorFn.get() : null;
+        if (selZombie != null && couchZombieRowFn != null) {
+            int row = couchZombieRowFn.getAsInt();
+            int col = couchZombieColFn.getAsInt();
+            float tx = mapServices.xForCol(col) + mapServices.getTileWidth()  / 2f;
+            float ty = boardYForRow(row)         + mapServices.getTileHeight() / 2f;
+            zombieAnimator.drawZombie(batch, selZombie, "idle", cursorAnimTime, tx, ty);
+        }
+    }
+
     private void renderCursorAttachment(float delta) {
         if (inputHandler == null) return;
         GameInputHandler.Mode mode = inputHandler.getMode();

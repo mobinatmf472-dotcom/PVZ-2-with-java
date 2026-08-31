@@ -116,6 +116,13 @@ public class CouchPlayScreen implements Screen {
 
         gameView.setPauseClickListener(this::showPause);
         gameView.setToolButtonsVisible(false); // hide normal HUD plant slots
+        gameView.setSunCounterVisible(false);  // each player has own sun display
+        gameView.setRedLineForced(true);       // always show zombie spawn line
+        gameView.setCouchPlayCursors(
+            mouseHandler::getSelectedPlant,
+            keyboardHandler::getSelectedZombie,
+            keyboardHandler::getCursorRow,
+            keyboardHandler::getCursorCol);
 
         InputMultiplexer mx = new InputMultiplexer();
         mx.addProcessor(gameView.getStage()); // stage gets pause button clicks
@@ -213,7 +220,8 @@ public class CouchPlayScreen implements Screen {
             else card.setColor(Color.WHITE);
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(type);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref)).size(44, 44).row();
+                float szP = selected ? 62f : 44f;
+                card.add(new PamActor(ref, "idle")).size(szP, szP).row();
             } else {
                 Label l = new Label(type.getPlantName(), skin, "default");
                 l.setFontScale(UiFonts.scale(0.4f));
@@ -228,7 +236,7 @@ public class CouchPlayScreen implements Screen {
                     if (!paused && !ended) mouseHandler.selectPlant(type);
                 }
             });
-            p1HandRow.add(card).size(64, 74).pad(3);
+            p1HandRow.add(card).size(selected ? 82 : 64, selected ? 96 : 74).pad(3);
         }
 
         // --- P2 zombie cards ---
@@ -245,7 +253,8 @@ public class CouchPlayScreen implements Screen {
             else card.setColor(Color.WHITE);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(type);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref)).size(44, 44).row();
+                float szZ = selected ? 62f : 44f;
+                card.add(new PamActor(ref, "idle")).size(szZ, szZ).row();
             } else {
                 Label l = new Label(type.name(), skin, "default");
                 l.setFontScale(UiFonts.scale(0.4f));
@@ -261,7 +270,7 @@ public class CouchPlayScreen implements Screen {
             priceLabel.setColor(afford ? Color.YELLOW : Color.RED);
             info.add(priceLabel);
             card.add(info);
-            p2HandRow.add(card).size(68, 76).pad(3);
+            p2HandRow.add(card).size(selected ? 86 : 68, selected ? 98 : 76).pad(3);
         }
 
         // P2 cursor label

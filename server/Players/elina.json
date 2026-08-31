@@ -6,8 +6,8 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 4130,
-  "diamonds": 295,
+  "coins": 6130,
+  "diamonds": 515,
   "pots": 4,
   "foodEffectsHave": 0,
   "gamesPlayed": 9,
@@ -177,7 +177,7 @@
   },
   "miniGameProgress": {},
   "gameSpeed": 1,
-  "showGrid": false,
+  "showGrid": true,
   "debugMode": true,
   "questProgress": [
     {
@@ -224,7 +224,7 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 20,
+      "targetAmount": 10,
       "completed": true,
       "rewardApplied": true
     },
