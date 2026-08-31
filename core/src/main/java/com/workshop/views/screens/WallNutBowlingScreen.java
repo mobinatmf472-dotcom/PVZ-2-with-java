@@ -45,15 +45,15 @@ public class WallNutBowlingScreen implements Screen {
     private float conveyorRefreshTimer = 0f;
     private Skin skin;
 
-    private boolean paused = true;   // توقف اولیه تا تایید منوی شروع
+    private boolean paused = true;
     private boolean levelEnded = false;
 
-    // کانستراکتور با پشتیبانی از شیء Main
+
     public WallNutBowlingScreen(Main main) {
         this.mainGame = main;
     }
 
-    // کانستراکتور بدون آرگومان برای سازگاری در صورت نیاز
+
     public WallNutBowlingScreen() {
     }
 
@@ -78,21 +78,21 @@ public class WallNutBowlingScreen implements Screen {
 
         skin = Uimanager.getSkin();
 
-        // اتصال دکمه‌ی استاندارد پاز در بازی
+
         gameView.setPauseClickListener(this::showPauseOverlay);
 
-        // در بولینگ گردو فقط از روی نوار نقاله گردو می‌غلتانیم؛ بیل و غذای گیاه معنیی ندارند
+
         gameView.setToolButtonsVisible(false);
 
         addExitButton();
         addConveyorBelt();
         addBowlingLegend();
 
-        // نمایش منوی اهداف در شروع مینی‌گیم
+
         showLevelStartOverlay();
     }
 
-    // ---------------- منوی شروع مرحله (اهداف) ----------------
+
     private void showLevelStartOverlay() {
         paused = true;
 
@@ -121,11 +121,11 @@ public class WallNutBowlingScreen implements Screen {
         });
     }
 
-    // ---------------- منوی توقف (Pause) ----------------
+
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        // ‫منوی توقفِ گرافیکی با است‌های UI_PAUSEMENU.‬
+
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
                 "Bowl the wall-nuts to squash every zombie",
                 () -> paused = false,
@@ -154,7 +154,7 @@ public class WallNutBowlingScreen implements Screen {
             : new GameChapterMenuView());
     }
 
-    // ---------------- منوی برد/باخت ----------------
+
     private void showEndOfLevelOverlay(boolean won) {
         levelEnded = true;
         paused = true;
@@ -195,7 +195,7 @@ public class WallNutBowlingScreen implements Screen {
         });
     }
 
-    // ---------------- دکمه‌ی خروج + عنوان بازی (متصل به پاز) ----------------
+
     private void addExitButton() {
         Table wrapper = new Table();
         wrapper.setFillParent(true);
@@ -204,21 +204,21 @@ public class WallNutBowlingScreen implements Screen {
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // جای خروج مستقیم، منوی پاز را باز می‌کند تا روند یکدستی با صفحه اصلی داشته باشد
+
                 showPauseOverlay();
             }
         });
         Table headerRow = new Table();
         headerRow.add(exitButton).size(56).left().pad(12);
-        // ‫عنوانِ درشتِ وسطِ بالای صفحه برداشته شد: دقیقاً روی ردیفِ ۰ زمین می‌نشست و زامبی‌های آن
-        //  ردیف را می‌پوشاند (همان چیزی که «رندر نشدنِ ردیف صفر» به‌نظر می‌رسید). عنوان و قوانین
-        //  حالا داخل کارتِ راهنمای پایین-چپ نوشته می‌شوند.‬
+
+
+
         headerRow.add().expandX();
         wrapper.add(headerRow).fillX().top();
         gameView.getStage().addActor(wrapper);
     }
 
-    // ---------------- نوار نقاله (پایین صفحه) ----------------
+
     private void addConveyorBelt() {
         conveyorBeltTable = new Table();
         Table wrapper = new Table();
@@ -249,9 +249,9 @@ public class WallNutBowlingScreen implements Screen {
                 && inputHandler.getSelectedConveyorIndex() == index;
 
             Table card = new Table();
-            // تغییر پس‌زمینه برای آیتم‌های انتخاب‌شده
-            // ‫هر نوع گردو رنگ خودش را دارد و همان رنگ در راهنمای مسیر روی زمین هم استفاده می‌شود،
-            //  پس با یک نگاه معلوم است کدام کارت چه رفتاری روی زمین دارد.‬
+
+
+
             card.setBackground(skin.getDrawable(selected
                 ? "image_ui_if_bundle_reward1_bg_10"
                 : "image_ui_dialog_asset_inner_bkgd_10"));
@@ -298,7 +298,7 @@ public class WallNutBowlingScreen implements Screen {
         }
     }
 
-    // ---------------- کارت راهنمای منطق حرکت گردوها (پایین-چپ) ----------------
+
     private void addBowlingLegend() {
         Table legend = new Table();
         legend.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));

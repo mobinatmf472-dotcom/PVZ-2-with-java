@@ -30,13 +30,10 @@ import com.workshop.views.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class GameHud {
-
 
     public static final float SEED_PACKET_SIZE = 104f;
     public static final Color SELECTED_TINT = new Color(1f, 0.85f, 0.25f, 1f);
-
 
     private static final float SEED_PACKET_GAP = 8f;
     private static final float SEED_BAR_X = 25f;
@@ -48,17 +45,14 @@ public class GameHud {
     private static final float PLANT_FOOD_Y = 25f;
     private static final float PLANT_FOOD_SIZE = 110f;
 
-
     private static final float PAUSE_SIZE = 56f;
     private static final float PAUSE_PAD = 16f;
     private static final float MESSAGE_WIDTH = 600f;
-
 
     private static final float MESSAGE_HEIGHT = 130f;
     private static final float MESSAGE_FONT_SCALE = 0.7f;
     private static final float MESSAGE_Y = 140f;
     private static final float MESSAGE_DURATION = 2.5f;
-
 
     private static final float READY_SET_PLANT_WIDTH = 600f;
     private static final float READY_SET_PLANT_HEIGHT = 90f;
@@ -66,17 +60,14 @@ public class GameHud {
     private static final float READY_SET_PLANT_WORD_SECONDS = 0.9f;
     private static final float READY_SET_PLANT_GAP_SECONDS = 0.25f;
 
-
     private static final float ANNOUNCEMENT_WIDTH = 600f;
     private static final float ANNOUNCEMENT_HEIGHT = 60f;
     private static final float ANNOUNCEMENT_Y_FROM_TOP = 40f;
     private static final float ANNOUNCEMENT_DURATION = 2.5f;
 
-
     private static final float LOVE_YOUR_PLANTS_LABEL_WIDTH = 600f;
     private static final float LOVE_YOUR_PLANTS_LABEL_HEIGHT = 50f;
     private static final float LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP = 105f;
-
 
     private static final float TIMED_WAR_LABEL_WIDTH = 600f;
     private static final float TIMED_WAR_LABEL_HEIGHT = 50f;
@@ -84,18 +75,15 @@ public class GameHud {
     private static final float SEED_BAR_BOTTOM_MARGIN = 150f;
     private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;
 
-
     private static final float SUN_ICON_SIZE = 72f;
     private static final float SUN_ICON_Y_FROM_TOP = 112f;
     private static final float SUN_COUNT_Y_FROM_TOP = 136f;
 
     private static final float SUN_ICON_SCALE = 0.6f;
 
-
     private static final int SUN_CHEAT_AMOUNT = 25;
     private static final int FOOD_CHEAT_AMOUNT = 1;
     private static final float CHEAT_BUTTON_SIZE = 44f;
-
 
     private final Stage stage;
     private final Skin skin;
@@ -106,17 +94,14 @@ public class GameHud {
     private final float worldWidth;
     private final float worldHeight;
 
-
     private final GameMechanismServices service = new GameMechanismServices();
 
     private final SettingsService settingsService = new SettingsService();
-
 
     private boolean toolButtonsVisible = true;
 
     private final List<com.workshop.views.hud.SeedPacketWidget> seedPacketWidgets = new ArrayList<>();
     private List<PlantType> builtSeedBarTypes = new ArrayList<>();
-
 
     private Table seedPacketTable;
     private ScrollPane seedPacketScrollPane;
@@ -136,7 +121,6 @@ public class GameHud {
     private TextButton sunCheatButton;
     private TextButton plantFoodCheatButton;
 
-
     private GameInputHandler inputHandler;
 
     private float messageTimer = 0f;
@@ -154,7 +138,6 @@ public class GameHud {
         this.plantAnimator = plantAnimator;
         this.collectibleAnimator = collectibleAnimator;
 
-
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.fill();
@@ -162,7 +145,6 @@ public class GameHud {
         pixmap.dispose();
         packetBackgroundFallback = new TextureRegionDrawable(new TextureRegion(whitePixel))
             .tint(new Color(0.15f, 0.15f, 0.15f, 0.85f));
-
 
         skin = Uimanager.getSkin();
 
@@ -179,7 +161,6 @@ public class GameHud {
         buildSunCounter();
         buildCheatButtons();
     }
-
 
     private void buildSeedBar() {
         seedPacketTable = new Table();
@@ -209,7 +190,6 @@ public class GameHud {
         stage.addActor(seedPacketScrollPane);
     }
 
-
     private void buildSunCounter() {
         sunIconActor = new SunIconActor();
         sunIconActor.setBounds(SEED_BAR_X, worldHeight - SUN_ICON_Y_FROM_TOP, SUN_ICON_SIZE, SUN_ICON_SIZE);
@@ -222,7 +202,6 @@ public class GameHud {
         stage.addActor(sunCountLabel);
     }
 
-
     private class SunIconActor extends Actor {
         @Override
         public void draw(Batch batch, float parentAlpha) {
@@ -231,7 +210,6 @@ public class GameHud {
                 getX() + getWidth() / 2f, getY() + getHeight() / 2f, SUN_ICON_SCALE);
         }
     }
-
 
     private void buildCheatButtons() {
         Label.LabelStyle labelStyle = skin.get("medium_outline", Label.LabelStyle.class);
@@ -278,21 +256,22 @@ public class GameHud {
         });
         stage.addActor(plantFoodCheatButton);
 
-
         applyCheatButtonVisibility();
     }
-
 
     private void applyCheatButtonVisibility() {
         boolean debugMode = settingsService.isDebugMode();
         sunCheatButton.setVisible(debugMode);
-        sunCheatButton.setTouchable(debugMode ? com.badlogic.gdx.scenes.scene2d.Touchable.enabled : com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+        sunCheatButton.setTouchable(debugMode ?
+            com.badlogic.gdx.scenes.scene2d.Touchable.enabled :
+            com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
 
         boolean showPlantFoodCheat = debugMode && toolButtonsVisible;
         plantFoodCheatButton.setVisible(showPlantFoodCheat);
-        plantFoodCheatButton.setTouchable(showPlantFoodCheat ? com.badlogic.gdx.scenes.scene2d.Touchable.enabled : com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+        plantFoodCheatButton.setTouchable(showPlantFoodCheat ?
+            com.badlogic.gdx.scenes.scene2d.Touchable.enabled :
+            com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
     }
-
 
     private void buildShovelButton() {
         shovelButton = new ImageButton(skin, "ingame_shovel");
@@ -307,7 +286,6 @@ public class GameHud {
         stage.addActor(shovelButton);
     }
 
-
     private void buildPlantFoodButton() {
         plantFoodButton = new ImageButton(skin, "plantfood");
         plantFoodButton.setPosition(PLANT_FOOD_X, PLANT_FOOD_Y);
@@ -320,12 +298,10 @@ public class GameHud {
         });
         stage.addActor(plantFoodButton);
 
-
         plantFoodCountLabel = new Label("x0", skin, "medium_outline");
         plantFoodCountLabel.setPosition(PLANT_FOOD_X + PLANT_FOOD_SIZE - 42f, PLANT_FOOD_Y + 4f);
         stage.addActor(plantFoodCountLabel);
     }
-
 
     private void buildPauseButton() {
         Table wrapper = new Table();
@@ -342,11 +318,9 @@ public class GameHud {
         stage.addActor(wrapper);
     }
 
-
     private void buildMessageLabel() {
         messageLabel = new Label("", skin, "big_outline");
         messageLabel.setAlignment(Align.center);
-
 
         messageLabel.setFontScale(MESSAGE_FONT_SCALE);
         messageLabel.setWrap(true);
@@ -354,7 +328,6 @@ public class GameHud {
         messageLabel.setVisible(false);
         stage.addActor(messageLabel);
     }
-
 
     private void buildReadySetPlantLabel() {
         readySetPlantLabel = new Label("", skin, "big_outline");
@@ -367,7 +340,6 @@ public class GameHud {
         stage.addActor(readySetPlantLabel);
     }
 
-
     public void showReadySetPlant() {
         readySetPlantWordIndex = 0;
         readySetPlantInGap = false;
@@ -375,7 +347,6 @@ public class GameHud {
         readySetPlantLabel.setText(READY_SET_PLANT_WORDS[0]);
         readySetPlantLabel.setVisible(true);
     }
-
 
     private void buildAnnouncementLabel() {
         announcementLabel = new Label("", skin, "big_outline");
@@ -387,7 +358,6 @@ public class GameHud {
         stage.addActor(announcementLabel);
     }
 
-
     private void buildLoveYourPlantsLabel() {
         loveYourPlantsLabel = new Label("", skin, "big_outline");
         loveYourPlantsLabel.setAlignment(Align.center);
@@ -398,7 +368,6 @@ public class GameHud {
         stage.addActor(loveYourPlantsLabel);
     }
 
-
     private void buildTimedWarLabel() {
         timedWarLabel = new Label("", skin, "big_outline");
         timedWarLabel.setAlignment(Align.center);
@@ -408,7 +377,6 @@ public class GameHud {
         timedWarLabel.setVisible(false);
         stage.addActor(timedWarLabel);
     }
-
 
     private void ensureSeedBarBuilt(CurrentGameData gameData) {
         List<PlantType> chosen = gameData.getChosenPlants();
@@ -430,25 +398,20 @@ public class GameHud {
         seedPacketScrollPane.setScrollY(0);
     }
 
-
     public void update(CurrentGameData gameData, float delta) {
         ensureSeedBarBuilt(gameData);
 
         GameInputHandler.Mode mode = inputHandler != null ? inputHandler.getMode() : GameInputHandler.Mode.NONE;
 
-
         shovelButton.setColor(mode == GameInputHandler.Mode.SHOVEL ? SELECTED_TINT : Color.WHITE);
         plantFoodButton.setColor(mode == GameInputHandler.Mode.PLANT_FOOD ? SELECTED_TINT : Color.WHITE);
-
 
         shovelButton.setChecked(mode == GameInputHandler.Mode.SHOVEL);
         plantFoodButton.setChecked(mode == GameInputHandler.Mode.PLANT_FOOD);
 
         plantFoodCountLabel.setText("x" + gameData.getPlantFoodCount());
 
-
         applyCheatButtonVisibility();
-
 
         sunIconAnimTime += delta;
         sunCountLabel.setText(String.valueOf(gameData.getSunAmount()));
@@ -471,7 +434,6 @@ public class GameHud {
         updateLoveYourPlantsLabel(gameData);
         updateTimedWarLabel(gameData);
     }
-
 
     private void updateReadySetPlant(float delta) {
         if (readySetPlantWordIndex < 0) return;
@@ -497,7 +459,6 @@ public class GameHud {
         }
     }
 
-
     private void updateLoveYourPlantsLabel(CurrentGameData gameData) {
         Game currentGame = gameData.getCurrGame();
         if (currentGame == null || currentGame.getSpecialLevelType() != SpecialLevelType.LOVE_YOUR_PLANTS) {
@@ -509,7 +470,6 @@ public class GameHud {
         loveYourPlantsLabel.setText("Plants you can still lose: " + remaining);
         loveYourPlantsLabel.setVisible(true);
     }
-
 
     private void updateTimedWarLabel(CurrentGameData gameData) {
         Game currentGame = gameData.getCurrGame();
@@ -534,10 +494,8 @@ public class GameHud {
         stage.act(delta);
         stage.draw();
 
-
         stage.getBatch().setColor(Color.WHITE);
     }
-
 
     public Stage getStage() {
         return stage;
@@ -546,7 +504,6 @@ public class GameHud {
     public Skin getSkin() {
         return skin;
     }
-
 
     public PlantAnimator getPlantAnimator() {
         return plantAnimator;
@@ -564,11 +521,9 @@ public class GameHud {
         this.inputHandler = inputHandler;
     }
 
-
     public void setPauseClickListener(Runnable onPauseClicked) {
         this.onPauseClicked = onPauseClicked;
     }
-
 
     public void setToolButtonsVisible(boolean visible) {
         if (shovelButton != null) shovelButton.setVisible(visible);
@@ -576,10 +531,8 @@ public class GameHud {
         if (plantFoodCountLabel != null) plantFoodCountLabel.setVisible(visible);
         this.toolButtonsVisible = visible;
 
-
         applyCheatButtonVisibility();
     }
-
 
     public void notifySeedPacketClicked(PlantType type) {
         if (inputHandler != null) inputHandler.selectPlant(type);
@@ -589,7 +542,6 @@ public class GameHud {
         showMessage(text, Color.WHITE);
     }
 
-
     public void showMessage(String text, Color color) {
         if (text == null || text.isEmpty()) return;
         messageTimer = MESSAGE_DURATION;
@@ -598,14 +550,12 @@ public class GameHud {
         messageLabel.setVisible(true);
     }
 
-
     public void showAnnouncement(String text) {
         if (text == null || text.isEmpty()) return;
         announcementTimer = ANNOUNCEMENT_DURATION;
         announcementLabel.setText(text);
         announcementLabel.setVisible(true);
     }
-
 
     public boolean hasEnoughSunFor(PlantType type, CurrentGameData gameData) {
         return service.hasEnoughSun(gameData.getSunAmount(), seedPacketSunCost(type, gameData));
@@ -632,7 +582,6 @@ public class GameHud {
     public boolean isPlantableNow(PlantType type, CurrentGameData gameData) {
         return hasEnoughSunFor(type, gameData) && remainingCooldownSeconds(type, gameData) <= 0f;
     }
-
 
     public void dispose() {
         stage.dispose();

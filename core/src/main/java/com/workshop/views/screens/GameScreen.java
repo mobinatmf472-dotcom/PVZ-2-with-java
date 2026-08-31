@@ -26,17 +26,7 @@ import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
 import com.workshop.views.npc.NpcDialogueView;
 
-/**
- * اسکرین اصلی بازی — مسئول ساختن و بهم‌وصل‌کردن مدل، کنترلر، ویو و هندلر ورودی.
- * تقسیم وظایف (مثل ساختار پروژه‌ی قبلی):
- *   GameScreen:       مدیریت چرخه‌ی حیات اسکرین + جلو بردن منطق بازی فریم‌به‌فریم
- *   GameView:         فقط رسم و رندر (دوربین، پس‌زمینه، موجودیت‌ها، UI اسکین‌دار روی Stage)
- *   GameInputHandler: نگه‌داشتن حالت تعامل + تبدیل کلیک روی خانه‌های زمین به دستورات کنترلر
- *   GameController:   اجرای عملیات‌های بازی (کاشت، برداشت، غذای گیاه و...)
- *
- * اضافه‌شده (روی همین فایل، بدون دست‌زدن به GameView/GameHud/HandleMapServices تیمی تا کمترین
- * برخورد موقع سینک بعدی پیش بیاد): منوی شروع مرحله (اهداف)، منوی توقف (Pause) و منوی برد/باخت.
- */
+
 public class GameScreen implements Screen {
 
     private final Main mainGame;
@@ -47,11 +37,11 @@ public class GameScreen implements Screen {
     private GameView gameView;
     private GameInputHandler inputHandler;
 
-    private boolean paused = true;   // تا وقتی کاربر «Continue» رو نزنه، شبیه‌سازی شروع نمی‌شه
+    private boolean paused = true;
     private boolean levelEnded = false;
 
-    // دیالوگ NPCها (پنی و کریزی دیو) — کلاس‌های جدا در views.npc + کنترلر جدا در controllers
-    // تا نه GameView شلوغ شود و نه این اسکرین؛ GameScreen فقط آن‌ها را می‌سازد و وصل می‌کند
+
+
     private NpcDialogueView npcDialogueView;
     private NpcDialogueController npcDialogueController;
 
@@ -61,56 +51,56 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        // داده‌ی بازی جاری قبلاً هنگام شروع مرحله ساخته شده است
+
         gameData = CurrentGameData.getCurrentGameData();
         gameView = new GameView();
         gameController = new GameController();
 
-        // سیم‌کشی ورودی: هندلر هم به کنترلر (برای اجرای دستورات) وصل است
-        // هم به ویو (برای تبدیل مختصات و نمایش پیام)، و ویو هم حالت تعامل
-        // را از هندلر می‌خواند تا نشانگر موس و هایلایت را رسم کند
+
+
+
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
-        // ساخت موتور بازی — نکته‌ی مهم: اسپاون زامبی‌ها، ساخت خورشید، برخوردها و
-        // بررسی برد/باخت فقط در GameEngine.update اتفاق می‌افتد؛ بدون این بخش
-        // هیچ‌وقت زامبی‌ای وارد زمین نمی‌شود
+
+
+
         if (gameData != null && gameData.getCurrGame() != null) {
             gameEngine = new GameEngine(gameData.getCurrGame());
             gameController.setGameEngine(gameEngine);
         }
 
-        // دیالوگ NPCها: ویو از PamPlayer خودِ GameView استفاده می‌کند؛ کنترلر قبل از همه‌ی
-        // هندلرها در multiplexer ثبت می‌شود تا حین گفتگو کل ورودی بازی را ببلعد (کاشت ممنوع)
+
+
         npcDialogueView = new NpcDialogueView(gameView.getPamPlayer());
         npcDialogueController = new NpcDialogueController(npcDialogueView);
-        // Enterِ روی آخرین دیالوگ -> گفتگو بسته می‌شود و بازی شروع می‌شود
-        // طبقِ درخواستِ کاربر: بعدِ تمام‌شدنِ دیالوگِ NPC، قبل از شروعِ واقعیِ بازی، توالیِ
-        // «Ready / Set / Plant!» درستِ وسطِ صفحه نشان داده می‌شود
+
+
+
         npcDialogueController.setOnFinished(() -> {
             paused = false;
             gameView.showReadySetPlant();
         });
 
-        // اول Stage ویو می‌آید تا کلیک روی ویجت‌های اسکین‌دار (پاکت‌ها، بیل، غذای گیاه)
-        // توسط ClickListener های خودشان مصرف شود؛ کلیک‌های باقی‌مانده (روی زمین یا
-        // کلیک راست برای لغو حالت) به GameInputHandler می‌رسد
+
+
+
         InputMultiplexer multiplexer = new InputMultiplexer();
-        multiplexer.addProcessor(npcDialogueController); // اول از همه: حین گفتگو همه‌ی ورودی را می‌بلعد
+        multiplexer.addProcessor(npcDialogueController);
         multiplexer.addProcessor(gameView.getStage());
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
 
-        // تا پاپ‌آپ‌های شبکه‌ای (مثل دعوت به بازی) روی همین صفحه‌ی بازی هم دیده شوند
+
         Uimanager.setCurrentStage(gameView.getStage());
 
-        // دکمه‌ی توقف دیگر اینجا ساخته نمی‌شود (اصل تک‌مسئولیتی) — داخل GameHud ساخته
-        // می‌شود و فقط رویداد کلیکش اینجا به showPauseOverlay وصل می‌شود
+
+
         gameView.setPauseClickListener(this::showPauseOverlay);
         showLevelStartOverlay();
     }
 
-    // ---------------- منوی شروع مرحله (اهداف) ----------------
+
     private void showLevelStartOverlay() {
         paused = true;
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
@@ -125,7 +115,7 @@ public class GameScreen implements Screen {
             titleLabel.setAlignment(Align.center);
             content.add(titleLabel).padBottom(14).row();
 
-            // متن هدف دقیق هر مرحله تو مدل بازی ذخیره نشده؛ یه هدف عمومی و تعداد موج‌های واقعی همین مرحله رو نشون می‌دیم
+
             String objective = (currGame != null && !currGame.getWaves().isEmpty())
                     ? "Defeat all zombies across " + currGame.getWaves().size() + " waves before they reach your house!"
                     : "Defeat all the zombies before they reach your house!";
@@ -139,12 +129,12 @@ public class GameScreen implements Screen {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     close.run();
-                    // اول دیالوگ NPCها (اگر این مرحله دیالوگ دارد: ۴ چپتر + بازی امتیازی)؛
-                    // paused همچنان true می‌ماند تا زمان بازی نگذرد و هیچ wave/خورشیدی نیاید.
-                    // Enterِ روی دیالوگ چهارم onFinished را صدا می‌زند و بازی شروع می‌شود.
+
+
+
                     if (!npcDialogueController.startIfNeeded(gameData)) {
-                        paused = false; // مرحله دیالوگ ندارد (مینی‌گیم) -> مستقیم شروع
-                        // این مرحله دیالوگ ندارد، پس Ready/Set/Plant همین‌جا (بلافاصله) نشان داده می‌شود
+                        paused = false;
+
                         gameView.showReadySetPlant();
                     }
                 }
@@ -153,11 +143,11 @@ public class GameScreen implements Screen {
         });
     }
 
-    // ---------------- منوی توقف (Pause) ----------------
+
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        // ‫منوی توقفِ گرافیکی با است‌های UI_PAUSEMENU (مشترک بینِ بازیِ اصلی و مینی‌گیم‌ها).‬
+
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
                 "Don't let the zombies reach your house",
                 () -> paused = false,
@@ -173,15 +163,15 @@ public class GameScreen implements Screen {
             return;
         }
 
-        // فیکس باگ: بازسازیِ مرحله (Chapter.buildLevel) هربار یک CurrentGameData کاملاً تازه
-        // می‌سازد، پس گیاهانِ انتخابی قبلی (chosenPlants) از دست می‌رفت و پاکت‌های سمتِ چپ خالی
-        // می‌شدند. اینجا لیستِ گیاهانِ انتخابی را قبل از بازسازی نگه می‌داریم و بعد از بازسازی
-        // دوباره روی داده‌ی تازه‌ساخته‌شده ست می‌کنیم تا بازیکن با همان گیاهان از اول شروع کند.
+
+
+
+
         List<PlantType> previouslyChosenPlants = gameData != null ? gameData.getChosenPlants() : null;
-        // فیکسِ باگ: مثلِ chosenPlants، مقدارِ «خورشیدِ اولیه‌ی همین مرحله» (initialSunAmount) هم
-        // باید قبل از بازسازی نگه داشته شود؛ وگرنه CurrentGameData تازه‌ای که Chapter.buildLevel
-        // می‌سازد با خورشیدِ ۰ شروع می‌شود، نه با همان مقدارِ اولیه‌ای که بازیکن این مرحله را با آن
-        // شروع کرده بود (مقدارِ لحظه‌ی pause عمداً استفاده نمی‌شود، چون ممکن است خرج/زیاد شده باشد)
+
+
+
+
         int initialSunAmount = gameData != null ? gameData.getInitialSunAmount() : 50;
 
         String command = "menu enter chapter -c " + chapter.getChapterName() + " -l " + currGame.getChapterLevel();
@@ -200,11 +190,7 @@ public class GameScreen implements Screen {
         Uimanager.setScreen(new GameScreen(mainGame));
     }
 
-    /**
-     * دکمه‌ی «SAVE AND EXIT» در منوی پاز.
-     * 🌟 باگ‌فیکس سیو: فقط پیشرفتِ بازیکن سیو می‌شود؛ وضعیتِ خودِ مرحله سیو نمی‌شود
-     * و دفعه‌ی بعد مرحله از اول شروع می‌شود.
-     */
+
     private void saveAndExit() {
         String result = gameController.saveGame();
         System.out.println(result);
@@ -214,7 +200,7 @@ public class GameScreen implements Screen {
                 : new GameChapterMenuView());
     }
 
-    // ---------------- منوی برد/باخت ----------------
+
     private void showEndOfLevelOverlay(boolean won) {
         levelEnded = true;
         paused = true;
@@ -262,8 +248,8 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
-        // شبیه‌سازی (زامبی/موج/برخورد/...) فقط وقتی واقعاً فعال هستیم جلو می‌رود؛ همین
-        // شرط برای رندر هم استفاده می‌شود (پایین‌تر) تا وقتی متوقف است، delta صفر به رندر برسد
+
+
         boolean simulationRunning = gameEngine != null && !paused && !levelEnded && !npcDialogueController.isDialogueActive();
 
         if (simulationRunning) {
@@ -284,38 +270,38 @@ public class GameScreen implements Screen {
                 }
             }
 
-            // طبق داک فاز ۲ (بخش «امتیازی»): وقتی کاربر به خاطر شرایط خاص (کشتن سریع/همزمان/کامبو...) یا
-            // در انتهای بازی امتیازی میوپوینت می‌گیرد، باید با یک اعلان باخبر شود؛ این‌ها از پیام‌های عمومی بالا جدا هستند
-            // و همیشه وسط-بالای صفحه می‌روند (توسط GameHud.showAnnouncement)
+
+
+
             String scoreAnnouncement = gameEngine.consumeScoreAnnouncement();
             if (scoreAnnouncement != null && !scoreAnnouncement.isEmpty()) {
                 gameView.showAnnouncement(scoreAnnouncement.trim());
             }
 
-            // طبقِ درخواستِ کاربر: پیامِ «Collect plantfood!» باید سفید باشد (نه قرمز مثلِ پیامِ
-            // عمومیِ بالا)، پس از کانالِ جداگانه‌ی CurrentGameData.consumeCollectPlantFoodMessage
-            // خوانده می‌شود، نه از frameMessages
+
+
+
             if (com.workshop.models.gameModels.CurrentGameData.consumeCollectPlantFoodMessage()) {
                 gameView.showMessage("Collect plantfood!", Color.WHITE);
             }
         }
 
-        // ترفند توقف انیمیشن‌ها:
-        // اگر بازی پاز شده یا تمام شده است، زمان را برای اجزای داخل بازی (زامبی، گیاه، کول‌داون‌ها) متوقف می‌کنیم.
+
+
         float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
 
-        // اما استیج (Stage) که شامل دکمه‌ها و منوهای پاز است باید آپدیت شود
-        // تا انیمیشن‌های باز شدن پنجره (مثل Fade-in) و افکت کلیک دکمه‌ها ثابت نمانند.
+
+
         if (paused || levelEnded) {
             gameView.getStage().act(clampedDelta);
         }
 
-        // طبقِ درخواستِ کاربر: وقتی بازی متوقف است (پاز/دیالوگ NPC/شروع یا پایانِ مرحله)، به GameView
-        // (گیاه‌ها، زامبی‌ها، پرتابه‌ها، پس‌زمینه/برد) delta صفر داده می‌شود تا همه‌چیز دقیقاً روی همان
-        // فریمِ لحظه‌ی توقف قفل بماند، نه اینکه فقط کندتر شود یا در پس‌زمینه هنوز تکان بخورد
+
+
+
         gameView.render(gameData, simulationRunning ? clampedDelta : 0f);
-        // دیالوگ NPCها (انیمیشنِ خودِ پنی/کریزی‌دیو) مستقل از این قفل است و همیشه با delta واقعی پخش
-        // می‌شود، وگرنه دقیقاً همان لحظه‌ای که باید حرف بزنند ثابت می‌ماندند؛ وقتی دیالوگ فعال نیست هم هزینه‌ای ندارد
+
+
         npcDialogueView.render(clampedDelta);
     }
 

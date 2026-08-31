@@ -6,13 +6,7 @@ import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
 import com.workshop.views.GameView;
 
-/**
- * Couch Play - P1 mouse handler (plant role).
- *
- * Click a plant card to select it, then click a tile to plant.
- * Routes through IZombieVersus.tryPlacePlant() which uses the
- * separate plantSun economy instead of the shared zombie sun.
- */
+
 public class CouchPlayMouseHandler extends InputAdapter {
 
     private final GameView gameView;
@@ -23,16 +17,25 @@ public class CouchPlayMouseHandler extends InputAdapter {
         this.gameView = gameView;
     }
 
-    public void setOnStateChanged(Runnable r) { this.onStateChanged = r; }
-    public PlantType getSelectedPlant() { return selectedPlant; }
+    public void setOnStateChanged(Runnable r) {
+        this.onStateChanged = r;
+    }
 
-    /** Called by UI card click listeners in CouchPlayScreen */
+    public PlantType getSelectedPlant() {
+        return selectedPlant;
+    }
+
+
     public void selectPlant(PlantType type) {
-        if (type == null) { selectedPlant = null; notifyChange(); return; }
+        if (type == null) {
+            selectedPlant = null;
+            notifyChange();
+            return;
+        }
         if (selectedPlant == type) {
             selectedPlant = null;
         } else {
-            // affordability check using plantSun from strategy
+
             IZombieVersus vs = getVersusStrategy();
             if (vs != null && vs.getPlantSun() < type.getSunCost()) {
                 if (gameView != null)
@@ -44,7 +47,7 @@ public class CouchPlayMouseHandler extends InputAdapter {
         notifyChange();
     }
 
-    /** Called when a tile on the board is clicked (from CouchPlayScreen touchDown hook) */
+
     public void onTileClicked(int row, int col) {
         if (selectedPlant == null) {
             if (gameView != null) gameView.showMessage("P1: click a plant card first");
@@ -73,7 +76,7 @@ public class CouchPlayMouseHandler extends InputAdapter {
             notifyChange();
             return true;
         }
-        // Board tile mapping is done in CouchPlayScreen which calls onTileClicked
+
         return false;
     }
 

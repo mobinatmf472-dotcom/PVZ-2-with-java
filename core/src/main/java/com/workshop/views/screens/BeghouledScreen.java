@@ -32,7 +32,7 @@ public class BeghouledScreen implements Screen {
     private float hudRefreshTimer = 0f;
     private static final float HUD_REFRESH_INTERVAL = 0.4f;
 
-    // --- متغیرهای مربوط به Pause ---
+
     private boolean isPaused = false;
 
     public BeghouledScreen(Main main) {
@@ -56,21 +56,20 @@ public class BeghouledScreen implements Screen {
         addUpgradeRow();
         addPauseButton();
 
-        // دکمه‌ی استانداردِ توقفِ HUD هم به همان منوی پاز وصل می‌شود
+
         gameView.setPauseClickListener(this::togglePause);
 
-        // ساخت منوی Pause به عنوان لایه‌ی بالایی
-        // ‫منوی توقف دیگر از پیش ساخته نمی‌شود؛ هنگامِ فشردنِ دکمه ساخته می‌شود.‬
+
     }
 
-    // ---------------- کنترل ورودی بازی ----------------
+
     private class BoardTapHandler extends InputAdapter {
         private int startRow = -1;
         private int startCol = -1;
 
         @Override
         public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-            // اگر بازی متوقف است، هیچ واکنشی به کلیک روی زمین نشان نده
+
             if (isPaused) return false;
 
             Vector2 world = gameView.screenToWorld(screenX, screenY);
@@ -132,7 +131,7 @@ public class BeghouledScreen implements Screen {
         }
     }
 
-    // ---------------- نوار بالا ----------------
+
     private void addTopBar() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
@@ -154,7 +153,7 @@ public class BeghouledScreen implements Screen {
             + "   Suns: " + strategy.getBeghouledSuns());
     }
 
-    // ---------------- نوار پایین (ارتقا) ----------------
+
     private void addUpgradeRow() {
         upgradeRow = new Table();
         Table wrapper = new Table();
@@ -180,7 +179,7 @@ public class BeghouledScreen implements Screen {
             btn.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    if (isPaused) return; // در زمان توقف کار نکند
+                    if (isPaused) return;
                     boolean ok = controller.performUIGuiUpgrade(upgrade.getFrom());
                     gameView.showMessage(ok ? "Upgraded!" : "Not enough suns or nothing to upgrade.");
                     refreshUpgradeRow();
@@ -190,14 +189,14 @@ public class BeghouledScreen implements Screen {
         }
     }
 
-    // ---------------- دکمه و منوی Pause ----------------
+
     private void addPauseButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
         wrapper.setFillParent(true);
-        wrapper.top().right(); // دکمه Pause در بالا سمت راست
+        wrapper.top().right();
 
-        // همان دکمه‌ی گرافیکیِ توقفِ بازیِ اصلی (استایل ingame_pause از اسکین) به‌جای دکمه‌ی متنی
+
         ImageButton pauseBtn = new ImageButton(skin, "ingame_pause");
         pauseBtn.addListener(new ClickListener() {
             @Override
@@ -209,27 +208,24 @@ public class BeghouledScreen implements Screen {
         gameView.getStage().addActor(wrapper);
     }
 
-    /**
-     * ‫منوی توقف، همانِ منوی گرافیکیِ بازیِ اصلی با است‌های UI_PAUSEMENU.‬
-     * ‫این مینی‌گیم دکمه‌ی RESTART ندارد، پس فقط EXIT TO MENU و RESUME نمایش داده می‌شود.‬
-     */
+
     private void togglePause() {
-        if (isPaused) return; // ‫منو باز است و فقط با RESUME بسته می‌شود‬
+        if (isPaused) return;
         isPaused = true;
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
-                "Match three plants in a row to score",
-                () -> isPaused = false,
-                null,
-                "EXIT TO MENU",
-                () -> Uimanager.setScreen(new com.workshop.views.GameChapterMenuView()));
+            "Match three plants in a row to score",
+            () -> isPaused = false,
+            null,
+            "EXIT TO MENU",
+            () -> Uimanager.setScreen(new com.workshop.views.GameChapterMenuView()));
     }
 
-    // ---------------- رندر اصلی ----------------
+
     @Override
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-        // آپدیت‌های منطقی فقط وقتی انجام می‌شوند که بازی Pause نباشد
+
         if (!isPaused) {
             if (gameEngine != null) {
                 String frameMessages = gameEngine.update(clampedDelta);
@@ -246,7 +242,7 @@ public class BeghouledScreen implements Screen {
             }
         }
 
-        // رندر گرافیک همواره انجام می‌شود تا تغییرات فریم‌ها/منوی پاز نمایش داده شود
+
         gameView.render(gameData, clampedDelta);
     }
 
@@ -255,8 +251,13 @@ public class BeghouledScreen implements Screen {
         if (gameView != null) gameView.resize(width, height);
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
 
     @Override
     public void hide() {

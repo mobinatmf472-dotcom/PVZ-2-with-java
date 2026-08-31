@@ -8,15 +8,7 @@ import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
 import com.workshop.views.GameView;
 
-/**
- * Couch Play - P2 keyboard handler (zombie role).
- *
- * 1-5        : select zombie type
- * W/S Up/Down: move cursor row
- * A/D Left/Right: move cursor column
- * Space/Enter: place zombie at cursor  (calls IZombieVersus.tryPlaceZombie directly)
- * Esc/Q      : deselect
- */
+
 public class CouchPlayKeyboardHandler extends InputAdapter {
 
     private static final ZombieType[] ZOMBIE_SLOTS = {
@@ -70,7 +62,7 @@ public class CouchPlayKeyboardHandler extends InputAdapter {
             notifyChange();
             return;
         }
-        // check affordability from zombie sun (gameData.getSunAmount)
+
         CurrentGameData gd = CurrentGameData.getCurrentGameData();
         if (gd != null) {
             int price = IZombie.getZombiePrice(type);
@@ -94,7 +86,6 @@ public class CouchPlayKeyboardHandler extends InputAdapter {
             if (gameView != null) gameView.showMessage("P2: press 1-5 to select a zombie");
             return;
         }
-        // Get strategy directly - bypass IZombieController which checks instanceof IZombie only
         CurrentGameData gd = CurrentGameData.getCurrentGameData();
         if (gd == null || gd.getCurrGame() == null) {
             if (gameView != null) gameView.showMessage("P2: no active game");
@@ -104,7 +95,7 @@ public class CouchPlayKeyboardHandler extends InputAdapter {
         if (gd.getCurrGame().getGameStrategy() instanceof IZombieVersus vs) {
             result = vs.tryPlaceZombie(selectedZombie, cursorRow, cursorCol);
         } else if (gd.getCurrGame().getGameStrategy() instanceof IZombie iz) {
-            // fallback to IZombie single-player (uses shared sun)
+
             int cost = IZombie.getZombiePrice(selectedZombie);
             if (gd.getSunAmount() < cost) {
                 result = "Not enough sun! Need " + cost;
@@ -130,7 +121,6 @@ public class CouchPlayKeyboardHandler extends InputAdapter {
         } else {
             result = "Not in I,Zombie mode";
         }
-
         boolean ok = (result == null || result.isEmpty());
         if (ok) {
             if (gameView != null) gameView.showMessage("P2 placed " + selectedZombie.name());

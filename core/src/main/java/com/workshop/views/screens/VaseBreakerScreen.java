@@ -41,7 +41,7 @@ public class VaseBreakerScreen implements Screen {
     private float handRefreshTimer = 0f;
     private static final float HAND_REFRESH_INTERVAL = 0.5f;
 
-    // متغیرهای کنترل وضعیت
+
     private boolean paused = true;
     private boolean levelEnded = false;
 
@@ -58,7 +58,7 @@ public class VaseBreakerScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
-        // دکمه‌ی استانداردِ توقفِ HUD (بالا-راست) به منوی پازِ این مینی‌گیم وصل می‌شود
+
         gameView.setPauseClickListener(this::showPauseOverlay);
 
         if (gameData != null && gameData.getCurrGame() != null) {
@@ -74,11 +74,11 @@ public class VaseBreakerScreen implements Screen {
         addVaseHandRow();
         addExitButton();
 
-        // نمایش منوی شروع مرحله در زمان لود
+
         showLevelStartOverlay();
     }
 
-    // ---------------- نوار «دست کوزه» (پایین صفحه) ----------------
+
     private void addVaseHandRow() {
         vaseHandRow = new Table();
         Table wrapper = new Table();
@@ -131,7 +131,7 @@ public class VaseBreakerScreen implements Screen {
         }
     }
 
-    // ---------------- دکمه‌ی خروج + عنوان بازی ----------------
+
     private void addExitButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
@@ -141,7 +141,7 @@ public class VaseBreakerScreen implements Screen {
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // نمایش منوی Pause به جای خروج ناگهانی
+
                 showPauseOverlay();
             }
         });
@@ -153,7 +153,7 @@ public class VaseBreakerScreen implements Screen {
         gameView.getStage().addActor(wrapper);
     }
 
-    // ---------------- منوی شروع مرحله ----------------
+
     private void showLevelStartOverlay() {
         paused = true;
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
@@ -186,11 +186,11 @@ public class VaseBreakerScreen implements Screen {
         });
     }
 
-    // ---------------- منوی توقف (Pause) ----------------
+
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        // ‫منوی توقفِ گرافیکی با است‌های UI_PAUSEMENU.‬
+
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
                 "Break every vase to clear the level",
                 () -> paused = false,
@@ -218,7 +218,7 @@ public class VaseBreakerScreen implements Screen {
             : new GameChapterMenuView());
     }
 
-    // ---------------- منوی پایان بازی (برد/باخت) ----------------
+
     private void showEndOfLevelOverlay(boolean won) {
         levelEnded = true;
         paused = true;
@@ -267,7 +267,7 @@ public class VaseBreakerScreen implements Screen {
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-        // اجرای منطق اصلی بازی فقط زمانی که Pause یا پایان‌یافته نیست
+
         if (gameEngine != null && !paused && !levelEnded) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
@@ -281,10 +281,10 @@ public class VaseBreakerScreen implements Screen {
             }
         }
 
-        // متوقف کردن انیمیشن‌های داخلی و اکشن‌ها هنگام پاز
+
         float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
 
-        // Stage همچنان آپدیت می‌شود تا دکمه‌های منو کار کنند
+
         if (paused || levelEnded) {
             gameView.getStage().act(clampedDelta);
         }

@@ -66,28 +66,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * صفحه‌ی مسابقه‌ی دونفره‌ی I, Zombie (فاز ۳) — هر دو نقش از همین صفحه استفاده می‌کنند.
- *
- * معماری «میزبان-معتبر»:
- *  - بازیکنِ گیاه‌ها = میزبانِ شبیه‌سازی: زمین را می‌سازد، منطق را جلو می‌برد،
- *    کاشت زامبیِ حریف را اعتبارسنجی و اعمال می‌کند، ~۱۰ بار در ثانیه اسنپ‌شات می‌فرستد
- *    و برنده را اعلام می‌کند (GAME_OVER).
- *  - بازیکنِ زامبی = کلاینتِ آینه‌ای: زمین را از اسنپ‌شات‌ها بازسازی و رندر می‌کند و
- *    کارت‌های زامبی‌اش را با پیام PLACE_ZOMBIE برای میزبان می‌فرستد.
- *
- * طبق داک: نقش‌ها رندوم‌اند (سرور تعیین می‌کند)، تایمر دو دقیقه‌ای بالای صفحه‌ی هر دو
- * طرف نمایش داده می‌شود، زامبی‌ها با خوردن هر ۵ مغز می‌برند و گیاه‌ها با زنده‌ماندن
- * تا پایان وقت؛ برد روی سرور به «مینی‌گیم‌های برده‌شده»‌ی برنده اضافه می‌شود.
- */
+
 public class IZombieVersusScreen implements Screen {
 
-    private static final float SNAPSHOT_INTERVAL = 0.1f; // ۱۰ اسنپ‌شات در ثانیه
+    private static final float SNAPSHOT_INTERVAL = 0.1f;
     private static final float HAND_REFRESH_INTERVAL = 0.5f;
 
     private final Main mainGame;
     private final MatchSession match;
-    private final boolean iAmPlants; // میزبانِ شبیه‌سازی
+    private final boolean iAmPlants;
     private final String myUsername;
     private final String opponentUsername;
 
@@ -97,51 +84,51 @@ public class IZombieVersusScreen implements Screen {
     private GameView gameView;
     private CollisionService collisionService;
 
-    // --- نوار وضعیت بالای صفحه ---
+
     private Label timerLabel;
     private Label sunLabel;
     private Label statusLabel;
     private final Label[] brainLabels = new Label[5];
 
-    // --- دستِ کارت‌های پایین صفحه ---
+
     private Table handRow;
     private float handRefreshTimer = 0f;
 
-    // --- انتخاب کارت ---
+
     private PlantType selectedPlant;
     private ZombieType selectedZombie;
 
-    // --- وضعیت مسابقه ---
+
     private boolean started = false;
     private boolean ended = false;
     private boolean gameOverSent = false;
     private float snapshotTimer = 0f;
 
-    // --- آخرین وضعیتِ آینه‌ای (سمت زامبی) ---
+
     private float mirrorRemainingSeconds = IZombieVersus.MATCH_DURATION_SECONDS;
     private int mirrorZombieSun = IZombieVersus.ZOMBIE_START_SUN;
     private boolean[] mirrorBrains = new boolean[5];
     private boolean firstSnapshotReceived = false;
 
-    // --- واکنش‌ها (فاز امتیازی): پیامِ متنی آماده / ایموجی / استیکر متحرک ---
-    // محتوای واکنش‌ها را می‌توانید همین‌جا عوض کنید:
-    private static final String[] REACTION_TEXTS = {"Good luck!", "Nice move!", "Oops!"};
-    // ایموجی‌های ثابت: چهره‌هایی که با Pixmap در لحظه کشیده می‌شوند (باز هم بدون فایلِ تصویر) —
-    // چون فونتِ Skin بازی گلیفِ ایموجی ندارد و کاراکترهای یونیکد قبلی خالی رندر می‌شدند
-    private static final String[] REACTION_EMOJIS = {EmojiTextures.HAPPY, EmojiTextures.WOW, EmojiTextures.ANGRY};
-    // استیکرهای متحرک: انیمیشن‌های PAM خودِ بازی با PamActor (همان کامپوننت کارت‌های دست) — فایلِ جدید لازم ندارند
-    private static final String[] REACTION_STICKER_IDS = {"ZOMBIE", "PEASHOOTER", "SUNFLOWER"};
-    private static final float REACTION_BUBBLE_SECONDS = 3.5f; // ماندگاری حباب روی صفحه
 
-    private Table reactionPicker;          // پنل انتخاب واکنش
-    private Table reactionBubble;          // حباب نمایش واکنش در گوشه‌ی صفحه (سمتِ گیرنده)
-    private Label reactionBubbleSender;    // نام فرستنده روی حباب
-    private Table reactionBubbleContent;   // محتوای حباب (متن/ایموجی/استیکر)
+
+    private static final String[] REACTION_TEXTS = {"Good luck!", "Nice move!", "Oops!"};
+
+
+    private static final String[] REACTION_EMOJIS = {EmojiTextures.HAPPY, EmojiTextures.WOW, EmojiTextures.ANGRY};
+
+    private static final String[] REACTION_STICKER_IDS = {"ZOMBIE", "PEASHOOTER", "SUNFLOWER"};
+    private static final float REACTION_BUBBLE_SECONDS = 3.5f;
+
+    private Table reactionPicker;
+    private Table reactionBubble;
+    private Label reactionBubbleSender;
+    private Table reactionBubbleContent;
     private float reactionBubbleSecondsLeft = 0f;
 
-    // --- تستِ تأییدِ واکنشِ خودمان (بازخوردِ فرستنده): بالای صفحه، وسط، زودگذر ---
-    private Table reactionToast;           // تستِ «You: ...» که بعد از ارسال بالای صفحه می‌آید
-    private Table reactionToastContent;    // محتوای تست (متن یا آیکنِ ایموجی)
+
+    private Table reactionToast;
+    private Table reactionToastContent;
     private float reactionToastSecondsLeft = 0f;
     private static final float REACTION_TOAST_SECONDS = 3.0f;
 
@@ -157,7 +144,7 @@ public class IZombieVersusScreen implements Screen {
     @Override
     public void show() {
         if (match == null) {
-            // بدون مسابقه‌ی فعال نباید به این صفحه آمده باشیم
+
             Uimanager.setScreen(new MainMenuView());
             return;
         }
@@ -173,11 +160,11 @@ public class IZombieVersusScreen implements Screen {
 
         buildStatusBar();
         buildHandRow();
-        buildReactionUi(); // دکمه و پنل واکنش‌ها + حباب نمایش در گوشه‌ی صفحه
+        buildReactionUi();
         showStartOverlay();
     }
 
-    /** ساخت Game + CurrentGameData (دقیقاً مثل Chapter.buildLevel) با استراتژی دونفره. */
+
     private void buildGameShell() {
         game = new Game(new ArrayList<>(IZombieVersus.ZOMBIE_HAND), new ArrayList<Wave>(),
                 103, 1, GameStrategyType.I_ZOMBIE_VERSUS);
@@ -186,17 +173,17 @@ public class IZombieVersusScreen implements Screen {
         GeneralApp.getInstance().setCurrentGameData(gameData);
         game.setCurrentGameData(gameData);
         strategy = (IZombieVersus) game.getGameStrategy();
-        gameData.clearLawnMovers(); // در دوئل چمن‌زن نداریم
+        gameData.clearLawnMovers();
 
         if (iAmPlants) {
-            // چیدمان اولیه‌ی گیاه‌ها فقط روی میزبان ساخته می‌شود؛ حریف با اسنپ‌شات می‌بیند
+
             strategy.setUpSurrounding();
             game.setSurroundingSetUp(true);
             collisionService = new CollisionService(game);
         }
     }
 
-    // ---------------- نوار وضعیت بالا (تایمر + مغزها + خورشید) ----------------
+
 
     private void buildStatusBar() {
         Skin skin = Uimanager.getSkin();
@@ -213,8 +200,8 @@ public class IZombieVersusScreen implements Screen {
         }));
         bar.add(forfeitBtn).width(90).height(36).pad(6);
 
-        // دکمه‌ی واکنش‌ها: پنل انتخابِ پیام/ایموجی/استیکر را باز و بسته می‌کند؛ آیکنِ لبخند با
-        // Pixmap کشیده می‌شود چون کاراکترِ 😊 هم مثل بقیه‌ی ایموجی‌های یونیکد خالی رندر می‌شد
+
+
         Table reactBtn = new Table();
         reactBtn.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactBtn.add(EmojiTextures.createIcon(EmojiTextures.HAPPY)).size(26, 26);
@@ -230,15 +217,15 @@ public class IZombieVersusScreen implements Screen {
         Label roleLabel = new Label(roleText + "  vs  " + opponentUsername, skin, "medium");
         bar.add(roleLabel).pad(10);
 
-        // مغزها: هر ردیف یک مغز؛ خورده‌شده خاکستری می‌شود
+
         Table brains = new Table();
         for (int i = 0; i < 5; i++) {
-            brainLabels[i] = new Label("\uD83E\uDDE0", skin, "medium"); // 🧠
+            brainLabels[i] = new Label("\uD83E\uDDE0", skin, "medium");
             brains.add(brainLabels[i]).pad(2);
         }
         bar.add(brains).pad(10);
 
-        // تایمر دو دقیقه‌ای وسط صفحه
+
         timerLabel = new Label("2:00", skin, "big");
         bar.add(timerLabel).expandX().center();
 
@@ -256,7 +243,7 @@ public class IZombieVersusScreen implements Screen {
         gameView.getStage().addActor(wrapper);
     }
 
-    // ---------------- دستِ کارت‌ها (پایین صفحه) ----------------
+
 
     private void buildHandRow() {
         handRow = new Table();
@@ -268,22 +255,22 @@ public class IZombieVersusScreen implements Screen {
         refreshHandRow();
     }
 
-    // ---------------- واکنش‌ها (پیام متنی / ایموجی / استیکر متحرک) ----------------
 
-    /** پنل انتخاب واکنش (گوشه‌ی راستِ پایین، بالای دستِ کارت‌ها) + حباب نمایش (گوشه‌ی راستِ بالا). */
+
+
     private void buildReactionUi() {
         Skin skin = Uimanager.getSkin();
 
-        // --- پنل انتخاب واکنش (با دکمه‌ی لبخندِ نوار بالا باز/بسته می‌شود) ---
+
         reactionPicker = new Table();
-        reactionPicker.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10")); // همان بکِ نوار وضعیت
+        reactionPicker.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactionPicker.pad(10);
         reactionPicker.setVisible(false);
 
-        // عنوانِ پنل تا بخش‌ها مرتب و خوانا باشند
+
         reactionPicker.add(new Label("Reactions", skin, "medium")).padBottom(6).row();
 
-        // سطر ۱: پیام‌های متنی آماده
+
         Table texts = new Table();
         for (final String text : REACTION_TEXTS) {
             TextButton btn = new TextButton(text, skin, "brown");
@@ -297,8 +284,8 @@ public class IZombieVersusScreen implements Screen {
         }
         reactionPicker.add(texts).row();
 
-        // سطر ۲: ایموجی‌های ثابت — به‌جای کاراکترِ یونیکدِ بی‌گلیف، چهره‌های کشیده‌شده با Pixmap
-        // (همان الگوی کلیک‌خورِ کارت‌ها؛ بدون هیچ فایلِ تصویری)
+
+
         Table emojis = new Table();
         for (final String emojiId : REACTION_EMOJIS) {
             Table cell = new Table();
@@ -313,7 +300,7 @@ public class IZombieVersusScreen implements Screen {
         }
         reactionPicker.add(emojis).padTop(6).row();
 
-        // سطر ۳: استیکرهای متحرک — انیمیشن‌های PAM خودِ بازی با PamActor (همان کامپوننت کارت‌های دست)
+
         Table stickers = new Table();
         for (final String stickerId : REACTION_STICKER_IDS) {
             CreatureAssets.PamRef ref = stickerRef(stickerId);
@@ -321,7 +308,7 @@ public class IZombieVersusScreen implements Screen {
             if (PamAssets.isEnabled() && ref != null) {
                 cell.add(new PamActor(ref)).size(48, 48);
             } else {
-                cell.add(new Label("\u2B50", skin, "medium")); // ⭐ جایگزین اگر PAM فعال نبود
+                cell.add(new Label("\u2B50", skin, "medium"));
             }
             cell.addListener(click(new Runnable() {
                 @Override
@@ -339,7 +326,7 @@ public class IZombieVersusScreen implements Screen {
         pickerWrapper.add(reactionPicker).padBottom(128).padRight(16);
         gameView.getStage().addActor(pickerWrapper);
 
-        // --- حباب نمایش واکنش: گوشه‌ی راستِ بالا، زیر نوار وضعیت ---
+
         reactionBubble = new Table();
         reactionBubble.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactionBubble.pad(10);
@@ -356,10 +343,10 @@ public class IZombieVersusScreen implements Screen {
         bubbleWrapper.add(reactionBubble).padTop(64).padRight(16);
         gameView.getStage().addActor(bubbleWrapper);
 
-        // --- تستِ تأییدِ واکنشِ خودمان: بالای صفحه (وسط)، زیر نوار وضعیت ---
-        // حبابِ گوشه برای فرستنده دیر/سخت دیده می‌شد؛ بازخوردِ ارسال این‌جا، وسطِ بالای صفحه است
+
+
         reactionToast = new Table();
-        reactionToast.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10")); // همان بکِ نوار وضعیت
+        reactionToast.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactionToast.pad(8);
         reactionToast.setVisible(false);
         reactionToast.add(new Label("You:", skin, "secondary")).padRight(6);
@@ -373,14 +360,14 @@ public class IZombieVersusScreen implements Screen {
         gameView.getStage().addActor(toastWrapper);
     }
 
-    /** ارسال واکنش به حریف + تستِ تأییدِ زودگذر بالای صفحه‌ی خودمان (بعد خودکار محو می‌شود). */
+
     private void sendReaction(String kind, String value) {
         ServerApi.sendReaction(kind, value);
-        showOwnReactionToast(kind, value); // فرستنده هم بازخورد می‌بیند — وسطِ بالای صفحه
+        showOwnReactionToast(kind, value);
         if (reactionPicker != null) reactionPicker.setVisible(false);
     }
 
-    /** نمایش گرافیکی واکنش در گوشه‌ی صفحه؛ بعد از REACTION_BUBBLE_SECONDS ثانیه خودکار محو می‌شود. */
+
     private void showReactionBubble(String kind, String value, String senderName) {
         if (reactionBubble == null) return;
         Skin skin = Uimanager.getSkin();
@@ -393,10 +380,10 @@ public class IZombieVersusScreen implements Screen {
             if (PamAssets.isEnabled() && ref != null) {
                 reactionBubbleContent.add(new PamActor(ref)).size(110, 110);
             } else {
-                reactionBubbleContent.add(new Label("\u2B50", skin, "big")).pad(6); // ⭐ جایگزین
+                reactionBubbleContent.add(new Label("\u2B50", skin, "big")).pad(6);
             }
         } else if (ReactionPayload.KIND_EMOJI.equals(kind)) {
-            // ایموجیِ ثابت: حالا واقعاً رندر می‌شود — تصویرِ کشیده‌شده با Pixmap (بدون فایل)
+
             reactionBubbleContent.add(EmojiTextures.createIcon(value)).size(72, 72).pad(4);
         } else {
             reactionBubbleContent.add(new Label(value, skin, "medium")).pad(6);
@@ -406,20 +393,20 @@ public class IZombieVersusScreen implements Screen {
         reactionBubbleSecondsLeft = REACTION_BUBBLE_SECONDS;
     }
 
-    /** تستِ تأییدِ واکنش برای فرستنده: بالای صفحه (وسط) نمایش داده و بعد از چند ثانیه محو می‌شود. */
+
     private void showOwnReactionToast(String kind, String value) {
         if (reactionToast == null) return;
         Skin skin = Uimanager.getSkin();
         reactionToastContent.clearChildren();
         if (ReactionPayload.KIND_EMOJI.equals(kind)) {
-            // ایموجیِ کشیده‌شده با Pixmap (همان تصویری که برای حریف می‌رود)
+
             reactionToastContent.add(EmojiTextures.createIcon(value)).size(40, 40);
         } else if (ReactionPayload.KIND_STICKER.equals(kind)) {
             CreatureAssets.PamRef ref = stickerRef(value);
             if (PamAssets.isEnabled() && ref != null) {
                 reactionToastContent.add(new PamActor(ref)).size(56, 56);
             } else {
-                reactionToastContent.add(new Label("\u2B50", skin, "big")); // ⭐ جایگزین
+                reactionToastContent.add(new Label("\u2B50", skin, "big"));
             }
         } else {
             reactionToastContent.add(new Label(value, skin, "medium"));
@@ -428,7 +415,7 @@ public class IZombieVersusScreen implements Screen {
         reactionToastSecondsLeft = REACTION_TOAST_SECONDS;
     }
 
-    /** نگاشت شناسه‌ی استیکر به انیمیشن PAM موجود در بازی (برای تغییر استیکرها همین‌جا را ویرایش کنید). */
+
     private static CreatureAssets.PamRef stickerRef(String stickerId) {
         if ("ZOMBIE".equals(stickerId)) return CreatureAssets.forZombie(ZombieType.DEFAULT);
         if ("PEASHOOTER".equals(stickerId)) return CreatureAssets.forPlant(PlantType.PEASHOOTER);
@@ -495,7 +482,7 @@ public class IZombieVersusScreen implements Screen {
         return card;
     }
 
-    // ---------------- پاپ‌آپ‌ها ----------------
+
 
     private void showStartOverlay() {
         String objective = iAmPlants
@@ -552,7 +539,7 @@ public class IZombieVersusScreen implements Screen {
         });
     }
 
-    // ---------------- حلقه‌ی رندر ----------------
+
 
     @Override
     public void render(float delta) {
@@ -569,8 +556,8 @@ public class IZombieVersusScreen implements Screen {
                     finishMatch(winnerName, strategy.getReason(), true);
                 }
             }
-            // اسنپ‌شات از همان لحظه‌ی ورود به صفحه فرستاده می‌شود (حتی قبل از زدنِ DEFEND) تا
-            // حریفِ زامبی بلافاصله چیدمانِ زمین را ببیند؛ قبلاً تا شروعِ میزبان چیزی نمی‌دید
+
+
             snapshotTimer += clampedDelta;
             if (snapshotTimer >= SNAPSHOT_INTERVAL) {
                 snapshotTimer = 0f;
@@ -578,20 +565,20 @@ public class IZombieVersusScreen implements Screen {
             }
         }
 
-        // سمتِ آینه: بین دو اسنپ‌شات (۱۰۰ میلی‌ثانیه) زامبی‌ها و تیرها با سرعتِ سینک‌شده حرکت
-        // می‌کنند تا حرکت نرم دیده شود؛ موقعیتِ دقیق با اسنپ‌شاتِ بعدی دوباره اصلاح می‌شود
+
+
         if (!iAmPlants && started && !ended) {
             mirrorDeadReckoning(clampedDelta);
         }
 
-        // تایمر حباب واکنش: بعد از چند ثانیه خودکار مخفی می‌شود
+
         if (reactionBubbleSecondsLeft > 0f) {
             reactionBubbleSecondsLeft -= clampedDelta;
             if (reactionBubbleSecondsLeft <= 0f && reactionBubble != null) {
                 reactionBubble.setVisible(false);
             }
         }
-        // تستِ تأییدِ واکنشِ خودمان (بالای صفحه) هم بعد از چند ثانیه محو می‌شود
+
         if (reactionToastSecondsLeft > 0f) {
             reactionToastSecondsLeft -= clampedDelta;
             if (reactionToastSecondsLeft <= 0f && reactionToast != null) {
@@ -599,7 +586,7 @@ public class IZombieVersusScreen implements Screen {
             }
         }
 
-        // نرخ رفرش دست و نوار وضعیت
+
         handRefreshTimer += clampedDelta;
         if (handRefreshTimer >= HAND_REFRESH_INTERVAL) {
             handRefreshTimer = 0f;
@@ -610,7 +597,7 @@ public class IZombieVersusScreen implements Screen {
         gameView.render(gameData, clampedDelta);
     }
 
-    /** ترتیب دقیقاً مثل GameEngine.stepFrame، اما بدون منطق تک‌نفره‌ی برد/باخت/سیو. */
+
     private void stepSimulation(float delta) {
         strategy.onTick(delta);
         game.update(delta);
@@ -619,10 +606,10 @@ public class IZombieVersusScreen implements Screen {
         collisionService.updateLawnMowers();
         gameData.cleanupDeadEntities();
         gameData.setElapsedTime(gameData.getElapsedTime() + delta);
-        CurrentGameData.drainMessages(); // پیام‌های ریز هر فریم دور ریخته می‌شوند
+        CurrentGameData.drainMessages();
     }
 
-    // ---------------- شبکه ----------------
+
 
     private void drainNetworkMessages() {
         MultiplayerService multiplayer = MultiplayerService.getInstance();
@@ -638,9 +625,9 @@ public class IZombieVersusScreen implements Screen {
                     break;
 
                 case PLACE_ZOMBIE:
-                    // فقط میزبان (گیاه‌ها) کاشتِ حریف را اعتبارسنجی و اعمال می‌کند؛ حتی اگر میزبان هنوز
-                    // DEFEND را نزده باشد هم می‌پذیریم تا کاشتِ زودهنگامِ حریف بی‌صدا گم نشود
-                    // (زامبیِ کاشته‌شده تا شروعِ مسابقه فقط سر جایش می‌ایستد)
+
+
+
                     if (iAmPlants && !ended) {
                         VersusAction action = message.payloadAs(VersusAction.class);
                         if (action != null && action.zombieType != null) {
@@ -662,7 +649,7 @@ public class IZombieVersusScreen implements Screen {
                 }
 
                 case REACTION: {
-                    // واکنشِ حریف (پیام متنی/ایموجی/استیکر متحرک) — گرافیکی در گوشه‌ی صفحه نمایش داده می‌شود
+
                     ReactionPayload payload = message.payloadAs(ReactionPayload.class);
                     if (payload != null && payload.kind != null && payload.value != null) {
                         showReactionBubble(payload.kind, payload.value, opponentUsername);
@@ -690,7 +677,7 @@ public class IZombieVersusScreen implements Screen {
             ps.row = plant.getRow();
             ps.col = plant.getColumn();
             ps.hp = plant.getHp();
-            // استیت هم می‌رود تا انیمیشنِ شلیک (ACTIONING) و فلشِ ضربه (HIT) سمتِ حریف دیده شود
+
             ps.state = plant.getState() != null ? plant.getState().name() : PlantState.IDLE.name();
             snapshot.plants.add(ps);
         }
@@ -702,11 +689,11 @@ public class IZombieVersusScreen implements Screen {
             zs.row = zombie.getRow();
             zs.x = zombie.getPosition().x;
             zs.hp = zombie.getHp();
-            // firstHp میزبان فرستاده می‌شود تا مراحلِ آسیب‌دیدگی (افتادنِ دست/سر) حتی اگر سختیِ
-            // بازیِ دو طرف فرق کند، یکی دیده شود
+
+
             zs.maxHp = zombie.getFirstHp();
-            // استیتِ واقعی (راه‌رفتن/خوردن/مردن/قابلیتِ خاص) — قبلاً سینک نمی‌ش�� و زامبی‌های حریف
-            // همیشه فقط راه می‌رفتند و هنگامِ مرگ بی‌انیمیشن ناپدید می‌شدند
+
+
             zs.state = zombie.getZombieState() != null ? zombie.getZombieState().name()
                     : ZombieState.MOVING.name();
             zs.speedX = zombie.getSpeed() != null ? zombie.getSpeed().x : 0f;
@@ -718,13 +705,13 @@ public class IZombieVersusScreen implements Screen {
             for (Integer armorHp : zombie.getArmorsHp()) {
                 zs.armorsHp.add(armorHp != null ? armorHp : 0);
             }
-            // افکت‌ها (کُندی/یخ/کره/زهر/هیپنوتیزم) برای تینت و جلوه‌های بصری سمتِ حریف
+
             for (Effect effect : zombie.getEffects()) {
                 if (effect != null) zs.effects.add(effect.getClass().getSimpleName());
             }
             snapshot.zombies.add(zs);
         }
-        // پرتابه‌ها (نخود/کره و...) — قبلاً اصلاً فرستاده نمی‌شدند و بازیکنِ زامبی هیچ تیری نمی‌دید
+
         for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
             if (projectile.getPosition() == null || projectile.isDestroyed()) continue;
             GameSnapshot.ProjectileSnap ps = new GameSnapshot.ProjectileSnap();
@@ -752,30 +739,25 @@ public class IZombieVersusScreen implements Screen {
         ServerApi.sendGameSnapshot(snapshot);
     }
 
-    /** اعمال اسنپ‌شات روی زمین آینه‌ای (سمت زامبی). منطقِ شبیه‌سازی اینجا اجرا نمی‌شود. */
+
     private void applySnapshot(GameSnapshot snapshot) {
         firstSnapshotReceived = true;
         mirrorRemainingSeconds = snapshot.remainingSeconds;
         mirrorZombieSun = snapshot.zombieSun;
         if (snapshot.brains != null && snapshot.brains.length == 5) mirrorBrains = snapshot.brains;
-        gameData.setSunAmount(snapshot.zombieSun); // تا HUD هم عدد درست را نشان بدهد
+        gameData.setSunAmount(snapshot.zombieSun);
 
         syncPlants(snapshot);
         syncZombies(snapshot);
         syncProjectiles(snapshot);
     }
 
-    /**
-     * مهم: گیاه‌ها از نو ساخته نمی‌شوند بلکه با آبجکتِ قبلی‌شان «جفت» می‌شوند.
-     * تایمر انیمیشن در GameView به خودِ آبجکت گره خورده (nextStateTime)؛ اگر با هر اسنپ‌شات
-     * آبجکتِ تا��ه بسازیم، انیمیشن هر ۰.۱ ثانیه ریست می‌شود و گیاه فقط می‌لرزد.
-     * کلید جفت‌سازی: همان خانه (row,col) + همان نوع — در دوئل هر خانه حداکثر یک گیاه دارد.
-     */
+
     private void syncPlants(GameSnapshot snapshot) {
         List<GameSnapshot.PlantSnap> wanted = snapshot.plants != null
                 ? snapshot.plants : new ArrayList<GameSnapshot.PlantSnap>();
 
-        // گیاه‌هایی که در اسنپ‌شات نیستند حذف می‌شوند؛ بقیه دست‌نخورده می‌مانند تا انیمیشن ادامه یابد
+
         for (Plant plant : new ArrayList<>(gameData.getPlants())) {
             if (plant.getPosition() == null || plant.getPlantType() == null) continue;
             GameSnapshot.PlantSnap match = null;
@@ -787,10 +769,10 @@ public class IZombieVersusScreen implements Screen {
                 }
             }
             if (match == null) {
-                gameData.unregisterEntity(plant); // خورده یا بیل شده
+                gameData.unregisterEntity(plant);
             } else {
-                plant.setHp(match.hp); // برای افکت آسیب‌دیدگی
-                // استیت هم سینک می‌شود تا انیمیشنِ شلیک و فلشِ ضربه سمتِ حریف دیده شود
+                plant.setHp(match.hp);
+
                 if (match.state != null) {
                     try {
                         plant.setState(PlantState.valueOf(match.state));
@@ -800,7 +782,7 @@ public class IZombieVersusScreen implements Screen {
             }
         }
 
-        // گیاه‌هایی که در اسنپ‌شات هستند ولی هنوز روی زمین آینه‌ای نیستند (تازه کاشته شده‌اند)
+
         for (GameSnapshot.PlantSnap ps : wanted) {
             if (findMirrorPlant(ps.row, ps.col, ps.type) != null) continue;
             try {
@@ -832,12 +814,7 @@ public class IZombieVersusScreen implements Screen {
         return null;
     }
 
-    /**
-     * جفت‌سازی زامبی‌ها با netId انجام می‌شود (نه با «نزدیک‌ترین x» مثل قبل) — آن روشِ قدیمی وقتی
-     * دو زامبیِ هم‌نوعِ هم‌ردیف از هم رد می‌شدند (مثلاً یکی هیپنوتیزه برمی‌گشت) هویتشان را عوض
-     * می‌کرد و انیمیشن می‌پرید. حالا همان آبجکت حفظ می‌شود و همه‌ی فیلدهای ظاهری (استیتِ انیمیشن،
-     * زره‌ها، افکت‌ها، فلشِ ضربه) هم سینک می‌شوند؛ قبلاً این‌ها اصلاً فرس��اده نمی‌شدند.
-     */
+
     private void syncZombies(GameSnapshot snapshot) {
         List<GameSnapshot.ZombieSnap> wanted = snapshot.zombies != null
                 ? snapshot.zombies : new ArrayList<GameSnapshot.ZombieSnap>();
@@ -847,12 +824,12 @@ public class IZombieVersusScreen implements Screen {
             seen.add(zs.netId);
             Zombie zombie = findZombieByNetId(zs.netId);
             if (zombie == null) {
-                zombie = spawnMirrorZombie(zs); // تازه روی زمین آمده
+                zombie = spawnMirrorZombie(zs);
             }
             if (zombie != null) applyZombieSnap(zombie, zs);
         }
 
-        // زامبی‌هایی که در اسنپ‌شات نیستند (کشته شده‌اند یا مغز خورده‌اند) حذف می‌شوند
+
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (!seen.contains(zombie.getNetId())) gameData.unregisterEntity(zombie);
         }
@@ -869,7 +846,7 @@ public class IZombieVersusScreen implements Screen {
         try {
             Zombie zombie = ZombieFactory.createNewZombie(ZombieType.valueOf(zs.type),
                     gameData.findTile(zs.row, Game.TOTAL_COLS - 1));
-            zombie.setNetId(zs.netId); // شناسه‌ی میزبان کپی می‌شود تا جفت‌سازی پایدار بماند
+            zombie.setNetId(zs.netId);
             if (zombie.getPosition() != null) {
                 zombie.getPosition().x = zs.x;
                 zombie.getPosition().y = zs.row * 100 + 50;
@@ -884,7 +861,7 @@ public class IZombieVersusScreen implements Screen {
         }
     }
 
-    /** اعمال همه‌ی فیلدهای ظاهریِ اسنپ‌شات روی زامبیِ آینه‌ای (بدون اجرای منطقِ شبیه‌سازی). */
+
     private void applyZombieSnap(Zombie zombie, GameSnapshot.ZombieSnap zs) {
         if (zombie.getPosition() != null) {
             zombie.getPosition().x = zs.x;
@@ -893,7 +870,7 @@ public class IZombieVersusScreen implements Screen {
         zombie.setRow(zs.row);
         zombie.setHp(zs.hp);
         if (zs.maxHp > 0) zombie.setMaxHpOverride(zs.maxHp);
-        // استیتِ واقعی (راه‌رفتن/خوردن/مرگ/پرواز/قابلیت) تا انیمیشنِ درست پخش شود
+
         if (zs.state != null) {
             try {
                 zombie.setZombieState(ZombieState.valueOf(zs.state));
@@ -901,12 +878,12 @@ public class IZombieVersusScreen implements Screen {
             }
         }
         if (zombie.getSpeed() != null) {
-            zombie.getSpeed().x = zs.speedX; // برای dead reckoning بین اسنپ‌شات‌ها
+            zombie.getSpeed().x = zs.speedX;
         }
         zombie.setHitFlashActive(zs.hit);
         zombie.setGlowing(zs.glowing);
 
-        // زره‌ها و جانشان — تا مراحلِ آسیب‌دیدگیِ سطل/کلاه روی آینه هم دیده شود
+
         zombie.getArmors().clear();
         if (zs.armors != null) {
             for (String armorName : zs.armors) {
@@ -923,22 +900,18 @@ public class IZombieVersusScreen implements Screen {
         syncZombieEffects(zombie, zs.effects);
     }
 
-    /**
-     * افکت‌های زامبی (کُندی/یخ/کره/زهر/هیپنوتیزم) روی آینه فقط برای ظاهر لازم‌اند — تینت آبی،
-     * قالبِ یخ، کره روی سر و... منطقشان اینجا اجرا نمی‌شود (update صدا زده نمی‌شود)، پس فقط
-     * ساختنِ نمونه کافی است؛ حذف/اضافه با هر اسنپ‌شات دوباره هماهنگ می‌شود.
-     */
+
     private void syncZombieEffects(Zombie zombie, List<String> wantedEffects) {
         List<String> wanted = wantedEffects != null ? wantedEffects : new ArrayList<String>();
 
-        // افکت‌هایی که دیگر روی میزبان وجود ندارند حذف می‌شوند (مثلاً یخ آب شده)
+
         for (Effect effect : new ArrayList<>(zombie.getEffects())) {
             if (effect == null) continue;
             if (!wanted.contains(effect.getClass().getSimpleName())) {
                 zombie.removeEffect(effect);
             }
         }
-        // افکت‌های تازه اضافه می‌شوند
+
         for (String name : wanted) {
             if (name == null || hasZombieEffect(zombie, name)) continue;
             switch (name) {
@@ -958,10 +931,10 @@ public class IZombieVersusScreen implements Screen {
                     zombie.setHypnotized(true);
                     break;
                 default:
-                    break; // افکت ناشناخته: فعلاً جلوه‌ی بصری‌ای ندارد، ردش می‌کنیم
+                    break;
             }
         }
-        // اگر هیپنوتیزم تمام شده، فلگش هم خاموش شود تا تینت/جهت برگردد
+
         if (!wanted.contains("Hypnotized") && zombie.isHypnotized()) {
             zombie.setHypnotized(false);
         }
@@ -974,11 +947,7 @@ public class IZombieVersusScreen implements Screen {
         return false;
     }
 
-    /**
-     * پرتابه‌ها (نخود/کره/یخ و...) — قبلاً اصلاً در اسنپ‌شات نبودند و سمتِ زامبی هیچ تیری
-     * دیده نمی‌شد. با netId جفت می‌شوند تا انیمیشنِ پروازشان نپرد؛ ساختن/برخوردشان همان
-     * رویدادهای صوتیِ سمتِ میزبان را هم روی آینه پخش می‌کند.
-     */
+
     private void syncProjectiles(GameSnapshot snapshot) {
         List<GameSnapshot.ProjectileSnap> wanted = snapshot.projectiles != null
                 ? snapshot.projectiles : new ArrayList<GameSnapshot.ProjectileSnap>();
@@ -1001,14 +970,14 @@ public class IZombieVersusScreen implements Screen {
                 projectile.getSpeed().x = ps.speedX;
                 projectile.getSpeed().y = ps.speedY;
             }
-            // برخورد: فقط در لحظه‌ی گذار به IMPACT یک‌بار پخش می‌شود (onHit خودش محافظت می‌کند)
+
             if (ProjectileState.IMPACT.name().equals(ps.state)
                     && projectile.getProjectileState() != ProjectileState.IMPACT) {
                 projectile.onHit();
             }
         }
 
-        // پرتابه‌هایی که دیگر روی میزبان نیستند (به هدف خورده‌اند یا از زمین خارج شده‌اند) حذف می‌شوند
+
         for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
             if (!seen.contains(projectile.getNetId())) {
                 gameData.removeProjectile(projectile);
@@ -1056,16 +1025,12 @@ public class IZombieVersusScreen implements Screen {
         }
     }
 
-    /**
-     * حرکتِ نرمِ سمتِ آینه: بین دو اسنپ‌شات (هر ۱۰۰ میلی‌ثانیه) زامبی‌های در حال حرکت و تیرهای
-     * در حال پرواز با سرعتِ سینک‌شده جلو می‌روند تا حرکت نرم دیده شود؛ اسنپ‌شاتِ بعدی دوباره
-     * موقعیتِ دقیق را اصلاح می‌کند. منطقِ برخورد/آسیب اینجا اجرا نمی‌شود (فقط ظاهر).
-     */
+
     private void mirrorDeadReckoning(float delta) {
         float ticks = delta * Game.TICKS_PER_SECOND;
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (zombie.getPosition() == null || zombie.getSpeed() == null) continue;
-            if (zombie.getZombieState() != ZombieState.MOVING) continue; // در حال خوردن/مرگ/... جابه‌جا نمی‌شود
+            if (zombie.getZombieState() != ZombieState.MOVING) continue;
             zombie.getPosition().x += zombie.getSpeed().x * ticks;
         }
         for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
@@ -1076,7 +1041,7 @@ public class IZombieVersusScreen implements Screen {
         }
     }
 
-    // ---------------- پایان مسابقه ----------------
+
 
     private void finishMatch(String winnerUsername, String reason, boolean notifyServer) {
         if (ended) return;
@@ -1089,7 +1054,7 @@ public class IZombieVersusScreen implements Screen {
 
         boolean iWon = myUsername != null && myUsername.equals(winnerUsername);
         if (iWon) {
-            // نمایش فوری؛ ثبتِ معتبر روی سرور هم همان لحظه توسط سرور انجام می‌شود
+
             Player me = GeneralApp.getCurrentPlayer();
             if (me != null) me.increasePassedMinigames();
         }
@@ -1117,7 +1082,7 @@ public class IZombieVersusScreen implements Screen {
         return reason;
     }
 
-    // ---------------- نوار وضعیت ----------------
+
 
     private void refreshStatusBar() {
         if (timerLabel == null) return;
@@ -1134,8 +1099,8 @@ public class IZombieVersusScreen implements Screen {
                 brainLabels[i].setColor(brains[i] ? Color.GRAY : Color.WHITE);
             }
         }
-        // مغزهای لبه‌ی چپِ زمین هم رسم شوند؛ قبلاً در حالتِ دوئل setBrainRowStates هرگز صدا زده
-        // نمی‌شد و مغزها فقط در نوارِ بالای صفحه دیده می‌شدند، نه روی خودِ زمین
+
+
         if (gameView != null) gameView.setBrainRowStates(brains);
 
         if (!iAmPlants && firstSnapshotReceived && statusLabel != null && started && !ended) {
@@ -1156,7 +1121,7 @@ public class IZombieVersusScreen implements Screen {
         return iAmPlants ? myUsername : opponentUsername;
     }
 
-    // ---------------- ورودی ----------------
+
 
     private class VersusInput extends InputAdapter {
         @Override
@@ -1199,7 +1164,7 @@ public class IZombieVersusScreen implements Screen {
                             + IZombieVersus.ZOMBIE_SPAWN_MIN_COL + "!");
                     return true;
                 }
-                // کاشت واقعی روی میزبان انجام می‌شود؛ با اسنپ‌شات بعدی روی زمین می‌بینیمش
+
                 ServerApi.sendPlaceZombie(selectedZombie.name(), row, col);
                 selectedZombie = null;
                 refreshHandRow();
@@ -1221,7 +1186,7 @@ public class IZombieVersusScreen implements Screen {
         };
     }
 
-    // ---------------- چرخه‌ی حیات ----------------
+
 
     @Override
     public void resize(int width, int height) {
@@ -1233,7 +1198,7 @@ public class IZombieVersusScreen implements Screen {
 
     @Override
     public void hide() {
-        // اگر وسط مسابقه صفحه را ترک کردیم (مثلاً بستن اپ)، حریف برنده شود
+
         if (!ended && !gameOverSent && match != null) {
             gameOverSent = true;
             ServerApi.sendGameOver(opponentUsername, GameOverPayload.REASON_FORFEIT);

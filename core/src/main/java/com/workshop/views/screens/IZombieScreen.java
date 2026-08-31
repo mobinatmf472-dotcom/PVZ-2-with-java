@@ -25,9 +25,7 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * نسخه‌ی «I, Zombie» از صفحه‌ی گیم‌پلی اصلی با پشتیبانی از منوهای توقف، برد و باخت.
- */
+
 public class IZombieScreen implements Screen {
 
     private final Main mainGame;
@@ -42,7 +40,7 @@ public class IZombieScreen implements Screen {
     private float handRefreshTimer = 0f;
     private static final float HAND_REFRESH_INTERVAL = 0.5f;
 
-    // متغیرهای کنترل توقف و پایان مرحله
+
     private boolean paused = true;
     private boolean levelEnded = false;
 
@@ -59,10 +57,10 @@ public class IZombieScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
-        // دکمه‌ی استانداردِ توقفِ HUD (بالا-راست) به همان منوی پازِ این مینی‌گیم وصل می‌شود
+
         gameView.setPauseClickListener(this::showPauseOverlay);
 
-        // در I, Zombie هیچ گیاهی کاشته نمی‌شود؛ پس بیل و غذای گیاه از HUD برداشته می‌شوند
+
         gameView.setToolButtonsVisible(false);
 
         if (gameData != null && gameData.getCurrGame() != null) {
@@ -75,17 +73,17 @@ public class IZombieScreen implements Screen {
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
 
-        // تا پاپ‌آپ‌های شبکه‌ای (مثل دعوت به بازی) روی همین صفحه‌ی بازی هم دیده شوند
+
         Uimanager.setCurrentStage(gameView.getStage());
 
         addZombieHandRow();
         addExitButton();
 
-        // نمایش منوی شروع مرحله هنگام لود شدن
+
         showLevelStartOverlay();
     }
 
-    // ---------------- نوار «کارت‌های زامبی» (پایین صفحه) ----------------
+
     private void addZombieHandRow() {
         zombieHandRow = new Table();
         Table wrapper = new Table();
@@ -138,7 +136,7 @@ public class IZombieScreen implements Screen {
         }
     }
 
-    // ---------------- دکمه‌ی خروج + عنوان بازی ----------------
+
     private void addExitButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
@@ -148,7 +146,7 @@ public class IZombieScreen implements Screen {
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // به‌جای خروج مستقیم، منوی پاز را باز می‌کنیم
+
                 showPauseOverlay();
             }
         });
@@ -160,7 +158,7 @@ public class IZombieScreen implements Screen {
         gameView.getStage().addActor(wrapper);
     }
 
-    // ---------------- منوی شروع مرحله (اهداف) ----------------
+
     private void showLevelStartOverlay() {
         paused = true;
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
@@ -193,11 +191,11 @@ public class IZombieScreen implements Screen {
         });
     }
 
-    // ---------------- منوی توقف (Pause) ----------------
+
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        // ‫همان منوی توقفِ گرافیکیِ بازیِ اصلی، با است‌های UI_PAUSEMENU.‬
+
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
                 "Plant the zombies and eat all the brains",
                 () -> paused = false,
@@ -227,7 +225,7 @@ public class IZombieScreen implements Screen {
             : new GameChapterMenuView());
     }
 
-    // ---------------- منوی برد/باخت ----------------
+
     private void showEndOfLevelOverlay(boolean won) {
         levelEnded = true;
         paused = true;
@@ -276,7 +274,7 @@ public class IZombieScreen implements Screen {
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-        // آپدیت منطق بازی فقط در صورتی که متوقف یا تمام نشده باشد
+
         if (gameEngine != null && !paused && !levelEnded) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
@@ -290,28 +288,28 @@ public class IZombieScreen implements Screen {
             }
         }
 
-        // متوقف کردن انیمیشن‌های داخلی و اکشن‌ها هنگام پاز
+
         float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
 
-        // Stage همچنان آپدیت می‌شود تا دکمه‌های منو و انیمیشن‌های UI کار کنند
+
         if (paused || levelEnded) {
             gameView.getStage().act(clampedDelta);
         }
 
-        // آپدیت نوار کارت‌ها بر اساس زمانِ در حال جریانِ بازی
+
         handRefreshTimer += gameDelta;
         if (handRefreshTimer >= HAND_REFRESH_INTERVAL) {
             handRefreshTimer = 0f;
             refreshZombieHandRow();
         }
 
-        // وضعیت مغز هر ردیف هر فریم از خود استراتژی خوانده می‌شود تا مغز/ضربدر درست رسم شود
+
         updateBrainIndicators();
 
         gameView.render(gameData, gameDelta);
     }
 
-    // مغزهای سمت چپ زمین: یکی برای هر ردیف؛ خورده‌شده‌ها با علامت ضربدر نشان داده می‌شوند
+
     private void updateBrainIndicators() {
         if (gameView == null || gameData == null || gameData.getCurrGame() == null) return;
         if (gameData.getCurrGame().getGameStrategy()
@@ -330,8 +328,8 @@ public class IZombieScreen implements Screen {
 
     @Override
     public void hide() {
-        // اگر در یک مسابقه‌ی دونفره بودیم، با خروج از صفحه به سرور خبر می‌دهیم تا
-        // هر دو بازیکن آزاد شوند و بتوانند دوباره دعوت کنند یا وارد صف شوند
+
+
         if (com.workshop.models.multiplayer.MatchSession.isInMatch()) {
             com.workshop.net.ServerApi.leaveMatch();
             com.workshop.models.multiplayer.MatchSession.clearCurrent();
