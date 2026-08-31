@@ -11,23 +11,10 @@ import com.workshop.views.ui.CardFrameDrawable;
 import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * ‫سند فاز دو: «چون گیاهان کلکسیون و لیست گیاهان انتخاب‌شده حین بازی شباهت زیادی دارند، انتطار می‌رود‬
- * ‫از یک Actor قابل‌استفاده‌ی مجدد استفاده شود.» این کلاس دقیقا همون Actor مشترکه.‬
- * <p>
- * ‫حالا قابِ کارت هم از اسپرایتِ واقعیِ بازی گرفته می‌شود (plant_card / chooser_plant_card در پوشه‌ی‬
- * ‫Exports)، نه drawable های حدسیِ اسکین. اگر UiAssets لود نشده باشد، کارت بدون قاب ولی سالم رسم می‌شود.‬
- */
+
 public class PlantCardActor extends Table {
 
-    /**
-     * @param skin        اسکین مشترک اپ.
-     * @param plant       نوع گیاه.
-     * @param unlocked    آیا این گیاه در دسترس/باز شده است.
-     * @param topBadge    برچسب کوچیک گوشه‌ی بالا (مثلا "Lv 3" یا هزینه‌ی خورشید). می‌تونه null باشه.
-     * @param caption     زیرنویس پایین کارت (مثلا اسم گیاه). می‌تونه null باشه.
-     * @param highlighted آیا این کارت باید مشخص بشه (مثلا «انتخاب‌شده» تو منوی انتخاب گیاه).
-     */
+
     public PlantCardActor(Skin skin, PlantType plant, boolean unlocked, String topBadge, String caption, boolean highlighted) {
         if (UiAssets.isEnabled()) {
             com.badlogic.gdx.scenes.scene2d.utils.Drawable frame = !unlocked

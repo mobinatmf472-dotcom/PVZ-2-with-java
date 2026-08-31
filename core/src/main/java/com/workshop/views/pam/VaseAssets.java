@@ -2,7 +2,7 @@ package com.workshop.views.pam;
 
 import com.workshop.models.Vase;
 
-/** نگاشت نوع کوزه (Vase.Type) به اسپرایت واقعی بازی (دسته‌ی VASEBREAKER). */
+
 public class VaseAssets {
     public static String pathFor(Vase.Type type) {
         String name = switch (type) {

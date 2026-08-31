@@ -8,7 +8,10 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.GameEngine;
@@ -25,14 +28,11 @@ import com.workshop.views.Uimanager;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
-
-import java.util.List;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * گرافیک مینی‌گیم Wall-nut Bowling
- * شامل نوار نقاله گردوها، محدودیت کاشت پشت خط قرمز (ستون 0 تا 2) و ماشین‌های چمن‌زنی.
- */
+import java.util.List;
+
+
 public class WallNutBowlingView implements Screen {
 
     private final Stage stage;
@@ -51,7 +51,7 @@ public class WallNutBowlingView implements Screen {
         this.skin = Uimanager.getSkin();
         this.stage = new Stage(new ScreenViewport());
 
-        // راه‌اندازی دیتای بازی برای نمایشگر
+
         controller.initGameForView();
     }
 
@@ -70,7 +70,7 @@ public class WallNutBowlingView implements Screen {
         root.top();
         stage.addActor(root);
 
-        // Header (دکمه برگشت و نوار بالایی)
+
         Table header = new Table();
         ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> {
@@ -83,11 +83,11 @@ public class WallNutBowlingView implements Screen {
 
         root.add(new Label("WALL-NUT BOWLING", skin, "big_outline")).padTop(4).padBottom(10).row();
 
-        // ---------------- نوار نقاله (Conveyor Belt) ----------------
+
         conveyorTable = new Table();
         root.add(conveyorTable).padBottom(10).height(80).row();
 
-        // ---------------- زمین بازی ----------------
+
         gridTable = new Table();
         root.add(gridTable).padBottom(10).row();
 
@@ -104,7 +104,7 @@ public class WallNutBowlingView implements Screen {
         CurrentGameData data = controller.getCurrentGameData();
         if (data == null || data.getCurrGame() == null) return;
 
-        // ---- به‌روزرسانی نوار نقاله ----
+
         conveyorTable.clearChildren();
         if (data.getCurrGame().getGameStrategy() instanceof WallNutBowling) {
             WallNutBowling strategy = (WallNutBowling) data.getCurrGame().getGameStrategy();
@@ -120,7 +120,7 @@ public class WallNutBowlingView implements Screen {
                     card.setTouchable(Touchable.enabled);
                     card.setBackground(skin.getDrawable(isSelected ? "image_ui_if_bundle_reward1_bg_10" : "image_ui_dialog_asset_inner_bkgd_10"));
 
-                    // به دلیل نبود مدل‌های خاص برای انواع گردوی بولینگ، فقط اسمش را می‌نویسیم
+
                     String nutName = nut.getClass().getSimpleName().replace("BowlingWallNut", "").replace("WallNut", "Nut");
                     if (nutName.isEmpty()) nutName = "WallNut";
 
@@ -138,7 +138,7 @@ public class WallNutBowlingView implements Screen {
             }
         }
 
-        // ---- به‌روزرسانی زمین بازی ----
+
         gridTable.clearChildren();
         Tile[][] grid = data.getGamePlay();
         if (grid == null) return;
@@ -146,7 +146,7 @@ public class WallNutBowlingView implements Screen {
         List<LawnMover> mowers = data.getLawnMovers();
 
         for (int row = 0; row < grid.length; row++) {
-            // ساخت سلول ماشین چمن‌زنی (Lawnmower) در سمت چپ
+
             Table mowerCell = new Table();
             mowerCell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
             boolean hasMower = false;
@@ -166,7 +166,7 @@ public class WallNutBowlingView implements Screen {
             }
             gridTable.add(mowerCell).size(58, 58).pad(1);
 
-            // رسم سلول‌های بازی
+
             for (int col = 0; col < grid[row].length; col++) {
                 gridTable.add(buildTileActor(grid[row][col], row, col)).size(58, 58).pad(1);
             }
@@ -178,18 +178,18 @@ public class WallNutBowlingView implements Screen {
         Table cell = new Table();
         cell.setTouchable(Touchable.enabled);
 
-        // خط قرمز مجاز (ستون 0 تا 2)
+
         boolean isPlantZone = col <= 2;
         cell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
         if (!isPlantZone && col < Game.PLAYABLE_COLS) {
-            cell.setColor(new Color(1f, 0.7f, 0.7f, 1f)); // هاله‌ی قرمز برای مناطق غیر مجاز کاشت
+            cell.setColor(new Color(1f, 0.7f, 0.7f, 1f));
         } else if (isPlantZone) {
-            cell.setColor(new Color(0.7f, 1f, 0.7f, 1f)); // هاله‌ی سبز برای منطقه مجاز
+            cell.setColor(new Color(0.7f, 1f, 0.7f, 1f));
         }
 
         if (tile == null) return cell;
 
-        // رسم زامبی‌ها
+
         if (tile.getZombies() != null && !tile.getZombies().isEmpty()) {
             Zombie zombie = tile.getZombies().get(0);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie.getType());
@@ -202,15 +202,15 @@ public class WallNutBowlingView implements Screen {
             }
         }
 
-        // رسم گردوهای در حال حرکت (Bowling WallNuts)
+
         if (tile.getBowlingWallNuts() != null && !tile.getBowlingWallNuts().isEmpty()) {
-            // نمایش گرافیکی گردو
+
             Label wLbl = new Label("O", skin, "big_outline");
             wLbl.setColor(Color.BROWN);
             cell.add(wLbl).grow();
         }
 
-        // کلیک روی تایل
+
         cell.addListener(clickHandler(() -> {
             if (selectedNutIndex == null) {
                 if (isPlantZone) Uimanager.showToast(stage, "Select a Wall-nut from the conveyor first.", true);
@@ -277,9 +277,17 @@ public class WallNutBowlingView implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
 
     @Override
     public void dispose() {

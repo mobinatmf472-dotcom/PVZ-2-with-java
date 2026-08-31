@@ -27,10 +27,7 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * گرافیک مینی‌گیم I, Zombie
- * امکان انتخاب زامبی با توجه به مقدار خورشید، کاشت در خطوط مجاز (از ستون 5 به بعد) و مشاهده وضعیت مغزها.
- */
+
 public class IZombieView implements Screen {
 
     private final Stage stage;
@@ -48,8 +45,6 @@ public class IZombieView implements Screen {
     public IZombieView() {
         this.skin = Uimanager.getSkin();
         this.stage = new Stage(new ScreenViewport());
-
-        // مقداردهی اولیه موتور بازی و دیتا
         controller.initGameForView();
     }
 
@@ -102,7 +97,7 @@ public class IZombieView implements Screen {
         CurrentGameData data = controller.getCurrentGameData();
         if (data == null) return;
 
-        // ---- منوی خرید زامبی‌ها ----
+
         handRow.clearChildren();
         ZombieType[] availableZombies = {
             ZombieType.DEFAULT, ZombieType.BUCKET_HEAD,
@@ -146,7 +141,7 @@ public class IZombieView implements Screen {
             handRow.add(card).size(68, 75).pad(4);
         }
 
-        // ---- زمین بازی ----
+
         gridTable.clearChildren();
         Tile[][] grid = data.getGamePlay();
         if (grid == null) return;

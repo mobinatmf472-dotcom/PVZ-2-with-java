@@ -32,10 +32,7 @@ import com.workshop.views.pam.VaseAssets;
 import java.util.List;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * ‫نسخه‌ی گرافیکی مینی‌گیم Vase Breaker: زمین بازی زنده (با تیک واقعی GameEngine هر فریم)، کوزه‌های‬
- * ‫واقعی بازی که با کلیک می‌شکنن، و دست گیاهانی که از کوزه به‌دست اومدن و می‌شه کاشتشون.‬
- */
+
 public class VaseBreakerView implements Screen {
 
     private final Stage stage;

@@ -23,14 +23,11 @@ import com.workshop.views.Uimanager;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
-
-import java.util.Map;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * نسخه‌ی گرافیکی مینی‌گیم Beghouled: زمین بازی زنده با آپدیت‌های GameEngine،
- * مکانیزم دو کلیک برای Swap گیاهان مجاور، و جدول ارتقای گیاهان با هزینه‌ی Sun.
- */
+import java.util.Map;
+
+
 public class BeghouledView implements Screen {
 
     private final Stage stage;
@@ -42,7 +39,7 @@ public class BeghouledView implements Screen {
     private Table upgradesTable;
     private Table gridTable;
 
-    // متغیرهای ذخیره مختصات کلیک اول برای جابجایی
+
     private Integer selectedX = null;
     private Integer selectedY = null;
 
@@ -59,7 +56,7 @@ public class BeghouledView implements Screen {
     public void show() {
         Gdx.input.setInputProcessor(stage);
 
-        // مقداردهی اولیه به لاجیک بازی در کنترلر
+
         controller.initGameForView();
 
         rebuild();
@@ -74,12 +71,12 @@ public class BeghouledView implements Screen {
         root.top();
         stage.addActor(root);
 
-        // --- نوار بالا (هدر) ---
+
         Table header = new Table();
         ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> {
             System.out.println(gameController.exitGameMenu());
-            Uimanager.setScreen(new com.workshop.views.GameChapterMenuView()); // بازگشت به منوی مینی‌گیم‌ها
+            Uimanager.setScreen(new com.workshop.views.GameChapterMenuView());
         }));
         header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
@@ -87,19 +84,19 @@ public class BeghouledView implements Screen {
 
         root.add(new Label("BEGHOULED", skin, "big_outline")).padTop(4).padBottom(10).row();
 
-        // --- اطلاعات بازی (تعداد خورشید و مچ‌ها) ---
+
         statsLabel = new Label("", skin, "default");
         root.add(statsLabel).padBottom(10).row();
 
-        // جدول شامل پنل ارتقا و زمین بازی
+
         Table contentTable = new Table();
         root.add(contentTable).expand().fill().pad(10).row();
 
-        // --- پنل ارتقا (سمت چپ) ---
+
         upgradesTable = new Table();
         contentTable.add(upgradesTable).width(250).align(Align.top).padRight(20);
 
-        // --- زمین اصلی (Grid) ---
+
         gridTable = new Table();
         contentTable.add(gridTable).align(Align.top);
 
@@ -116,11 +113,11 @@ public class BeghouledView implements Screen {
         Beghouled strategy = controller.getStrategyGame();
         if (strategy == null) return;
 
-        // ---- آپدیت اطلاعات بالا ----
+
         statsLabel.setText("Beghouled Suns: " + strategy.getBeghouledSuns() + "  |  Matches: "
             + strategy.getMatchesMade() + " / " + strategy.getTargetMatches());
 
-        // ---- آپدیت پنل ارتقا ----
+
         upgradesTable.clearChildren();
         upgradesTable.add(new Label("Upgrades", skin, "medium")).padBottom(10).row();
 
@@ -129,7 +126,7 @@ public class BeghouledView implements Screen {
             String btnText = upgrade.getFrom().name() + " -> " + upgrade.getTo().name() + "\nCost: " + upgrade.getSunCost();
             TextButton upgradeBtn = new TextButton(btnText, skin);
 
-            // در صورت کمبود خورشید دکمه قرمز می‌شود
+
             if (strategy.getBeghouledSuns() < upgrade.getSunCost()) {
                 upgradeBtn.setColor(Color.RED);
             } else {
@@ -148,7 +145,7 @@ public class BeghouledView implements Screen {
             upgradesTable.add(upgradeBtn).fillX().pad(5).row();
         }
 
-        // ---- آپدیت زمین بازی ----
+
         gridTable.clearChildren();
         Tile[][] grid = controller.getGrid();
         if (grid == null) return;
@@ -164,15 +161,15 @@ public class BeghouledView implements Screen {
     private Table buildTileActor(Tile tile, int row, int col, Beghouled strategy) {
         Table cell = new Table();
 
-        // بسیار مهم برای دریافت رویداد کلیک
+
         cell.setTouchable(Touchable.enabled);
 
-        // بک‌گراند کاشی
+
         cell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
 
         if (tile == null) return cell;
 
-        // تغییر رنگ (Highlight) برای سلول انتخاب شده
+
         if (selectedX != null && selectedY != null && selectedX == col && selectedY == row) {
             cell.setColor(Color.GREEN);
         } else if (strategy.getBoardService().hasCrater(row, col)) {
@@ -181,7 +178,7 @@ public class BeghouledView implements Screen {
             cell.setColor(Color.WHITE);
         }
 
-        // نمایش گیاه (از طریق PamActor یا Label جایگزین)
+
         Plant plant = tile.getPlant();
         if (plant != null) {
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant.getPlantType());
@@ -194,7 +191,7 @@ public class BeghouledView implements Screen {
             }
         }
 
-        // رویداد کلیک روی سلول برای جابجایی
+
         cell.addListener(clickHandler(() -> {
             handleGridClick(col, row);
         }));
@@ -204,17 +201,17 @@ public class BeghouledView implements Screen {
 
     private void handleGridClick(int x, int y) {
         if (selectedX == null && selectedY == null) {
-            // کلیک اول
+
             selectedX = x;
             selectedY = y;
         } else {
-            // کلیک دوم
+
             if (selectedX == x && selectedY == y) {
-                // لغو انتخاب در صورت کلیک مجدد روی همان سلول
+
                 selectedX = null;
                 selectedY = null;
             } else {
-                // بررسی مجاورت
+
                 boolean isAdjacent = (Math.abs(selectedX - x) + Math.abs(selectedY - y) == 1);
                 if (isAdjacent) {
                     boolean success = controller.performUIGuiSwap(selectedY, selectedX, y, x);
@@ -225,12 +222,12 @@ public class BeghouledView implements Screen {
                     Uimanager.showToast(stage, "Plants must be adjacent to swap!", true);
                 }
 
-                // پاک کردن انتخاب بعد از اعمال
+
                 selectedX = null;
                 selectedY = null;
             }
         }
-        refresh(); // رفرش فوری برای نمایش/حذف رنگ سبز
+        refresh();
     }
 
     private InputListener clickHandler(Runnable action) {
@@ -247,7 +244,7 @@ public class BeghouledView implements Screen {
     public void render(float delta) {
         PamAssets.update();
 
-        // تیک خوردن متور بازی برای اجرای منطق
+
         GameEngine engine = controller.getGameEngine();
         if (engine != null) {
             String message = engine.update(Math.min(delta, 1 / 20f));
@@ -256,16 +253,15 @@ public class BeghouledView implements Screen {
                 Uimanager.showToast(stage, message, false);
             }
         } else {
-            // ----- اضافه شده -----
-            // اگر انجین نال است، حداقل استراتژی مینی‌گیم را دستی آپدیت کنیم
-            // تا Swap ها گیر نکنند!
+
+
             Beghouled strategy = controller.getStrategyGame();
             if (strategy != null) {
                 strategy.onTick(Math.min(delta, 1 / 20f));
             }
         }
 
-        // رفرش منظم برای همگام‌سازی بازی و انیمیشن‌ها
+
         refreshTimer += delta;
         if (refreshTimer >= REFRESH_INTERVAL) {
             refreshTimer = 0f;
@@ -283,9 +279,17 @@ public class BeghouledView implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
 
     @Override
     public void dispose() {
