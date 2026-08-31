@@ -159,7 +159,8 @@ public class ThrowProjectile implements ZombieAbility {
             projectile.setTargetX(target.getPosition().x);
             projectile.setTargetY(target.getPosition().y);
         }
-        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("zombie"+ self.getClass()+ "shot projectile"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(
+                String.format("zombie"+ self.getClass()+ "shot projectile"));
     }
 
     private boolean startCastIfReady(float currentSeconds) {

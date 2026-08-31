@@ -52,6 +52,7 @@ public class PlantProjectile extends Projectile {
             this.diagonalTargetRow = startTile.getRow() + rowDelta;
             this.diagonalTargetY = this.diagonalTargetRow * TILE_SIZE + TILE_SIZE / 2f;
             this.stopDiagonalAtRowCenter = true;
+            this.continuousRowMovement = true;
         }
 
         if (type == PlantProjectileType.STAR || type == PlantProjectileType.DIAGONAL_PEA) {
@@ -177,26 +178,7 @@ public class PlantProjectile extends Projectile {
             }
         }
 
-        if (isLobbed() && !isDestroyed() && targetX >= 0 && getPosition() != null) {
-            if (!hasLanded()) {
-                if (!targetStillValid()) {
-                    onHit();
-                } else {
-                    if (!freezeTarget) retargetIfCloserZombieAppeared();
-                    aimHorizontalSpeedAtTarget();
-                    aimVerticalSpeedAtTarget();
-                }
-            } else {
-                // بعد از فرودِ طبیعی، دقیقاً سرِ جایش بی‌حرکت می‌ماند تا برخوردِ واقعی پردازش شود
-                speed.x = 0f;
-                speed.y = 0f;
-                getPosition().x = targetX;
-                if (targetY >= 0f) {
-                    getPosition().y = targetY;
-                    if (lockedTargetRow >= 0) this.row = lockedTargetRow;
-                }
-            }
-        }
+        updateLobbedTargeting();
 
         updatePhysics(delta);
 
@@ -206,6 +188,28 @@ public class PlantProjectile extends Projectile {
             if (lockedTargetRow >= 0) this.row = lockedTargetRow;
             speed.x = 0f;
             speed.y = 0f;
+        }
+    }
+
+    private void updateLobbedTargeting() {
+        if (!isLobbed() || isDestroyed() || targetX < 0 || getPosition() == null) return;
+        if (!hasLanded()) {
+            if (!targetStillValid()) {
+                onHit();
+            } else {
+                if (!freezeTarget) retargetIfCloserZombieAppeared();
+                aimHorizontalSpeedAtTarget();
+                aimVerticalSpeedAtTarget();
+            }
+        } else {
+            // بعد از فرودِ طبیعی، دقیقاً سرِ جایش بی‌حرکت می‌ماند تا برخوردِ واقعی پردازش شود
+            speed.x = 0f;
+            speed.y = 0f;
+            getPosition().x = targetX;
+            if (targetY >= 0f) {
+                getPosition().y = targetY;
+                if (lockedTargetRow >= 0) this.row = lockedTargetRow;
+            }
         }
     }
 

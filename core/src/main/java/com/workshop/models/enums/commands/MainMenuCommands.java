@@ -5,7 +5,8 @@ public enum MainMenuCommands implements Commands {
     MENU_SHOW_CURRENT("\\s*menu\\s+show\\s+current\\s*"),
     MENU_LOGOUT("\\s*menu\\s+logout\\s*"),
     SHOW_LEADERBOARD("(?i)\\s*show\\s+leaderboard\\s*"),
-    SORT_LEADERBOARD("(?i)\\s*sort\\s+leaderboard\\s+by\\s+(?<field>level|minigames|daily-quests|quests|score)\\s+(?<order>asc|desc)\\s*"),
+    SORT_LEADERBOARD("(?i)\\s*sort\\s+leaderboard\\s+by\\s+(?<field>level|minigames|daily-quests|quests|score)\\s+"
+            + "(?<order>asc|desc)\\s*"),
     SHOW("(?i)\\s*show\\s*"),
     EXIT("\\s*(?:exit|menu\\s+exit)\\s*");
 

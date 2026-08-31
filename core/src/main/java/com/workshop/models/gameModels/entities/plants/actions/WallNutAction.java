@@ -107,7 +107,8 @@ public class WallNutAction implements PlantAction {
 
             case DROP_SUN:
                 if (plant.getTile() != null) {
-                    com.workshop.models.gameModels.CurrentGameData.postMessage("Sun Bean dropped " + effectValue + " sun!");
+                    com.workshop.models.gameModels.CurrentGameData.postMessage(
+                            "Sun Bean dropped " + effectValue + " sun!");
                     new Sun(effectValue, false, plant.getTile());
                 }
                 break;
@@ -136,7 +137,8 @@ public class WallNutAction implements PlantAction {
                 if (zombie.isHypnotized()) continue;
                 if (zombie.isDeadOrDying()) continue;
                 zombie.moveToRow(myRow);
-                com.workshop.models.gameModels.CurrentGameData.postMessage("Sweet Potato pulled a zombie into its lane!");
+                com.workshop.models.gameModels.CurrentGameData.postMessage(
+                        "Sweet Potato pulled a zombie into its lane!");
             }
         }
     }

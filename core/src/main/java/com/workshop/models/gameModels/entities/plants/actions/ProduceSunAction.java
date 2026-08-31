@@ -22,7 +22,6 @@ public class ProduceSunAction implements PlantAction {
     private boolean doubleSunChance = false;
     private float growTimeReductionSeconds = 0f;
 
-    // cooldown/animation arrive in legacy ticks; stored as seconds
     public ProduceSunAction(int baseSunCount, int coolDownInTicks, int animationDurationTicks, boolean shouldIncrease) {
         this.currentSunCount = baseSunCount;
         this.cooldownSeconds = coolDownInTicks / 10f;

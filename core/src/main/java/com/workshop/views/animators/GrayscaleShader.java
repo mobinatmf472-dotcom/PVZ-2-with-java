@@ -4,14 +4,11 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 
-/**
- * شیدر سیاه‌وسفید برای آیکون Imitater: همان انیمیشن idle گیاه کپی‌شده، بدون رنگ.
- * رنگِ batch (مثلاً تینت زردِ انتخاب) همچنان روی خاکستری ضرب می‌شود.
- */
+
 public final class GrayscaleShader {
 
     private static final String VERTEX_SHADER =
-            "attribute vec4 a_position;\n"
+        "attribute vec4 a_position;\n"
             + "attribute vec4 a_color;\n"
             + "attribute vec2 a_texCoord0;\n"
             + "uniform mat4 u_projTrans;\n"
@@ -25,7 +22,7 @@ public final class GrayscaleShader {
             + "}\n";
 
     private static final String FRAGMENT_SHADER =
-            "#ifdef GL_ES\n"
+        "#ifdef GL_ES\n"
             + "#define LOWP lowp\n"
             + "precision mediump float;\n"
             + "#else\n"

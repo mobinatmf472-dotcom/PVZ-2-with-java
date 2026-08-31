@@ -231,7 +231,8 @@ public class MeleeAction implements PlantAction {
         warmTiles.add(plant.getTile());
         for (Tile tile : warmTiles) {
             for (Plant plant2 : new ArrayList<>(tile.getPlants())) {
-                plant2.getEffects().removeIf(effect -> effect instanceof com.workshop.models.gameModels.effects.PlantFrozen);
+                plant2.getEffects().removeIf(
+                        effect -> effect instanceof com.workshop.models.gameModels.effects.PlantFrozen);
             }
         }
     }

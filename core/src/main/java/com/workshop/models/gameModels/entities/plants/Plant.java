@@ -91,7 +91,6 @@ public class Plant extends CombatLivings implements GridObject {
         if (state != null && state == PlantState.DEAD) {
             return;
         }
-
         boolean armorBroke = false;
         if (this.armorPoints > 0) {
             if (damage >= this.armorPoints) {
@@ -126,7 +125,6 @@ public class Plant extends CombatLivings implements GridObject {
     public void dying() {
         die();
         this.state = PlantState.DEAD;
-
         if (CurrentGameData.getCurrentGameData() != null) {
             com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().increasePlantsLost();
         }
@@ -135,8 +133,10 @@ public class Plant extends CombatLivings implements GridObject {
         }
         if (CurrentGameData.getCurrentGameData() != null
                 && com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame() != null
-                && com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy() != null) {
-            com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy().onPlantDying(this);
+                && com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy()
+                        != null) {
+            com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy()
+                    .onPlantDying(this);
         }
     }
 
@@ -151,7 +151,6 @@ public class Plant extends CombatLivings implements GridObject {
         this.state = PlantState.FOOD_EFFECTING;
         postFoodEffectActivatedMessage();
     }
-
     private void postFoodEffectActivatedMessage() {
         String where = (tile != null) ? " at (" + tile.getCol() + ", " + tile.getRow() + ")" : "";
         com.workshop.models.gameModels.CurrentGameData.postMessage(
@@ -165,9 +164,9 @@ public class Plant extends CombatLivings implements GridObject {
 
         float bonusSeconds = (level >= 2) ? 1.0f : 0f;
         applyMintEffectToFamily(bonusSeconds);
-
         if (level >= 4) {
-            com.workshop.models.gameModels.CurrentGameData data = com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
+            com.workshop.models.gameModels.CurrentGameData data =
+                    com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
             if (data != null) {
                 for (PlantType plantType2 : PlantType.values()) {
                     if (!plantType2.isMint() && plantType2.getFamily() == plantType.getFamily()) {
@@ -179,7 +178,8 @@ public class Plant extends CombatLivings implements GridObject {
     }
 
     private void applyMintEffectToFamily(float bonusDurationSeconds) {
-        com.workshop.models.gameModels.CurrentGameData data = com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
+        com.workshop.models.gameModels.CurrentGameData data =
+                com.workshop.models.gameModels.CurrentGameData.getCurrentGameData();
         if (data == null) return;
         for (Plant plant : new ArrayList<>(data.getPlants())) {
             if (plant == this || plant.getPlantType() == null) continue;
@@ -215,7 +215,6 @@ public class Plant extends CombatLivings implements GridObject {
         if (state != null && state == PlantState.DEAD) return;
         updateHit(delta);
         updateEffects(delta);
-
         if (hp <= 0 && !isMintPlayingLifetime()) {
             dying();
         }
@@ -418,7 +417,8 @@ public class Plant extends CombatLivings implements GridObject {
         spec.level = targetLevel;
         spec.hpChg = Math.max(25, plantType.getFirstHp() / 2);
         spec.dmgChg = 10;
-        if (targetLevel == 2 && this.action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
+        if (targetLevel == 2
+                && this.action instanceof com.workshop.models.gameModels.entities.plants.actions.ProduceSunAction) {
             spec.intervalChg = -2;
         }
         return spec;

@@ -39,7 +39,8 @@ public class CatCurse implements ZombieAbility {
         animationStartSeconds = -1;
         int col= target.getColumn();
         int row= target.getRow();
-        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format("wizard cat cursed plant on ("+col+","+row+")"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(
+                String.format("wizard cat cursed plant on ("+col+","+row+")"));
     }
 
     private void chooseTarget() {

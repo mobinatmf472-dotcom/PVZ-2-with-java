@@ -127,7 +127,8 @@ public class FrozenLandStrategy extends NormalGame {
                 for (Plant plant : new ArrayList<>(tile.getPlants())) {
                     if (!plant.isFullyFrozen()) continue;
                     if (hasFireNeighbor(gameData, row, col)) {
-                        plant.getFrozenEffect().damageIce(plant, (int) (FrozenCavesChapter.FIRE_MELT_DAMAGE_PER_TICK* delta * 10.0f));
+                        plant.getFrozenEffect().damageIce(
+                                plant, (int) (FrozenCavesChapter.FIRE_MELT_DAMAGE_PER_TICK* delta * 10.0f));
                     }
                 }
             }

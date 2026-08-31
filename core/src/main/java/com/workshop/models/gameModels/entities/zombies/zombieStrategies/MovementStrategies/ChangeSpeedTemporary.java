@@ -49,7 +49,9 @@ public class ChangeSpeedTemporary extends MovementStrategy {
                 if (!zombie.isHasEatenPlant()) typeFactor = 4.0;
             }
             case ZombieType.NEWS_PAPER -> {
-                if ((zombie.getArmors() == null || zombie.getArmors().isEmpty()) && coolDownSeconds <= 0) typeFactor = 3.0;
+                if ((zombie.getArmors() == null || zombie.getArmors().isEmpty()) && coolDownSeconds <= 0) {
+                    typeFactor = 3.0;
+                }
             }
             default -> { }
         }

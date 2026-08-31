@@ -13,26 +13,26 @@ public abstract class Projectile extends Entity implements Moveable {
         void onProjectileHit(Projectile projectile);
     }
 
-    private static final java.util.List<ProjectileSoundListener> soundListeners = new java.util.ArrayList<>();
+    private static final java.util.List<ProjectileSoundListener> SOUND_LISTENERS = new java.util.ArrayList<>();
 
     public static void addSoundListener(ProjectileSoundListener listener) {
-        if (listener != null && !soundListeners.contains(listener)) {
-            soundListeners.add(listener);
+        if (listener != null && !SOUND_LISTENERS.contains(listener)) {
+            SOUND_LISTENERS.add(listener);
         }
     }
 
     public static void removeSoundListener(ProjectileSoundListener listener) {
-        soundListeners.remove(listener);
+        SOUND_LISTENERS.remove(listener);
     }
 
     private static void notifyLaunched(Projectile projectile) {
-        for (ProjectileSoundListener listener : soundListeners) {
+        for (ProjectileSoundListener listener : SOUND_LISTENERS) {
             listener.onProjectileLaunched(projectile);
         }
     }
 
     private static void notifyHit(Projectile projectile) {
-        for (ProjectileSoundListener listener : soundListeners) {
+        for (ProjectileSoundListener listener : SOUND_LISTENERS) {
             listener.onProjectileHit(projectile);
         }
     }
@@ -143,18 +143,8 @@ public abstract class Projectile extends Entity implements Moveable {
 
         changePosition(new Vector2(speed.x * ticksElapsed, speed.y * ticksElapsed));
 
-        if (speed.y != 0) {
-
-            boolean outOfVerticalBounds = position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY();
-            if (outOfVerticalBounds && !shouldPassThroughBoardEdge()) {
-                clampInsideBoardEdge();
-                if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
-                else onHit();
-                return;
-            }
-            if (!outOfVerticalBounds) {
-                this.row = (int) (position.y / TILE_SIZE);
-            }
+        if (speed.y != 0 && updateVerticalRowTracking()) {
+            return;
         }
 
         if (maxTravelTiles > 0 && Math.abs(position.x - startX) > (float) maxTravelTiles * TILE_SIZE) {
@@ -162,29 +152,49 @@ public abstract class Projectile extends Entity implements Moveable {
             return;
         }
 
-        if (lobbed) {
-            speedZ += GRAVITY * ticksElapsed;
-            z += speedZ * ticksElapsed;
-            if (z >= Z_GROUND) {
-                z = Z_GROUND;
-                speedZ = 0f;
-            }
-        }
+        updateLobbedHeight(ticksElapsed);
 
-        if (hasReachedBoardEnd()) {
-            if (shouldPassThroughBoardEdge()) {
-            } else {
-                clampInsideBoardEdge();
-                if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
-                else onHit();
-                return;
-            }
+        if (hasReachedBoardEnd() && handleBoardEndCollision()) {
+            return;
         }
-
 
         if (position.x > 2000 || position.x < -100 || position.y > 1500 || position.y < -100) {
             destroy();
         }
+    }
+
+    private boolean updateVerticalRowTracking() {
+        boolean outOfVerticalBounds = position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY();
+        if (outOfVerticalBounds && !shouldPassThroughBoardEdge()) {
+            clampInsideBoardEdge();
+            if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
+            else onHit();
+            return true;
+        }
+        if (!outOfVerticalBounds) {
+            this.row = (int) (position.y / TILE_SIZE);
+        }
+        return false;
+    }
+
+    private void updateLobbedHeight(float ticksElapsed) {
+        if (!lobbed) return;
+        speedZ += GRAVITY * ticksElapsed;
+        z += speedZ * ticksElapsed;
+        if (z >= Z_GROUND) {
+            z = Z_GROUND;
+            speedZ = 0f;
+        }
+    }
+
+    private boolean handleBoardEndCollision() {
+        if (shouldPassThroughBoardEdge()) {
+            return false;
+        }
+        clampInsideBoardEdge();
+        if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
+        else onHit();
+        return true;
     }
 
     public boolean hasLanded() {

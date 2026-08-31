@@ -75,7 +75,9 @@ public class AncientEgyptChapter extends Chapter {
         PlantType.WALL_NUT,
         PlantType.POTATO_MINE,
         PlantType.PEASHOOTER,
-        PlantType.SUNFLOWER
+        PlantType.SUNFLOWER,
+        PlantType.THREEPEATER,
+        PlantType.PEA_POD
     );
     private static final List<PlantType> ALLOWED_PLANTS_LEVEL_2 = List.of(
         PlantType.SUNFLOWER,

@@ -68,8 +68,10 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
 
                 spawnGatlingProjectile(startTile, new Vector2(0f, baseSpeed), new Vector2(-10.0f, 40.0f));
                 spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), new Vector2(-40.0f, 0f));
-                spawnGatlingProjectile(startTile, new Vector2(-baseSpeed / 2, -baseSpeed / 2), new Vector2(-8.0f, -40.0f));
-                spawnGatlingProjectile(startTile, new Vector2(baseSpeed / 2, -baseSpeed / 2), new Vector2(15.0f, -25.0f));
+                spawnGatlingProjectile(
+                        startTile, new Vector2(-baseSpeed / 2, -baseSpeed / 2), new Vector2(-8.0f, -40.0f));
+                spawnGatlingProjectile(
+                        startTile, new Vector2(baseSpeed / 2, -baseSpeed / 2), new Vector2(15.0f, -25.0f));
                 spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f), new Vector2(37.0f, 20.0f));
                 break;
 
