@@ -28,6 +28,7 @@ import com.workshop.models.gameModels.entities.bowlingWallNut.ExplotionalWallNut
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameChapters.AdventureManager;

@@ -135,12 +135,6 @@ public class Zombie extends CombatLivings implements Moveable {
     public int getNetId() { return netId; }
     public void setNetId(int netId) { this.netId = netId; }
 
-    // طبقِ درخواستِ کاربر: زامبی‌هایی که فودافکت رها می‌کنند (glowing) باید از همان لحظه‌ی ورود
-    // به بازی ظاهرِ متمایز (سبز) داشته باشند؛ ZombieAnimator.resolveTint این را چک می‌کند
-    public boolean isGlowing() {
-        return glowing;
-    }
-
     // زامبی را بر اساس نوعش می‌سازد و توانایی‌هایش را تنظیم می‌کند
     public Zombie(ZombieType type, float xPosition, float yPosition) {
         super((int) Math.round(type.getFirstHp() * GeneralApp.difficultyIncreaseFactor()));

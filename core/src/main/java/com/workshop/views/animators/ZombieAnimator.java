@@ -119,6 +119,7 @@ public class ZombieAnimator {
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.OCTOPUS, "toss"); // to do — پرتاب اختاپوس
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TOMB_RAISER, "power");
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JALAPENO_ZOMBIE, "fire_breath_start");
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JALAPENO_ZOMBIE, "fire_breath_start");
         // بقیه‌ی زامبی‌های دارای کار خاص (اگر بعداً خواستید برایشان هم انیمیشن جدا نشان داده شود)؛
         // فعلاً چون در SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES نیستند فقط idle نشانشان می‌دهد،
         // ولی اسم کلیپشان را هم می‌توانید همینجا از الان وارد کنید
