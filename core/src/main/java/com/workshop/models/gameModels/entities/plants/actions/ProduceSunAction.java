@@ -17,7 +17,7 @@ public class ProduceSunAction implements PlantAction {
     private float cooldownSeconds;
     private float animationSeconds;
 
-    private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
+    private float currentSeconds = 0f;
 
     private boolean doubleSunChance = false;
     private float growTimeReductionSeconds = 0f;

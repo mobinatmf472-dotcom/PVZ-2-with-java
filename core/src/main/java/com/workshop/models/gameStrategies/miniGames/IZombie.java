@@ -21,13 +21,9 @@ import com.badlogic.gdx.math.Vector2;
 
 public class IZombie implements GameStrategy {
 
-    // زامبی بازیکن فقط وقتی مغز یک ردیف را می‌خورد که واقعا از همه گیاهان رد شده و به
-    // لبه چپ زمین (جای مغز) رسیده باشد؛ قبلا شرط getColumn() <= 0 بود که ستون صفر
-    // (اولین ستون کاشت گیاه) را هم مغزخورده حساب می‌کرد.
     private static final float BRAIN_EAT_X = 40f;
 
     private final Game game;
-    // برای هر ردیف یک مغز؛ برد فقط با خورده‌شدن هر پنج مغز اتفاق می‌افتد
     private boolean[] brainsEaten = new boolean[Game.ROWS];
 
     private final List<Zombie> sunGenerators = new ArrayList<>();
@@ -54,7 +50,6 @@ public class IZombie implements GameStrategy {
         if (gameData == null) return;
 
         gameData.clearLawnMovers();
-        // شروع تازه: هم مغزها و هم لیست تولیدکننده‌های خورشید مرحله قبل ریست می‌شوند
         brainsEaten = new boolean[Game.ROWS];
         sunGenerators.clear();
         generatorSeconds.clear();
@@ -87,9 +82,6 @@ public class IZombie implements GameStrategy {
 
         for (int rowIndex = 0; rowIndex < Game.ROWS; rowIndex++) {
             Zombie sunGenZombie = ZombieFactory.createNewZombie(ZombieType.BUCKET_HEAD, gameData.findTile(rowIndex, 9));
-            // باگ اصلی برد: این زامبی‌ها مثل زامبی معمولی به سمت چپ راه می‌رفتند و خودشان
-            // مغز هر پنج ردیف را می‌خوردند، پس بازی بدون هیچ کاری از طرف بازیکن برده می‌شد.
-            // حالا کاملا ثابت‌اند (سرعت صفر) و فقط خورشید تولید می‌کنند.
             sunGenZombie.setSpeed(new Vector2(0f, 0f));
             gameData.spawnZombie(sunGenZombie);
             sunGenerators.add(sunGenZombie);
@@ -104,7 +96,6 @@ public class IZombie implements GameStrategy {
     @Override
     // برد فقط وقتی است که مغز هر پنج ردیف خورده شده باشد
     public boolean checkWining() {
-        // قبل از آماده‌سازی زمین هیچ بردی معنا ندارد
         if (game == null || !game.isSurroundingSetUp()) return false;
 
         ensureBrainArray();
@@ -112,14 +103,10 @@ public class IZombie implements GameStrategy {
             if (!eaten) return false;
         }
 
-        // اگر بازیکن بازی را برده باشد، مقادیر لازم ثبت می‌شود
-        // در صورت نیاز به ذخیره موفقیت‌ها، این مورد از سوی موتور بازی (GameEngine) کنترل می‌شود.
         return true;
     }
 
     @Override
-    // باخت: نه خورشید کافی برای خرید ارزان‌ترین زامبی داری، نه زامبی زنده‌ای روی زمین
-    // مانده و نه تولیدکننده خورشیدی زنده است که بعدا خورشید بدهد
     public String checkLosing() {
         if (game == null || !game.isSurroundingSetUp()) return null;
         CurrentGameData gameData = game.getCurrentGameData();
@@ -132,7 +119,6 @@ public class IZombie implements GameStrategy {
     }
 
     @Override
-    // هر فریم منطق مینی‌گیم I, Zombie مثل خورده‌شدن مغزها و برد و باخت را بررسی می‌کند
     public void onTick(float delta) {
         if (game == null) return;
         CurrentGameData gameData = game.getCurrentGameData();
@@ -173,12 +159,9 @@ public class IZombie implements GameStrategy {
             if (!brainsEaten[rowIndex]) {
                 brainsEaten[rowIndex] = true;
             }
-            // زامبی از لبه چپ بیرون رفته، پس در هر حالت از زمین حذف می‌شود
             gameData.unregisterEntity(zombie);
         }
 
-        // باخت از مسیر checkLosing کنترل می‌شود (نه setGameOver مستقیم) تا برد و باخت
-        // این مینی‌گیم فقط یک منبع حقیقت داشته باشد
     }
 
     @Override
@@ -197,7 +180,6 @@ public class IZombie implements GameStrategy {
         ensureBrainArray();
     }
 
-    /** تعداد مغزهای باقی‌مانده (برای نمایش در HUD یا پیام‌ها). */
     public int getRemainingBrains() {
         ensureBrainArray();
         int remaining = 0;
@@ -211,11 +193,6 @@ public class IZombie implements GameStrategy {
         return zombie != null && sunGenerators.contains(zombie);
     }
 
-    /**
-     * دفاعی: اگر آرایه مغزها از سیو قدیمی یا از چیت با طول اشتباه (مثلا صفر) ست شود،
-     * حلقه checkWining بلافاصله true برمی‌گرداند و بازی الکی برده می‌شود. اینجا طول
-     * آرایه همیشه به تعداد ردیف‌ها نرمال می‌شود.
-     */
     private void ensureBrainArray() {
         if (brainsEaten != null && brainsEaten.length == Game.ROWS) return;
 

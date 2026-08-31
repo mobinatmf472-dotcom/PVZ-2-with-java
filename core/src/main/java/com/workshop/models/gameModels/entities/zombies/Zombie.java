@@ -41,19 +41,9 @@ public class Zombie extends CombatLivings implements Moveable {
 
     private CombatLivings target = null;
 
-    // طبق اصلاحِ منطق: ضربه‌خوردن دیگر یک استیتِ جداگانه (ZombieState.HIT) نیست، چون دو استیت
-    // نمی‌توانند هم‌زمان روی یک موجودیت باشند و این با USING_ABILITY/ATTACKING/... تداخل پیدا
-    // می‌کرد (مثلاً وسطِ کارِ خاص ضربه می‌خورد و کارش قطع می‌شد). حالا zombieState همیشه همان کارِ
-    // واقعی (حرکت/حمله/کارِ خاص/...) را نشان می‌دهد و با ضربه‌خوردن عوض نمی‌شود؛ این تایمر فقط
-    // یک جلوه‌ی بصریِ مستقل (روشن‌شدنِ رنگ در انیمیتور) را کنترل می‌کند.
     private static final float HIT_FLASH_DURATION_SECONDS = 0.15f;
     private float hitFlashSecondsRemaining = 0f;
 
-    // فیکسِ باگ: moveWhenNoTarget() هر فریمِ بدونِ targetِ نبرد، zombieState را به MOVING/FLYING
-    // برمی‌گرداند؛ توانایی‌های خاص (دزدیدنِ خورشید، پرتابِ ایمپ/پرتابه و ...) هیچ راهی نداشتند که
-    // حالتِ USING_ABILITY را حتی برای یک فریم زنده نگه دارند تا انیماتور کلیپِ کارِ خاص را پخش
-    // کند. این تایمر همان «رزروِ» حالت است: توانایی‌ها هر وقت کارِ خاصشان را انجام می‌دهند
-    // triggerAbilityAnimation را صدا می‌زنند (به‌جای ست‌کردنِ مستقیمِ zombieState).
     private float abilityAnimationSecondsRemaining = 0f;
 
     public void triggerAbilityAnimation(float durationSeconds) {
@@ -98,9 +88,7 @@ public class Zombie extends CombatLivings implements Moveable {
     private static final float PROSPECTOR_DYNAMITE_SECONDS = 10f;
     public static final float EXPLORER_BURN_RANGE = 100f;
 
-    // --- Fake z-axis physics (thrown imps), same convention as Projectile ---
     public static final float Z_GROUND = 100f;
-    // همان GRAVITY / speedZ اولیه‌ی پرتابه‌های lobber و اختاپوس تا قوس پرواز شبیه آن‌ها باشد
     private static final float THROW_GRAVITY = 6.0f;
     private static final float THROW_INITIAL_SPEED_Z = -40f;
     private float z = Z_GROUND;
@@ -108,26 +96,18 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean airborne = false;
     private float throwTargetX = -1f;
 
-    // --- death visuals ---
     private boolean killedByExplosion = false;
     private float deathAnimSecondsLeft = 0f;
-    //to do: مدت ماندگاری بدن برای پخش انیمیشن مرگ — به درخواست کاربر از ۱ به ۲ ثانیه افزایش یافت
     private static final float DEATH_ANIM_SECONDS = 1.6f;
     private static final float POWDER_ANIM_SECONDS = 1.5f;
 
-    // zombies closer than this (pixels) to the house are "near the finish line"
     private static final float NEAR_FINISH_LINE_X = 150f;
 
-    // glowing zombie (doc: 5% chance on spawn; drops a plant food on death)
-    // دیگر final نیست: در مسابقه‌ی دونفره باید از سمتِ میزبان سینک شود تا هر دو کلاینت
-    // یک چیز ببینند (و در دوئل کلاً غیرفعال می‌شود چون دراپِ غذا فقط سمتِ میزبان دیده می‌شد)
     private boolean glowing = Math.random() < 0.05;
 
     public boolean isGlowing() { return glowing; }
     public void setGlowing(boolean glowing) { this.glowing = glowing; }
 
-    // شناسه‌ی یکتای شبکه برای سینکِ مسابقه‌ی دونفره: جفت‌کردنِ پایدارِ زامبی‌ها بین اسنپ‌شات‌ها.
-    // سمتِ آینه (کلاینتی که زمین را از اسنپ‌شات می‌بیند) با setNetId شناسه‌ی میزبان را کپی می‌کند.
     private static final java.util.concurrent.atomic.AtomicInteger NET_ID_COUNTER =
             new java.util.concurrent.atomic.AtomicInteger(1);
     private int netId = NET_ID_COUNTER.getAndIncrement();
@@ -222,8 +202,6 @@ public class Zombie extends CombatLivings implements Moveable {
         return stolen;
     }
 
-    // آسیب واردشده به زامبی را با درنظرگرفتن زره اعمال می‌کند.
-    // دبهٔ Barrel Roller فقط با تیر مستقیم shooter آسیب می‌بیند؛ بقیهٔ ضربه‌ها از دبه رد می‌شوند.
     public void takeDamage(int damage) {
         applyDamage(damage, false);
     }
@@ -251,7 +229,6 @@ public class Zombie extends CombatLivings implements Moveable {
                 remainingDamage -= currentArmorHp;
                 armors.remove(index);
                 armorsHp.remove(index);
-                // شوالیه: کلاهخود و شانه‌بند با یک ضربه با هم غیب نشوند
                 if (type == ZombieType.KNIGHT) {
                     remainingDamage = 0;
                 }
@@ -272,8 +249,6 @@ public class Zombie extends CombatLivings implements Moveable {
         triggerHitFlash();
     }
 
-    // Damage dealt by an explosion: if this kills the zombie, it turns to powder
-    // (POWDERED state) instead of playing the normal death animation.
     public void takeExplosionDamage(int damage) {
         if (isDeadOrDying()) return;
         takeDamage(damage);
@@ -285,23 +260,14 @@ public class Zombie extends CombatLivings implements Moveable {
         takeDamageDirectly(decreasing);
     }
 
-    // فقط تایمرِ جلوه‌ی روشن‌شدنِ رنگ را ریست می‌کند؛ zombieState دست‌نخورده می‌ماند تا هر کاری
-    // (حرکت/حمله/کارِ خاص/...) که در حال انجام بود بدونِ وقفه ادامه پیدا کند
     private void triggerHitFlash() {
         this.hitFlashSecondsRemaining = HIT_FLASH_DURATION_SECONDS;
     }
 
-    /**
-     * سینکِ شبکه: سمتِ آینه‌ایِ مسابقه‌ی دونفره فلشِ ضربه را مستقیماً از روی اسنپ‌شاتِ میزبان
-     * روشن/خاموش می‌کند (چون آنجا update() و در نتیجه takeDamage هرگز اجرا نمی‌شود).
-     */
     public void setHitFlashActive(boolean active) {
         this.hitFlashSecondsRemaining = active ? HIT_FLASH_DURATION_SECONDS : 0f;
     }
 
-    // مرگ زامبی را پردازش می‌کند: جایزه، پیام مرگ و حذف از بازی
-    // The body stays on the board for a short death/powder animation; the entity
-    // is actually unregistered when deathAnimSecondsLeft runs out in update().
     public String dying() {
         if (isDeadOrDying()) return "";
         this.hp = 0;
@@ -327,14 +293,10 @@ public class Zombie extends CombatLivings implements Moveable {
 
         if (glowing && CurrentGameData.getCurrentGameData() != null) {
             CurrentGameData gameData = CurrentGameData.getCurrentGameData();
-            // the plant food falls on the ground at the zombie's tile and the
-            // player picks it up manually (like suns) instead of getting it instantly
             Tile foodTile = gameData.findTile(getRow(), getColumn());
             if (foodTile != null) {
                 new com.workshop.models.gameModels.entities.PlantFoodDrop(foodTile);
                 CurrentGameData.postMessage(type + " dropped a plant food! pick it up from the ground.");
-                // طبقِ درخواستِ کاربر: پیامِ سفیدِ «Collect plantfood!» پایینِ صفحه (جدا از پیامِ
-                // قرمزِ بالا) هر بار که این زامبی غذای گیاه روی زمین می‌اندازد نشان داده شود
                 CurrentGameData.postCollectPlantFoodMessage();
             } else {
                 gameData.increasePlantFood();
@@ -447,9 +409,6 @@ public class Zombie extends CombatLivings implements Moveable {
         }
 
         if (tornadoDelaySeconds > 0f) {
-            // هنوز داخلِ گردباد معلق است: نه حرکت می‌کند، نه حمله می‌کند؛ فقط تایمر جلو می‌رود.
-            // بدنه‌ی زامبی هم طبق GameView.renderRowZombies در همین حالت متوقف نشان داده می‌شود و
-            // انیمیشنِ گردبادِ جداگانه (ZombieAnimator.drawTornadoEffect) رویش پخش می‌شود.
             tornadoDelaySeconds -= delta;
             return;
         }
@@ -533,19 +492,11 @@ public class Zombie extends CombatLivings implements Moveable {
                     speed.x = 0;
                 }
             }
-            // فیکسِ باگ: تا وقتی تایمرِ USING_ABILITY تمام نشده این‌جا حالت را برنگردان — وگرنه
-            // همان فریمی که یک توانایی حالت را به USING_ABILITY تغییر می‌داد، همین‌جا (چون target
-            // معمولاً null است) بلافاصله دوباره MOVING می‌شد و انیماتور هرگز کلیپِ کارِ خاص را نمی‌دید
             if (abilityAnimationSecondsRemaining <= 0f) {
                 zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
             } else if (!(type == ZombieType.JUGGLER && isJugglerSpinning())) {
-                // فیکسِ باگ: زامبی وقتی در حالِ انجامِ یک توانایی خاص (USING_ABILITY) است باید
-                // کاملاً بی‌حرکت بماند، نه اینکه همچنان طبقِ speed جلو برود
-                // ژانگولر حین spin باید سریع‌تر جلو برود، نه اینکه وایسد
                 return;
             }
-            // `speed` keeps its old per-tick meaning; scale by delta * TICKS_PER_SECOND
-            // so continuous movement matches the previous per-tick pace.
             float ticksElapsed = delta * Game.TICKS_PER_SECOND;
             float dx = speed.x * ticksElapsed;
             changePosition(new Vector2(dx, speed.y * ticksElapsed));
@@ -575,7 +526,6 @@ public class Zombie extends CombatLivings implements Moveable {
         return zombieState == ZombieState.DEAD || zombieState == ZombieState.POWDERED;
     }
 
-    // The view tints zombies near the house (e.g. reddish) so the player notices the danger.
     public boolean isNearFinishLine() {
         if (comingFromBehind) return false;
         return !isDeadOrDying() && position != null && position.x <= NEAR_FINISH_LINE_X;
@@ -853,10 +803,6 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public CombatLivings getTarget() { return target; }
 
-    // فیکسِ باگ: اگر بازیکن گیاهی را که همین الان توسطِ این زامبی خورده می‌شود با بیل بکند،
-    // زامبی نباید به «خوردن» ادامه دهد. GameMechanismServices.removePlant این متد را برایِ همه‌ی
-    // زامبی‌ها صدا می‌زند؛ اگر هدفِ فعلیِ همین زامبی دقیقاً همان گیاهِ کنده‌شده باشد، هدف پاک شده
-    // و زامبی به حرکتِ عادی برمی‌گردد (نه اینکه بی‌هدف در حالتِ حمله بماند)
     public void forceStopAttackingIfTargeting(CombatLivings removedTarget) {
         if (removedTarget != null && target == removedTarget) {
             target = null;
@@ -980,9 +926,6 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public boolean isHypnotized() { return isHypnotized; }
     public void setHypnotized(boolean hypnotized) {
-        // idempotent شد: قبلاً با هر بار صدا زدن (حتی با false) یک افکتِ Hypnotizedِ اضافه
-        // پشت‌سرهم اضافه می‌شد؛ برای سینکِ شبکه که هر اسنپ‌شات وضعیت را دوباره اعمال می‌کند
-        // باید تکرارپذیر باشد
         this.isHypnotized = hypnotized;
         if (hypnotized) {
             for (Effect effect : effects) {

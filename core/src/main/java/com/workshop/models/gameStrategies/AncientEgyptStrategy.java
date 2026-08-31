@@ -28,7 +28,6 @@ public class AncientEgyptStrategy extends NormalGame {
         int tilesAhead = ThreadLocalRandom.current().nextInt(TORNADO_MIN_TILES, TORNADO_MAX_TILES + 1);
         zombie.getPosition().x -= tilesAhead * 100;
 
-        // زامبی تا این مدت تکان نمی‌خورد تا انیمیشنِ گردباد رویش پخش شود، بعد شروع به حرکت می‌کند
         zombie.startTornadoDelay(AncientEgyptChapter.TORNADO_DELAY_SECONDS);
     }
 }

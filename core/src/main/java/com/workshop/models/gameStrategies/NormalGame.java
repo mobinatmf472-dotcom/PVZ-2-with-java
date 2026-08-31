@@ -29,13 +29,8 @@ public class NormalGame implements GameStrategy {
     private float lastSunSpawnSeconds = 0;
 
     private boolean firstWaveStarted = false;
-    // این پیامِ هشدار فقط یک‌بار در طولِ بازی نشان داده می‌شود
     private boolean firstWaveAnnounced = false;
-    // برخلافِ قبل، این پرچم با هر گذارِ واقعی به موجِ بعدی دوباره ریست می‌شود؛ به این ترتیب هر
-    // موج (نه فقط اولی/آخری) یک‌بار پیامِ «داره میاد» می‌گیرد
     private boolean nextWaveAnnounced = false;
-    // پیام‌هایی که مجازند روی صفحه‌ی گرافیکی نشان داده شوند: «موج داره میاد» و «زامبی از فلان
-    // تایل داره میاد بیرون» (این‌ها با رنگِ قرمز در GameScreen نشان داده می‌شوند)
     private String pendingWaveAnnouncement = "";
 
     public NormalGame(Game game) {
@@ -70,8 +65,6 @@ public class NormalGame implements GameStrategy {
         maybeSpawnNextZombie();
     }
 
-    // چند ثانیه‌ی جلوتر از رسیدنِ واقعیِ موجِ اول، طبق درخواست کاربر یک‌بار پیامِ «موج اول/آخر
-    // داره میاد» نشان داده می‌شود؛ خودِ شروعِ واقعیِ موج هنوز طبق همان آستانه‌ی ۳۰ ثانیه‌ای اتفاق می‌افتد
     private static final float FIRST_WAVE_ANNOUNCE_LEAD_SECONDS = 2.0f;
 
     private void maybeStartFirstWave() {
@@ -93,14 +86,9 @@ public class NormalGame implements GameStrategy {
         game.getCurrentGameData().markFirstWaveStarted();
         lastZombieSpawnSeconds = game.getCurrentGameData().getElapsedTime() - 10000f;
 
-        // خودِ شروعِ موج (برخلافِ پیش‌هشداری اولیه) دیگر روی صفحه نشان داده نمی‌شود
-        // (میراثِ نسخه‌ی ترمینالی)
         onWaveStart();
     }
 
-    // اگر موج فعلی تمام شده باشد به موج بعدی می‌رود
-    // آستانه‌ی هشدارِ موجِ آخر: بالاتر از آستانه‌ی واقعیِ عبور به موجِ بعد (۱/۴ جون) تا پیامِ
-    // «موج آخر داره میاد» کمی زودتر از خودِ عبورِ واقعی نشان داده شود
     private static final float NEXT_WAVE_ANNOUNCE_HP_FACTOR = 0.35f;
 
     private void maybeAdvanceToNextWave() {
@@ -111,9 +99,6 @@ public class NormalGame implements GameStrategy {
             if (livingThings.get(index) instanceof Zombie) allHp += ((Zombie) livingThings.get(index)).getHp();
         }
 
-        // هشدارِ کوتاه، کمی قبل از واقعاً عبور به موجِ بعدی؛ چون nextWaveAnnounced با هر عبورِ
-        // واقعی دوباره false می‌شود، این هشدار برایِ هر موج (نه فقط موجِ آخر) یک‌بار نشان داده
-        // می‌شود (طبق درخواست کاربر)
         boolean hasNextWave = currentWave.getIndex() + 1 < waves.size();
         boolean nextWaveIsFinal = currentWave.getIndex() + 2 == waves.size();
         if (!nextWaveAnnounced && hasNextWave
@@ -131,7 +116,6 @@ public class NormalGame implements GameStrategy {
 
              lastZombieSpawnSeconds = game.getCurrentGameData().getElapsedTime() - 10000f;
 
-            // خودِ شروعِ موج (برخلافِ پیش‌هشداری) دیگر روی صفحه نشان داده نمی‌شود
             onWaveStart();
         }
     }
@@ -154,7 +138,6 @@ public class NormalGame implements GameStrategy {
 
         Zombie zombie = currentWave.getZombies().get(index);
         currentWave.getZombies().remove(zombie);
-        // پیامِ اسپاونِ زامبی دیگر روی صفحه نشان داده نمی‌شود (میراثِ نسخه‌ی ترمینالی)
 
         onZombieEntering(zombie);
 
@@ -175,10 +158,6 @@ public class NormalGame implements GameStrategy {
 
     protected void onZombieEntering(Zombie zombie) {
     }
-
-    // به پیامِ در انتظارِ نمایش اضافه می‌کند؛ اگر همان فریم چند پیام (مثلاً «موج داره میاد» و
-    // «زامبی از فلان تایل داره میاد بیرون») صف شوند، به‌جای گم‌شدنِ یکی، هر دو با هم نشان داده
-    // می‌شوند
     protected void queueAnnouncement(String text) {
         if (text == null || text.isEmpty()) return;
         pendingWaveAnnouncement = (pendingWaveAnnouncement == null || pendingWaveAnnouncement.isEmpty())
@@ -190,22 +169,16 @@ public class NormalGame implements GameStrategy {
     public boolean checkWining() {
         ensureInitialized();
 
-        // هر دو حالت (عادی و Timed War) اول باید به همان شرطِ همیشگی برسند: موجِ آخر کامل
-        // اسپاون شده و هیچ زامبیِ زنده‌ی غیرهیپنوتیزم‌شده‌ای روی زمین نمانده باشد
         if (!isAllWavesClearedAndBoardEmpty()) return false;
 
         if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR) {
             CurrentGameData gameData = game.getCurrentGameData();
-            // اگر تا انتهای بازی، ماموریتِ Timed War (رسیدن به هدف در پنجره‌ی رولینگ) حتی
-            // یک‌بار کامل نشده باشد، این دیگر برد نیست (checkLosing باخت را اعلام می‌کند)
             return gameData != null && gameData.isTimedWarMissionCompleted();
         }
 
         return true;
     }
 
-    // موجِ آخر کامل اسپاون شده و هیچ زامبیِ زنده‌ی غیرهیپنوتیزم‌شده‌ای روی زمین نمانده؛ یعنی
-    // بازی از نظرِ زامبی‌ها به انتها رسیده (چه در حالتِ عادی، چه در Timed War)
     private boolean isAllWavesClearedAndBoardEmpty() {
         if (currentWave == null) return false;
         if (currentWave.getIndex() + 1 != waves.size() || !currentWave.isAllSpwaned()) return false;
@@ -224,9 +197,6 @@ public class NormalGame implements GameStrategy {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return null;
 
-        // Timed War: اگر بازی از نظرِ زامبی‌ها به انتها رسیده (همه کشته شدند) ولی ماموریت
-        // (رسیدن به هدف در پنجره‌ی رولینگ) هیچ‌وقت کامل نشده، باخت است — حتی اگر همه‌ی
-        // زامبی‌ها کشته شده باشند
         if (game.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
                 && isAllWavesClearedAndBoardEmpty()
                 && !gameData.isTimedWarMissionCompleted()) {
@@ -251,12 +221,11 @@ public class NormalGame implements GameStrategy {
     }
 
     @Override
-    // به‌صورت دوره‌ای خورشید از آسمان تولید می‌کند
+
     public void sunMaking() {
         if (game.getSpecialLevelType() == SpecialLevelType.NIGHT_OPS) {
             return;
         }
-
         float elapsedSeconds = game.getCurrentGameData().getElapsedTime();
         int elapsedTick = (int) (elapsedSeconds * 10.0f);
         int baseSunCooldown = (int) Math.max(60 + elapsedTick / 20.0, 120);
@@ -284,7 +253,6 @@ public class NormalGame implements GameStrategy {
                 default:
                     sun.setValue(25);
             }
-            // پیامِ «خورشید داره می‌افتد» حذف شد؛ میراثِ نسخه‌ی ترمینالی بود و در گرافیک لازم نیست
         }
     }
 

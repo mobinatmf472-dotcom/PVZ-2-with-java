@@ -15,42 +15,23 @@ import com.workshop.models.gameStrategies.GameStrategy;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * استراتژی مسابقه‌ی دونفره‌ی I, Zombie (فاز ۳).
- *
- * تفاوت با نسخه‌ی تک‌نفره (IZombie):
- *  - زامبی‌ها را «بازیکنِ زامبی» از طریق شبکه می‌کارد و گیاه‌ها را «بازیکنِ گیاه‌ها»؛
- *    هر دو اقتصاد خورشیدِ جدا دارند.
- *  - ژنراتورهای خورشیدیِ تک‌نفره حذف شدند؛ به‌جایش خورشیدِ هر دو سمت به‌صورت پسیو
- *    با نرخ ثابت شارژ می‌شود تا کسی قفل نشود.
- *  - منطق برد/باخت طبق سند: زامبی‌ها با خوردن هر ۵ مغز می‌برند؛ گیاه‌ها با زنده‌ماندن
- *    تا پایان تایمر دو دقیقه‌ای می‌برند (یا اگر زامبی‌ها بدون نیرو و خورشید بمانند).
- *
- * شبیه‌سازی فقط روی کلاینتِ میزبان (بازیکنِ گیاه‌ها) اجرا می‌شود و حریفِ زامبی
- * زمین را از اسنپ‌شات‌های شبکه می‌بیند؛ پس برنده‌ای که اینجا اعلام می‌شود معتبر است.
- */
 public class IZombieVersus implements GameStrategy {
 
-    /** طبق داک: مسابقه دو دقیقه است. */
     public static final float MATCH_DURATION_SECONDS = 120f;
-
     public static final int ZOMBIE_START_SUN = 150;
     public static final int PLANT_START_SUN = 100;
     public static final int SUN_PER_REGEN = 25;
-    public static final float ZOMBIE_SUN_INTERVAL = 7f; // معادل نرخ ژنراتورهای نسخه‌ی تک‌نفره
+    public static final float ZOMBIE_SUN_INTERVAL = 7f;
     public static final float PLANT_SUN_INTERVAL = 5f;
 
-    /** خط قرمز مثل نسخه‌ی تک‌نفره: زامبی فقط در ستون‌های ۵ به بعد. */
     public static final int ZOMBIE_SPAWN_MIN_COL = 5;
 
     public static final String WINNER_ZOMBIES = "ZOMBIES";
     public static final String WINNER_PLANTS = "PLANTS";
 
-    /** دستِ گیاه‌هایی که بازیکنِ گیاه‌ها وسط دوئل می‌تواند بکارد. */
     public static final List<PlantType> PLANT_HAND = new ArrayList<>(List.of(
             PlantType.PEASHOOTER, PlantType.SNOW_PEA, PlantType.WALL_NUT, PlantType.REPEATER));
 
-    /** دستِ زامبی‌هایی که بازیکنِ زامبی می‌تواند بفرستد (همان پنج‌تای تک‌نفره). */
     public static final List<ZombieType> ZOMBIE_HAND = new ArrayList<>(List.of(
             ZombieType.DEFAULT, ZombieType.BUCKET_HEAD, ZombieType.ALLSTAR, ZombieType.KING, ZombieType.DODO));
 
@@ -71,17 +52,15 @@ public class IZombieVersus implements GameStrategy {
 
     @Override
     public void setUpSurrounding() {
-        // فقط روی میزبان صدا زده می‌شود؛ سمت زامبی زمین را از اسنپ‌شات می‌گیرد
         if (game == null) return;
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
 
-        gameData.clearLawnMovers(); // در حالت دوئل چمن‌زن نداریم
+        gameData.clearLawnMovers();
         for (int i = 0; i < 5; i++) brainsEaten[i] = false;
 
-        gameData.setSunAmount(ZOMBIE_START_SUN); // خورشیدِ gameData = خورشیدِ سمت زامبی
+        gameData.setSunAmount(ZOMBIE_START_SUN);
 
-        // همان چیدمان تصادفی ۵×۵ نسخه‌ی تک‌نفره؛ میزبان می‌سازد و حریف با اسنپ‌شات می‌بیند
         List<PlantType> plantTypes = IZombie.giveIZombiePlants();
         for (int rowIndex = 0; rowIndex < 5; rowIndex++) {
             for (int colIndex = 0; colIndex < 1; colIndex++) {
@@ -101,12 +80,11 @@ public class IZombieVersus implements GameStrategy {
 
     @Override
     public void spawnZombies() {
-        // موج‌سازی نداریم؛ زامبی‌ها فقط با اکشنِ حریف ساخته می‌شوند
+
     }
 
     @Override
     public void sunMaking() {
-        // خورشیدآسمانی نداریم؛ اقتصاد هر دو سمت در onTick شارژ می‌شود
     }
 
     @Override
@@ -121,7 +99,6 @@ public class IZombieVersus implements GameStrategy {
 
         elapsedSeconds += delta;
 
-        // شارژ پسیو خورشیدِ دو سمت تا هیچ‌کس وسط مسابقه قفل نشود
         zombieSunTimer += delta;
         while (zombieSunTimer >= ZOMBIE_SUN_INTERVAL) {
             zombieSunTimer -= ZOMBIE_SUN_INTERVAL;
@@ -133,7 +110,6 @@ public class IZombieVersus implements GameStrategy {
             plantSun += SUN_PER_REGEN;
         }
 
-        // خورده‌شدن مغزها (زامبی به ستون صفر برسد)
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (zombie.isAlive() && zombie.getColumn() <= 0) {
                 int rowIndex = zombie.getRow();
@@ -144,7 +120,6 @@ public class IZombieVersus implements GameStrategy {
             }
         }
 
-        // شرط‌های پایان طبق داک
         if (allBrainsEaten()) {
             winner = WINNER_ZOMBIES;
             reason = "All brains were eaten!";
@@ -152,7 +127,6 @@ public class IZombieVersus implements GameStrategy {
             winner = WINNER_PLANTS;
             reason = "Time is up - the plants survived!";
         } else if (gameData.getZombies().isEmpty() && gameData.getSunAmount() < cheapestZombiePrice()) {
-            // پایان زودهنگام: سمت زامبی نه نیرویی روی زمین دارد نه خورشیدی برای نیروی جدید
             winner = WINNER_PLANTS;
             reason = "Zombies ran out of sun and forces!";
         }
@@ -163,9 +137,6 @@ public class IZombieVersus implements GameStrategy {
         return winner != null;
     }
 
-    // ---------------- اکشن‌های بازیکنان ----------------
-
-    /** کاشت زامبی توسط بازیکنِ زامبی (روی میزبان اعتبارسنجی و اعمال می‌شود). رشته‌ی خالی = موفقیت. */
     public String tryPlaceZombie(ZombieType type, int row, int col) {
         if (winner != null) return "Match is over!";
         CurrentGameData gameData = game != null ? game.getCurrentGameData() : null;
@@ -181,8 +152,6 @@ public class IZombieVersus implements GameStrategy {
 
         gameData.decreaseSun(cost);
         Zombie zombie = ZombieFactory.createNewZombie(type, tile);
-        // در حالت دوئل مکانیکِ غذای گیاه وجود ندارد؛ زامبیِ درخشان (۵٪ شانس تصادفی) فقط سمتِ
-        // میزبان دراپ می‌گذاشت و سمتِ حریف چیز متفاوتی رول می‌شد، پس برای سینک‌بودن خاموش است
         zombie.setGlowing(false);
         if (zombie.getPosition() != null) {
             zombie.getPosition().x = col * 100 + 50;
@@ -193,7 +162,6 @@ public class IZombieVersus implements GameStrategy {
         return "";
     }
 
-    /** کاشت گیاه توسط بازیکنِ گیاه‌ها (محلیِ میزبان). رشته‌ی خالی = موفقیت. */
     public String tryPlacePlant(PlantType type, int row, int col) {
         if (winner != null) return "Match is over!";
         CurrentGameData gameData = game != null ? game.getCurrentGameData() : null;
@@ -217,8 +185,6 @@ public class IZombieVersus implements GameStrategy {
         return "";
     }
 
-    // ---------------- وضعیت برای UI و اسنپ‌شات ----------------
-
     public boolean allBrainsEaten() {
         for (boolean eaten : brainsEaten) if (!eaten) return false;
         return true;
@@ -232,7 +198,7 @@ public class IZombieVersus implements GameStrategy {
         return Math.max(0f, MATCH_DURATION_SECONDS - elapsedSeconds);
     }
 
-    /** خورشیدِ سمت گیاه (خورشیدِ سمت زامبی همان gameData.getSunAmount است). */
+
     public int getPlantSun() {
         return plantSun;
     }
@@ -245,7 +211,6 @@ public class IZombieVersus implements GameStrategy {
         return reason;
     }
 
-    /** ارزان‌ترین زامبیِ دست — برای شرط پایان زودهنگام. */
     public static int cheapestZombiePrice() {
         int cheapest = Integer.MAX_VALUE;
         for (ZombieType type : ZOMBIE_HAND) {

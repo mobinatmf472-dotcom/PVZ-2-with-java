@@ -9,9 +9,9 @@ import java.util.List;
 public class RamApp {
 
     private int hardness = 3;
-    private int gameSpeed = 1; // 1..3, phase 2 setting: how fast the game progresses
-    private boolean showGrid = false; // phase 2 setting: draw red grid lines on the lawn
-    private boolean debugMode = false; // phase 2 setting: reveal cheat buttons in-game
+    private int gameSpeed = 1;
+    private boolean showGrid = false;
+    private boolean debugMode = false;
     private Game currentGame;
     private ArrayList<Quest> quests;
     private List<GameSaveDTO> activeGameSaves = new ArrayList<>();

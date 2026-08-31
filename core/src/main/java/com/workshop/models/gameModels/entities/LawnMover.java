@@ -64,9 +64,6 @@ public class LawnMover extends Entity implements Moveable {
             return;
         }
 
-        // `speed` is expressed in the original per-tick units; scaling by
-        // delta * TICKS_PER_SECOND turns it into a smooth, frame-rate independent
-        // per-second motion without needing to touch every tuned speed value.
         changePosition(new Vector2((float) (speed * com.workshop.models.Game.TICKS_PER_SECOND * delta), 0));
 
         if (this.position.x > 1000) {

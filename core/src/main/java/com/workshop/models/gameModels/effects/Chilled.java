@@ -6,10 +6,9 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Chilled extends Effect {
 
-    public static final float DEFAULT_DURATION_SECONDS = 8f; // was DEFAULT_DURATION_TICKS = 50
-
-    private final float gotChilledSeconds; // was gotChilled
-    private final float durationSeconds; // was durationTicks
+    public static final float DEFAULT_DURATION_SECONDS = 8f;
+    private final float gotChilledSeconds;
+    private final float durationSeconds;
 
     private float originalSpeedX;
     private boolean isApplied = false;

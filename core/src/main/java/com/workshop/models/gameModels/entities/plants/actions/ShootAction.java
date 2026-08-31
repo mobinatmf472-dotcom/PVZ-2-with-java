@@ -411,9 +411,9 @@ public class ShootAction implements PlantAction {
                 // vasat-e tile-e balaei beresad; shakhe-ye PAEENI (mokhtasat-e (0,0)) bayad ROO
                 // BE PAEEN shelik kone (speed.y mosbat -> row ziad mishe) ta be vasat-e tile-e
                 // paeeni beresad; shakhe-ye vasat (59,16) hamchenan mostaghim mire (speed.y=0)
-                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(60f,21f), PlantProjectileType.THREE_PEA);
-                spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,0f), PlantProjectileType.THREE_PEA);
-                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(59.0f, 16.0f), PlantProjectileType.THREE_PEA);
+                spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,30f), PlantProjectileType.THREE_PEA);
+                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(0f,0f), PlantProjectileType.THREE_PEA);
+                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(48.0f, 16.0f), PlantProjectileType.THREE_PEA);
                 break;
 
             case BULB:

@@ -6,9 +6,8 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Butter extends Effect {
 
-    private final float gotButteredSeconds; // was gotButteredTick
-    private static final float DURATION_SECONDS = 10f; // was DURATION_TICKS = 20
-
+    private final float gotButteredSeconds;
+    private static final float DURATION_SECONDS = 10f;
     private float originalSpeedX;
     private boolean isApplied = false;
 

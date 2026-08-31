@@ -10,29 +10,12 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * موجودیتِ متحرکِ «باد یخی» (فصل غارهای یخی).
- *
- * طبق طراحیِ اصلاح‌شده (به‌جای نسخه‌ی قبلی که یک‌باره روی کل ردیف یخ می‌زد)، این باد از سمتِ
- * راستِ زمین ظاهر می‌شود و دقیقاً مثلِ یک زامبی (یا مثلِ LawnMoverِ فعال) به سمتِ چپ حرکت
- * می‌کند. هر گیاهی که سرِ راهش قرار بگیرد، درست در لحظه‌ای که باد به آن می‌رسد، فقط یک واحد
- * به سطحِ یخ‌زدگی‌اش اضافه می‌شود (نه یک‌دفعه روی همه‌ی گیاهانِ ردیف)؛ هر گیاه فقط یک‌بار توسطِ
- * همینِ باد یخ می‌زند، حتی اگر باد چند فریم روی همان ستون بماند.
- *
- * چون خودِ باد روی کل ردیف حرکت می‌کند، انیمیشنش هم (در IceWindAnimator) یک اسپرایتِ
- * ثابت‌اندازه است که همراهِ موقعیتِ لحظه‌ایِ باد کشیده می‌شود (مثلِ چمن‌زنِ فعال)، نه چیزی که
- * روی عرضِ کل ردیف استرچ/کشیده شود.
- */
 public class IceWind extends Entity implements Moveable {
 
     private final int row;
-    // مثلِ LawnMover: واحدِ سرعت طبقِ قراردادِ همین پروژه به‌صورت per-tick است و در update() با
-    // Game.TICKS_PER_SECOND به واحدِ ثانیه تبدیل می‌شود
     private final float speed;
     private boolean isDestroyed = false;
 
-    // گیاه‌هایی که این باد از رویشان رد شده و یک‌بار یخ‌زده‌اند — تا هیچ گیاهی دوبار توسطِ
-    // همینِ باد یخ نزند
     private final Set<Plant> frozenPlants = new HashSet<>();
 
     public IceWind(int row, float speed) {
@@ -54,8 +37,6 @@ public class IceWind extends Entity implements Moveable {
     public void update(float delta) {
         if (isDestroyed || position == null) return;
 
-        // دقیقاً مثلِ LawnMover: سرعتِ per-tick با Game.TICKS_PER_SECOND به حرکتِ نرمِ مستقل از
-        // فریم‌ریت تبدیل می‌شود؛ اینجا به سمتِ چپ (منفی) حرکت می‌کند
         changePosition(new Vector2(-speed * Game.TICKS_PER_SECOND * delta, 0));
 
         freezePlantsInPath();

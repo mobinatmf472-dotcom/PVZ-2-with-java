@@ -19,10 +19,8 @@ public class VaseBreaker implements GameStrategy {
     @Override
     public void setUpSurrounding() {
         CurrentGameData gameData = game.getCurrentGameData();
-        if (gameData == null) return; // Null-Check ایمنی
+        if (gameData == null) return;
 
-        // رفع باگ IndexOutOfBounds: ستون‌های زمین بازی از 0 تا 8 هستند.
-        // کوزه‌ها را از ستون 4 تا 8 (نیمه راست زمین) قرار می‌دهیم.
         for (int row = 0; row < 5; row++) {
             for (int col = 4; col < 9; col++) {
                 Vase.Type type;
@@ -50,7 +48,7 @@ public class VaseBreaker implements GameStrategy {
 
     @Override
     public boolean checkWining() {
-        if (winHandled) return true; // جلوگیری از تکرار ذخیره در دیتابیس
+        if (winHandled) return true;
 
         CurrentGameData data = game.getCurrentGameData();
         if (data == null) return false;

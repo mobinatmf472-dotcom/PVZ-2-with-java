@@ -25,13 +25,11 @@ public class WallNutAction implements PlantAction {
     private int effectValue;
 
     private float reactionDurationSeconds;
-    private float currentSeconds = 0f; // was currentTick (int)
-
-    private float attractSeconds = 0f; // was attractTick (int)
+    private float currentSeconds = 0f;
+    private float attractSeconds = 0f;
 
     private Object lastAttacker;
 
-    // reactionDurationTicks arrives in legacy ticks; stored as seconds
     public WallNutAction(ReactionType type, int effectValue, int reactionDurationTicks) {
         this.type = type;
         this.effectValue = effectValue;

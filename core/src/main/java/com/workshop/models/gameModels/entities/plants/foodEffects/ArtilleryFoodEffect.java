@@ -90,7 +90,6 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
 
         Collections.shuffle(validTargets);
         Vector2 mouthOffset = ShootAction.getMouthOffsetForPlant(plant.getPlantType());
-        // فقط آفست افقی دهن؛ y بزرگِ lobberها (۹۳ تا ۱۴۳) تیر را چند ردیف بالاتر از زمین می‌سازد
         Vector2 spawnOffset = new Vector2(mouthOffset != null ? mouthOffset.x : 0f, 0f);
         for (int index = 0; index < shotCount; index++) {
             Zombie target = validTargets.get(index);
@@ -126,8 +125,6 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
             return true;
         }
         if (projectileType == PlantProjectileType.CHOMPER_BITE) {
-            // بلعیدنِ آنیِ Chomper: برخلافِ MAGIC، زامبی هیپنوتیزم نمی‌شود، همان‌جا کشته می‌شود
-            // (دقیقاً مثلِ حمله‌ی نرمالِ Chomper که با دمیج ۹۹۹۹ زامبی را نابود می‌کند)
             target.takeDamage(damage);
             return true;
         }
@@ -165,8 +162,7 @@ public class ArtilleryFoodEffect implements PlantFoodEffect {
     }
 
     private float targetYForZombie(Zombie target) {
-        // y مدل همان مرکز تایل/لنگر زامبی است؛ بالا بردنِ بصریِ سر در GameView انجام می‌شود
-        // تا فیزیک برخورد روی پای زامبی قفل نشود
+
         if (target.getPosition() != null) return target.getPosition().y;
         if (target.getTile() != null) {
             return target.getTile().getRow() * Projectile.TILE_SIZE + Projectile.TILE_SIZE / 2f;

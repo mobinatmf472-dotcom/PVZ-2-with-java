@@ -9,16 +9,6 @@ import com.workshop.services.TiledService;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Fume-shroom food effect.
- *
- * Per the plant's md description, the food effect should throw a huge smoke
- * cloud that pushes zombies back, dealing no damage - not simply spam the
- * normal damaging FUME projectile like the previous implementation did.
- * After a short animation delay, every non-dead, non-hypnotized zombie on
- * the plant's row (from its own tile forward) is pushed back (away from the
- * house) by a fixed distance, with no damage applied.
- */
 public class KnockbackFoodEffect implements PlantFoodEffect {
     private final float pushDistanceUnits;
     private final float animationSeconds;

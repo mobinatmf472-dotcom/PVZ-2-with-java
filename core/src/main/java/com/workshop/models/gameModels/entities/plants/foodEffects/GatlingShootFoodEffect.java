@@ -23,11 +23,6 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
         this.totalProjectilesToShoot += Math.max(1, (int) (seconds / Math.max(0.1f, secondsBetweenShots)));
     }
 
-    // مثل بقیه‌ی اکشن‌ها (ShootAction, ProduceSunAction) مقدار «فاصله بین شلیک‌ها» از
-    // PlantFoodEffectType بر واحد قدیمی تیک (هر ۱۰ تیک = ۱ ثانیه) می‌رسد، نه ثانیه‌ی واقعی؛
-    // قبلاً این تبدیل انجام نمی‌شد و برای همین نخودتیرانداز به‌جای هر ۰٫۲ ثانیه، هر ۲ ثانیه
-    // تیر می‌زد (کندتر از حالت عادی!) و کل افکت ۶۰×۲=۱۲۰ ثانیه طول می‌کشید (یعنی هم «تیر تندتر
-    // پرت نمی‌شد» هم «همیشه توی فود افکت می‌ماند» — هر دو باگ یک ریشه داشتند)
     public GatlingShootFoodEffect(int totalProjectilesToShoot, float secondsBetweenShots, PlantProjectileType type,
             int damage, Vector2 customSpeed) {
         this.totalProjectilesToShoot = totalProjectilesToShoot;
@@ -53,14 +48,10 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
 
     @Override
     public void executeEffect(Plant plant) {
-        // طبق درخواست کاربر: همان الگوی ShootAction — هر PlantType اگر اینجا مقدار خاصی داشته باشد
-        // همون را می‌گیرد، وگرنه DEFAULT_MOUTH_OFFSET — دقیقاً همان عددهایی که توی شوت عادی هم هستند
         Vector2 mouthOffset = ShootAction.getMouthOffsetForPlant(plant.getPlantType());
         Tile startTile = plant.getTile();
         float baseSpeed = 50f;
 
-        // گیاهانی که توی وضعیت اکشن عادی‌شون از چند نقطه هم‌زمان شلیک می‌کنند (executeAction در ShootAction)
-        // باید در فود افکت هم همون چند نقطه را بزنند، نه یک پروجکتایل تکی مستقیم
         switch (projectileType) {
             case SPLIT_PEA:
                 spawnGatlingProjectile(startTile, new Vector2(baseSpeed, 0f),new Vector2(65.0f,13.0f) );
@@ -74,9 +65,7 @@ public class GatlingShootFoodEffect implements PlantFoodEffect {
                 break;
 
             case STAR:
-                // FIX: tebghe darkhast-e karbar, sor'at va mahal-e khoruj-e in 5 partab bayad
-                // DAGHIGHAN mesle ShootAction.executeAction case STAR bashad (na meghdar-e
-                // jodagane-ye ghabli ke faghat 3 jahat-e sath-i-e mokhtalef dasht)
+
                 spawnGatlingProjectile(startTile, new Vector2(0f, baseSpeed), new Vector2(-10.0f, 40.0f));
                 spawnGatlingProjectile(startTile, new Vector2(-baseSpeed, 0f), new Vector2(-40.0f, 0f));
                 spawnGatlingProjectile(startTile, new Vector2(-baseSpeed / 2, -baseSpeed / 2), new Vector2(-8.0f, -40.0f));

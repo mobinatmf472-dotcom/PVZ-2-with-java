@@ -27,7 +27,7 @@ public class TrapExplodeAction implements PlantAction {
     private ExplosionPattern pattern;
     private TrapSpecial specialEffect;
 
-    private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
+    private float currentSeconds = 0f;
     private boolean isArmed = false;
     private Tile lockedTargetTile = null;
 
@@ -38,7 +38,6 @@ public class TrapExplodeAction implements PlantAction {
     public TrapExplodeAction(int damage, int armingDurationTicks, int animationDurationTicks, ExplosionPattern pattern,
             TrapSpecial specialEffect) {
         this.damage = damage;
-        // arming/animation durations arrive in legacy ticks; stored as seconds
         this.armingDurationSeconds = armingDurationTicks / 10f;
         this.animationDurationSeconds = animationDurationTicks / 10f;
         this.pattern = pattern;
@@ -60,8 +59,6 @@ public class TrapExplodeAction implements PlantAction {
         this.maxTargets = maxTargets;
     }
 
-    // برای انیمیشن: آیا این تله (مثل سیب‌زمینیِ مین) هنوز کاملاً مسلح نشده و در حالِ آماده‌شدن است؟
-    // PlantAnimator از این استفاده می‌کند تا در طولِ زمانِ مسلح‌شدن به‌جای idle، کلیپِ plant_idle را نشان دهد
     public boolean isArmed() {
         return isArmed;
     }

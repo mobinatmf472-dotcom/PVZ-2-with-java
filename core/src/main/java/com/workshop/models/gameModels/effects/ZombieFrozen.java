@@ -5,10 +5,10 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class ZombieFrozen extends Effect {
 
-    public static final float DEFAULT_DURATION_SECONDS = 8f; // was DEFAULT_DURATION_TICKS = 40
+    public static final float DEFAULT_DURATION_SECONDS = 8f;
 
-    private final float durationSeconds; // was durationTicks
-    private float elapsedSeconds = 0f; // was elapsedTicks
+    private final float durationSeconds;
+    private float elapsedSeconds = 0f;
 
     private float originalSpeedX;
     private boolean isApplied = false;

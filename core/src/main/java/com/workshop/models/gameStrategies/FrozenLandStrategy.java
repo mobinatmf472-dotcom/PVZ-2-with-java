@@ -25,7 +25,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public class FrozenLandStrategy extends NormalGame {
 
     private final Map<Zombie, String> lastSlipTile = new HashMap<>();
-    // آخرین x ذخیره‌شده‌ی هر زامبی روی تایلِ لیز — برای تشخیصِ لحظه‌ی دقیقی که از وسطِ تایل رد شده (نه صرفاً ورود به مرزِ تایل)
     private final Map<Zombie, Float> lastSlipCheckX = new HashMap<>();
 
     public FrozenLandStrategy(Game game) {
@@ -63,9 +62,6 @@ public class FrozenLandStrategy extends NormalGame {
         }
 
         for (int row : rows) {
-            // باد یخی دیگر یک‌باره همه‌ی گیاهانِ ردیف را یخ نمی‌زند؛ به‌جایش یک موجودیتِ متحرک
-            // ثبت می‌شود که خودش مثلِ زامبی از سمتِ راستِ زمین به چپ حرکت می‌کند و هر گیاهی که
-            // سرِ راهش برسد را دقیقاً یک‌بار یخ می‌زند — نگاه کنید به IceWind.update/freezePlantsInPath
             gameData.registerEntity(new IceWind(row, FrozenCavesChapter.ICY_WIND_SPEED));
         }
     }
@@ -95,10 +91,6 @@ public class FrozenLandStrategy extends NormalGame {
             Vector2 position = zombie.getPosition();
             if (position == null) continue;
 
-            // سرخوردن باید دقیقاً وقتی اتفاق بیفتد که زامبی به وسطِ تایلِ لیز رسیده باشد
-            // (col*100+50)، نه همین که واردِ مرزِ تایل شده باشد؛ برای همین به‌جای واکنشِ فوری به ورودِ
-            // تایل، حرکتِ زامبی نسبت به این نقطه‌ی وسط دنبال می‌شود و فقط وقتی که بینِ این فریم و فریمِ
-            // قبلی از آن نقطه رد شده (یا دقیقاً رویش افتاده) عملِ سرخوردن اجرا می‌شود
             float tileCenterX = tile.getCol() * 100f + 50f;
             float previousX = lastSlipCheckX.containsKey(zombie) ? lastSlipCheckX.get(zombie) : position.x;
             lastSlipCheckX.put(zombie, position.x);
@@ -116,7 +108,6 @@ public class FrozenLandStrategy extends NormalGame {
 
             zombie.setRow(newRow);
             if (zombie.getPosition() != null) {
-                // حفظ قرارداد مرکز تایل بعد از تعویض ردیف روی کف‌لیز (+50)
                 zombie.getPosition().y = newRow * 100 + 50;
             }
         }

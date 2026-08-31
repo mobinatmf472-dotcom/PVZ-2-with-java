@@ -2,19 +2,14 @@ package com.workshop.models.multiplayer;
 
 import com.workshop.net.payload.MatchFound;
 
-/**
- * وضعیت مسابقه‌ی دونفره‌ی جاری سمت کلاینت.
- * در قدم بعدی (دونفره کردنِ خودِ بازی I,Zombie) همین کلاس مرجع نقش و
- * شناسه‌ی مسابقه برای همگام‌سازی زمین بازی خواهد بود.
- */
 public class MatchSession {
 
     private static MatchSession current;
 
     private final String matchId;
     private final String opponentUsername;
-    private final String role;      // MatchFound.ROLE_ZOMBIE یا MatchFound.ROLE_PLANTS
-    private final String matchType; // "invite" یا "random"
+    private final String role;
+    private final String matchType;
 
     public MatchSession(String matchId, String opponentUsername, String role, String matchType) {
         this.matchId = matchId;
@@ -68,7 +63,6 @@ public class MatchSession {
         return MatchFound.ROLE_PLANTS.equals(role);
     }
 
-    /** متن قابل نمایش نقش برای رابط گرافیکی. */
     public String getRoleLabel() {
         return isZombie() ? "Zombies" : "Plants";
     }

@@ -28,17 +28,15 @@ public class MeleeAction implements PlantAction {
     private MeleeTargetPattern pattern;
     private boolean scalesOverTime;
 
-    private float currentSeconds; // was currentTick (int)
-    private float aliveSeconds = 0f; // was aliveTicks (int)
+    private float currentSeconds;
+    private float aliveSeconds = 0f;
     private int maxGrowthStage = 3;
 
     private boolean warming = false;
-    private float warmthSeconds = 0f; // was warmthTick (int)
+    private float warmthSeconds = 0f;
 
     private int reachTiles = 1;
 
-    // جهت ضربه‌ی همین چرخه‌ی ACTIONING (مثل SplitPea): فقط برای FRONT_AND_BACK
-    // قفل می‌شود تا انیمیشن جلو/عقب Wasabi Whip عوض شود
     private boolean meleeFrontActive = false;
     private boolean meleeBackActive = false;
 

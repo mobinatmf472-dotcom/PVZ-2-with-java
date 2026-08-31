@@ -6,12 +6,12 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 
 public class Poisoned extends Effect {
 
-    private final float gotPoisonedSeconds; // was gotPoisonedTick
-    private final float durationSeconds = 6f; // was durationTicks=60
+    private final float gotPoisonedSeconds;
+    private final float durationSeconds = 6f;
     private final int damageAmount;
-    private final float damageIntervalSeconds = 1f; // was damageIntervalTicks=10
+    private final float damageIntervalSeconds = 1f;
 
-    private float lastDamageSeconds; // was lastDamageTick
+    private float lastDamageSeconds;
 
     public Poisoned(float gotPoisonedSeconds, int damageAmount) {
         this.gotPoisonedSeconds = gotPoisonedSeconds;

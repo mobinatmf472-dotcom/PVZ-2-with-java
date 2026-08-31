@@ -12,8 +12,6 @@ import com.badlogic.gdx.math.Vector2;
 
 public class PlantProjectile extends Projectile {
 
-    // مقدار پیش‌فرض آفست دهن: هر جا که به‌طور جداگانه یک Vector2 دیگر برای یک پرتاب خاص
-    // مشخص نشود (مثلاً هنوز آن را سفارشی نکرده‌اید)، همین مقدار استفاده می‌شود
     public static final Vector2 DEFAULT_MOUTH_OFFSET = new Vector2(0f, 0f);
 
     private PlantProjectileType type;
@@ -22,12 +20,8 @@ public class PlantProjectile extends Projectile {
     private int splashDamage = 0;
     private float effectDurationSeconds = 0;
     private final Set<Object> hitTargets = new HashSet<>();
-    // وقتی زامبیِ منعکس‌کننده (مثل Juggler) جهت تیر را برمی‌گرداند true می‌شود؛
-    // تیرِ برگشتی باید به گیاه آسیب بزند، نه دوباره به زامبی
     private boolean reflected = false;
 
-    // طبقِ درخواستِ کاربر: پرتابه‌های موربِ Threepeater فقط تا رسیدن به وسطِ ردیفِ بالایی/پایینی
-    // مورب می‌روند؛ بعد از آن سرعتِ y صفر می‌شود و فقط مستقیم ادامه می‌دهد
     private boolean stopDiagonalAtRowCenter = false;
     private float diagonalTargetY = 0f;
     private int diagonalTargetRow = -1;
@@ -35,23 +29,13 @@ public class PlantProjectile extends Projectile {
     private float bounceLifetimeSeconds = -1f;
     private float bounceAgeSeconds = 0f;
 
-    // فیکس باگ (Rotobaga/Starfruit): این پرتابه‌ها بین چند ردیف حرکت می‌کنند
-    // با فرمول گسسته‌ی boardYForRow رسم شوند حرکتشان تکه‌تکه به‌نظر میرسد. این
-    // پرچم باعث می‌شود GameView مثل Grapeshotی کمانه‌کننده، y را با مختصات مطلق رسم کند
     private boolean continuousRowMovement = false;
-    // طبق درخواست کاربر: Rotobaga/Starfruit و Bowling Bulb (پس از انحراف) نباید با برخورد به لبه‌های
-    // زمین نابود شوند/بازتاب پیدا کنند، بلکه مسیرشان را ادامه دهند
     private boolean passThroughBoardEdge = false;
-    // طبق درخواست کاربر: پرتابه Bowling Bulb فقط یک‌بار منحرف می‌شود
     private boolean deflected = false;
 
-    // mouthOffset: فاصلهٔ دهن گیاه از وسط گیاه (بر حسب x و y)؛ این بردار روی خود گیاه ذخیره نمی‌شود
-    // و صرفاً همین‌جا، دقیقاً لحظهٔ ساختن پروچکتایل، ساخته می‌شود؛ به همین دلیل هر پرتاب (حتی چند پرتاب هم‌زمان از یک گیاه) می‌تواند مقدار متفاوتی داشته باشد.
     public PlantProjectile(Tile startTile, PlantProjectileType type, int damage, Vector2 customSpeed,
             Vector2 mouthOffset) {
         super(startTile.getRow(),
-            // قرارداد مرکز تایل (+50) هم‌راستا با گیاه و زامبی: تیر از مرکز تایلی گیاه
-            // خارج می‌شود، نه از گوشهٔ پایین-چپ آن؛ اگر mouthOffset داده شده باشد، روی همین مرکز اعمال می‌شود
             new Vector2(startTile.getCol() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.x : 0f),
                 startTile.getRow() * TILE_SIZE + TILE_SIZE / 2f + (mouthOffset != null ? mouthOffset.y : 0f)),
             damage,
@@ -63,9 +47,6 @@ public class PlantProjectile extends Projectile {
             setSpeed(type.isLobbed() ? new Vector2(40f, 0f) : new Vector2(50f, 0f));
         }
 
-        // طبقِ درخواستِ کاربر: پرتابه‌های موربِ Threepeater (آنهایی که هم‌زمان سرعتِ x و y دارند) فقط تا
-        // رسیدن به وسطِ ردیفِ بالایی/پایینی (همان ردیفی که روبروش است) مورب می‌روند؛ بعد از آن
-        // طبقِ درخواستِ کاربر مستقیم (فقط افقی) ادامه می‌دهد (بررسی واقعی در update)
         if (type == PlantProjectileType.THREE_PEA && this.speed != null && this.speed.y != 0f) {
             int rowDelta = this.speed.y > 0f ? 1 : -1;
             this.diagonalTargetRow = startTile.getRow() + rowDelta;
@@ -73,9 +54,6 @@ public class PlantProjectile extends Projectile {
             this.stopDiagonalAtRowCenter = true;
         }
 
-        // فیکس باگ (Rotobaga/Starfruit): این دو نوع همیشه بین چند ردیف حرکت می‌کنند; پس هم رسمشان
-        // باید پیوسته باشد و هم نباید با برخورد به لبه‌های زمین نابود/بازتاب شوند، بلکه
-        // باید کاملا از زمین خارج شوند
         if (type == PlantProjectileType.STAR || type == PlantProjectileType.DIAGONAL_PEA) {
             this.continuousRowMovement = true;
             this.passThroughBoardEdge = true;
@@ -90,17 +68,9 @@ public class PlantProjectile extends Projectile {
         this(startTile, type, damage, null, null);
     }
 
-    // فیکسِ باگ: قبلاً پرتابه‌ی گیاه (برخلافِ ZombieProjectile) هیچ راهی برای قفل‌شدن روی xِ
-    // هدف نداشت؛ فقط با سرعتِ ثابت مستقیم می‌رفت جلو، پس یا خیلی زود از کنارِ هدف (وقتی هنوز در هوا و
-    // hasLanded()==false بود) رد می‌شد، یا هیچ‌وقت دقیقاً روی تایلِ هدف «فرود» نمی‌آمد. targetX
-    // دقیقاً همان الگویِ ZombieProjectile.setTargetX را برای پرتابه‌های منجنیقیِ گیاه (کلم‌پرت و
-    // بقیه‌ی pult ها) پیاده‌سازی می‌کند: وقتی پرتابه به targetX می‌رسد، همان‌جا «فرود» می‌آید
-    // (z=Z_GROUND) و می‌ایستد تا برخورد واقعی پردازش شود.
     private float targetX = -1;
     private float targetY = -1;
     private int lockedTargetRow = -1;
-    // فودافکت lobberها زامبی تصادفی در هر ردیفی را هدف می‌گیرند؛ نباید وسط پرواز
-    // به زامبیِ دیگری در ردیفِ گیاه سوییچ کنند یا به‌خاطر خالی بودنِ همان ردیف منفجر شوند
     private boolean freezeTarget = false;
 
     public void setTargetX(float targetX) {
@@ -114,7 +84,6 @@ public class PlantProjectile extends Projectile {
         this.freezeTarget = true;
     }
 
-    // قوس بین‌ردیفی باید با مختصات مطلق مدل رسم شود، نه با boardYForRow گسسته
     public boolean isCrossRowLob() {
         return freezeTarget && targetY >= 0f;
     }
@@ -131,8 +100,6 @@ public class PlantProjectile extends Projectile {
         return targetX >= 0f ? (int) (targetX / TILE_SIZE) : -1;
     }
 
-    // فودافکت lobber فقط روی تایلِ قفل‌شده برخورد می‌کند.
-    // شوت معمولی قفل ردیف/ستون ندارد و بعد از فرود مثل قبل با زامبی/قبر همان ردیف برخورد می‌کند.
     public boolean isReadyToHitGroundTarget() {
         if (!isLobbed()) return true;
         if (!hasLanded()) return false;
@@ -147,14 +114,6 @@ public class PlantProjectile extends Projectile {
         return targetX;
     }
 
-    // فیکسِ باگ: قفلِ سختِ قبلی («همین‌که x به targetX رسید یک‌دفعه z=Z_GROUND شود») باعث می‌شد
-    // اگر در آن لحظه هنوز خیلی بالا (z خیلی کمتر از Z_GROUND) بود، پرتابه به‌طرزِ ناگهانی و
-    // غیرطبیعی سقوط کند — چون سرعتِ افقیِ ثابت هیچ ربطی به سرعتِ طیِ ارتفاع نداشت. حالا هر فریم،
-    // سرعتِ افقی طوری محاسبه می‌شود که دقیقاً هم‌زمان با فرودِ طبیعیِ ارتفاع (طبقِ همان فیزیکِ
-    // GRAVITY/speedZ که در Projectile.updatePhysics استفاده می‌شود) به targetX برسد؛ در نتیجه
-    // فرود همیشه یک قوسِ کاملاً پیوسته و نرم است، نه یک پرشِ ناگهانی. اگر هم زامبیِ دیگری در طولِ
-    // پرواز جلوتر از هدفِ فعلی وارد همان ردیف شود، هدف به سرِ همان زامبی تغییر می‌کند (دقیقاً
-    // «روی سرش سقوط کند»، طبقِ درخواستِ کاربر).
     public void enableBoardBounce(float lifetimeSeconds) {
         this.bouncing = true;
         this.bounceLifetimeSeconds = lifetimeSeconds;
@@ -183,9 +142,6 @@ public class PlantProjectile extends Projectile {
         return deflected;
     }
 
-    // طبق درخواست کاربر: Bowling Bulb بهجای نابود شدن در اولین برخورد با زامبی/قبر/بشکه، فقط
-    // یک‌بار با زاویه 45 درجه (تصادفی رو به بالا یا پایین) نسبت به محور افقی منحرف می‌شود و به
-    // حرکتش ادامه می‌دهد
     public void deflectDiagonallyOnce() {
         if (deflected || speed == null) return;
         deflected = true;
@@ -223,10 +179,6 @@ public class PlantProjectile extends Projectile {
 
         if (isLobbed() && !isDestroyed() && targetX >= 0 && getPosition() != null) {
             if (!hasLanded()) {
-                // فیکسِ باگ: اگر زامبیِ هدف قبل از فرودِ پرتابه بمیرد و دیگر نه زامبیِ زنده‌ای و
-                // نه قبری در همان تایلِ هدف نمانده باشد، پرتابه نباید تا ابد در همان نقطه (که قرار
-                // بود سرِ زامبی باشد) معلق بماند؛ فوراً مثلِ برخورد با زمین رفتار می‌کند (onHit)
-                // و طبقِ چرخه‌ی معمولِ IMPACT نابود می‌شود
                 if (!targetStillValid()) {
                     onHit();
                 } else {
@@ -257,9 +209,6 @@ public class PlantProjectile extends Projectile {
         }
     }
 
-    // بررسی می‌کند آیا هنوز در تایلِ هدف (targetX) یک زامبیِ زنده‌ی غیرِهیپنوتیزم‌شده یا یک قبر
-    // وجود دارد؛ اگر هردو از بین رفته باشند (مثلاً زامبیِ هدف مرده و قبری هم آنجا نبوده)، هدف
-    // دیگر معتبر نیست
     private boolean targetStillValid() {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null || gameData.getGamePlay() == null) return true;
@@ -276,9 +225,6 @@ public class PlantProjectile extends Projectile {
         return false;
     }
 
-    // اگر زامبیِ زنده و غیرِهیپنوتیزم‌شده‌ای، جلوتر از خودِ پرتابه در همان ردیف، نزدیک‌تر از
-    // هدفِ فعلی باشد (یعنی طیِ پرواز به این فاصله رسیده)، هدف به سرِ همان زامبی تغییر می‌کند؛
-    // وگرنه هدفِ اولیه (زامبیِ اولیه یا قبر) دست‌نخورده می‌ماند
     private void retargetIfCloserZombieAppeared() {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         if (gameData == null || gameData.getZombies() == null) return;
@@ -299,9 +245,6 @@ public class PlantProjectile extends Projectile {
         }
     }
 
-    // هر فریم سرعتِ افقی را طوری تنظیم می‌کند که دقیقاً هم‌زمان با فرودِ طبیعیِ ارتفاع (z) به
-    // targetX برسد — با حلِ همان معادله‌ی فیزیکیِ سقوطِ Projectile.updatePhysics برای زمانِ
-    // باقی‌مانده: 0.5*GRAVITY*t^2 + speedZ*t + (z - Z_GROUND) = 0
     public float remainingFlightTicks() {
         float a = 0.5f * GRAVITY;
         float b = speedZ;

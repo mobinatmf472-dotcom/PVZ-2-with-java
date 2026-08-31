@@ -103,7 +103,7 @@ public class GameView {
     private static final float LOBBER_FOOD_LANDING_LIFT_TILES = 0.85f;
     // شوت معمولی lobber: وقتی روی هدف می‌ایستد این مقدار از Y رسم کم می‌شود تا کمی پایین‌تر از قوس فرود بیاید.
     // بزرگ‌تر = فرود پایین‌تر. با آزمون‌وخطا عوض کنید (مثلاً 0.15 تا 0.35).
-    private static final float NORMAL_LOB_LANDING_DROP_TILES = 0.2f;
+    private static final float NORMAL_LOB_LANDING_DROP_TILES = 0.3f;
     // جلوه‌ی گردباد طبق درخواستِ کاربر کمی بالاتر از لنگرِ معمولیِ زامبی رسم می‌شود؛ ۰.۵ یعنی
     // دقیقاً از اواسطِ تایلِ زامبی شروع می‌شود (نه از پایینش مثلِ ZOMBIE_ANCHOR_LIFT_TILES)
     private static final float TORNADO_EFFECT_ANCHOR_LIFT_TILES = 0.5f;

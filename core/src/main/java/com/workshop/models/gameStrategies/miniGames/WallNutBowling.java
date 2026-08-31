@@ -105,8 +105,6 @@ public class WallNutBowling implements GameStrategy {
         this.game.getCurrentGameData().spawnZombie(zombie);
     }
 
-    // تور ایمنی: هر زامبی از هر جایی که ساخته شده باشد، دقیقاً لبه‌ی راستِ زمین و در مرکزِ
-    // ردیفِ خودش قرار می‌گیرد؛ این دقیقاً همان چیزی است که رندر و تایل برای دیدنِ زامبی لازم دارند.
     private void normalizeSpawnPosition(Zombie zombie) {
         if (zombie == null || zombie.getPosition() == null) return;
 

@@ -19,9 +19,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public class WaterWaveStrategy extends NormalGame {
 
     private int waterColumns = BigWaveBeachChapter.INITIAL_WATER_COLUMNS;
-
-    // چند ثانیه قبل از اینکه زامبیِ ساحلِ کم‌عمق واقعاً بیرون بیاید، اعلانِ هشدار نشان داده
-    // می‌شود (طبق درخواست کاربر)
     private static final float LOW_BEACH_ZOMBIE_WARNING_LEAD_SECONDS = 2.0f;
     private float pendingLowBeachSpawnDelay = -1f;
     private List<Tile> pendingLowBeachTiles;
@@ -114,10 +111,6 @@ public class WaterWaveStrategy extends NormalGame {
         }
     }
 
-    // تایل‌های ساحلِ کم‌عمقی که این موج قرار است از آن‌ها زامبی بیرون بیاید را (با همان شانسِ
-    // تصادفیِ قبلی) مشخص می‌کند، اعلانِ قرمزِ «زامبی از تایلِ ساحلِ پست داره میاد بیرون» را صف
-    // می‌کند، و اسپاونِ واقعی را چند ثانیه به تعویق می‌اندازد (طبق درخواست کاربر: هشدار کمی قبل
-    // از بیرون‌آمدنِ زامبی)
     private void queueLowBeachZombiesWithWarning() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;

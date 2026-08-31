@@ -9,19 +9,6 @@ import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
 
-/**
- * Hypno-shroom food effect.
- *
- * Unlike the previous implementation (which instantly spawned a hypnotized
- * Gargantuar the moment the food effect started), this mirrors the plant's
- * normal ability (TrapExplodeAction + HYPNOTIZE): while the effect window is
- * active, every frame checks whether a valid zombie is standing on the
- * plant's own tile (i.e. eating it). As soon as one is found, that exact
- * zombie is removed and replaced, at the same position, by a hypnotized
- * Gargantuar - and the plant itself dies, exactly like the normal
- * "eaten" behavior. If nothing eats the plant before the window ends, the
- * effect simply finishes and the plant survives.
- */
 public class HypnoShroomFoodEffect implements PlantFoodEffect {
     private final float durationSeconds;
     private float currentSeconds = 0f;

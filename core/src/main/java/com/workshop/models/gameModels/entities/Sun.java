@@ -10,8 +10,6 @@ import com.workshop.models.gameModels.enums.SunType;
 import com.badlogic.gdx.math.Vector2;
 
 public class Sun extends Entity implements Moveable, GridObject {
-    // Falling from the sky takes 5 seconds (was 50 ticks); afterwards the sun
-    // lives on the ground for `remainingLifeTime` seconds (default 5s).
     private static final float FALL_DURATION_SECONDS = 5.0f;
 
     private float comingFromSkySpeed = 100.0f;
@@ -26,16 +24,8 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     private float fallSecondsElapsed = 0f;
     private boolean expiresOnGround = false;
-
-    // وقتی Ra زامبی در حالِ دزدیدنِ این خورشید است، خورشید باید دقیقاً مسیرِ طبیعیِ خودش
-    // (افتادن از آسمان و نشستن روی زمین) را طی کند و بدونِ هیچ جابه‌جاییِ اضافه‌ای سرِ جایش
-    // بماند؛ فقط شمارشِ انقضا/عمرِ روی‌زمین متوقف می‌شود تا خورشید زودتر از پایانِ کاملِ اکشنِ
-    // دزدی (که خودِ StealSunFromBoard مسئولِ حذفِ نهاییِ آن است) به‌طورِ طبیعی منقضی نشود
     private boolean beingStolen = false;
 
-    // مدتِ زمانی که از ساخته‌شدنِ این خورشید می‌گذرد (چه هنوز در حالِ افتادن باشد چه روی زمین)؛
-    // برای این نگه داشته می‌شود که مثلاً Ra زامبی فقط بعد از گذشتِ مدتی (نه بلافاصله) بتواند
-    // این خورشید را هدف بگیرد و بازیکن یک فرصتِ کوتاه برای جمع‌کردنش داشته باشد
     private float ageSeconds = 0f;
 
     public Sun(Tile tile, float remainingLifeTime, SunType sunType, boolean isOnGround) {
@@ -109,8 +99,6 @@ public class Sun extends Entity implements Moveable, GridObject {
                 }
             }
         } else if (expiresOnGround && !beingStolen) {
-            // وقتی در حالِ دزدیده‌شدن است، شمارشِ انقضای طبیعی متوقف می‌شود تا خورشید زودتر از
-            // پایانِ کاملِ اکشنِ دزدی از بین نرود؛ حذفِ نهایی را خودِ StealSunFromBoard انجام می‌دهد
             remainingLifeTime -= delta;
             if (remainingLifeTime <= 0f) {
                 expire();

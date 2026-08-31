@@ -32,21 +32,17 @@ public class Plant extends CombatLivings implements GridObject {
     private int sunCost;
     private Spect spect;
     private final PlantType plantType;
-
     private int level = 1;
     private double rechargeModifier = 0;
-    private float lifespanSeconds = -1; // was lifespanTicks (10 ticks = 1 second)
-    private float ageSeconds = 0; // was ageTicks
+    private float lifespanSeconds = -1;
+    private float ageSeconds = 0;
     private int plantFoodChanceBonus = 0;
     private int savedRow = -1;
     private int savedCol = -1;
-
     private PlantState previousState;
-    private float hitDurationSeconds = 0.3f; // was hitDurationTicks = 10
-    private float currentHitSeconds = 0f; // was currentHitTick
+    private float hitDurationSeconds = 0.3f;
+    private float currentHitSeconds = 0f;
     private int armorPoints = 0;
-
-    // مدتِ نمایشِ انیمیشنِ ورود (intro) مینت‌ها — برای هر نوع جدا در PlantType.getMintIntroDurationSeconds
     private float introSecondsRemaining = 0f;
 
     public Plant(int firstHp,PlantAction action, PlantType plantType, List<PlantTag> tags) {
@@ -56,7 +52,6 @@ public class Plant extends CombatLivings implements GridObject {
         this.plantType = plantType;
         this.tags=tags;
         this.sunCost = plantType.getSunCost();
-
         if (plantType.isMint()) {
             this.lifespanSeconds = -1f;
         }
@@ -112,26 +107,22 @@ public class Plant extends CombatLivings implements GridObject {
         if (damage > 0) {
             this.hp -= damage;
         }
-
         if (this.hp <= 0) {
             return;
         }
-
         if (armorBroke && action != null) {
             action.onArmorBroken(this, null);
         }
-
-        // فودافکت نباید با فلش HIT قطع شود؛ وگرنه انیمیشن plantfood نیمه می‌ماند و زره اعمال نمی‌شود
         if (this.state == PlantState.FOOD_EFFECTING) {
             return;
         }
-
         if (this.state != PlantState.HIT) {
             this.previousState = this.state;
         }
         this.state = PlantState.HIT;
         this.currentHitSeconds = 0;
     }
+
     public void dying() {
         die();
         this.state = PlantState.DEAD;
@@ -139,11 +130,9 @@ public class Plant extends CombatLivings implements GridObject {
         if (CurrentGameData.getCurrentGameData() != null) {
             com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().increasePlantsLost();
         }
-
         if (action != null) {
             action.onPlantDeath(this);
         }
-
         if (CurrentGameData.getCurrentGameData() != null
                 && com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame() != null
                 && com.workshop.models.gameModels.CurrentGameData.getCurrentGameData().getCurrGame().getGameStrategy() != null) {
@@ -171,12 +160,10 @@ public class Plant extends CombatLivings implements GridObject {
 
     public void onPlanted() {
         if (plantType == null || !plantType.isMint()) return;
-
-        // مینت‌ها روی زمین intro پخش می‌کنند، هم‌خانواده‌ها فودافکت می‌گیرند، بعد ناپدید می‌شوند
         this.state = PlantState.INTRO;
         this.introSecondsRemaining = plantType.getMintIntroDurationSeconds();
 
-        float bonusSeconds = (level >= 2) ? 1.0f : 0f; // was 10 ticks == 1 second
+        float bonusSeconds = (level >= 2) ? 1.0f : 0f;
         applyMintEffectToFamily(bonusSeconds);
 
         if (level >= 4) {
@@ -207,7 +194,6 @@ public class Plant extends CombatLivings implements GridObject {
     private void updateHit(float delta) {
         if (state == PlantState.HIT) {
             currentHitSeconds += delta;
-
             if (currentHitSeconds >= hitDurationSeconds) {
                 if (previousState != null) {
                     state = previousState;
@@ -226,20 +212,16 @@ public class Plant extends CombatLivings implements GridObject {
             dying();
             return;
         }
-
         if (state != null && state == PlantState.DEAD) return;
-
         updateHit(delta);
         updateEffects(delta);
 
         if (hp <= 0 && !isMintPlayingLifetime()) {
             dying();
         }
-
         if (isActionBlocked()) {
             return;
         }
-
         updateStateAction(delta);
     }
 
@@ -254,7 +236,6 @@ public class Plant extends CombatLivings implements GridObject {
 
     // وضعیت و اکشن جاری گیاه را به‌روز می‌کند
     private void updateStateAction(float delta) {
-        // شمارشِ معکوسِ انیمیشنِ ورودِ مینت‌ها؛ بعد از intro ناپدید می‌شوند (بدون idle/outro)
         if (this.state == PlantState.INTRO) {
             introSecondsRemaining -= delta;
             if (introSecondsRemaining <= 0f) {
@@ -262,9 +243,6 @@ public class Plant extends CombatLivings implements GridObject {
             }
             return;
         }
-
-        // تور ایمنی: گیاهی که افکت غذایی ندارد (createFoodEffect=null) نباید در این حالت گیر کند؛
-        // قبلاً چنین گیاهی برای همیشه در FOOD_EFFECTING می‌ماند چون هیچ‌کس حالت را برنگرداند
         if (this.state == PlantState.FOOD_EFFECTING && plantFoodEffect == null) {
             this.state = PlantState.IDLE;
         }
@@ -272,8 +250,6 @@ public class Plant extends CombatLivings implements GridObject {
             plantFoodEffect.update(this, delta);
 
             if (plantFoodEffect.isFinished()) {
-                // برخی افکت‌ها (مثل HypnoShroomFoodEffect) ممکن است حینِ update() خودِ گیاه را
-                // با dying() بکشند؛ در آن صورت نباید state دوباره به IDLE برگردد
                 if (this.state != PlantState.DEAD) {
                     this.state = PlantState.IDLE;
                 }
@@ -396,9 +372,6 @@ public class Plant extends CombatLivings implements GridObject {
     public void setTile(Tile tile) {
         this.tile = tile;
         if (tile != null) {
-            // قرارداد موقعیت مدل = مرکز تایل (۱۰۰ واحد به‌ازای هر تایل)، هم‌راستا با زامبی‌ها
-            // و نت‌های بولینگ که با col*100 + 50 ساخته می‌شوند. تقسیم صحیح بر ۱۰۰ در
-            // getRow/getColumn همچنان همان سطر/ستون را برمی‌گرداند، پس منطق بازی دست‌نخورده می‌ماند.
             this.position = new Vector2(tile.getCol() * 100 + 50, tile.getRow() * 100 + 50);
         }
     }
@@ -411,7 +384,6 @@ public class Plant extends CombatLivings implements GridObject {
         if (this.state != null && this.state == PlantState.DEAD) {
             return;
         }
-
         if (this.plantFoodEffect != null) {
             this.state = PlantState.FOOD_EFFECTING;
             postFoodEffectActivatedMessage();
@@ -487,22 +459,18 @@ public class Plant extends CombatLivings implements GridObject {
 
     public PlantDTO toDTO() {
         PlantDTO dto = new PlantDTO();
-
         dto.plantType = this.plantType;
         dto.row = (this.tile != null) ? this.tile.getRow() : -1;
         dto.col = (this.tile != null) ? this.tile.getCol() : -1;
-
         dto.hp = this.getHp();
         dto.level = this.level;
         dto.state = this.state;
         dto.sunCost = this.sunCost;
-
         dto.ageSeconds = this.ageSeconds;
         dto.lifespanSeconds = this.lifespanSeconds;
         dto.rechargeModifier = this.rechargeModifier;
         dto.plantFoodChanceBonus = this.plantFoodChanceBonus;
         dto.armorPoints = this.armorPoints;
-
         return dto;
     }
 
@@ -524,11 +492,9 @@ public class Plant extends CombatLivings implements GridObject {
         this.rechargeModifier = dto.rechargeModifier;
         this.plantFoodChanceBonus = dto.plantFoodChanceBonus;
         this.armorPoints = dto.armorPoints;
-
         if (dto.level > 1) {
             this.setLevel(dto.level);
         }
-
         this.setHp(dto.hp);
     }
 }

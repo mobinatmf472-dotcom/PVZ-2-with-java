@@ -17,8 +17,6 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class DarkAgeStrategy extends NormalGame {
 
-    // چند ثانیه قبل از اینکه زامبیِ نکرومنسی واقعاً از قبر بیرون بیاید، اعلانِ هشدار نشان
-    // داده می‌شود (طبق درخواست کاربر)
     private static final float NECROMANCY_ZOMBIE_WARNING_LEAD_SECONDS = 2.0f;
     private float pendingNecromancySpawnDelay = -1f;
     private List<Tile> pendingNecromancyTiles;
@@ -51,7 +49,6 @@ public class DarkAgeStrategy extends NormalGame {
         queueNecromancyZombiesWithWarning();
     }
 
-    // قبرهای تصادفی روی زمین می‌سازد
     private void spawnRandomGraves() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
@@ -87,9 +84,7 @@ public class DarkAgeStrategy extends NormalGame {
         return DarkAgesChapter.rollGraveBonus();
     }
 
-    // قبرهایی که این موج قرار است از آن‌ها زامبی بیرون بیاید را پیدا می‌کند، اعلانِ قرمزِ
-    // «زامبی از تایلِ نکرومنسی داره میاد بیرون» را صف می‌کند، و اسپاونِ واقعی را چند ثانیه به
-    // تعویق می‌اندازد (طبق درخواست کاربر: هشدار کمی قبل از بیرون‌آمدنِ زامبی)
+
     private void queueNecromancyZombiesWithWarning() {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
@@ -114,7 +109,6 @@ public class DarkAgeStrategy extends NormalGame {
         return tiles;
     }
 
-    // از قبرهای روی زمین زامبی احضار می‌کند
     private void spawnNecromancyZombiesOn(List<Tile> tiles) {
         if (tiles == null || tiles.isEmpty()) return;
         CurrentGameData gameData = game.getCurrentGameData();

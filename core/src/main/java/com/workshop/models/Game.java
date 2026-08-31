@@ -22,8 +22,6 @@ public class Game {
     public static final int PLAYABLE_COLS = 9;
     public static final int TOTAL_COLS = 10;
 
-    // Conversion factor between the old tick-based simulation and the new
-    // delta-time (seconds) based one: 10 ticks == 1 second.
     public static final float TICKS_PER_SECOND = 10f;
 
     private Tile[][] gameplay;
@@ -38,7 +36,7 @@ public class Game {
 
     private SpecialLevelType specialLevelType = SpecialLevelType.NONE;
     private int timedWarTargetKills;
-    private float timedWarDurationSeconds; // was timedWarDurationTicks (10 ticks = 1 second)
+    private float timedWarDurationSeconds;
     private int maxPlantLosses;
 
     public SpecialLevelType getSpecialLevelType() { return specialLevelType; }

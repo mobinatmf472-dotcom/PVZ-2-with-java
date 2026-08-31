@@ -29,7 +29,7 @@ public class InstantExplodeAction implements PlantAction {
 
     private int damage;
     private float animationDurationSeconds;
-    private float currentSeconds = 0f; // was currentTick (int); accumulated via delta each frame
+    private float currentSeconds = 0f;
     private ExplosionPattern pattern;
     private ExplosionSpecial specialEffect;
 
@@ -38,7 +38,7 @@ public class InstantExplodeAction implements PlantAction {
     private boolean explodeOnFinish = false;
     private static final int FINISH_EXPLOSION_DAMAGE = 300;
 
-    // animationDurationTicks arrives in legacy ticks at the call sites; stored as seconds
+
     public InstantExplodeAction(int damage, int animationDurationTicks, ExplosionPattern pattern,
             ExplosionSpecial specialEffect) {
         this.damage = damage;

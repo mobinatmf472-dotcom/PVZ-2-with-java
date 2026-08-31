@@ -8,12 +8,6 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class Projectile extends Entity implements Moveable {
 
-    /**
-     * ناظرهای صوتیِ پروجکتایل (الگویِ Observer): مدل فقط با پرتاب‌شدن/برخوردکردنِ هر پروجکتایل‬
-     * ‫به این ناظرها خبر می‌دهد و هیچ ارجاعی به سیستمِ صدا یا هر چیزِ دیگری از لایه‌ی View ندارد.‬
-     * ‫پخشِ افکتِ صوتیِ واقعی توسط یک ناظر در لایه‌ی View (views/audio/ProjectileAudioBridge)‬
-     * ‫انجام می‌شود؛ این‌جا فقط اعلامِ رویداد است، نه پخشِ صدا.‬
-     */
     public interface ProjectileSoundListener {
         void onProjectileLaunched(Projectile projectile);
         void onProjectileHit(Projectile projectile);
@@ -45,10 +39,6 @@ public abstract class Projectile extends Entity implements Moveable {
 
     public static final int TILE_SIZE = 100;
     public static final float Z_GROUND = 100f;
-    // فیکسِ باگ: مقدارِ قبلی (0.6f) باعث می‌شد یک شلیکِ منجنیقی (کلم‌پرت و بقیه‌ی pult ها) حدودِ
-    // ۴ ثانیه در هوا بماند و کاملاً اسلوموشن به‌نظر برسد. نسبتِ سرعتِ افقی/عمودی طبقِ همین ثابت و
-    // speedZِ اولیه در initHeight() خودکار محاسبه می‌شود (aimHorizontalSpeedAtTarget)، پس تغییرِ
-    // هم‌زمانِ این دو مقدار، همان قوسِ نسبی را حفظ می‌کند و فقط کلِ حرکت را سریع‌تر می‌کند.
     protected static final float GRAVITY = 6.0f;
 
     protected int damage;
@@ -60,11 +50,8 @@ public abstract class Projectile extends Entity implements Moveable {
     protected float z = Z_GROUND;
     protected float speedZ = 0f;
 
-    // visual state: FLYING plays the travel animation; on impact a short hit
-    // animation plays (IMPACT) and then the projectile is destroyed.
     protected ProjectileState projectileState = ProjectileState.FLYING;
     private float impactSecondsLeft = 0f;
-    // وقتی پرتابه برخورد می‌کند، حدود یک ثانیه در حالتِ IMPACT می‌ماند و انیمیشنِ برخورد پخش می‌شود
     private static final float IMPACT_ANIM_SECONDS = 0.5f;
 
     protected float getImpactAnimSeconds() {
@@ -74,8 +61,6 @@ public abstract class Projectile extends Entity implements Moveable {
     protected int maxTravelTiles = -1;
     protected float startX;
 
-    // شناسه‌ی یکتای شبکه: برای جفت‌کردنِ پایدارِ پرتابه‌ها بین اسنپ‌شات‌های مسابقه‌ی دونفره.
-    // سمتِ آینه (کلاینتی که زمین را از اسنپ‌شات می‌بیند) با setNetId شناسه‌ی میزبان را کپی می‌کند.
     private static final java.util.concurrent.atomic.AtomicInteger NET_ID_COUNTER =
             new java.util.concurrent.atomic.AtomicInteger(1);
     private int netId = NET_ID_COUNTER.getAndIncrement();
@@ -108,8 +93,6 @@ public abstract class Projectile extends Entity implements Moveable {
     protected void initHeight() {
         if (lobbed) {
             this.z = Z_GROUND - 20f;
-            // فیکسِ باگ: هم‌زمان با افزایشِ GRAVITY، سرعتِ عمودیِ اولیه هم بیشتر شده تا زمانِ کلِ
-            // پروازِ منجنیقی از حدودِ ۴ ثانیه به حدودِ ۱.۳-۱.۴ ثانیه برسد (تندتر، نه فقط بلندتر)
             this.speedZ = -40f;
         } else {
             this.z = Z_GROUND - 15f;
@@ -117,18 +100,6 @@ public abstract class Projectile extends Entity implements Moveable {
         }
     }
 
-    // ==========================================================================================
-    //  مرزهای «آبجکت مستطیلیٔ زمین بازی» بر حسب واحدِ مدل
-    //  قراردادِ نقشه در HandleMapServices: روی نقشهٔ Tiled دقیقاً یک آبجکتِ
-    //  مستطیلی با پراپرتیِ type="game play" وجود دارد و همان مستطیل، زمینِ بازی
-    //  به اندازهٔ Game.PLAYABLE_COLS × Game.ROWS تایل است؛ مبدأِ مختصاتِ مدل (x=0,y=0)
-    //  روی گوشهٔ همان مستطیل می‌افتد و هر تایل در واحدِ مدل TILE_SIZE است؛ پس انتهای
-    //  آن آبجکت دقیقاً به‌صورتِ زیر حساب می‌شود و هیچ عددِ پیکسلی هاردکد نمی‌شود؛
-    //  اگر مستطیلِ نقشه بزرگ/کوچک شود، HandleMapServices اندازهٔ تایل را متناسب حساب
-    //  می‌کند و این مرز همچنان درست می‌ماند.
-    //  توجه: ستونِ دهم (ستونِ اسپاونِ زامبی) بیرون از این مستطیل است، پس تیر
-    //  درست روی لبهٔ پایانیِ زمین منفجر می‌شود — دقیقاً مانندِ خودِ PvZ.
-    // ==========================================================================================
     public static final float BOARD_MODEL_START_X = 0f;
     public static final float BOARD_MODEL_START_Y = 0f;
 
@@ -149,8 +120,7 @@ public abstract class Projectile extends Entity implements Moveable {
         return position.x >= boardModelEndX();
     }
 
-    // تیر ممکن است در یک فریم کمی از لبه رد شود؛ برای اینکه انیمیشنِ برخورد
-    // دقیقاً روی لبهٔ آبجکت پخش شود، موقعیت را به لبه می‌چسبانیم
+
     protected void clampInsideBoardEdge() {
         if (position == null) return;
         if (position.x > boardModelEndX()) position.x = boardModelEndX();
@@ -160,9 +130,7 @@ public abstract class Projectile extends Entity implements Moveable {
         if (position.y < BOARD_MODEL_START_Y) position.y = BOARD_MODEL_START_Y;
     }
 
-    // هر فریم حرکت فیزیکی گلوله و برخوردش را بر اساس delta محاسبه می‌کند.
-    // `speed`/`GRAVITY`/`speedZ` نگه‌دارنده‌ی معنای "به‌ازای هر تیک" قدیمی هستند؛
-    // با ضرب در delta * TICKS_PER_SECOND به حرکتی پیوسته و هماهنگ با فریم‌ریت تبدیل می‌شوند.
+
     protected void updatePhysics(float delta) {
         if (isDestroyed) return;
         if (projectileState == ProjectileState.IMPACT) {
@@ -176,11 +144,8 @@ public abstract class Projectile extends Entity implements Moveable {
         changePosition(new Vector2(speed.x * ticksElapsed, speed.y * ticksElapsed));
 
         if (speed.y != 0) {
-            // 🌟 باگ‌فیکس: لبهٔ بالا/پایینِ همان آبجکتِ مستطیلی هم «انتهای زمین»
-            // است؛ پس اینجا هم به‌جای نابودیِ خشکِ قبلی، از مسیرِ برخورد (onHit) رد می‌شود
+
             boolean outOfVerticalBounds = position.y < BOARD_MODEL_START_Y || position.y >= boardModelEndY();
-            // Rotobaga/Starfruit (va Bowling Bulb-e monharef shode) bayad az marz-e zamin
-            // rad shode va kamelan kharej shavand, na inke nabud ya baztab shavand
             if (outOfVerticalBounds && !shouldPassThroughBoardEdge()) {
                 clampInsideBoardEdge();
                 if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
@@ -206,15 +171,8 @@ public abstract class Projectile extends Entity implements Moveable {
             }
         }
 
-        // 🌟 باگ‌فیکس: تیر وقتی به «انتهای آبجکتِ مستطیلیِ زمین بازی» می‌رسد باید نابود
-        // شود و نابودی‌اش دقیقاً مثلِ برخورد به زامبی/قبر باشد؛ یعنی همان onHit() که
-        // CollisionService صدا می‌زند: اول یک ثانیه انیمیشنِ IMPACT پخش می‌شود و بعد
-        // destroy() و حذف از CurrentGameData. قبلاً تیر از زمین بیرون می‌زد، تا x=2000
-        // ادامه می‌داد و بی‌هیچ انیمیشنی ناپدید می‌شد.
         if (hasReachedBoardEnd()) {
             if (shouldPassThroughBoardEdge()) {
-                // be jaye nabudi/baztab, be masirash edame mideh va az zamin kharej mishavad;
-                // tor-e imani-ye payin (kheili dur az zamin) ba'dan nabudesh mikonad
             } else {
                 clampInsideBoardEdge();
                 if (shouldBounceOnBoardEdge()) bounceOnBoardEdge();
@@ -223,8 +181,7 @@ public abstract class Projectile extends Entity implements Moveable {
             }
         }
 
-        // تورِ ایمنی: اگر پرتابه‌ای (مانندِ پرتابهٔ بازیابی‌شده از سیو با مختصاتِ
-        // نامعتبر) خیلی بیرون از زمین بود، بدون انیمیشن حذف می‌شود
+
         if (position.x > 2000 || position.x < -100 || position.y > 1500 || position.y < -100) {
             destroy();
         }
@@ -234,9 +191,6 @@ public abstract class Projectile extends Entity implements Moveable {
         return z >= Z_GROUND;
     }
 
-    // فیکسِ باگ: قبلاً z (ارتفاعِ فرضیِ پرتابه‌های منحنی) هیچ‌جا برای رسم استفاده نمی‌شد؛
-    // این متد فاصله‌ی فعلی از زمین را برمی‌گرداند تا لایهِ View بتواند قوسِ منجنیقی را واقعاً روی
-    // صف��ه نشان دهد (صفر یعنی روی زمین، مقاد����ِ بزرگ‌تر یعنی بالاترِ هوا)
     public float getHeightAboveGround() {
         return lobbed ? Math.max(0f, Z_GROUND - z) : 0f;
     }
@@ -254,8 +208,6 @@ public abstract class Projectile extends Entity implements Moveable {
     protected void aimHorizontalSpeedAtTarget(float targetX) {
         if (getPosition() == null || speed == null) return;
         float remainingTicks = remainingFlightTicks();
-        // تا وقتی هنوز در هواست X را روی هدف تله‌پورت نکن؛ وگرنه پرتابه از نظر افقی به گیاه
-        // می‌رسد و بعد قوس z آن را دوباره بالا می‌برد.
         if (remainingTicks <= 0.01f) {
             if (Z_GROUND - z <= 8f) {
                 getPosition().x = targetX;
@@ -346,8 +298,6 @@ public abstract class Projectile extends Entity implements Moveable {
         return row;
     }
 
-    // برای سینکِ شبکه سمتِ آینه: ردیفِ پرتابه‌های ردیف‌عوض‌کن (مثل نخودِ قطری) از روی اسنپ‌شات
-    // به‌روز می‌شود؛ در شبیه‌سازیِ عادی updatePhysics خودش row را ست می‌کند و این متد استفاده نمی‌شود.
     public void setRow(int row) {
         this.row = row;
     }
@@ -360,8 +310,6 @@ public abstract class Projectile extends Entity implements Moveable {
         return false;
     }
 
-    // Faghat Rotobaga/Starfruit (va Bowling Bulb-e monharef shode) in ra true mikonand;
-    // baghiye-ye projectile-ha (giah ya zombie) hamchenan nabud/baztab-e ghabli ra darand
     protected boolean shouldPassThroughBoardEdge() {
         return false;
     }

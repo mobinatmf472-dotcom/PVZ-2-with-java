@@ -114,7 +114,6 @@ public class Wave {
 
     private void placeZombieAtSpawn(Zombie zombie, int spawnRow) {
         if (zombie.getPosition() != null) {
-            // ستون ۹ ستون فرضی ورود است؛ King باید یک ستون جلوتر (اولین ستون اصلی) بایستد
             int spawnCol = zombie.getType() == ZombieType.KING ? 8 : 9;
             zombie.getPosition().x = spawnCol * 100 + 50;
             zombie.getPosition().y = spawnRow * 100 + 50;

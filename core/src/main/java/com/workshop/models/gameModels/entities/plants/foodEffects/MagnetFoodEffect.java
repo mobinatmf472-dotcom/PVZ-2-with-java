@@ -10,10 +10,7 @@ import com.workshop.services.TiledService;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Plant Food مگنت: چند شیء فلزی را هم‌زمان از زامبی‌های زنده می‌کشد و هضم می‌کند.
- * طبق اکسل: steal_multiple_metals_simultaneously + instant_digest — پرتاب کلم جعلی ندارد.
- */
+
 public class MagnetFoodEffect implements PlantFoodEffect {
     private float animationDurationSeconds;
     private float currentSeconds = 0;
