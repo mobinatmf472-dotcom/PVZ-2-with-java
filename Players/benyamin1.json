@@ -219,7 +219,7 @@
     "Zombotany": 2
   },
   "gameSpeed": 3,
-  "showGrid": false,
+  "showGrid": true,
   "debugMode": false,
   "questProgress": [
     {
@@ -266,15 +266,15 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 50,
+      "targetAmount": 10,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1650,
-      "targetAmount": 5000,
+      "progress": 0,
+      "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
     },
@@ -321,10 +321,10 @@
     {
       "questName": "Blooming in Limits",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Win after Win",
@@ -345,43 +345,43 @@
     {
       "questName": "No OCD",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Cloudy Day",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "One Column Less",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Row",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Cross",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-29"
+  "questDailyDate": "2026-08-31"
 }

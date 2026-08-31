@@ -24,11 +24,13 @@ import com.workshop.services.SettingsService;
 import com.workshop.views.Uimanager;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.PlantAnimator;
+import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
 import com.workshop.views.ui.UiFonts;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 public class GameHud {
 
@@ -322,6 +324,7 @@ public class GameHud {
         messageLabel = new Label("", skin, "big_outline");
         messageLabel.setAlignment(Align.center);
 
+
         messageLabel.setFontScale(MESSAGE_FONT_SCALE);
         messageLabel.setWrap(true);
         messageLabel.setBounds(worldWidth / 2f - MESSAGE_WIDTH / 2f, MESSAGE_Y, MESSAGE_WIDTH, MESSAGE_HEIGHT);
@@ -367,6 +370,7 @@ public class GameHud {
         loveYourPlantsLabel.setVisible(false);
         stage.addActor(loveYourPlantsLabel);
     }
+
 
     private void buildTimedWarLabel() {
         timedWarLabel = new Label("", skin, "big_outline");
@@ -523,6 +527,18 @@ public class GameHud {
 
     public void setPauseClickListener(Runnable onPauseClicked) {
         this.onPauseClicked = onPauseClicked;
+    }
+
+    /**
+     * ‏نمایش/مخفی‌کردنِ ابزارهایِ باغبانی (بیل و غذای گیاه + شمارنده‌اش و دکمه‌ی چیتِ غذا).
+     *
+     * در مینی‌گیم‌هایی مثل I, Zombie و Wall-nut Bowling اصلاً گیاهی کاشته نمی‌شود که بخواهیم با بیل
+     * بکنیم یا بهش غذای گیاه بدهیم، پس این دو دکمه فقط جا می‌گرفتند و گمراه‌کننده بودند.
+     */
+    public void setSunCounterVisible(boolean visible) {
+        if (sunIconActor   != null) sunIconActor.setVisible(visible);
+        if (sunCountLabel  != null) sunCountLabel.setVisible(visible);
+        if (sunCheatButton != null) sunCheatButton.setVisible(visible);
     }
 
     public void setToolButtonsVisible(boolean visible) {

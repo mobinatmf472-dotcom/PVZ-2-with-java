@@ -62,6 +62,7 @@ public class IZombieScreen implements Screen {
 
 
         gameView.setToolButtonsVisible(false);
+        gameView.setRedLineForced(true);
 
         if (gameData != null && gameData.getCurrGame() != null) {
             gameEngine = new GameEngine(gameData.getCurrGame());
@@ -110,16 +111,18 @@ public class IZombieScreen implements Screen {
             boolean affordable = gameData.getSunAmount() >= price;
 
             Table card = new Table();
-            card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+            card.setBackground(skin.getDrawable(
+                selected ? "image_ui_if_bundle_reward1_bg_10" : "image_ui_dialog_asset_inner_bkgd_10"));
             if (!affordable) card.setColor(new com.badlogic.gdx.graphics.Color(0.5f, 0.5f, 0.5f, 1f));
 
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref)).size(48, 48).row();
+                float iconSz = selected ? 68f : 48f;
+                card.add(new PamActor(ref, "idle")).size(iconSz, iconSz).row();
             } else {
                 Label l = new Label(zombie.name(), skin, "default");
-                l.setFontScale(0.55f);
-                card.add(l).width(60).row();
+                l.setFontScale(selected ? 0.72f : 0.55f);
+                card.add(l).width(selected ? 80 : 60).row();
             }
             Label priceLabel = new Label(String.valueOf(price), skin, "secondary");
             card.add(priceLabel);
@@ -132,7 +135,7 @@ public class IZombieScreen implements Screen {
                     }
                 }
             });
-            zombieHandRow.add(card).size(64, 76).pad(4);
+            zombieHandRow.add(card).size(selected ? 88 : 64, selected ? 102 : 76).pad(4);
         }
     }
 
