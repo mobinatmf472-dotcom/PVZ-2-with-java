@@ -64,10 +64,16 @@ public class WallNutBowlingChapter extends MiniGameChapter {
 
             for (int index = 0; index < zombiesPerWave; index++) {
                 ZombieType type = (Math.random() > 0.3) ? ZombieType.DEFAULT : ZombieType.ALLSTAR;
-                int randomRow = (int) (Math.random() * 5);
+                int randomRow = (int) (Math.random() * Game.ROWS);
                 int spawnCol = 9;
 
-                wave.getZombies().add(new Zombie(type, randomRow, spawnCol));
+                // مهم: سازنده‌ی Zombie مختصاتِ پیکسلی (x, y) می‌گیرد، نه (row, col).
+                // قبلاً randomRow به‌عنوان x و spawnCol به‌عنوان y پاس داده می‌شد؛ نتیجه این بود که
+                // زامبی با x≈0..4 (یعنی همان لبه‌ی خانه/خط پایان) و y=9 (یعنی همیشه ردیف صفر)
+                // ساخته می‌شد و درنتیجه اصلاً روی زمین دیده نمی‌شد و فقط دم خط پایان ظاهر می‌شد.
+                Zombie zombie = new Zombie(type, spawnCol * 100f + 50f, randomRow * 100f + 50f);
+                zombie.setRow(randomRow);
+                wave.getZombies().add(zombie);
             }
         }
     }

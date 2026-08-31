@@ -1,5 +1,6 @@
 package com.workshop.controllers.menues;
 
+import com.badlogic.gdx.math.Vector2;
 import com.workshop.controllers.GameEngine;
 import com.workshop.factories.PlantFactory;
 import com.workshop.factories.ZombieFactory;
@@ -379,6 +380,132 @@ public class GameController {
         newPlant.onPlanted();
         if (currentGameData.isBoosted(type)) newPlant.activateFoodEffect(0f);
         return "";
+    }
+
+    /**
+     * ‫کاشتن از «دست کوزه» (Vase Breaker): بر خلاف plantPlant معمولی، نه هزینه‌ی خورشید داره‬
+     * ‫نه کول‌داون - چون از شکستن کوزه به‌دست اومده، نه از پاکت‌های همیشگی.‬
+     */
+    public String plantFromVaseHand(PlantType type, int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        if (type == null || !currentGameData.getVaseHand().remove(type)) {
+            return GameMechanismErrors.NOT_CHOSEN.getString();
+        }
+        Tile tile = currentGameData.findTile(row, col);
+        if (service.tileIsOutOfWorld(tile)) return GameMechanismErrors.INVALID_LOCATION.getString();
+        Plant newPlant = plantFactory.createNewPlant(type);
+        if (!service.checkCanPlant(newPlant, tile)) {
+            currentGameData.getVaseHand().add(type); // برش گردون چون کاشته نشد
+            return GameMechanismErrors.TILE_IS_FULL.getString();
+        }
+        service.addPlant(newPlant, tile, currentGameData);
+        newPlant.onPlanted();
+        return "";
+    }
+
+    /**
+     * ‫شکستن یک کوزه با کلیک روی خانه‌اش (برای مینی‌گیم Vase Breaker، طبق همون منطق‬
+     * ‫VaseBreakerController.breakVase؛ اینجا هم آورده شده تا صفحه‌ی گرافیکی مشترک گیم اصلی‬
+     * ‫(GameView/GameHud/GameInputHandler) بدون نیاز به تغییر معماریش برای این مینی‌گیم هم کار کنه).‬
+     */
+    public String breakVase(int row, int col) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+        Tile tile = currentGameData.findTile(row, col);
+        if (tile == null) return GameMechanismErrors.INVALID_LOCATION.getString();
+        com.workshop.models.Vase vase = tile.getVase();
+        if (vase == null) return "";
+        tile.setVase(null);
+        currentGameData.getCurrentLivingThings().remove(vase);
+
+        switch (vase.getType()) {
+            case GARGANTUAR_VASE: {
+                ZombieType gargType = ZombieType.fromString("gargantuar");
+                if (gargType == null) gargType = ZombieType.DEFAULT;
+                Zombie gargantuar = ZombieFactory.createNewZombie(gargType, tile);
+                if (gargantuar.getPosition() != null) {
+                    gargantuar.getPosition().x = col * 100 + 50;
+                    gargantuar.getPosition().y = row * 100 + 50;
+                }
+                gargantuar.setRow(row);
+                currentGameData.spawnZombie(gargantuar);
+                return "A Gargantuar smashed out of the vase!";
+            }
+            case PLANT_VASE: {
+                java.util.List<PlantType> allowed = currentGameData.getChosenPlants();
+                if (allowed == null || allowed.isEmpty()) {
+                    allowed = java.util.Arrays.asList(PlantType.PEASHOOTER, PlantType.WALL_NUT, PlantType.REPEATER);
+                }
+                PlantType wonPlant = allowed.get((int) (Math.random() * allowed.size()));
+                currentGameData.getVaseHand().add(wonPlant);
+                return "You found a " + wonPlant.getPlantName() + "! Pick it from your hand to plant it.";
+            }
+            case NORMAL:
+            default: {
+                Zombie zombie = ZombieFactory.createNewZombie(ZombieType.DEFAULT, tile);
+                if (zombie.getPosition() != null) {
+                    zombie.getPosition().x = col * 100 + 50;
+                    zombie.getPosition().y = row * 100 + 50;
+                }
+                zombie.setRow(row);
+                currentGameData.spawnZombie(zombie);
+                return "A zombie was hiding in the vase!";
+            }
+        }
+    }
+
+    /**
+     * نسخه‌ی گرافیکی: پرتاب گردوی بولینگ از نوار نقاله (Conveyor Belt) به داخل زمین
+     * بر اساس منطق WallNutBowlingController هماهنگ با سیستم GameInputHandler
+     */
+    public String plantBowlingWallNut(int row, int col, int conveyorIndex) {
+        if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
+
+        // ۱. بررسی اینکه آیا واقعاً در مود Wall-nut Bowling هستیم
+        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof com.workshop.models.gameStrategies.miniGames.WallNutBowling)) {
+            return "This action is only available in Wall-nut Bowling mode!";
+        }
+
+        // ۲. محدودیت خط قرمز (گردوها فقط در ستون‌های ۰ تا ۲ قرار می‌گیرند)
+        int redLineColumnLimit = 2;
+        if (col > redLineColumnLimit) {
+            return "You can only plant behind the red line (columns 0 to " + redLineColumnLimit + ")!";
+        }
+
+        // ۳. بررسی وضعیت نوار نقاله و معتبر بودن ایندکس انتخاب شده
+        com.workshop.models.gameStrategies.miniGames.WallNutBowling strategy =
+            (com.workshop.models.gameStrategies.miniGames.WallNutBowling) currentGameData.getCurrGame().getGameStrategy();
+        java.util.List<com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
+
+        if (conveyorIndex < 0 || conveyorIndex >= conveyorBelt.size()) {
+            return "Invalid conveyor belt item!";
+        }
+
+        // ۴. بررسی معتبر بودن کاشی (Tile)
+        Tile targetTile = currentGameData.findTile(row, col);
+        if (targetTile == null || service.tileIsOutOfWorld(targetTile)) {
+            return GameMechanismErrors.INVALID_LOCATION.getString();
+        }
+
+        // ۵. دریافت گردو، تنظیم مختصات گرافیکی برای رندر درست در صفحه و استقرار آن در زمین
+        com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut nutToPlant = conveyorBelt.get(conveyorIndex);
+
+        if (nutToPlant.getPosition() == null) {
+            nutToPlant.setPosition(new Vector2(col * 100 + 50, row * 100 + 50));
+        } else {
+            nutToPlant.getPosition().x = col * 100 + 50;
+            nutToPlant.getPosition().y = row * 100 + 50;
+        }
+
+        if (targetTile.getBowlingWallNuts() != null) {
+            targetTile.getBowlingWallNuts().add(nutToPlant);
+            nutToPlant.setCurrentTile(targetTile);
+        }
+
+        // ۶. ثبت گردو در دیتای بازی و حذف آن از نوار نقاله
+        currentGameData.registerEntity(nutToPlant);
+        conveyorBelt.remove(conveyorIndex);
+
+        return ""; // بازگرداندن استرینگ خالی به معنای موفقیت‌آمیز بودن پرتاب است
     }
 
     public String pluckPlant(int row, int col) {

@@ -27,6 +27,7 @@ public class PlayerSaveMapper {
         dto.gamesPlayed = player.getGamesPlayed();
         dto.levelsPassed = player.getLevelsPassed();
         dto.highestMewpoint = player.getHighestMewpoint();
+        dto.mioPointPlayed = player.hasPlayedMioPoint();
         // 🌟 باگ‌فیکس سیو: تنظیمات بازیکن (سختی، سرعت بازی، گرید، دیباگ) هم ذخیره می‌شود
         if (player.getRamApp() != null) {
             dto.hardness = player.getRamApp().getHardness();
@@ -67,6 +68,7 @@ public class PlayerSaveMapper {
         player.setGamesPlayed(dto.gamesPlayed);
         player.setLevelsPassed(dto.levelsPassed);
         player.setHighestMewpoint(dto.highestMewpoint);
+        player.setMioPointPlayed(dto.mioPointPlayed);
         if (dto.openedPlants != null) for (PlantType plantType : dto.openedPlants) player.unlockPlant(plantType);
         if (dto.openedZombies != null) for (ZombieType plantType2 : dto.openedZombies) player.unlockZombie(plantType2);
         if (dto.seedPackets != null) player.getSeedPackets().addAll(dto.seedPackets);

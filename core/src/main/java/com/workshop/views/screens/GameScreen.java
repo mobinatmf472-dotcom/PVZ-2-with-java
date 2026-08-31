@@ -101,6 +101,9 @@ public class GameScreen implements Screen {
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
 
+        // تا پاپ‌آپ‌های شبکه‌ای (مثل دعوت به بازی) روی همین صفحه‌ی بازی هم دیده شوند
+        Uimanager.setCurrentStage(gameView.getStage());
+
         // دکمه‌ی توقف دیگر اینجا ساخته نمی‌شود (اصل تک‌مسئولیتی) — داخل GameHud ساخته
         // می‌شود و فقط رویداد کلیکش اینجا به showPauseOverlay وصل می‌شود
         gameView.setPauseClickListener(this::showPauseOverlay);
@@ -117,7 +120,7 @@ public class GameScreen implements Screen {
                 ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
                 : "Score Game";
 
-        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, false, (content, close) -> {
             Label titleLabel = new Label(title, skin(), "medium");
             titleLabel.setAlignment(Align.center);
             content.add(titleLabel).padBottom(14).row();
@@ -154,36 +157,12 @@ public class GameScreen implements Screen {
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
-        Uimanager.showOverlay(gameView.getStage(), "GAME PAUSED", 420, (content, close) -> {
-            TextButton resumeBtn = new TextButton("RESUME", skin(), "green");
-            resumeBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    paused = false;
-                }
-            });
-            TextButton restartBtn = new TextButton("RESTART", skin(), "brown");
-            restartBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    restartLevel();
-                }
-            });
-            TextButton saveExitBtn = new TextButton("SAVE AND EXIT", skin(), "purple");
-            saveExitBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    close.run();
-                    saveAndExit();
-                }
-            });
-
-            content.add(resumeBtn).width(260).height(48).padBottom(10).row();
-            content.add(restartBtn).width(260).height(48).padBottom(10).row();
-            content.add(saveExitBtn).width(260).height(48);
-        });
+        // ‫منوی توقفِ گرافیکی با است‌های UI_PAUSEMENU (مشترک بینِ بازیِ اصلی و مینی‌گیم‌ها).‬
+        com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
+                "Don't let the zombies reach your house",
+                () -> paused = false,
+                this::restartLevel,
+                this::saveAndExit);
     }
 
     private void restartLevel() {
@@ -245,7 +224,7 @@ public class GameScreen implements Screen {
                 ? "You defended your lawn and cleared this level!"
                 : "The zombies made it to your house...";
 
-        Uimanager.showOverlay(gameView.getStage(), title, 440, (content, close) -> {
+        Uimanager.showOverlay(gameView.getStage(), title, 440, false, (content, close) -> {
             Label bodyLabel = new Label(bodyText, skin(), "default");
             bodyLabel.setWrap(true);
             bodyLabel.setAlignment(Align.center);
@@ -264,17 +243,15 @@ public class GameScreen implements Screen {
             });
             content.add(continueBtn).width(240).height(50).row();
 
-            if (!won) {
-                TextButton retryBtn = new TextButton("RETRY", skin(), "brown");
-                retryBtn.addListener(new ClickListener() {
+            TextButton retryBtn = new TextButton("RETRY", skin(), "brown");
+            retryBtn.addListener(new ClickListener() {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
                         close.run();
                         restartLevel();
                     }
                 });
-                content.add(retryBtn).width(240).height(46).padTop(10);
-            }
+            content.add(retryBtn).width(240).height(46).padTop(10);
         });
     }
 
@@ -292,11 +269,7 @@ public class GameScreen implements Screen {
         if (simulationRunning) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
-                // پیام‌های عمومی وضعیت بازی (موج شروع شد، موج آخر، برد/باخت) همان‌طور که قبلاً بود اینجا
-                // (پایین صفحه) می‌مانند؛ اعلان‌های وسط-بالا فقط مخصوص بازی امتیازی/میوپوینت هستند (پایین‌تر)
-                //
-                // طبق درخواستِ کاربر: پیام‌های «موج/زامبی داره میاد» (تنها مواردی که در مسیرِ عادی
-                // بازی به اینجا می‌رسند، جز اعلام‌های پایانِ بازی) با رنگِ قرمز نشان داده می‌شوند
+                gameView.showMessage(frameMessages.trim());
                 String lower = frameMessages.toLowerCase();
                 boolean isEndOfLevelMessage = lower.contains("you won") || lower.contains("you lose");
                 if (isEndOfLevelMessage) {
@@ -326,8 +299,16 @@ public class GameScreen implements Screen {
                 gameView.showMessage("Collect plantfood!", Color.WHITE);
             }
         }
-        // نکته (طبق کامنت خودتون): پیش‌بردن elapsedTime و پاک‌سازی موجودیت‌های مرده فقط داخل
-        // GameEngine.update انجام می‌شود؛ اینجا د��باره انجامش ندید وگرنه بازی دو برابر سرعت می‌گیره.
+
+        // ترفند توقف انیمیشن‌ها:
+        // اگر بازی پاز شده یا تمام شده است، زمان را برای اجزای داخل بازی (زامبی، گیاه، کول‌داون‌ها) متوقف می‌کنیم.
+        float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
+
+        // اما استیج (Stage) که شامل دکمه‌ها و منوهای پاز است باید آپدیت شود
+        // تا انیمیشن‌های باز شدن پنجره (مثل Fade-in) و افکت کلیک دکمه‌ها ثابت نمانند.
+        if (paused || levelEnded) {
+            gameView.getStage().act(clampedDelta);
+        }
 
         // طبقِ درخواستِ کاربر: وقتی بازی متوقف است (پاز/دیالوگ NPC/شروع یا پایانِ مرحله)، به GameView
         // (گیاه‌ها، زامبی‌ها، پرتابه‌ها، پس‌زمینه/برد) delta صفر داده می‌شود تا همه‌چیز دقیقاً روی همان
@@ -337,6 +318,7 @@ public class GameScreen implements Screen {
         // می‌شود، وگرنه دقیقاً همان لحظه‌ای که باید حرف بزنند ثابت می‌ماندند؛ وقتی دیالوگ فعال نیست هم هزینه‌ای ندارد
         npcDialogueView.render(clampedDelta);
     }
+
 
     @Override
     public void resize(int width, int height) {

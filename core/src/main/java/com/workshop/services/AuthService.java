@@ -1,7 +1,15 @@
 package com.workshop.services;
 
 import com.workshop.models.Player;
+import com.workshop.net.ServerApi;
 
+/**
+ * اعتبارسنجی فرم‌ها — نسخه‌ی شبکه‌ای.
+ *
+ * بررسی فرمت (رجکس‌ها) همچنان سمت کلاینت می‌ماند تا کاربر سریع خطا ببیند؛
+ * ولی بررسی «تکراری نبودن نام کاربری» و ذخیره‌ی نهایی کاربر از طریق سرور انجام می‌شود.
+ * (سرور هم همین بررسی‌ها را دوباره انجام می‌دهد و حرف آخر با سرور است.)
+ */
 public class AuthService {
 
     private enum ValidationPattern {
@@ -27,8 +35,14 @@ public class AuthService {
         return ValidationPattern.USERNAME.matches(username);
     }
 
+    /**
+     * بررسی تکراری‌بودن نام کاربری — حالا از سرور پرسیده می‌شود.
+     * اگر سرور در دسترس نباشد false برمی‌گردانیم تا جریان ادامه پیدا کند و
+     * بررسی قطعی را خود سرور موقع ثبت‌نام انجام دهد.
+     */
     public boolean isUsernameTaken(String username) {
-        return new com.workshop.dataBase.UserLoader().playerExists(username);
+        Boolean available = ServerApi.checkUsernameAvailable(username);
+        return available != null && !available;
     }
 
     public boolean isPasswordLengthValid(String password) {
@@ -88,7 +102,14 @@ public class AuthService {
         return extension.length() >= 2 && ValidationPattern.DOMAIN_EXTENSION.matches(extension);
     }
 
-    public void saveUserToRepository(Player player) {
-        new PlayerSessionService().createNewPlayer(player);
+    /**
+     * ذخیره‌ی کاربر جدید — حالا از طریق سرور (پیام REGISTER).
+     * برمی‌گرداند: null اگر موفق، وگرنه متن دلیل خطا.
+     */
+    public String saveUserToRepository(Player player) {
+        if (player == null) return "invalid_player";
+        Player created = new PlayerSessionService().createNewPlayer(player);
+        if (created == null) return "username_taken_or_server_error";
+        return null;
     }
 }

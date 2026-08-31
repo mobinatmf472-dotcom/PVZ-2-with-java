@@ -119,7 +119,21 @@ public class Zombie extends CombatLivings implements Moveable {
     private static final float NEAR_FINISH_LINE_X = 150f;
 
     // glowing zombie (doc: 5% chance on spawn; drops a plant food on death)
-    private final boolean glowing = Math.random() < 0.05;
+    // دیگر final نیست: در مسابقه‌ی دونفره باید از سمتِ میزبان سینک شود تا هر دو کلاینت
+    // یک چیز ببینند (و در دوئل کلاً غیرفعال می‌شود چون دراپِ غذا فقط سمتِ میزبان دیده می‌شد)
+    private boolean glowing = Math.random() < 0.05;
+
+    public boolean isGlowing() { return glowing; }
+    public void setGlowing(boolean glowing) { this.glowing = glowing; }
+
+    // شناسه‌ی یکتای شبکه برای سینکِ مسابقه‌ی دونفره: جفت‌کردنِ پایدارِ زامبی‌ها بین اسنپ‌شات‌ها.
+    // سمتِ آینه (کلاینتی که زمین را از اسنپ‌شات می‌بیند) با setNetId شناسه‌ی میزبان را کپی می‌کند.
+    private static final java.util.concurrent.atomic.AtomicInteger NET_ID_COUNTER =
+            new java.util.concurrent.atomic.AtomicInteger(1);
+    private int netId = NET_ID_COUNTER.getAndIncrement();
+
+    public int getNetId() { return netId; }
+    public void setNetId(int netId) { this.netId = netId; }
 
     // طبقِ درخواستِ کاربر: زامبی‌هایی که فودافکت رها می‌کنند (glowing) باید از همان لحظه‌ی ورود
     // به بازی ظاهرِ متمایز (سبز) داشته باشند؛ ZombieAnimator.resolveTint این را چک می‌کند
@@ -283,6 +297,14 @@ public class Zombie extends CombatLivings implements Moveable {
         this.hitFlashSecondsRemaining = HIT_FLASH_DURATION_SECONDS;
     }
 
+    /**
+     * سینکِ شبکه: سمتِ آینه‌ایِ مسابقه‌ی دونفره فلشِ ضربه را مستقیماً از روی اسنپ‌شاتِ میزبان
+     * روشن/خاموش می‌کند (چون آنجا update() و در نتیجه takeDamage هرگز اجرا نمی‌شود).
+     */
+    public void setHitFlashActive(boolean active) {
+        this.hitFlashSecondsRemaining = active ? HIT_FLASH_DURATION_SECONDS : 0f;
+    }
+
     // مرگ زامبی را پردازش می‌کند: جایزه، پیام مرگ و حذف از بازی
     // The body stays on the board for a short death/powder animation; the entity
     // is actually unregistered when deathAnimSecondsLeft runs out in update().
@@ -359,7 +381,7 @@ public class Zombie extends CombatLivings implements Moveable {
         }
     }
 
-    // فقط تایمرِ فلشِ رنگی را جلو می‌برد؛ دیگر هیچ استیتی را عوض نمی‌کند
+    // فقط تایمرِ ف��شِ رنگی را جلو می‌برد؛ دیگر هیچ استیتی را عوض نمی‌کند
     private void updateHitFlash(float delta) {
         if (hitFlashSecondsRemaining > 0f) {
             hitFlashSecondsRemaining = Math.max(0f, hitFlashSecondsRemaining - delta);
@@ -813,6 +835,17 @@ public class Zombie extends CombatLivings implements Moveable {
     @Override
     public int getHp() { return hp; }
 
+    // سینکِ مسابقه‌ی دونفره: firstHpِ میزبان روی کلاینتِ آینه‌ای اورراید می‌شود تا درصدِ جانِ
+    // ظاهری (ریختنِ دست/سر و...) برای هر دو بازیکن یکی باشد، حتی اگر سختیِ بازیِ دو طرف فرق کند.
+    // مقدارِ <= 0 یعنی اوررایدی فعال نیست (حالتِ عادی تک‌نفره/میزبان).
+    private int maxHpOverride = -1;
+    public void setMaxHpOverride(int maxHp) { this.maxHpOverride = maxHp; }
+
+    @Override
+    public int getFirstHp() {
+        return maxHpOverride > 0 ? maxHpOverride : super.getFirstHp();
+    }
+
     public void setMovementStrategy(NormalMovement movementStrategy) { this.movementStrategy = movementStrategy; }
 
     public void destroyPushingObj() {}
@@ -953,8 +986,16 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public boolean isHypnotized() { return isHypnotized; }
     public void setHypnotized(boolean hypnotized) {
-        effects.add(new Hypnotized());
+        // idempotent شد: قبلاً با هر بار صدا زدن (حتی با false) یک افکتِ Hypnotizedِ اضافه
+        // پشت‌سرهم اضافه می‌شد؛ برای سینکِ شبکه که هر اسنپ‌شات وضعیت را دوباره اعمال می‌کند
+        // باید تکرارپذیر باشد
         this.isHypnotized = hypnotized;
+        if (hypnotized) {
+            for (Effect effect : effects) {
+                if (effect instanceof Hypnotized) return;
+            }
+            effects.add(new Hypnotized());
+        }
     }
 
     // زامبی را به ردیف مقصد جابه‌جا می‌کند

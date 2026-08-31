@@ -256,9 +256,14 @@ public class BeghouledController {
     }
 
     // دسترسی مستقیم به انجین برای آپدیت در حلقه render
+    private GameEngine gameEngine;
+
     public GameEngine getGameEngine() {
-        ;
-        return null;
+        if (currentGameData != null && currentGameData.getCurrGame() != null) {
+            if (gameEngine == null) gameEngine = new GameEngine(currentGameData.getCurrGame());
+            else gameEngine.setGame(currentGameData.getCurrGame());
+        }
+        return gameEngine;
     }
 
     // متد فراخوانی Swap برای گرافیک (به جای خروجی String، مستقیم دستور می‌دهد)

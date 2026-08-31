@@ -1,75 +1,76 @@
 package com.workshop.services;
 
 import com.workshop.ObjectDTO.GameSaveDTO;
-import com.workshop.dataBase.UserLoader;
+import com.workshop.dataBase.PlayerSaveMapper;
 import com.workshop.models.*;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.entities.Entity;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.net.ServerApi;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import com.workshop.models.enums.messages.GameMenuMessages;
 
 /**
- * 🌟 باگ‌فیکس سیو (درخواست کاربر):
- * هر جا دکمه‌ی Save زده می‌شود یا سیوِ خودکار اتفاق می‌افتد، فقط و فقط «پیشرفت بازیکن»
- * ذخیره می‌شود: کوئست‌ها، گیاه/زامبیِ آنلاک‌شده، سکه و الماس، چپتر و لول، مینی‌گیم‌ها، میوپوینت،
- * آمارها و تنظیمات. دیگر هیچ اسنپ‌شاتی از وضعیتِ زنده‌ی مرحله (گیاهِ کاشته‌شده، زامبی،
- * خورشید، موج و ...) ذخیره نمی‌شود، پس مرحله همیشه از اول شروع می‌شود.
+ * مدیریت سشن بازیکن — نسخه‌ی شبکه‌ای.
+ *
+ * تفاوت با نسخه‌ی قبلی: دیگر هیچ فایلی روی دیسک کلاینت خوانده/نوشته نمی‌شود.
+ * UserLoader به ماژول سرور منتقل شده و این کلاس به‌جای آن از ServerApi استفاده می‌کند.
+ * امضای متدها عمداً مثل قبل مانده تا بقیه‌ی کد (۲۰+ جای پروژه) بدون تغییر کار کند.
+ *
+ * نکته: همان‌طور که قبل، فقط «پیشرفت بازیکن» ذخیره می‌شود نه اسنپ‌شات زنده‌ی مرحله.
  */
 public class PlayerSessionService {
 
-    /**
-     * کلیدِ مرکزی منطقِ «اسنپ‌شات گرفتن از وسطِ بازی». عمدا false است، پس:
-     *  - هیچ اسنپ‌شاتی در فایل سیو نوشته نمی‌شود
-     *  - هیچ مرحله‌ای از وسط ادامه داده نمی‌شود
-     * اگر روزی خواستید این قابلیت برگردد، کافی است همین مقدار true شود.
-     */
     public static final boolean SNAPSHOT_GAME_SAVES_ENABLED = false;
 
-    private final UserLoader userLoader = new UserLoader();
-
+    /** ساخت کاربر جدید: اول پیش‌فرض‌ها، بعد ثبت روی سرور، بعد برقراری سشن. */
     public Player createNewPlayer(Player player) {
         if (player == null) return null;
         // plant unlocked by default
         player.unlockPlant(PlantType.SUNFLOWER);
         player.unlockPlant(PlantType.PEASHOOTER);
 
-        userLoader.savePlayer(player);
-        GeneralApp.getInstance().setCurrentPlayer(player);
-        // a brand new player must start from zero, not with the previous player progress of this run
-        new AdventureProgressService().loadAdventureProgressFromPlayer();
-        new QuestProgressService().loadQuestProgressFromPlayer(player);
-        return player;
+        ServerApi.RegisterResult result = ServerApi.register(PlayerSaveMapper.toDTO(player));
+        if (!result.success) {
+            System.out.println("[NET] register failed: " + result.error);
+            return null;
+        }
+        return establishSession(PlayerSaveMapper.fromDTO(result.player));
     }
 
-    public Player login(String username) {
-        Player player = userLoader.loadPlayer(username);
-        if (player != null) {
-            GeneralApp.getInstance().setCurrentPlayer(player);
-            new AdventureProgressService().loadAdventureProgressFromPlayer();
-            // 🌟 باگ‌فیکس سیو: پیشرفتِ کوئست‌ها هم باید بازگردانده شود
-            new QuestProgressService().loadQuestProgressFromPlayer(player);
-            if (!SNAPSHOT_GAME_SAVES_ENABLED && player.getRamApp() != null) {
-                // drop snapshots left over inside old save files
-                player.getRamApp().getActiveGameSaves().clear();
-            }
+    /**
+     * برقراری سشن روی کلاینت بعد از اینکه سرور هویت را تأیید کرد
+     * (جایگزین login(username) قدیمی که فایل محلی می‌خواند).
+     */
+    public Player establishSession(Player player) {
+        if (player == null) return null;
+        GeneralApp.getInstance().setCurrentPlayer(player);
+        new AdventureProgressService().loadAdventureProgressFromPlayer();
+        new QuestProgressService().loadQuestProgressFromPlayer(player);
+        if (!SNAPSHOT_GAME_SAVES_ENABLED && player.getRamApp() != null) {
+            // drop snapshots left over inside old save files
+            player.getRamApp().getActiveGameSaves().clear();
         }
         return player;
     }
 
     /**
-     * تنها مسیرِ سیو در بازی: پیشرفتِ بازیکن را کامل و دقیق ذخیره می‌کند.
-     * قبل از نوشتن روی دیسک، داده‌هایی که فقط در حافطه‌ی مدیرهای سینگلتون هستند
-     * (چپترها، کوئست‌ها، میوپوینت و ...) داخلِ مدلِ Player سینک می‌شوند.
+     * تنها مسیرِ سیو در بازی: پیشرفتِ بازیکن کامل جمع‌آوری و برای سرور فرستاده می‌شود.
      */
     public String savePlayerProgress() {
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null) return GameMenuMessages.NO_LOGGED_IN_PLAYER.getFormatted();
         collectProgress(player);
-        userLoader.savePlayer(player);
+
+        boolean saved = ServerApi.saveProgress(PlayerSaveMapper.toDTO(player));
+        if (!saved) {
+            return "Error: could not reach server; progress is NOT saved!";
+        }
         return GameMenuMessages.PROGRESS_SAVED.getFormatted();
     }
 
@@ -88,8 +89,11 @@ public class PlayerSessionService {
         if (data != null) unlockSeenObjects(player, data);
 
         // 4) MioPoint: saving in the middle of a score game must not lose the record
-        if (MioPointService.isActive() && MioPointService.getScore() > player.getHighestMewpoint()) {
-            player.setHighestMewpoint(MioPointService.getScore());
+        if (MioPointService.isActive()) {
+            player.setMioPointPlayed(true);
+            if (MioPointService.getScore() > player.getHighestMewpoint()) {
+                player.setHighestMewpoint(MioPointService.getScore());
+            }
         }
 
         // 5) the user requirement: never keep a snapshot of the live game state
@@ -98,18 +102,36 @@ public class PlayerSessionService {
         }
     }
 
-    /**
-     * سیوِ خودکار (پایان مرحله، خرید، کالکشن، مینی‌گیم، خروج از برنامه و ...).
-     * دقیقا همان سیوِ پیشرفتِ بازیکن است تا همه‌جا یک منطق داشته باشیم.
-     */
+    /** سیوِ خودکار (پایان مرحله، خرید، کالکشن، مینی‌گیم، خروج از برنامه و ...). */
     public void persistCurrentPlayer() {
         savePlayerProgress();
     }
 
     /**
-     * @deprecated منطقِ اسنپ‌شات گرفتن دیگر استفاده نمی‌شود؛ این متد فقط برای سازگاری با
-     *             فراخوانی‌های قدیمی مانده و فقط پیشرفتِ بازیکن را سیو می‌کند.
+     * نسخه‌ی غیرمسدودکننده برای استفاده از داخل حلقه‌ی رندر (مثل پایان مرحله).
+     * جمع‌آوری پیشرفت و ساخت DTO روی همین ترد انجام می‌شود (سریع و بدون race)،
+     * ولی ارسال شبکه به ترد پس‌زمینه می‌رود تا با کند/قطع‌بودن سرور، بازی فریز نشود.
      */
+    public void persistCurrentPlayerAsync() {
+        final Player player = GeneralApp.getCurrentPlayer();
+        if (player == null) return;
+        collectProgress(player);
+        final com.workshop.ObjectDTO.PlayerDTO dto = PlayerSaveMapper.toDTO(player);
+        Thread saveThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ServerApi.saveProgress(dto);
+                } catch (Exception exception) {
+                    System.err.println("[NET] async save failed: " + exception.getMessage());
+                }
+            }
+        }, "player-save");
+        saveThread.setDaemon(true);
+        saveThread.start();
+    }
+
+    /** @deprecated سازگاری با فراخوانی‌های قدیمی؛ همان سیوِ پیشرفت است. */
     @Deprecated
     public String saveCurrentGame() {
         return savePlayerProgress();
@@ -130,20 +152,42 @@ public class PlayerSessionService {
     }
 
     public void clearSavedGame(Player player, String chapterName, int level) {
-        if (player == null) return;
-        if (player.getRamApp() != null) player.getRamApp().removeActiveGameSave(chapterName, level);
-        if (player == GeneralApp.getCurrentPlayer()) savePlayerProgress();
-        else userLoader.savePlayer(player);
+        clearSavedGame(player, chapterName, level, true);
     }
 
+    /**
+     * persist=false یعنی فقط اسنپ‌شات حذف شود و سیو به عهده‌ی صدازننده باشد؛
+     * برای جلوگیری از دو سیوِ پشت‌سرهم (و دو انتظارِ شبکه روی ترد رندر) در پایان مرحله.
+     */
+    public void clearSavedGame(Player player, String chapterName, int level, boolean persist) {
+        if (player == null) return;
+        if (player.getRamApp() != null) player.getRamApp().removeActiveGameSave(chapterName, level);
+        if (persist) savePlayerProgress();
+    }
+
+    /** خروج از حساب: اول سیو روی سرور، بعد اطلاع خروج به سرور، بعد پاک‌کردن سشن محلی. */
     public void saveAndLogout() {
-        // only the player progress is saved before logging out
+        Player player = GeneralApp.getCurrentPlayer();
         savePlayerProgress();
+        if (player != null) {
+            ServerApi.logout(player.getUsername());
+        }
         GeneralApp.getInstance().setCurrentPlayer(null);
         GeneralApp.getInstance().setCurrentGameData(null);
     }
 
-    public List<Player> loadAllPlayers() { return userLoader.loadAllPlayers(); }
+    /**
+     * لیدربورد: لیست «امن» همه‌ی کاربران را از سرور می‌گیرد.
+     * باگ‌فیکس امنیتی: به‌جای Player کامل (با هش رمز و جواب سؤال امنیتی)،
+     * فقط LeaderboardEntry بدون داده‌ی حساس از سرور می‌آید.
+     */
+    public List<com.workshop.net.payload.LeaderboardEntry> loadLeaderboard() {
+        List<com.workshop.net.payload.LeaderboardEntry> entries =
+                new ArrayList<>(ServerApi.fetchLeaderboard());
+        entries.sort(Comparator.comparing(entry -> entry.username == null ? "" : entry.username,
+                String.CASE_INSENSITIVE_ORDER));
+        return entries;
+    }
 
     private void unlockSeenObjects(Player player, CurrentGameData data) {
         if (player == null || data == null) return;

@@ -3,10 +3,12 @@ package com.workshop.views.inputHandlers;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.workshop.controllers.menues.GameController;
+import com.workshop.controllers.menues.miniGamesController.IZombieController;
 import com.workshop.models.enums.messages.GameMechanismErrors;
 import com.workshop.models.enums.messages.GameMenuMessages;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.views.GameView;
 import com.badlogic.gdx.math.Vector2;
 
@@ -19,18 +21,20 @@ import com.badlogic.gdx.math.Vector2;
  *   - کلیک روی خانه‌های زمین را به فراخوانی کنترلر تبدیل می‌کند
  *   - کلیک راست = لغو حالت فعلی
  *
- * GameView با خواندن getMode()/getSelectedPlantType() نماد کنار نشانگر موس
- * و هایلایت خانه‌ی هدف را رسم می‌کند.
+ * GameView با خواندن getMode() نماد کنار نشانگر موس و هایلایت خانه‌ی هدف را رسم می‌کند.
  */
 public class GameInputHandler extends InputAdapter {
 
-    public enum Mode { NONE, PLANT, SHOVEL, PLANT_FOOD }
+    // اضافه شدن CONVEYOR_ITEM برای مینی‌گیم Wall-nut Bowling
+    public enum Mode { NONE, PLANT, SHOVEL, PLANT_FOOD, VASE_HAND, ZOMBIE_HAND, CONVEYOR_ITEM }
 
     private final GameController gameController;
     private final GameView gameView;
 
     private Mode mode = Mode.NONE;
     private PlantType selectedPlantType = null;
+    private ZombieType selectedZombieType = null;
+    private int selectedConveyorIndex = -1; // نگه داشتن ایندکس کارت انتخاب شده از نوار نقاله
 
     public GameInputHandler(GameController gameController, GameView gameView) {
         this.gameController = gameController;
@@ -43,6 +47,14 @@ public class GameInputHandler extends InputAdapter {
 
     public PlantType getSelectedPlantType() {
         return selectedPlantType;
+    }
+
+    public ZombieType getSelectedZombieType() {
+        return selectedZombieType;
+    }
+
+    public int getSelectedConveyorIndex() {
+        return selectedConveyorIndex;
     }
 
     // توسط ClickListener ویجت پاکت گیاه در GameView صدا زده می‌شود
@@ -70,10 +82,42 @@ public class GameInputHandler extends InputAdapter {
         mode = Mode.PLANT;
     }
 
+    // توسط ClickListener ردیف «دست کوزه» (Vase Breaker) صدا زده می‌شود
+    public void selectVaseHandPlant(PlantType type) {
+        if (mode == Mode.VASE_HAND && selectedPlantType == type) {
+            clearMode();
+            return;
+        }
+        selectedPlantType = type;
+        mode = Mode.VASE_HAND;
+    }
+
+    // توسط ClickListener ردیف کارت‌های زامبی در (I, Zombie) صدا زده می‌شود
+    public void selectZombieHandZombie(ZombieType type) {
+        if (mode == Mode.ZOMBIE_HAND && selectedZombieType == type) {
+            clearMode();
+            return;
+        }
+        selectedZombieType = type;
+        mode = Mode.ZOMBIE_HAND;
+    }
+
+    // توسط ClickListener کارت‌های نوار نقاله در (Wall-nut Bowling) صدا زده می‌شود
+    public void selectConveyorItem(int index) {
+        if (mode == Mode.CONVEYOR_ITEM && selectedConveyorIndex == index) {
+            clearMode();
+            return;
+        }
+        selectedConveyorIndex = index;
+        mode = Mode.CONVEYOR_ITEM;
+    }
+
     // توسط ClickListener دکمه‌ی بیل در GameView صدا زده می‌شود
     public void toggleShovel() {
         mode = (mode == Mode.SHOVEL) ? Mode.NONE : Mode.SHOVEL;
         selectedPlantType = null;
+        selectedZombieType = null;
+        selectedConveyorIndex = -1;
     }
 
     // توسط ClickListener دکمه‌ی غذای گیاه در GameView صدا زده می‌شود
@@ -85,16 +129,18 @@ public class GameInputHandler extends InputAdapter {
         }
         mode = (mode == Mode.PLANT_FOOD) ? Mode.NONE : Mode.PLANT_FOOD;
         selectedPlantType = null;
+        selectedZombieType = null;
+        selectedConveyorIndex = -1;
     }
 
     public void clearMode() {
         mode = Mode.NONE;
         selectedPlantType = null;
+        selectedZombieType = null;
+        selectedConveyorIndex = -1; // ریست کردن ایندکس نوار نقاله
     }
 
-    // فقط کلیک روی خانه‌های زمین و کلیک راست (لغو حالت) به این InputAdapter می‌رسد؛
-    // Stageِ Scene2D (که در InputMultiplexer قبل از این هندلر آمده) کلیک روی
-    // پاکت‌ها و دکمه‌های بیل/غذا را زودتر مصرف می‌کند.
+    // فقط کلیک روی خانه‌های زمین و کلیک راست (لغو حالت) به این InputAdapter می‌رسد
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
@@ -112,12 +158,16 @@ public class GameInputHandler extends InputAdapter {
         // کلیک روی خانه‌های زمین
         int[] tile = gameView.worldToTile(world.x, world.y);
         if (tile != null) {
-            // جمع‌کردن خورشید/غذای گیاهِ روی زمین همیشه اول بررسی می‌شود (مستقل از
-            // حالت فعلی کاشت/بیل/غذا)، دقیقاً مثل بازی اصلی: کلیک روی خورشید یا
-            // غذای گیاه، آن را از صفحه حذف و به شمارنده‌ی مربوطه اضافه می‌کند.
-            // در صورت جمع‌شدن موفق، کلیک همینجا مصرف می‌شود و حالت فعلی دست‌نخورده می‌ماند
             if (gameController.collectSunAt(tile[0], tile[1])) return true;
             if (gameController.collectPlantFoodAt(tile[0], tile[1])) return true;
+
+            // خانه‌ی کوزه‌دار (Vase Breaker)
+            if (gameData.findTile(tile[0], tile[1]) != null
+                && gameData.findTile(tile[0], tile[1]).getVase() != null) {
+                String error = gameController.breakVase(tile[0], tile[1]);
+                if (error != null && !error.isEmpty()) gameView.showMessage(error);
+                return true;
+            }
 
             onBoardTileClicked(tile[0], tile[1]);
             return true;
@@ -162,6 +212,26 @@ public class GameInputHandler extends InputAdapter {
                     gameView.showMessage(error);
                     if (isInvalidLocationError(error)) clearMode();
                 }
+                break;
+            }
+            case VASE_HAND: {
+                String error = gameController.plantFromVaseHand(selectedPlantType, row, col);
+                if (error == null || error.isEmpty()) clearMode();
+                else gameView.showMessage(error);
+                break;
+            }
+            case ZOMBIE_HAND: {
+                // استفاده مستقیم از gameController برای اسپاون زامبی (اصلاح شد)
+                String error = (new IZombieController()).plantFromZombieHand(selectedZombieType, row, col);
+                if (error == null || error.isEmpty()) clearMode();
+                else gameView.showMessage(error);
+                break;
+            }
+            case CONVEYOR_ITEM: {
+                // اجرای متد پرتاب گردوی بولینگ
+                String error = gameController.plantBowlingWallNut(row, col, selectedConveyorIndex);
+                if (error == null || error.isEmpty()) clearMode();
+                else gameView.showMessage(error); // نمایش اخطار مثل: You can only plant behind the red line
                 break;
             }
             case NONE:

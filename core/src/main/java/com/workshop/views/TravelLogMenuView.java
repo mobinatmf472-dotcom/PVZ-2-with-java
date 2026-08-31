@@ -22,6 +22,10 @@ import com.workshop.models.quests.QuestManager;
 import com.workshop.views.minigameViews.BeghouledView;
 import com.workshop.views.minigameViews.IZombieView;
 import com.workshop.views.minigameViews.WallNutBowlingView;
+import com.workshop.views.screens.BeghouledScreen;
+import com.workshop.views.screens.GameScreen;
+import com.workshop.views.screens.IZombieScreen;
+import com.workshop.views.screens.WallNutBowlingScreen;
 
 import java.util.List;
 
@@ -50,6 +54,7 @@ public class TravelLogMenuView implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
+        Uimanager.setCurrentStage(stage);
         rebuild();
     }
 
@@ -254,15 +259,15 @@ public class TravelLogMenuView implements Screen {
                 String result = new MiniGamePageController().startVaseBreakerMiniGame(1);
                 System.out.println(result);
                 close.run();
-                Uimanager.setScreen(new com.workshop.views.minigameViews.VaseBreakerView());
+                Uimanager.setScreen(new com.workshop.views.screens.VaseBreakerScreen(Uimanager.getMain()));
             }));
             content.add(vaseBreakerBtn).width(280).height(45).padBottom(10).row();
             TextButton IZombieBtn = new TextButton("I, Zombie", skin, "green");
             IZombieBtn.addListener(clickHandler(() -> {
-                String result = new MiniGamePageController().startIZombieGame(1);
-                System.out.println(result);
+                // طبق فاز ۳: این مینی‌گیم دونفره است؛ اول رقیب انتخاب می‌شود
+                // (رقیب مشخص یا صف انتطار) و بعد با تایید طرف مقابل بازی شروع می‌شود
                 close.run();
-                Uimanager.setScreen(new IZombieView());
+                com.workshop.views.multiplayer.OpponentPickerOverlay.show(stage);
             }));
             content.add(IZombieBtn).width(280).height(45).padBottom(10).row();
             TextButton wallnutBowlingBtn = new TextButton("Wall-nut Bowling", skin, "green");
@@ -270,7 +275,7 @@ public class TravelLogMenuView implements Screen {
                 String result = new MiniGamePageController().startWallNutBowlingGame(1);
                 System.out.println(result);
                 close.run();
-                Uimanager.setScreen(new WallNutBowlingView());
+                Uimanager.setScreen(new WallNutBowlingScreen());
             }));
             content.add(wallnutBowlingBtn).width(280).height(45).padBottom(10).row();
             TextButton beghouledBtn = new TextButton("Beghouled", skin, "green");
@@ -278,16 +283,27 @@ public class TravelLogMenuView implements Screen {
                 String result = new MiniGamePageController().startBeghouled(1);
                 System.out.println(result);
                 close.run();
-                Uimanager.setScreen(new BeghouledView());
+                Uimanager.setScreen(new BeghouledScreen(Uimanager.getMain()));
             }));
             content.add(beghouledBtn).width(280).height(45).padBottom(10).row();
 
-            for (String comingSoon : new String[]{"Zombotany"}) {
-                TextButton btn = new TextButton(comingSoon + " (coming soon)", skin, "brown");
-                btn.addListener(clickHandler(() ->
-                        Uimanager.showToast(stage, comingSoon + " is not converted to graphical UI yet.", true)));
-                content.add(btn).width(280).height(40).padBottom(6).row();
-            }
+            TextButton zombotanyBtn = new TextButton("Zombotany", skin, "green");
+            zombotanyBtn.addListener(clickHandler(() -> {
+                String result = new MiniGamePageController().startZombotany(1);
+                System.out.println(result);
+                close.run();
+                Uimanager.setScreen(new ChoosePlantView(null));
+            }));
+            content.add(zombotanyBtn).width(280).height(45).padBottom(10).row();
+
+            // ---- Couch Play ----
+            com.badlogic.gdx.scenes.scene2d.ui.TextButton couchBtn =
+                new com.badlogic.gdx.scenes.scene2d.ui.TextButton("Couch Play (2P Local)", skin, "purple");
+            couchBtn.addListener(clickHandler(() -> {
+                close.run();
+                Uimanager.setScreen(new com.workshop.views.screens.CouchPlayScreen(Uimanager.getMain()));
+            }));
+            content.add(couchBtn).width(280).height(45).padBottom(10).row();
         });
     }
 }

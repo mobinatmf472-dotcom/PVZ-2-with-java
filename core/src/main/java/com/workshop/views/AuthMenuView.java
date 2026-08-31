@@ -4,31 +4,31 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.menues.AuthMenuController;
-import com.workshop.models.GeneralApp;
 import com.workshop.models.enums.SecurityQuestion;
 import com.workshop.models.enums.messages.AuthMenuMessages;
+import com.workshop.views.ui.UiAssets;
+import com.workshop.views.ui.UiFonts;
 
 public class AuthMenuView implements Screen {
 
     private Stage stage;
-    private Skin skin;
-    private AuthMenuController controller;
+    private final Skin skin;
+    private final AuthMenuController controller;
 
-    // جداول برای مدیریت دو مرحله ثبت نام
-    private Table infoTable;
-    private Table securityTable;
-    private Label messageLabel;
+    // مرحله فعلی ثبت‌نام: 1 = اطلاعات پایه, 2 = سوال امنیتی
+    private int step = 1;
+    private Label stepLabel;
+    private Table stepDots;
+    private Table card;
 
     public AuthMenuView() {
         this.skin = Uimanager.getSkin();
@@ -39,178 +39,176 @@ public class AuthMenuView implements Screen {
     public void show() {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
-
-        Table rootTable = new Table();
-        rootTable.setFillParent(true);
-        rootTable.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        stage.addActor(rootTable);
-
-        // لیبل برای نمایش خطاها و پیام‌ها
-        messageLabel = new Label("", skin);
-        messageLabel.setAlignment(Align.center);
-        rootTable.add(messageLabel).colspan(2).padBottom(20).row();
-
-        // ساخت دو بخش فرم
-        createInfoTable();
-        createSecurityTable();
-
-        rootTable.add(infoTable).row();
-        rootTable.add(securityTable).row();
-
-        // در ابتدا فرم سوال امنیتی مخفی است
-        securityTable.setVisible(false);
+        Uimanager.setCurrentStage(stage);
+        step = 1;
+        rebuild();
     }
 
-    private void createInfoTable() {
-        infoTable = new Table();
+    private void rebuild() {
+        stage.clear();
 
-        TextField usernameField = new TextField("", skin);
-        TextField passwordField = new TextField("", skin);
-        passwordField.setPasswordMode(true);
-        passwordField.setPasswordCharacter('*');
+        // ---- پس‌زمینه ----
+        Image bg = UiAssets.image(UiAssets.MAINMENU, "mainmenu_background");
+        if (bg == null) bg = UiAssets.image("mainmenu_background");
+        if (bg != null) {
+            bg.setScaling(Scaling.fill);
+            bg.setFillParent(true);
+            bg.setTouchable(Touchable.disabled);
+            stage.addActor(bg);
+        }
 
-        TextField confirmField = new TextField("", skin);
-        confirmField.setPasswordMode(true);
-        confirmField.setPasswordCharacter('*');
+        Table root = new Table();
+        root.setFillParent(true);
+        if (bg == null) root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        root.center();
+        stage.addActor(root);
 
-        TextField nicknameField = new TextField("", skin);
-        TextField emailField = new TextField("", skin);
+        card = new Table();
+        card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        card.pad(28, 40, 28, 40);
 
-        // برای جنسیت می‌توانیم از SelectBox استفاده کنیم
+        // --- عنوان ---
+        Label title = new Label("CREATE ACCOUNT", skin, "medium_outline");
+        card.add(title).colspan(2).padBottom(12).row();
+
+        // --- نشانگر مرحله ---
+        stepLabel = new Label("Step " + step + " of 2", skin, "secondary");
+        card.add(stepLabel).colspan(2).padBottom(16).row();
+
+        if (step == 1) buildStep1(card);
+        else buildStep2(card);
+
+        root.add(card).width(420);
+    }
+
+    // ---- مرحله ۱: اطلاعات اصلی ----
+    private void buildStep1(Table card) {
+        float fw = 320f, fh = 44f;
+
+        TextField usernameField = makeField("Username", false);
+        TextField passwordField = makeField("Password", true);
+        TextField confirmField  = makeField("Confirm Password", true);
+        TextField nicknameField = makeField("Nickname", false);
+        TextField emailField    = makeField("Email (optional)", false);
+
         SelectBox<String> genderBox = new SelectBox<>(skin);
-        genderBox.setItems("Male", "Female");
+        genderBox.setItems("Male", "Female", "Other");
 
-        infoTable.add(new Label("Username:", skin)).right().pad(5);
-        infoTable.add(usernameField).width(200).pad(5).row();
+        addFieldRow(card, "Username",         usernameField, fw, fh);
+        addFieldRow(card, "Password",         passwordField, fw, fh);
+        addFieldRow(card, "Confirm Password", confirmField,  fw, fh);
+        addFieldRow(card, "Nickname",         nicknameField, fw, fh);
+        addFieldRow(card, "Email",            emailField,    fw, fh);
 
-        infoTable.add(new Label("Password:", skin)).right().pad(5);
-        infoTable.add(passwordField).width(200).pad(5).row();
+        card.add(new Label("Gender", skin, "secondary")).colspan(2).left().padTop(8).padBottom(4).row();
+        card.add(genderBox).colspan(2).width(fw).padBottom(20).row();
 
-        infoTable.add(new Label("Confirm Pass:", skin)).right().pad(5);
-        infoTable.add(confirmField).width(200).pad(5).row();
-
-        infoTable.add(new Label("Nickname:", skin)).right().pad(5);
-        infoTable.add(nicknameField).width(200).pad(5).row();
-
-        infoTable.add(new Label("Email:", skin)).right().pad(5);
-        infoTable.add(emailField).width(200).pad(5).row();
-
-        infoTable.add(new Label("Gender:", skin)).right().pad(5);
-        infoTable.add(genderBox).width(200).pad(5).row();
-
-        TextButton nextButton = new TextButton("Next", skin, "green");
-        TextButton backButton = new TextButton("Back to Login", skin, "brown");
-
-        infoTable.add(backButton).padTop(20);
-        infoTable.add(nextButton).padTop(20).row();
-
-        // هندل کردن دکمه مرحله بعد
-        nextButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                String result = controller.handleRegistration(
-                    usernameField.getText(),
-                    passwordField.getText(),
-                    confirmField.getText(),
-                    nicknameField.getText(),
-                    emailField.getText(),
-                    genderBox.getSelected()
-                );
-
-                // بررسی موفقیت مرحله اول
-                if (result.equals(AuthMenuMessages.SHOW_SECURITY_QUESTIONS.getFormatted())) {
-                    messageLabel.setText("Please answer a security question.");
-                    messageLabel.setColor(Color.GREEN);
-                    infoTable.setVisible(false);
-                    securityTable.setVisible(true);
-                } else {
-                    messageLabel.setText(result);
-                    messageLabel.setColor(Color.RED);
-                }
-            }
-        });
-
-        backButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
+        // --- دکمه‌ها ---
+        Table btns = new Table();
+        TextButton backBtn = new TextButton("Back to Login", skin, "brown");
+        backBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
+        backBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) {
                 controller.enterLoginMenu();
                 Uimanager.setScreen(new LoginMenuView());
             }
         });
-    }
 
-    private void createSecurityTable() {
-        securityTable = new Table();
-
-        SelectBox<SecurityQuestion> questionBox = new SelectBox<>(skin);
-        questionBox.setItems(SecurityQuestion.values());
-
-        TextField answerField = new TextField("", skin);
-        TextField confirmAnswerField = new TextField("", skin);
-
-        securityTable.add(new Label("Question:", skin)).right().pad(5);
-        securityTable.add(questionBox).width(300).pad(5).row();
-
-        securityTable.add(new Label("Answer:", skin)).right().pad(5);
-        securityTable.add(answerField).width(300).pad(5).row();
-
-        securityTable.add(new Label("Confirm Answer:", skin)).right().pad(5);
-        securityTable.add(confirmAnswerField).width(300).pad(5).row();
-
-        TextButton submitButton = new TextButton("Complete Registration", skin, "green");
-        securityTable.add(submitButton).colspan(2).padTop(20).row();
-
-        submitButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                SecurityQuestion selectedQuestion = questionBox.getSelected();
-
-                String result = controller.handleSecurityQuestion(
-                    selectedQuestion.getNumber(),
-                    answerField.getText(),
-                    confirmAnswerField.getText()
-                );
-
-                if (result.equals(AuthMenuMessages.SUCCESS.getFormatted()) || result.equals("SUCCESS")) {
-                    messageLabel.setText("Registration Successful!");
-                    messageLabel.setColor(Color.GREEN);
-                    controller.enterLoginMenu();
-                    Uimanager.setScreen(new LoginMenuView());
+        TextButton nextBtn = new TextButton("Next  >", skin, "green");
+        nextBtn.getLabel().setFontScale(UiFonts.buttonScale(1f));
+        nextBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) {
+                String result = controller.handleRegistration(
+                        usernameField.getText(), passwordField.getText(),
+                        confirmField.getText(), nicknameField.getText(),
+                        emailField.getText(), genderBox.getSelected());
+                if (result.equals(AuthMenuMessages.SHOW_SECURITY_QUESTIONS.getFormatted())) {
+                    step = 2;
+                    rebuild();
                 } else {
-                    messageLabel.setText(result);
-                    messageLabel.setColor(Color.RED);
+                    Uimanager.showToast(stage, result, true);
                 }
             }
         });
+
+        btns.add(backBtn).width(150).height(44).padRight(12);
+        btns.add(nextBtn).width(155).height(44);
+        card.add(btns).colspan(2).padTop(4).row();
     }
 
-    @Override
-    public void render(float delta) {
-        Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+    // ---- مرحله ۲: سوال امنیتی ----
+    private void buildStep2(Table card) {
+        float fw = 320f, fh = 44f;
 
-        stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
+        Label hint = new Label("Choose a security question and answer.\nYou'll need this to recover your password.", skin, "secondary");
+        hint.setWrap(true);
+        hint.setAlignment(Align.center);
+        card.add(hint).colspan(2).width(fw).padBottom(16).row();
+
+        SelectBox<SecurityQuestion> qBox = new SelectBox<>(skin);
+        qBox.setItems(SecurityQuestion.values());
+        card.add(new Label("Question", skin, "secondary")).colspan(2).left().padBottom(4).row();
+        card.add(qBox).colspan(2).width(fw).padBottom(14).row();
+
+        TextField answerField  = makeField("Your answer", false);
+        TextField confirmAnswer = makeField("Confirm answer", false);
+        addFieldRow(card, "Answer",         answerField,  fw, fh);
+        addFieldRow(card, "Confirm Answer", confirmAnswer, fw, fh);
+
+        // --- دکمه‌ها ---
+        Table btns = new Table();
+        TextButton backBtn = new TextButton("< Back", skin, "brown");
+        backBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
+        backBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) { step = 1; rebuild(); }
+        });
+
+        TextButton submitBtn = new TextButton("Register!", skin, "green");
+        submitBtn.getLabel().setFontScale(UiFonts.buttonScale(1f));
+        submitBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) {
+                String result = controller.handleSecurityQuestion(
+                        qBox.getSelected().getNumber(),
+                        answerField.getText(),
+                        confirmAnswer.getText());
+                boolean ok = result.equals(AuthMenuMessages.SUCCESS.getFormatted()) || result.equals("SUCCESS");
+                if (ok) {
+                    Uimanager.showToast(stage, "Registration successful! Welcome!", false);
+                    controller.enterLoginMenu();
+                    Uimanager.setScreen(new LoginMenuView());
+                } else {
+                    Uimanager.showToast(stage, result, true);
+                }
+            }
+        });
+
+        btns.add(backBtn).width(140).height(44).padRight(12);
+        btns.add(submitBtn).width(165).height(44);
+        card.add(btns).colspan(2).padTop(12).row();
+    }
+
+    // ---- کمکی ----
+    private TextField makeField(String hint, boolean password) {
+        TextField f = new TextField("", skin);
+        f.setMessageText(hint);
+        if (password) { f.setPasswordMode(true); f.setPasswordCharacter('*'); }
+        return f;
+    }
+
+    private void addFieldRow(Table t, String label, TextField field, float fw, float fh) {
+        t.add(new Label(label, skin, "secondary")).colspan(2).left().padBottom(4).padTop(8).row();
+        t.add(field).colspan(2).width(fw).height(fh).padBottom(2).row();
+    }
+
+    @Override public void render(float delta) {
+        Gdx.gl.glClearColor(0.1f, 0.1f, 0.15f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        stage.act(Math.min(delta, 1f / 30f));
         stage.draw();
     }
-
-    @Override
-    public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
-    }
-
-    @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
-
-    @Override
-    public void hide() {}
-
-    @Override
-    public void dispose() {
-        stage.dispose();
-    }
-
-
+    @Override public void resize(int w, int h) { stage.getViewport().update(w, h, true); }
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void hide() {}
+    @Override public void dispose() { if (stage != null) stage.dispose(); }
 }

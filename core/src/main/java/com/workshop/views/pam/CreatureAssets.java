@@ -17,10 +17,28 @@ public class CreatureAssets {
     public static class PamRef {
         public final String path;
         public final String clip;
+        /**
+         * ‫مسیرهای جانشین: اگر فایل مسیر اصلی روی دیسک نبود (یا هیچ کلیپی نداشت)، به‬
+         * ‫ترتیب همین‌ها امتحان می‌شوند تا هیچ موجودی نامرئی نماند.‬
+         */
+        public final String[] alternatePaths;
 
         public PamRef(String path, String clip) {
+            this(path, clip, new String[0]);
+        }
+
+        public PamRef(String path, String clip, String... alternatePaths) {
             this.path = path;
             this.clip = clip;
+            this.alternatePaths = alternatePaths == null ? new String[0] : alternatePaths;
+        }
+
+        /** ‫مسیر اصلی به‌همراه همه‌ی جانشین‌ها، به‌ترتیب اولویت.‬ */
+        public String[] allPaths() {
+            String[] all = new String[1 + alternatePaths.length];
+            all[0] = path;
+            System.arraycopy(alternatePaths, 0, all, 1, alternatePaths.length);
+            return all;
         }
     }
 
@@ -104,33 +122,107 @@ public class CreatureAssets {
         PLANTS.put(PlantType.WINTER_MELON, new PamRef("768/FULL/PLANT/WINTERMELON/WINTERMELON.PAM", "idle"));
     }
 
+    /** ‫ساختن مسیر استاندارد پوشه‌ی IMAGES/768/FULL/ZOMBIE برای یک زامبی.‬ */
+    private static String zombiePam(String folder) {
+        return "768/FULL/ZOMBIE/" + folder + "/" + folder + ".PAM";
+    }
+
+    /** ‫زنجیره‌ی مسیرهای PAM یک زامبی (اصلی + جانشین‌ها)؛ اگر نگاشتی نبود، آرایه‌ی خالی.‬ */
+    public static String[] zombiePaths(ZombieType type) {
+        PamRef ref = ZOMBIES.get(type);
+        return ref == null ? new String[0] : ref.allPaths();
+    }
+
+    /**
+     * ‫همه‌ی ۳۲ نوع زامبی به پوشه‌های واقعی IMAGES/768/FULL/ZOMBIE نگاشت شده‌اند (اسم پوشه‌ها‬
+     * ‫یک‌به‌یک با پک زامبی‌های خود بازی چک شده). زامبی‌های پایه (بدون زره/با زره) مسیر‬
+     * ‫INITIAL مصری را به‌عنوان اولویت اول نگه می‌دارند چون ظاهر کلاسیک همان است، ولی حالا‬
+     * ‫جانشین‌های FULL هم دارند تا اگر آن پوشه نبود، به‌جای نامرئی‌شدن با بدنه‌ی معتبر دیگری‬
+     * ‫رسم شوند (هر سه‌ی این جانشین‌ها بخش‌های زره‌ی مخروط/سطل را هم دارند).‬
+     */
     private static void initZombies() {
-        ZOMBIES.put(ZombieType.ALLSTAR, new PamRef("768/FULL/ZOMBIE/ZOMBIE_MODERN_ALLSTAR/ZOMBIE_MODERN_ALLSTAR.PAM", "idle"));
-        ZOMBIES.put(ZombieType.ARCADE, new PamRef("768/FULL/ZOMBIE/ZOMBIE_80S_ARCADE/ZOMBIE_80S_ARCADE.PAM", "idle"));
-        ZOMBIES.put(ZombieType.BARREL_ROLLER, new PamRef("768/FULL/ZOMBIE/ZOMBIE_PIRATE_BARREL_PUSHER/ZOMBIE_PIRATE_BARREL_PUSHER.PAM", "idle"));
-        ZOMBIES.put(ZombieType.BRICK_HEAD, new PamRef("768/FULL/ZOMBIE/ZOMBIE_DARK_BASIC_BRICK/ZOMBIE_DARK_BASIC_BRICK.PAM", "idle"));
-        ZOMBIES.put(ZombieType.BUCKET_HEAD, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_BASIC/ZOMBIE_EGYPT_BASIC.PAM", "idle"));
-        ZOMBIES.put(ZombieType.CONE_HEAD, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_BASIC/ZOMBIE_EGYPT_BASIC.PAM", "idle"));
-        ZOMBIES.put(ZombieType.DEFAULT, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_BASIC/ZOMBIE_EGYPT_BASIC.PAM", "idle"));
-        ZOMBIES.put(ZombieType.DODO, new PamRef("768/FULL/ZOMBIE/ZOMBIE_ICEAGE_DODORIDER/ZOMBIE_ICEAGE_DODORIDER.PAM", "idle"));
-        ZOMBIES.put(ZombieType.EXPLORER, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM", "idle"));
-        ZOMBIES.put(ZombieType.FISHERMAN, new PamRef("768/FULL/ZOMBIE/ZOMBIE_BEACH_FISHERMAN/ZOMBIE_BEACH_FISHERMAN.PAM", "idle"));
-        // غول (گارگانتوار): طبق درخواست، از نسخه‌ی VASE_GARGANTUAR داخل پوشه‌ی ZOMBIE استفاده
-        // می‌شود (همان زامبیِ غولی که از کوزه بیرون می‌آید)؛ دقت شود که مسیرِ داخلِ VASEBREAKER
-        // خودِ کوزه است (در VaseAssets) و این یکی خودِ زامبی
-        ZOMBIES.put(ZombieType.GARGANTUAR, new PamRef("768/FULL/ZOMBIE/VASE_GARGANTUAR/VASE_GARGANTUAR.PAM", "idle"));
-        ZOMBIES.put(ZombieType.HUNTER, new PamRef("768/FULL/ZOMBIE/ZOMBIE_ICEAGE_HUNTER/ZOMBIE_ICEAGE_HUNTER.PAM", "idle"));
-        ZOMBIES.put(ZombieType.IMP, new PamRef("768/FULL/ZOMBIE/GARGANTUAR_IMP/GARGANTUAR_IMP.PAM", "idle"));
-        ZOMBIES.put(ZombieType.IMP_DRAGON, new PamRef("768/FULL/ZOMBIE/ZOMBIE_DARK_IMP_DRAGON/ZOMBIE_DARK_IMP_DRAGON.PAM", "idle"));
-        ZOMBIES.put(ZombieType.KING, new PamRef("768/FULL/ZOMBIE/ZOMBIE_DARK_KING/ZOMBIE_DARK_KING.PAM", "idle"));
-        ZOMBIES.put(ZombieType.NEWS_PAPER, new PamRef("768/FULL/ZOMBIE/ZOMBIE_MODERN_NEWSPAPER/ZOMBIE_MODERN_NEWSPAPER.PAM", "idle_newspaper"));
-        ZOMBIES.put(ZombieType.OCTOPUS, new PamRef("768/FULL/ZOMBIE/ZOMBIE_BEACH_OCTOPUS/ZOMBIE_BEACH_OCTOPUS.PAM", "idle"));
-        ZOMBIES.put(ZombieType.PIANO, new PamRef("768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM", "idle"));
-        ZOMBIES.put(ZombieType.PROSPECTOR, new PamRef("768/FULL/ZOMBIE/ZOMBIE_PROSPECTOR/ZOMBIE_PROSPECTOR.PAM", "idle"));
-        ZOMBIES.put(ZombieType.RA, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM", "idle"));
-        ZOMBIES.put(ZombieType.SNORKEL, new PamRef("768/FULL/ZOMBIE/ZOMBIE_BEACH_SNORKELER/ZOMBIE_BEACH_SNORKELER.PAM", "idle"));
-        ZOMBIES.put(ZombieType.TOMB_RAISER, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_TOMBRAISER/ZOMBIE_EGYPT_TOMBRAISER.PAM", "idle"));
-        ZOMBIES.put(ZombieType.TROGLOBITE, new PamRef("768/FULL/ZOMBIE/ZOMBIE_DINO_TROGLOBITE/ZOMBIE_DINO_TROGLOBITE.PAM", "idle"));
-        ZOMBIES.put(ZombieType.WIZARD, new PamRef("768/FULL/ZOMBIE/ZOMBIE_DARK_WIZARD/ZOMBIE_DARK_WIZARD.PAM", "idle"));
+        String[] basicBodies = {
+                zombiePam("ZOMBIE_DARK_BASIC"),
+                zombiePam("ZOMBIE_LOSTCITY_BASIC"),
+                zombiePam("ZOMBIE_PIRATE_BASIC"),
+                zombiePam("ZOMBIE_ICEAGE_BASIC"),
+        };
+
+        // ‫زامبی‌های پایه: بدنه‌ی مشترک + زره از روی visibility map (مخروط/سطل روی همین PAM است)‬
+        ZOMBIES.put(ZombieType.DEFAULT, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_BASIC/ZOMBIE_EGYPT_BASIC.PAM", "idle", basicBodies));
+        ZOMBIES.put(ZombieType.CONE_HEAD, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_BASIC/ZOMBIE_EGYPT_BASIC.PAM", "idle",
+                zombiePam("LNY_CONEHEAD_ZOMBIE"), zombiePam("ZOMBIE_CARNIE_CONEHEAD"), basicBodies[0]));
+        ZOMBIES.put(ZombieType.BUCKET_HEAD, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_BASIC/ZOMBIE_EGYPT_BASIC.PAM", "idle",
+                zombiePam("LNY_BUCKETHEAD_ZOMBIE"), zombiePam("ZOMBIE_CARNIE_BUCKETHEAD"), basicBodies[0]));
+        ZOMBIES.put(ZombieType.BRICK_HEAD, new PamRef(zombiePam("ZOMBIE_DARK_BASIC_BRICK"), "idle",
+                zombiePam("ZOMBIE_ICEAGE_BASIC_BRICK"), zombiePam("ZOMBIE_DINO_BASIC_BRICK"), basicBodies[0]));
+        ZOMBIES.put(ZombieType.KNIGHT, new PamRef(zombiePam("ZOMBIE_ROMAN_SHIELD"), "idle",
+                zombiePam("ZOMBIE_CARNIE_GRINDERHEAD"), basicBodies[0]));
+
+        // ‫غول و ایمپ‬
+        ZOMBIES.put(ZombieType.GARGANTUAR, new PamRef(zombiePam("VASE_GARGANTUAR"), "idle",
+                zombiePam("DARK_GARGANTUAR"), zombiePam("GARGANTUAR")));
+        ZOMBIES.put(ZombieType.IMP, new PamRef(zombiePam("GARGANTUAR_IMP"), "idle",
+                zombiePam("ZOMBIE_DARK_IMP_MONK"), zombiePam("ZOMBIE_ICEAGE_IMP")));
+        ZOMBIES.put(ZombieType.IMP_DRAGON, new PamRef(zombiePam("ZOMBIE_DARK_IMP_DRAGON"), "idle",
+                zombiePam("ZOMBIE_DARK_IMP_MONK")));
+
+        // ‫مصر باستان‬
+        ZOMBIES.put(ZombieType.RA, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_RA/ZOMBIE_EGYPT_RA.PAM", "idle",
+                zombiePam("ZOMBIE_DARK_WIZARD")));
+        ZOMBIES.put(ZombieType.EXPLORER, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EXPLORER/ZOMBIE_EXPLORER.PAM", "idle",
+                zombiePam("ZOMBIE_LOSTCITY_RELICHUNTER"), zombiePam("ZOMBIE_LOSTCITY_EXCAVATOR")));
+        ZOMBIES.put(ZombieType.TOMB_RAISER, new PamRef("768/INITIAL/ZOMBIE/ZOMBIE_EGYPT_TOMBRAISER/ZOMBIE_EGYPT_TOMBRAISER.PAM", "idle",
+                zombiePam("ZOMBIE_DARK_WIZARD_VETERAN"), zombiePam("ZOMBIE_DARK_WIZARD")));
+
+        // ‫عصر یخبندان و پیش از تاریخ‬
+        ZOMBIES.put(ZombieType.DODO, new PamRef(zombiePam("ZOMBIE_ICEAGE_DODORIDER"), "idle",
+                zombiePam("ZOMBIE_STPATRICKS_DODORIDER")));
+        ZOMBIES.put(ZombieType.HUNTER, new PamRef(zombiePam("ZOMBIE_ICEAGE_HUNTER"), "idle",
+                zombiePam("ZOMBIE_LOSTCITY_RELICHUNTER")));
+        ZOMBIES.put(ZombieType.TROGLOBITE, new PamRef(zombiePam("ZOMBIE_DINO_TROGLOBITE"), "idle",
+                zombiePam("ZOMBIE_ICEAGE_TROGLOBITE")));
+
+        // ‫ساحل‬
+        ZOMBIES.put(ZombieType.FISHERMAN, new PamRef(zombiePam("ZOMBIE_BEACH_FISHERMAN"), "idle"));
+        ZOMBIES.put(ZombieType.OCTOPUS, new PamRef(zombiePam("ZOMBIE_BEACH_OCTOPUS"), "idle"));
+        ZOMBIES.put(ZombieType.SNORKEL, new PamRef(zombiePam("ZOMBIE_BEACH_SNORKELER"), "idle",
+                zombiePam("ZOMBIE_BEACH_SURFER"), zombiePam("ZOMBIE_DUCKYTUBE_BASIC")));
+
+        // ‫قرون وسطی‬
+        ZOMBIES.put(ZombieType.JUGGLER, new PamRef(zombiePam("ZOMBIE_DARK_JESTER"), "idle"));
+        ZOMBIES.put(ZombieType.WIZARD, new PamRef(zombiePam("ZOMBIE_DARK_WIZARD"), "idle",
+                zombiePam("ZOMBIE_DARK_WIZARD_VETERAN"), zombiePam("ZOMBIE_EASTER_WIZARD")));
+        ZOMBIES.put(ZombieType.KING, new PamRef(zombiePam("ZOMBIE_DARK_KING"), "idle",
+                zombiePam("ZOMBIE_ROMAN_GENERAL_CAESAR")));
+
+        // ‫مدرن / دهه هشتاد / غرب وحشی‬
+        ZOMBIES.put(ZombieType.ALLSTAR, new PamRef(zombiePam("ZOMBIE_MODERN_ALLSTAR"), "idle",
+                zombiePam("ZOMBIE_BIGHEAD_ALLSTAR")));
+        ZOMBIES.put(ZombieType.ARCADE, new PamRef(zombiePam("ZOMBIE_80S_ARCADE"), "idle",
+                zombiePam("ZOMBIE_80S_8BIT")));
+        ZOMBIES.put(ZombieType.PARASOL, new PamRef(zombiePam("ZOMBIE_RAINCOAT"), "idle",
+                zombiePam("ZOMBIE_LOSTCITY_JANE"), zombiePam("ZOMBIE_SUMMERNIGHTS")));
+        ZOMBIES.put(ZombieType.TURQUOISE, new PamRef(zombiePam("ZOMBIE_LOSTCITY_CRYSTALSKULL"), "idle",
+                zombiePam("ZOMBIE_LOSTCITY_PACK")));
+        ZOMBIES.put(ZombieType.PROSPECTOR, new PamRef(zombiePam("ZOMBIE_PROSPECTOR"), "idle",
+                zombiePam("ZOMBIE_WEST_BASIC")));
+        ZOMBIES.put(ZombieType.PIANO, new PamRef(zombiePam("ZOMBIE_PIANO"), "idle",
+                zombiePam("PIANO"), zombiePam("ZOMBIE_PIANO_HOLIDAY")));
+        ZOMBIES.put(ZombieType.NEWS_PAPER, new PamRef(zombiePam("ZOMBIE_MODERN_NEWSPAPER"), "idle",
+                zombiePam("ZOMBIE_BIGHEAD_NEWSPAPER"), zombiePam("ZOMBIE_MODERN_VET_SUNDAYEDITION")));
+        ZOMBIES.put(ZombieType.BARREL_ROLLER, new PamRef(zombiePam("ZOMBIE_PIRATE_BARREL_PUSHER"), "idle",
+                zombiePam("ZOMBIE_PIRATE_BARREL_PUSHER_BARREL")));
+
+        // ‫زامبوتانی‌ها (گیاه‌زامبی‌ها): پک FULL بدنه‌ی مخصوصشان را ندارد، پس نزدیک‌ترین‬
+        // ‫زامبیِ هم‌مفهوم انتخاب شده تا دیگر نامرئی نباشند (قبلاً هر چهارتا null بودند)‬
+        ZOMBIES.put(ZombieType.PEASHOOTER_ZOMBIE, new PamRef(zombiePam("ZOMBIE_PIRATE_CANNON"), "idle",
+                zombiePam("ZOMBIE_CARNIE_CANNON"), basicBodies[0]));
+        ZOMBIES.put(ZombieType.WALLNUT_ZOMBIE, new PamRef(zombiePam("ZOMBIE_NUTCRACKER"), "idle",
+                zombiePam("ZOMBIE_DARK_BASIC_BRICK"), basicBodies[0]));
+        ZOMBIES.put(ZombieType.JALAPENO_ZOMBIE, new PamRef(zombiePam("ZOMBIE_FIRE_BREATHER"), "idle",
+                zombiePam("ZOMBIE_CHEFSTER"), basicBodies[0]));
+        ZOMBIES.put(ZombieType.SQUASH_ZOMBIE, new PamRef(zombiePam("ZOMBIE_CARNIE_GRINDERHEAD"), "idle",
+                zombiePam("ZOMBIE_CATAPULT"), basicBodies[0]));
     }
 }

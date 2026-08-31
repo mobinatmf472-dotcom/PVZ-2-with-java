@@ -27,6 +27,7 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 
 import java.util.List;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * گرافیک مینی‌گیم Wall-nut Bowling
@@ -124,7 +125,7 @@ public class WallNutBowlingView implements Screen {
                     if (nutName.isEmpty()) nutName = "WallNut";
 
                     Label nameLbl = new Label(nutName, skin, "default");
-                    nameLbl.setFontScale(0.45f);
+                    nameLbl.setFontScale(UiFonts.scale(0.45f));
                     card.add(nameLbl).pad(5).row();
 
                     card.addListener(clickHandler(() -> {
@@ -159,7 +160,7 @@ public class WallNutBowlingView implements Screen {
             }
             if (hasMower) {
                 Label mLbl = new Label("MOWER", skin, "secondary");
-                mLbl.setFontScale(0.4f);
+                mLbl.setFontScale(UiFonts.scale(0.4f));
                 mLbl.setColor(Color.CYAN);
                 mowerCell.add(mLbl).grow();
             }
@@ -193,7 +194,7 @@ public class WallNutBowlingView implements Screen {
             Zombie zombie = tile.getZombies().get(0);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie.getType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label("Z", skin, "medium");
                 l.setColor(Color.SCARLET);

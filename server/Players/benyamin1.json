@@ -1,0 +1,258 @@
+{
+  "username": "benyamin1",
+  "passwordHash": "77515d4843bd77b279bf1aafd01681a7c1c76d43675291cb087417d868a9b226",
+  "nickname": "benyamin",
+  "email": "beny@gmail.com",
+  "gender": "Male",
+  "securityQuestionNumber": 1,
+  "securityAnswer": "hamid",
+  "coins": 1680,
+  "diamonds": 99,
+  "pots": 0,
+  "foodEffectsHave": 0,
+  "gamesPlayed": 1,
+  "levelsPassed": 1,
+  "highestMewpoint": 135,
+  "mioPointPlayed": true,
+  "passedMinigames": 0,
+  "lastCompletedChapter": 1,
+  "lastCompletedLevel": 1,
+  "dailyQuestsDone": 4,
+  "otherQuestsDone": 1,
+  "hardness": 3,
+  "openedPlants": [
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "REPEATER",
+    "WALL_NUT",
+    "CHOMPER",
+    "THREEPEATER",
+    "PRIMAL_SUNFLOWER",
+    "TALL_NUT"
+  ],
+  "openedZombies": [
+    "DEFAULT",
+    "CONE_HEAD",
+    "RA",
+    "IMP",
+    "NEWS_PAPER",
+    "PEASHOOTER_ZOMBIE",
+    "ALLSTAR",
+    "HUNTER",
+    "FISHERMAN",
+    "PARASOL"
+  ],
+  "seedPackets": [
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "SUNFLOWER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER",
+    "PEASHOOTER"
+  ],
+  "plantLevels": {},
+  "activeGameSaves": [],
+  "chapterProgress": {
+    "Dark Ages": {
+      "chapterName": "Dark Ages",
+      "completedLevels": 0,
+      "unlocked": false,
+      "killedZombies": 0
+    },
+    "Frozen Caves": {
+      "chapterName": "Frozen Caves",
+      "completedLevels": 0,
+      "unlocked": false,
+      "killedZombies": 0
+    },
+    "Ancient Egypt": {
+      "chapterName": "Ancient Egypt",
+      "completedLevels": 1,
+      "unlocked": true,
+      "killedZombies": 33
+    },
+    "Big Wave Beach": {
+      "chapterName": "Big Wave Beach",
+      "completedLevels": 0,
+      "unlocked": false,
+      "killedZombies": 0
+    }
+  },
+  "miniGameProgress": {},
+  "gameSpeed": 1,
+  "showGrid": false,
+  "debugMode": false,
+  "questProgress": [
+    {
+      "questName": "Chapter Hunter",
+      "category": "MAIN",
+      "progress": 0,
+      "targetAmount": 50,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Economic Herbivore",
+      "category": "MAIN",
+      "progress": 1,
+      "targetAmount": 1,
+      "completed": true,
+      "rewardApplied": true
+    },
+    {
+      "questName": "Defense Master",
+      "category": "EPIC",
+      "progress": 0,
+      "targetAmount": 1,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Quick Action",
+      "category": "MAIN",
+      "progress": 2,
+      "targetAmount": 10,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Night or Morning",
+      "category": "EPIC",
+      "progress": 0,
+      "targetAmount": 1,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Mowing Time",
+      "category": "EPIC",
+      "progress": 0,
+      "targetAmount": 20,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Daily Sun Collector",
+      "category": "DAILY",
+      "progress": 3000,
+      "targetAmount": 3000,
+      "completed": true,
+      "rewardApplied": true
+    },
+    {
+      "questName": "Pro Plant Player",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 10,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Only Cactus",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 10,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Pro Demolisher",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 3,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Symmetry",
+      "category": "DAILY",
+      "progress": 1,
+      "targetAmount": 1,
+      "completed": true,
+      "rewardApplied": true
+    },
+    {
+      "questName": "Family Massacre",
+      "category": "DAILY",
+      "progress": 1,
+      "targetAmount": 1,
+      "completed": true,
+      "rewardApplied": true
+    },
+    {
+      "questName": "Blooming in Limits",
+      "category": "DAILY",
+      "progress": 1,
+      "targetAmount": 1,
+      "completed": true,
+      "rewardApplied": true
+    },
+    {
+      "questName": "Win after Win",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 5,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Almost Winner",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 10,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "No OCD",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 1,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Cloudy Day",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 1,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "One Column Less",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 1,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Defenseless Row",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 1,
+      "completed": false,
+      "rewardApplied": false
+    },
+    {
+      "questName": "Defenseless Cross",
+      "category": "DAILY",
+      "progress": 0,
+      "targetAmount": 1,
+      "completed": false,
+      "rewardApplied": false
+    }
+  ],
+  "questDailyDate": "2026-08-25"
+}

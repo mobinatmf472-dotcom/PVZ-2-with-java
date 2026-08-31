@@ -7,6 +7,7 @@ import com.workshop.models.enums.QuestCondition;
 import com.workshop.models.enums.QuestEvent;
 import com.workshop.models.enums.QuestPriority;
 import com.workshop.models.quests.qusetReward.Reward;
+import com.workshop.services.NewsService;
 
 public class Quest {
     private final String questName;
@@ -97,9 +98,11 @@ public class Quest {
             else player.increaseOtherQuestsDone();
         }
         String rewardMsg = (player != null && reward != null) ? reward.applyReward(player) : "";
-        return "Quest '" + questName + "' completed! Reward: "
+        String completionMsg = "Quest '" + questName + "' completed! Reward: "
                 + (reward != null ? reward.describe() : "-")
-                + (rewardMsg.isEmpty() ? "" : " (" + rewardMsg + ")") + "\n";
+                + (rewardMsg.isEmpty() ? "" : " (" + rewardMsg + ")");
+        NewsService.addNews("Quest Completed!", completionMsg);
+        return completionMsg + "\n";
     }
 
     public void reset() {

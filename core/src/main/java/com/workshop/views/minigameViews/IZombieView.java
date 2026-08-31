@@ -25,6 +25,7 @@ import com.workshop.views.Uimanager;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
+import com.workshop.views.ui.UiFonts;
 
 /**
  * گرافیک مینی‌گیم I, Zombie
@@ -121,16 +122,16 @@ public class IZombieView implements Screen {
 
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombieType);
             if (PamAssets.isEnabled() && ref != null) {
-                card.add(new PamActor(ref.path, "idle")).size(50, 50).row();
+                card.add(new PamActor(ref, "idle")).size(50, 50).row();
             } else {
                 Label l = new Label(zombieType.name().replace("_", " "), skin, "default");
-                l.setFontScale(0.4f);
+                l.setFontScale(UiFonts.scale(0.4f));
                 card.add(l).width(60).row();
             }
 
             // نمایش قیمت
             Label priceLbl = new Label(price + " Sun", skin, "default");
-            priceLbl.setFontScale(0.45f);
+            priceLbl.setFontScale(UiFonts.scale(0.45f));
             priceLbl.setColor(canAfford ? Color.YELLOW : Color.RED);
             card.add(priceLbl);
 
@@ -164,7 +165,7 @@ public class IZombieView implements Screen {
                 brainCell.add(xLbl).grow();
             } else {
                 Label brainLbl = new Label("BRAIN", skin, "secondary");
-                brainLbl.setFontScale(0.5f);
+                brainLbl.setFontScale(UiFonts.scale(0.5f));
                 brainLbl.setColor(Color.PINK);
                 brainCell.add(brainLbl).grow();
             }
@@ -194,7 +195,7 @@ public class IZombieView implements Screen {
         // رسم قبرها (Grave)
         if (tile.hasGrave()) {
             Label l = new Label("GRAVE", skin, "secondary");
-            l.setFontScale(0.4f);
+            l.setFontScale(UiFonts.scale(0.4f));
             l.setColor(Color.LIGHT_GRAY);
             cell.add(l).grow();
         }
@@ -204,10 +205,10 @@ public class IZombieView implements Screen {
         if (plant != null) {
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant.getPlantType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label(plant.getPlantType().getPlantName(), skin, "default");
-                l.setFontScale(0.5f);
+                l.setFontScale(UiFonts.scale(0.5f));
                 l.setColor(Color.GREEN);
                 cell.add(l).grow();
             }
@@ -218,7 +219,7 @@ public class IZombieView implements Screen {
             Zombie zombie = tile.getZombies().get(0);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie.getType());
             if (PamAssets.isEnabled() && ref != null) {
-                cell.add(new PamActor(ref.path, ref.clip)).grow();
+                cell.add(new PamActor(ref)).grow();
             } else {
                 Label l = new Label("Z", skin, "medium");
                 l.setColor(Color.SCARLET);
@@ -234,7 +235,7 @@ public class IZombieView implements Screen {
                     return;
                 }
 
-                String result = controller.spawnZombie(selectedZombieType.name(), row, col);
+                String result = controller.plantFromZombieHand(selectedZombieType, row, col);
                 boolean isError = result.toLowerCase().contains("error")
                     || result.toLowerCase().contains("limit")
                     || result.toLowerCase().contains("not enough");

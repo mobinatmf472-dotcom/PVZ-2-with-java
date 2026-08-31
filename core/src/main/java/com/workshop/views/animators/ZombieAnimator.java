@@ -45,14 +45,14 @@ public class ZombieAnimator {
     private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(
         "idle_newspaper", CLIP_IDLE, "loop", "animation", "play");
     private static final List<String> CLIP_DEATH_NAMES = Arrays.asList(
-            CLIP_DEATH, "die", "normal_death", "death_normal", "dying", "death_newspaper");
+        CLIP_DEATH, "die", "normal_death", "death_normal", "dying", "death_newspaper");
 
 
     private static final float ARM_LOSS_HEALTH_PERCENT = 0f;
     private static final float DAMAGED_ARMOR_PERCENT = 2f / 3f;
     private static final float CRITICAL_ARMOR_PERCENT = 1f / 3f;
 
-   //to do
+    //to do
     private static final String ARM_PART = "zombie_arm_outer_lower";
     private static final String HEAD_PART = "zombie_skull";
     private static final String BUTTER_PART = "butter";
@@ -62,43 +62,43 @@ public class ZombieAnimator {
     //to do
     static {
         ARMOR_PARTS.put(ArmorType.CONE,
-                new String[]{"zombie_armor_cone_norm", "zombie_armor_cone_damage_01", "zombie_armor_cone_damage_02"});
+            new String[]{"zombie_armor_cone_norm", "zombie_armor_cone_damage_01", "zombie_armor_cone_damage_02"});
         ARMOR_PARTS.put(ArmorType.BUCKET,
-                new String[]{"zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02"});
+            new String[]{"zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02"});
         ARMOR_PARTS.put(ArmorType.BLOCK,
-                new String[]{"zombie_armor_brick_norm", "zombie_armor_brick_damage_01", "zombie_armor_brick_damage_02"});
+            new String[]{"zombie_armor_brick_norm", "zombie_armor_brick_damage_01", "zombie_armor_brick_damage_02"});
         // شوالیه روی همان PAMِ DEFAULT است؛ این پارتیکل‌ها پیش‌فرض نامرئی‌اند و باید همه‌شان با هم true شوند.
         // اگر حتی یکی از لایه‌های chain mail از لیست حذف شود، زره دیده نمی‌شود.
         // کلاهخود شوالیه در دیتای بازی «Crown» است؛ روی همین PAM بقیه زره‌ها zombie_armor_*_norm هستند.
         // مثل chain mail همه لایه‌های مرتبط باید همزمان true شوند.
         ARMOR_PARTS.put(ArmorType.HELMET, new String[]{
-                "zombie_crown_armor", "_zombie_crown_armor", "zombie_armor_crown", "_zombie_armor_crown",
-                "_zombie_armor_crown_states", "zombie_armor_crown_states", "zombie_dark_crown_armor",
-                "_zombie_dark_armor_crown", "zombie_armor_crown_norm", "zombie_crown_armor_norm",
-                "zombie_dark_armor_crown_norm", "_zombie_dark_armor_crown_states", "_zombie_armor_crown_norm",
-                "zombie_helmet_armor", "_zombie_helmet_armor", "zombie_armor_helmet", "_zombie_armor_helmet",
-                "_zombie_armor_helmet_states", "zombie_armor_helmet_norm", "zombie_dark_helmet_armor",
-                "_zombie_dark_armor_helmet", "zombie_helmet_armor_norm", "zombie_dark_armor_helmet_norm",
-                "_zombie_dark_armor_helmet_states", "zombie_knight_armor", "_zombie_knight_armor",
-                "zombie_armor_knight", "_zombie_armor_knight", "_zombie_armor_knight_states",
-                "zombie_dark_knight_armor", "_zombie_dark_armor_knight", "zombie_armor_knight_norm",
-                "zombie_knight_armor_norm", "zombie_armor_knight_helmet", "_zombie_armor_knight_helmet",
-                "zombie_knight_helmet", "_zombie_knight_helmet", "zombie_dark_knight_helmet",
-                "_zombie_dark_knight_helmet", "zombie_armor_helmet_dark"
+            "zombie_crown_armor", "_zombie_crown_armor", "zombie_armor_crown", "_zombie_armor_crown",
+            "_zombie_armor_crown_states", "zombie_armor_crown_states", "zombie_dark_crown_armor",
+            "_zombie_dark_armor_crown", "zombie_armor_crown_norm", "zombie_crown_armor_norm",
+            "zombie_dark_armor_crown_norm", "_zombie_dark_armor_crown_states", "_zombie_armor_crown_norm",
+            "zombie_helmet_armor", "_zombie_helmet_armor", "zombie_armor_helmet", "_zombie_armor_helmet",
+            "_zombie_armor_helmet_states", "zombie_armor_helmet_norm", "zombie_dark_helmet_armor",
+            "_zombie_dark_armor_helmet", "zombie_helmet_armor_norm", "zombie_dark_armor_helmet_norm",
+            "_zombie_dark_armor_helmet_states", "zombie_knight_armor", "_zombie_knight_armor",
+            "zombie_armor_knight", "_zombie_armor_knight", "_zombie_armor_knight_states",
+            "zombie_dark_knight_armor", "_zombie_dark_armor_knight", "zombie_armor_knight_norm",
+            "zombie_knight_armor_norm", "zombie_armor_knight_helmet", "_zombie_armor_knight_helmet",
+            "zombie_knight_helmet", "_zombie_knight_helmet", "zombie_dark_knight_helmet",
+            "_zombie_dark_knight_helmet", "zombie_armor_helmet_dark"
         });
         ARMOR_PARTS.put(ArmorType.CHAIN_MAIL, new String[]{
-                "zombie_shoulder_armor", "_zombie_shoulder_armor", "zombie_armor_shoulder",
-                "_zombie_armor_shoulder", "_zombie_armor_shoulder_states", "zombie_dark_shoulder_armor",
-                "_zombie_dark_armor_shoulder", "zombie_armor_chainmail", "zombie_shoulder_armor_norm"
+            "zombie_shoulder_armor", "_zombie_shoulder_armor", "zombie_armor_shoulder",
+            "_zombie_armor_shoulder", "_zombie_armor_shoulder_states", "zombie_dark_shoulder_armor",
+            "_zombie_dark_armor_shoulder", "zombie_armor_chainmail", "zombie_shoulder_armor_norm"
         });
         ARMOR_PARTS.put(ArmorType.NEWSPAPER,
-                new String[]{"_zombie_newspaper", "_zombie_newspaper_dmg1", "_zombie_newspaper_dmg2"});
+            new String[]{"_zombie_newspaper", "_zombie_newspaper_dmg1", "_zombie_newspaper_dmg2"});
         ARMOR_PARTS.put(ArmorType.BARREL,
-                new String[]{"zombie_armor_barrel_norm", "zombie_armor_barrel_dmg1", "zombie_armor_barrel_dmg2"});
+            new String[]{"zombie_armor_barrel_norm", "zombie_armor_barrel_dmg1", "zombie_armor_barrel_dmg2"});
         ARMOR_PARTS.put(ArmorType.ARCADE_MACHINE,
-                new String[]{"zombie_armor_arcade_norm", "zombie_armor_arcade_dmg1", "zombie_armor_arcade_dmg2"});
+            new String[]{"zombie_armor_arcade_norm", "zombie_armor_arcade_dmg1", "zombie_armor_arcade_dmg2"});
         ARMOR_PARTS.put(ArmorType.ICE_BLOCK,
-                new String[]{"zombie_armor_iceblock_norm", "zombie_armor_iceblock_dmg1", "zombie_armor_iceblock_dmg2"});
+            new String[]{"zombie_armor_iceblock_norm", "zombie_armor_iceblock_dmg1", "zombie_armor_iceblock_dmg2"});
     }
 
     // =================================================================
@@ -118,6 +118,7 @@ public class ZombieAnimator {
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.HUNTER, "throw"); // to do — شکارچی
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.OCTOPUS, "toss"); // to do — پرتاب اختاپوس
         SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.TOMB_RAISER, "power");
+        SPECIAL_ABILITY_CLIP_NAMES.put(ZombieType.JALAPENO_ZOMBIE, "fire_breath_start");
         // بقیه‌ی زامبی‌های دارای کار خاص (اگر بعداً خواستید برایشان هم انیمیشن جدا نشان داده شود)؛
         // فعلاً چون در SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES نیستند فقط idle نشانشان می‌دهد،
         // ولی اسم کلیپشان را هم می‌توانید همینجا از الان وارد کنید
@@ -137,8 +138,8 @@ public class ZombieAnimator {
     // خودشان را نشان می‌دهند؛ بقیه‌ی زامبی‌ها حتی اگر کار خاص دیگری هم داشته باشند همچنان با idle
     // نشان داده می‌شوند
     private static final Set<ZombieType> SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES = EnumSet.of(
-            ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
-            ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS, ZombieType.PIANO, ZombieType.JUGGLER);
+        ZombieType.GARGANTUAR, ZombieType.ALLSTAR, ZombieType.RA, ZombieType.TURQUOISE,
+        ZombieType.SNORKEL, ZombieType.HUNTER, ZombieType.OCTOPUS, ZombieType.PIANO, ZombieType.JUGGLER);
 
 
     private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);      // یخ‌زده: آبی پررنگ‌تر
@@ -253,31 +254,31 @@ public class ZombieAnimator {
     private void drawIceEffect(Batch batch, float stateTime, float x, float y) {
         if (iceEffectClip == null) return;
         pamPlayer.draw(batch, iceEffectClip, stateTime, x, y,
-                UniversalPamScale.scaleX(pamPlayer, mapServices),
-                UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
+            UniversalPamScale.scaleX(pamPlayer, mapServices),
+            UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
     }
 
     // لود امنِ کلیپِ انیمیشنِ گردباد؛ تا وقتی TODOِ بالا پر نشده، این متد چیزی بارگ��اری نمی‌کند و
     // drawTornadoEffect بی‌صدا رد می‌شود (بدونِ کرش)
     private void loadAttackFxClips() {
         electricBlueberryCloudClip = loadAttackFxClip(ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH,
-                ELECTRIC_BLUEBERRY_CLOUD_CLIP_NAME, "electric blueberry cloud");
+            ELECTRIC_BLUEBERRY_CLOUD_CLIP_NAME, "electric blueberry cloud");
         if (electricBlueberryCloudClip != null && ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH != null) {
             try {
                 electricBlueberryCloudBounds = pamPlayer.bounds(ELECTRIC_BLUEBERRY_CLOUD_PAM_PATH,
-                        ELECTRIC_BLUEBERRY_CLOUD_CLIP_NAME);
+                    ELECTRIC_BLUEBERRY_CLOUD_CLIP_NAME);
             } catch (Exception ignored) {}
         }
         caulipowerTargetFxClip = loadAttackFxClip(CAULIPOWER_TARGET_FX_PAM_PATH,
-                CAULIPOWER_TARGET_FX_CLIP_NAME, "caulipower target fx");
+            CAULIPOWER_TARGET_FX_CLIP_NAME, "caulipower target fx");
         if (caulipowerTargetFxClip != null && CAULIPOWER_TARGET_FX_PAM_PATH != null) {
             try {
                 caulipowerTargetFxBounds = pamPlayer.bounds(CAULIPOWER_TARGET_FX_PAM_PATH,
-                        CAULIPOWER_TARGET_FX_CLIP_NAME);
+                    CAULIPOWER_TARGET_FX_CLIP_NAME);
             } catch (Exception ignored) {}
         }
         magnetTargetFxClip = loadAttackFxClip(MAGNET_TARGET_FX_PAM_PATH,
-                MAGNET_TARGET_FX_CLIP_NAME, "magnet target fx");
+            MAGNET_TARGET_FX_CLIP_NAME, "magnet target fx");
         if (magnetTargetFxClip != null && MAGNET_TARGET_FX_PAM_PATH != null) {
             try {
                 magnetTargetFxBounds = pamPlayer.bounds(MAGNET_TARGET_FX_PAM_PATH, MAGNET_TARGET_FX_CLIP_NAME);
@@ -304,15 +305,15 @@ public class ZombieAnimator {
         switch (fx) {
             case THUNDER_CLOUD:
                 drawAttackFxClip(batch, electricBlueberryCloudClip, electricBlueberryCloudBounds,
-                        fxTime, x, y + mapServices.getTileHeight() * 0.7f);
+                    fxTime, x, y + mapServices.getTileHeight() * 0.7f);
                 break;
             case CAULIPOWER_FRONT:
                 drawAttackFxClip(batch, caulipowerTargetFxClip, caulipowerTargetFxBounds,
-                        fxTime, x + frontOffsetX(zombie), y);
+                    fxTime, x + frontOffsetX(zombie), y);
                 break;
             case MAGNET_FRONT:
                 drawAttackFxClip(batch, magnetTargetFxClip, magnetTargetFxBounds,
-                        fxTime, x + frontOffsetX(zombie), y);
+                    fxTime, x + frontOffsetX(zombie), y);
                 break;
             default:
                 break;
@@ -349,8 +350,8 @@ public class ZombieAnimator {
     public void drawTornadoEffect(Batch batch, float stateTime, float x, float y) {
         if (tornadoEffectClip == null) return;
         pamPlayer.draw(batch, tornadoEffectClip, stateTime, x, y,
-                UniversalPamScale.scaleX(pamPlayer, mapServices),
-                UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
+            UniversalPamScale.scaleX(pamPlayer, mapServices),
+            UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
     }
 
 
@@ -451,8 +452,8 @@ public class ZombieAnimator {
 
     private boolean isOneShotClip(String state) {
         return "smash_left".equals(state)
-                || "cannon_fire".equals(state)
-                || "fire".equals(state);
+            || "cannon_fire".equals(state)
+            || "fire".equals(state);
     }
 
     private ClipRef tryGetClipExcluding(String pamPath, List<String> candidateNames, String excludedName) {
@@ -467,9 +468,9 @@ public class ZombieAnimator {
 
     private boolean hasNewspaperArmor(Zombie zombie) {
         return zombie != null
-                && zombie.getType() == ZombieType.NEWS_PAPER
-                && zombie.getArmors() != null
-                && zombie.getArmors().contains(ArmorType.NEWSPAPER);
+            && zombie.getType() == ZombieType.NEWS_PAPER
+            && zombie.getArmors() != null
+            && zombie.getArmors().contains(ArmorType.NEWSPAPER);
     }
 
     private boolean hasNewspaperArmor(List<ArmorType> armors) {
@@ -493,15 +494,15 @@ public class ZombieAnimator {
         String primary = getPamPathForZombie(type);
         if (type == ZombieType.PIANO) {
             return new String[] {
-                    "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM",
-                    primary
+                "768/FULL/ZOMBIE/ZOMBIE_PIANO/ZOMBIE_PIANO.PAM",
+                primary
             };
         }
         if (type == ZombieType.KING) {
             return new String[] {
-                    primary,
-                    "768/FULL/ZOMBIE/ZOMBIE_KING/ZOMBIE_KING.PAM",
-                    "768/FULL/ZOMBIE/KING/KING.PAM"
+                primary,
+                "768/FULL/ZOMBIE/ZOMBIE_KING/ZOMBIE_KING.PAM",
+                "768/FULL/ZOMBIE/KING/KING.PAM"
             };
         }
         return primary == null ? new String[0] : new String[] { primary };
@@ -542,7 +543,7 @@ public class ZombieAnimator {
         float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
         if (zombie.isHypnotized()) scaleX = -scaleX;
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
+            scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
     }
 
     private void drawArcadeMachine(Batch batch, Zombie zombie, float stateTime, float x, float y) {
@@ -552,27 +553,27 @@ public class ZombieAnimator {
         float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
         if (zombie.isHypnotized()) scaleX = -scaleX;
         pamPlayer.draw(batch, arcadeMachineClip, stateTime, machineX, y,
-                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
+            scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
     }
 
     //   کلیات سمپل
     public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
         paintZombieInternal(batch, type, state, stateTime, x, y,
-                1f, null, null, false, false, null, false, false, null);
+            1f, null, null, false, false, null, false, false, null);
     }
 
     //  نسخه‌ی کامل
     //  (زره و شکل آن بر اساس جون، افتادن دست/سر، تغییر رنگ وضعیت‌ها)
     public void drawZombie(Batch batch, Zombie zombie, float stateTime, float x, float y) {
-         paintZombie(batch, zombie, resolveState(zombie), stateTime, x, y);
+        paintZombie(batch, zombie, resolveState(zombie), stateTime, x, y);
     }
 
     // نسخه‌ی کامل با حالت دلخواه: اگر خواستید حالت انیمیشن را دستی بدهید
     // جزئیات بصری (زره، اعضا، رنگ) همچنان خودکار از روی موجودیت حساب شود
     public void paintZombie(Batch batch, Zombie zombie, String state, float stateTime, float x, float y) {
         float healthPercent = zombie.getFirstHp() > 0
-                ? Math.max(0f, (float) zombie.getHp() / zombie.getFirstHp())
-                : 1f;
+            ? Math.max(0f, (float) zombie.getHp() / zombie.getFirstHp())
+            : 1f;
 
         boolean dead = zombie.isDeadOrDying();
         boolean buttered = false;
@@ -604,8 +605,8 @@ public class ZombieAnimator {
         drawPianoInstrument(batch, zombie, stateTime, x, y);
         boolean flipX = zombie.isHypnotized() ^ zombie.isComingFromBehind();
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
-                healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
-                dead, buttered, tint, hitFlash, flipX, zombie);
+            healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
+            dead, buttered, tint, hitFlash, flipX, zombie);
 
         drawArcadeMachine(batch, zombie, stateTime, x, y);
         drawAttackFx(batch, zombie, x, y);
@@ -637,7 +638,7 @@ public class ZombieAnimator {
                 String abilityClip = zombie != null ? zombie.getAbilityAnimClipName() : null;
                 if (abilityClip != null) return abilityClip;
                 return SEPARATE_SPECIAL_ABILITY_ANIMATION_TYPES.contains(zombie.getType())
-                        ? CLIP_SPECIAL_ABILITY : CLIP_IDLE;
+                    ? CLIP_SPECIAL_ABILITY : CLIP_IDLE;
             case MOVING:
             case HIT:
             case FLYING:
@@ -673,9 +674,9 @@ public class ZombieAnimator {
 
     //  متد اصلی رسم که بقیه‌ی نسخه‌ها د�� نهایت آن را صدا می‌زنند
     private void paintZombieInternal(Batch batch, ZombieType type, String state, float stateTime, float x, float y,
-                                    float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
-                                    boolean dead, boolean buttered, Color tint, boolean hitFlash, boolean flipX,
-                                    Zombie zombie) {
+                                     float healthPercent, List<ArmorType> armors, List<Integer> armorsHp,
+                                     boolean dead, boolean buttered, Color tint, boolean hitFlash, boolean flipX,
+                                     Zombie zombie) {
         // اول PAM خود همین نوع؛ زره‌دارهای بدون فایل جدا (مخروطی/سطلی/بلوکی) بعداً به بدنه‌ی پایه می‌روند.
         // Newspaper فایل PAM جدا دارد و نباید با DEFAULT عوض شود.
         Map<String, ClipRef> clips = zombieAnimations.get(type);
@@ -723,7 +724,7 @@ public class ZombieAnimator {
         if (clip == null) return;
 
         Map<String, Boolean> visibilityMap =
-                buildVisibilityMap(type, healthPercent, armors, armorsHp, dead, buttered, zombie);
+            buildVisibilityMap(type, healthPercent, armors, armorsHp, dead, buttered, zombie);
 
         // تغییر رنگ موقت بچ برای جلوه‌های وضعیت و برگرداندن آن بعد از رسم
         Color oldColor = null;
@@ -739,7 +740,7 @@ public class ZombieAnimator {
         if (flipX) scaleX = -scaleX;
         boolean loop = !isOneShotClip(state);
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), loop, visibilityMap);
+            scaleX, UniversalPamScale.scaleY(pamPlayer, mapServices), loop, visibilityMap);
 
         if (hitFlash) HitFlashShader.end(batch);
 
