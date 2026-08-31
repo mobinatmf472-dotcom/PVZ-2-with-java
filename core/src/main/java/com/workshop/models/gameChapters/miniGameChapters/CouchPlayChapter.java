@@ -9,10 +9,6 @@ import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Couch Play Chapter - I,Zombie Versus روی یک دستگاه.
- * P1: گیاهان (ماوس)  |  P2: زامبی (کیبورد)
- */
 public class CouchPlayChapter extends MiniGameChapter {
 
     public CouchPlayChapter() {

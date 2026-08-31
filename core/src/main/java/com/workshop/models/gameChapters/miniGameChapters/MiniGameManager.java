@@ -52,10 +52,6 @@ public class MiniGameManager {
         return startGameFromChapter(iZombieChapter, level);
     }
 
-    /**
-     * Couch Play: بازی IZombieVersus محلی روی یک دستگاه.
-     * استراتژی I_ZOMBIE_VERSUS را مستقیماً روی مرحله‌ی اول IZombie راه‌اندازی می‌کند.
-     */
     public String startIZombieVersus() {
         try {
             couchPlayChapter.setCurrentLevel(1);
@@ -120,7 +116,6 @@ public class MiniGameManager {
     private void openMiniGameMenu(MiniGameChapter chapter) {
         switch (chapter.getChapterName()) {
             case "Zombotany":
-//                GeneralApp.getInstance().setCurrentMenu(MenuMode.CHOOSE_PLANT_MENU);
                 break;
             case "Wall-nut Bowling":
 //                GeneralApp.getInstance().setCurrentMenu(MenuMode.WALL_NUT_BOWLING_MENU);
