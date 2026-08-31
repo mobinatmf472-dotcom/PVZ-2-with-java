@@ -19,79 +19,40 @@ import java.util.Random;
 import com.badlogic.gdx.math.Vector2;
 
 public class ShootAction implements PlantAction {
-    //بعضیاش موندن
 
     public static Vector2 getMouthOffsetForPlant(PlantType plantType) {
         return ShootActionMouthOffsets.getMouthOffsetForPlant(plantType);
     }
 
-    // طبقِ درخواستِ کاربر: نقطهِ پرتاب (آفستِ دهن) برای شلیکِ SplitPea به جلو و به عقب جداگانه
-    // قابل‌تنظیم است (به‌جای استفادهِ مشترک از PlantProjectile.DEFAULT_MOUTH_OFFSET برای هر دو
-    // جهت)؛ فعلاً هر دو صفرند — خودتان بعداً با آزمون‌وخطا مقداردهی کنید
     private static final Vector2 SPLIT_PEA_FRONT_MOUTH_OFFSET = new Vector2(65.0f, 13.0f);
     private static final Vector2 SPLIT_PEA_BACK_MOUTH_OFFSET = new Vector2(-60.0f, 23.0f);
-
     private float coolDownSeconds;
     private float animationDurationSeconds;
     private PlantProjectileType plantProjectileType;
     private int damage;
-
     private int burstCount;
     private float burstDelaySeconds;
     private float burstSecondsTimer = 0;
     private int shotsFired = 0;
-
-    // طبقِ درخواستِ کاربر: زمانِ کلِ سپری‌شده در وضعیتِ ACTIONING (بر خلافِ burstSecondsTimer،
-    // این مقدار بینِ شلیک‌های یک برست ریست نمی‌شود)؛ برای این نگه داشته می‌شود که وقتی
-    // withProjectileLaunchDelay زودتر از animationDurationSeconds پرتابه را شلیک می‌کند،
-    // گیاه بلافاصله بعدِ شلیک به IDLE برنگردد و انیمیشنِ شلیک تا انتهای مسیرِ خودش
-    // (animationDurationSeconds) ادامه پیدا کند؛ فقط بعد از آن IDLE می‌شود
     private float actioningElapsedSeconds = 0;
-
-    // طبقِ درخواستِ کاربر: مشخص می‌کند در همین چرخهِ شلیکِ SplitPea، آیا جلو و/یا عقبِ گیاه
-    // هدف وجود دارد؛ این دو فقط یک‌بار در لحظهِ شروعِ ACTIONING م��اسبه و ثابت نگه داشته می‌شوند
-    // (نه هر فریم) تا هم تصمیمِ تعدادِ شلیک‌ها و هم انتخابِ کلیپِ انیمیشنِ متناظر (در PlantAnimator)
-    // در طولِ کلِ این اکشن یکسان و باثبات بماند
     private boolean splitPeaFrontActive = false;
     private boolean splitPeaBackActive = false;
-
-    // طبقِ درخواستِ کاربر: Kernel-pult دو کلیپِ شلیک دارد (attack = ذرت، attack2 = کره).
-    // انتخابِ نوع پرتابه باید دقیقاً در لحظهِ ورود به ACTIONING قفل شود — نه لحظهِ spawn —
-    // چون انیمیشن از همان فریم اول اکشن پخش می‌شود و پرتابه با withProjectileLaunchDelay دیرتر می‌آید.
     private boolean pendingShootAlt = false;
-
-    // طبقِ درخواستِ کاربر: چند ثانیه بعد از شروعِ اکشن، پرتابهِ شلیکِ اول واقعاً باید پرتاب شود؛
-    // مقدارِ ‌۱- یعنی هنوز سفارشی نشده و طبقِ رفتارِ قبلی همان animationDurationSeconds
-    // (یعنی دقیقاً انتهای انی میشن) استفاده می‌شود. برای تنظیمِ دستی هر گیاه، در PlantActionType
-    // بعد از new ShootAction(...) متدِ withProjectileLaunchDelay(ticks) را صدا بزنید
     private float projectileLaunchDelaySeconds = -1f;
-
     private PlantProjectileType altProjectileType = null;
     private int altDamage = 0;
     private int altProbability = 0;
-
-    // Tebgh md: Bowling Bulb (PlantProjectileType.BULB=Cyan) do laye-ye digar-e piaz dare --
-    // Blue va Orange -- ke har kodam dore-ye zamani-e khodesh ro dare (masalan har 5 sanie /
-    // har 10 sanie) va damage-e mostaghel; setup az PlantActionType ba
-    // withBowlingBulbTiers(...) anjam mishavad. Agar bulbTier2Type null bemune, in giah
-    // hamishe faghat noe-e asli (this.plantProjectileType) ro partab mikone (raftar-e ghabli)
     private PlantProjectileType bulbTier2Type = null;
     private int bulbTier2Damage = 0;
     private float bulbTier2IntervalSeconds = 0f;
     private float bulbTier2Timer = 0f;
-
     private PlantProjectileType bulbTier3Type = null;
     private int bulbTier3Damage = 0;
     private float bulbTier3IntervalSeconds = 0f;
     private float bulbTier3Timer = 0f;
-
-    // Dar lahze-ye shoru-e har ACTIONING (mesle pendingShootAlt-e Kernel-pult) yek-bar
-    // mohasebe mishavad ke in dor kodam noe partab beshe; null yani noe-e asli (Cyan)
     private PlantProjectileType pendingBulbOverrideType = null;
     private int pendingBulbOverrideDamage = 0;
-
     private float currentSeconds = 0;
-
     private int pierceCount = 0;
     private int splashDamage = 0;
     private int rangeInTiles = -1;
@@ -104,14 +65,6 @@ public class ShootAction implements PlantAction {
 
     private final ShootFxTargeting fxTargeting = new ShootFxTargeting();
 
-    // coolDownSeconds/animationDurationSeconds/burstDelaySeconds از PlantActionType همانند بقیهٔ
-    // اکشن‌ها (MeleeAction, InstantExplodeAction, TrapExplodeAction, WallNutAction,
-    // ProduceSunAction) در واقع بر واحد قدیمی تیک (legacy ticks, هر ۱۰ تیک = ۱ ثانیه) می‌رسند،
-    // نه ثانیهٌ واقعی؛ قبلاً این تبدیل (تقسیم بر ۱۰) اینجا انجام نمی‌شد و مقادیر مستقیماً به‌عنوان
-    // ثانیه ذخیره می‌شدند؛ به همین دلیل Peashooter به‌جای ۱.۵ ثانیه کول‌داون و ۰.۵ ثانیه
-    // انیمیشن، واقعاً ۱۵ و ۵ ثانیه (۱۰ برابر بیشتر) می‌شد، یعنی هر چرخهٔ شلیک
-    // (انیمیشن + کول‌داون) حدود ۲۰ ثانیه طول می‌کشد و بین دو شلیک، گیاه برای مدت زیادی
-    // در دید کاربر با انیمیشن idle می‌ماند (همان باگی که کاربر گزارش داد).
     public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType plantProjectileType,
             int damage,
                        int burstCount, float burstDelaySeconds,
@@ -181,21 +134,12 @@ public class ShootAction implements PlantAction {
                 break;
         }
     }
-
-    // طبقِ درخواستِ کاربر: تعیین می‌کند چند تیکِ قدیمی (۱۰ تیک = ۱ ثانیه) بعد از شروعِ اکشن،
-    // پرتابهِ شلیکِ اول باید واقعاً پرتاب شود؛ اگر صدا زده نشود، رفتار دقیقاً مثلِ قبل می‌ماند
-    // (پرتابه در انتهای animationDurationSeconds/انیمیشن پرتاب می‌شود). فراخوانیِ این متد بعد از
-    // ساختِ new ShootAction(...) در PlantActionType انجام می‌شود
     public ShootAction withProjectileLaunchDelay(float launchDelaySeconds) {
         this.projectileLaunchDelaySeconds = launchDelaySeconds;
         return this;
     }
 
-    // Tebgh md: Bowling Bulb -- laye-ye 2 (Blue) va laye-ye 3 (Orange) ro tanzim mikone.
-    // Faraghani: har chand sanie yek-bar (interval seconds) in laye ba'ad az laye-ye asli
-    // (Cyan, hamun plantProjectileType/damage-e constructor) jaygozin mishe. Bayad ba'ad az
-    // new ShootAction(coolDown, animDuration, PlantProjectileType.BULB, cyanDamage) sede
-    // zade beshe (dar PlantActionType.BOWLING_BULB)
+
     public ShootAction withBowlingBulbTiers(PlantProjectileType tier2Type, int tier2Damage,
             float tier2IntervalSeconds, PlantProjectileType tier3Type, int tier3Damage,
             float tier3IntervalSeconds) {
@@ -208,8 +152,7 @@ public class ShootAction implements PlantAction {
         return this;
     }
 
-    // PlantAnimator az in baraye entekhab-e clip-e sahih-e partab (Cyan/Blue/Orange) estefade
-    // mikone -- daghighan hamun olgoo-ye isShootingAltProjectile()-e Kernel-pult
+
     public PlantProjectileType getPendingBulbOverrideType() {
         return pendingBulbOverrideType;
     }
@@ -218,8 +161,6 @@ public class ShootAction implements PlantAction {
         return projectileLaunchDelaySeconds >= 0f ? projectileLaunchDelaySeconds : animationDurationSeconds;
     }
 
-    // PlantAnimator از این دو برای تشخیصِ اینکه در حینِ شلیکِ SplitPea باید کدام کلیپ (جلو/عقب/هردو)
-    // نمایش داده شود استفاده می‌کند
     public boolean isSplitPeaFrontActive() {
         return splitPeaFrontActive;
     }
@@ -228,7 +169,6 @@ public class ShootAction implements PlantAction {
         return splitPeaBackActive;
     }
 
-    // PlantAnimator از این برای انتخاب کلیپ شلیک Kernel-pult (ذرت / کره) استفاده می‌کند
     public boolean isShootingAltProjectile() {
         return pendingShootAlt;
     }
@@ -248,9 +188,6 @@ public class ShootAction implements PlantAction {
             }
         }
 
-        // Tebgh md: taymerhaye laye-ye Blue/Orange-e Bowling Bulb, mesle warmthSeconds-e
-        // PEPPER, sarf-e nazar az state-e giah (idle ya actioning) har farame bala miran ta
-        // dore-ye zamani-shun (masalan har 5/10 sanie) daghigh va vaghei bemune
         if (bulbTier2Type != null) {
             bulbTier2Timer += delta;
         }
@@ -273,25 +210,12 @@ public class ShootAction implements PlantAction {
         burstSecondsTimer += delta;
         actioningElapsedSeconds += delta;
 
-        // شلیک اول باید به اندازه‌ی animationDurationSeconds صبر کند تا انیمیشن
-        // shoot/attack واقعاً روی صفحه پخش شود (قبلاً این مقدار اصلاً استفاده نمی‌شد
-        // و burstSecondsTimer از همان ابتدا برابر burstDelaySeconds ست می‌شد، پس شلیک
-        // در همان فریمِ ورود به ACTIONING انجام و بلافاصله به IDLE برمی‌گشت و عملاً
-        // انیمیشن حمله دیده نمی‌شد)
         float requiredDelaySeconds = (shotsFired == 0) ? getFirstShotDelaySeconds() : burstDelaySeconds;
         if (shotsFired < burstCount && burstSecondsTimer >= requiredDelaySeconds) {
             executeAction(plant);
             shotsFired++;
             burstSecondsTimer = 0;
         }
-
-        // فیکسِ باگ: وقتی withProjectileLaunchDelay زودتر از animationDurationSeconds
-        // مقداردهی شده باشد (مثلاً Cabbage Pult)، قبلاً همین که آخرین پرتابه شلیک می‌شد
-        // (shotsFired >= burstCount) بلافاصله وضعیت IDLE می‌شد و بقیه‌ی مسیرِ انیمیشنِ
-        // شلیک هرگز پخش نمی‌شد (قطع می‌شد). حالا صرفِ شلیکِ همه‌ی پرتابه‌های این چرخه کافی
-        // نیست؛ باید حداقل به اندازه‌ی animationDurationSeconds هم در ACTIONING مانده باشیم
-        // (یا اگر برستِ چندتایی از این هم بیشتر طول می‌کشد، به اندازه‌ی زمانِ شلیکِ آخرین
-        // پرتابه‌ی همان برست) تا انیمیشن کامل مسیرش را طی کند و بعد IDLE شود
         float lastShotSeconds = getFirstShotDelaySeconds()
                 + Math.max(0, burstCount - 1) * burstDelaySeconds;
         float minimumActioningSeconds = Math.max(animationDurationSeconds, lastShotSeconds);
@@ -304,14 +228,6 @@ public class ShootAction implements PlantAction {
     }
 
     private void handleIdleState(Plant plant, float delta) {
-        // باگ قبلی: وقتی هدفی دیده نمی‌شد، currentSeconds صفر می‌شد. پس با ورود
-        // زامبی به ستون، شمارنده‌ی کول‌داون از صفر شروع می‌شد و گیاه باید کامل
-        // coolDownSeconds (مثلاً ۱۵ ثانیه برای Peashooter) صبر می‌کرد تا اولین
-        // شلیک انجام شود؛ در همین فاصله زامبی به گیاه نزدیک‌تر می‌شد و به نظر
-        // می‌رسید شلیک فقط وقتی زامبی نزدیک شود شروع می‌شود.
-        // مثل MeleeAction، حالا currentSeconds حتی وقتی هدفی دیده نمی‌شود هم تا
-        // سقف coolDownSeconds بالا می‌رود ("شارژ" آماده‌به‌شلیک)؛ در نتیجه به محض
-        // ورود زامبی به ستون، گیاه تقریباً فوری (نه بعد از یک کول‌داون کامل) شلیک می‌کند
         if (canSeeTarget(plant)) {
             currentSeconds += delta;
             if (currentSeconds >= coolDownSeconds) {
@@ -330,8 +246,6 @@ public class ShootAction implements PlantAction {
     }
 
     private void lockSplitPeaDirections(Plant plant) {
-        // طبقِ درخواستِ کاربر: جهتِ شلیکِ SplitPea (جلو/عقب/هردو) دقیقاً همینجا،
-        // در لحزهِ شروعِ اکشن، یک‌بار مشخص و تا قاینِ همین اکشن ثابت می‌ماند
         if (plantProjectileType != PlantProjectileType.SPLIT_PEA) return;
         Tile centerTile = plant.getTile();
         TiledService tiledService = TiledService.getInstance();
@@ -342,8 +256,6 @@ public class ShootAction implements PlantAction {
     }
 
     private void rollPendingAltProjectile() {
-        // Kernel-pult (و هر گیاه دیگری با پرتابهِ جایگزین): نوع پرتابه همین‌جا یک‌بار
-        // رول می‌شود تا انیمیشن و پرتابهِ واقعی در کل این اکشن یکی باشند
         pendingShootAlt = false;
         if (this.altProjectileType != null && this.altProbability > 0) {
             pendingShootAlt = new Random().nextInt(100) < this.altProbability;
@@ -351,10 +263,6 @@ public class ShootAction implements PlantAction {
     }
 
     private void rollPendingBulbOverride() {
-        // Tebgh md: Bowling Bulb -- entekhab-e in ke in dor Cyan/Blue/Orange partab
-        // beshe daghighan hamin-ja (shoru-e ACTIONING) yek-bar ghofl mishe. Orange
-        // (bishtarin dore, ghavitarin) avaliat dare; agar amade nabashe, Blue barresi
-        // mishe; agar hich kodum amade nabashan, hamun noe-e asli (Cyan) partab mishe
         pendingBulbOverrideType = null;
         if (bulbTier3Type != null && bulbTier3Timer >= bulbTier3IntervalSeconds) {
             pendingBulbOverrideType = bulbTier3Type;
@@ -410,27 +318,15 @@ public class ShootAction implements PlantAction {
     }
 
     private void executeThreePea(Tile startTile, float baseSpeed) {
-        // Threepeater se piaz-e KAAMELAN yeksan (har se PlantProjectileType.THREE_PEA)
-        // ra hamzaman be samt-e se radif mikhabad; tanha tafavot-e in se shot, zaviye/
-        // mahal-e spawn ast, na noe-e piaz (bar khalaf-e Bowling Bulb ke vaghean se noe-e
-        // motafavet -- Cyan/Blue/Orange -- dare; nagah konid be ShootAction case BULB)
-        // FIX: shakhe-ye BALAI (offset-e ba bishtarin y, (60,21)) bayad ROO BE BALA
-        // shelik kone (speed.y manfi -> row kam mishe -> tasvir bala mire) ta pichak be
-        // vasat-e tile-e balaei beresad; shakhe-ye PAEENI (mokhtasat-e (0,0)) bayad ROO
-        // BE PAEEN shelik kone (speed.y mosbat -> row ziad mishe) ta be vasat-e tile-e
-        // paeeni beresad; shakhe-ye vasat (59,16) hamchenan mostaghim mire (speed.y=0)
-        spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,30f), PlantProjectileType.THREE_PEA);
-        spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(0f,0f), PlantProjectileType.THREE_PEA);
+
+        spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,42f), PlantProjectileType.THREE_PEA);
+        spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(0f,12f), PlantProjectileType.THREE_PEA);
         spawnProj(
                 startTile, new Vector2(baseSpeed, 0f), new Vector2(48.0f, 16.0f), PlantProjectileType.THREE_PEA);
     }
 
     private void executeBulb(Plant plant, Tile startTile) {
-        // Tebgh md: Bowling Bulb se noe-e motafavet-e piaz dare (Cyan=BULB, Blue=BULB_BLUE,
-        // Orange=BULB_ORANGE) ke har bar faghat YEKI az anha partab mishavad; entekhab-e
-        // in ke kodam noe in dor partab shavad, dar lahze-ye shoru-e ACTIONING (paayin,
-        // dar update()) yek-bar mohasebe va dar pendingBulbOverrideType negah dashte
-        // mishavad -- daghighan hamun olgooy-e pendingShootAlt-e Kernel-pult
+
         Vector2 bulbOffset = getMouthOffsetForPlant(plant.getPlantType());
         if (pendingBulbOverrideType != null) {
             spawnProj(startTile, null, bulbOffset, pendingBulbOverrideType, pendingBulbOverrideDamage);
@@ -455,21 +351,10 @@ public class ShootAction implements PlantAction {
     }
 
     private void executeDefaultShot(Plant plant, Tile startTile) {
-        // گیاهی که اکشنش از همین بلوک رد می‌شود (یعنی هر شات تک‌پروجکتایلی، مثلاً Peashooter,
-        // Cactus, Melon-pult) آفست دهن خودش را بر اساس PlantType همان گیاه از
-        // توابعِ مقدارهای افستِ دهن (ShootActionMouthOffsets) می‌گیرد؛ اگر برای آن PlantType چیزی تنظیم نشده باشد، از
-        // PlantProjectile.DEFAULT_MOUTH_OFFSET (مقدار مشترک کلی) استفاده می‌شود
         Vector2 defaultCaseOffset = getMouthOffsetForPlant(plant.getPlantType());
         spawnProj(startTile, null, defaultCaseOffset);
     }
 
-    // طبقِ درخواستِ کاربر: جهتِ شلیک (splitPeaFrontActive/splitPeaBackActive) در لحظهِ شروعِ
-    // اکشن (بالا، در update) یک‌بار مشخص شده و اینجا فقط همان تصمیم اجرا می‌شود:
-    // - فقط جلو هدف دارد: یک شلیک به جلو (فقط در شاتِ اول این چرخه)
-    // - فقط عقب هدف دارد: دو شلیک به عقب (مثلِ Repeater، فقط به عقب) — یکی در شاتِ اول، یکی در شاتِ دوم
-    // - هر دو طرف هدف دارند: هر دو جهت (۱ جلو + ۲ عقب) شلیک می‌شود
-    // نقطهِ پرتاب (mouth offset) هر جهت هم جداگانه و مستقل از دیگری قابل‌تنظیم است
-    // (SPLIT_PEA_FRONT_MOUTH_OFFSET / SPLIT_PEA_BACK_MOUTH_OFFSET بالای همین فایل)
     private void executeSplitPea(Tile startTile, float baseSpeed) {
         if (splitPeaFrontActive && shotsFired == 0) {
             spawnProj(startTile, new Vector2(baseSpeed, 0f), SPLIT_PEA_FRONT_MOUTH_OFFSET);
@@ -517,24 +402,15 @@ public class ShootAction implements PlantAction {
         fxTargeting.clear();
     }
 
-    // گلوله‌ی جدید می‌سازد و به سمت هدف پرتاب می‌کند
-    // mouthOffset را فراخواننده مشخص می‌کند (معمولاً PlantProjectile.DEFAULT_MOUTH_OFFSET)؛ این مقدار
-    // روی خود گیاه یا در این متد ذخیره نمی‌شود؛ فقط همین‌جا، دقیقاً لحظهٌ ساختن
-    // پروچکتایل، به‌کار می‌رود؛ به همین دلیل هر فراخوانی می‌تواند مقدار مختصصی به خودش بدهد
+
     private void spawnProj(Tile startTile, Vector2 customSpeed, Vector2 mouthOffset) {
         spawnProj(startTile, customSpeed, mouthOffset, null);
     }
 
-    // In overload baraye halathaie ke faghat noe-e projectile avaz mishe (damage hamun
-    // this.damage mimune) estefade mishavad -- masalan STAR/DIAGONAL_PEA nist chun anha az
-    // overload-e 3-vorodi estefade mikonan; agar overrideType null bashad, daghighan mesle
-    // ghabl raftar mikonad (this.plantProjectileType / altProjectileType)
     private void spawnProj(Tile startTile, Vector2 customSpeed, Vector2 mouthOffset, PlantProjectileType overrideType) {
         spawnProj(startTile, customSpeed, mouthOffset, overrideType, this.damage);
     }
 
-    // Tebgh md: Bowling Bulb -- in overload ejaze mide ham noe-e projectile ham damage-esh
-    // hamzaman avaz beshe (Cyan/Blue/Orange se damage-e mostaghel daran: 40/120/180)
     private void spawnProj(Tile startTile, Vector2 customSpeed, Vector2 mouthOffset, PlantProjectileType overrideType,
             int overrideDamage) {
         PlantProjectileType typeToShoot = overrideType != null ? overrideType : this.plantProjectileType;
@@ -557,11 +433,6 @@ public class ShootAction implements PlantAction {
             newProjectile.setEffectDurationSeconds(chillDurationSeconds);
         }
 
-        // فیکسِ باگ: پرتابه‌های منجنیقی (کلم‌پرت و بقیه‌ی pult ها) قبلاً هیچ هدفی قفل نمی‌شدند و
-        // فقط با سرعتِ ثابت مستقیم می‌رفتند جلو — گاهی از کنارِ هدف رد می‌شدند بدونِ اینکه ه��چ‌وقت
-        // درست «فرود» بیایند و ضربه بزنند. حالا دقیقاً مثلِ ZombieProjectile، نزدیک‌ترین
-        // زامبی/قبرِ روبه‌رو در همان ردیف پیدا می‌شود و پرتابه دقیقاً روی مرکزِ همان تایل قفل و
-        // فرود می‌آید.
         if (typeToShoot.isLobbed()) {
             Float lockedTargetX = findLobbedTargetX(startTile);
             if (lockedTargetX != null) {
@@ -570,11 +441,7 @@ public class ShootAction implements PlantAction {
         }
     }
 
-    // نزدیک‌ترین هدفِ قابل‌فرودآمدنِ یک شلیکِ منجنیقی را در همان ردیف، جلوی گیاه پیدا می‌کند.
-    // فیکسِ باگ (اصلاحِ درخواستِ قبلی طبقِ گفته‌ی کاربر): زامبی همیشه در اولویتِ کامل است — حتی
-    // اگر یک قبر جلوتر (نزدیک‌تر) از آن زامبی باشد، باز هم باید سمتِ زامبی پرتاب کند (این دقیقاً
-    // مزیتِ lobber هاست). فقط وقتی هیچ زامبیِ زنده‌ای در کلِ ردیف نباشد، قبر (اگر باشد) هدف
-    // می‌شود.
+
     private Float findLobbedTargetX(Tile startTile) {
         List<Tile> aheadTiles = TiledService.getInstance().getTilesAheadInRow(startTile);
 
@@ -601,7 +468,6 @@ public class ShootAction implements PlantAction {
         return null;
     }
 
-    // بررسی می‌کند گیاه، هدف را در ��سیر شلیکش می‌بیند یا نه
     private boolean canSeeTarget(Plant plant) {
         Tile centerTile = plant.getTile();
         TiledService service = TiledService.getInstance();
@@ -671,7 +537,6 @@ public class ShootAction implements PlantAction {
         if (upgrade.intervalChg != 0) {
             this.coolDownSeconds = (float) Math.max(0.1f, this.coolDownSeconds + upgrade.intervalChg);
         }
-
         if (upgrade.specialModifier == null) return;
         applySpecialModifier(plant, upgrade.specialModifier);
     }
