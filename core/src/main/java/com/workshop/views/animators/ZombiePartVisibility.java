@@ -5,13 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * visibility map برای PAM.
- * پارتیکل‌های پیش‌فرض‌مرئی (مثل torch_end_lit / sideburn1 / barrel / imp) با put(name, false)
- * مخفی نمی‌شوند، چون libPVZ معمولاً فقط کلیدهای true را برای «نشان دادنِ پارت مخفی» می‌خواند.
- * این نقشه هنگام lookupِ هر پارت (get / containsKey / getOrDefault) اگر نام پارت شامل
- * یکی از رشته‌های hide باشد false برمی‌گرداند تا همان فریم واقعاً کشیده نشود.
- */
+
 public final class ZombiePartVisibility extends HashMap<String, Boolean> {
 
     private final List<String> hideIfContains = new ArrayList<>();

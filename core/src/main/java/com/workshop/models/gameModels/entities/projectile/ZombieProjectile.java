@@ -23,7 +23,8 @@ public class ZombieProjectile extends Projectile {
 
     public static final Vector2 DEFAULT_THROW_OFFSET = new Vector2(0f, 0f);
 
-    public ZombieProjectile(Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type, Vector2 throwOffset) {
+    public ZombieProjectile(
+            Zombie thrower, int damage, boolean lobbed, ZombieProjectileType type, Vector2 throwOffset) {
         super(thrower != null ? thrower.getRow() : 0,
                 applyThrowOffset(
                         thrower != null && thrower.getPosition() != null

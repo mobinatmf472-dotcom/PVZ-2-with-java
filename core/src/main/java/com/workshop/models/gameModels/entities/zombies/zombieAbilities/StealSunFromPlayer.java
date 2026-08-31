@@ -77,7 +77,8 @@ public class StealSunFromPlayer extends StealSun {
         }
 
         if (!plantsToDestroy.isEmpty()) {
-            com.workshop.models.gameModels.CurrentGameData.postMessage("Turquoise zombie fired its laser! " + plantsToDestroy.size()
+            com.workshop.models.gameModels.CurrentGameData.postMessage(
+                    "Turquoise zombie fired its laser! " + plantsToDestroy.size()
                     + " plant(s) in the 4 tiles ahead in row " + zombieRow + " destroyed!");
         }
         for (Plant plant : plantsToDestroy) {

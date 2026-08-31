@@ -60,7 +60,9 @@ public enum PlantFoodEffectType {
             PlantProjectileType.PEPPER, 50, 10); } },
 
     POTATO_MINE { @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 0.6f); } },
-    PRIMAL_POTATO_MINE { @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 0.53f); } },
+    PRIMAL_POTATO_MINE {
+        @Override public PlantFoodEffect createEffect() { return new ClonePlantFoodEffect(2, 0.53f); }
+    },
     CHERRY_BOMB { @Override public PlantFoodEffect createEffect() { return null; } },
     SQUASH { @Override public PlantFoodEffect createEffect() { return new SquashFoodEffect(); } },
     GRAPESHOT { @Override public PlantFoodEffect createEffect() { return null; } },

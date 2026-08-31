@@ -1,40 +1,26 @@
 package com.workshop.views.animators;
 
-import com.workshop.services.HandleMapServices;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.enums.LawnMoverState;
+import com.workshop.services.HandleMapServices;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
 
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * انیمیتور چمن‌زن (Lawn Mower).
- *
- * طبق مدل LawnMover (LawnMoverState) فقط دو ظاهرِ واقعی داریم:
- *  - IDLE    -> «ثابت آخر (ابتدای) زمین»: قبل از فعال‌شدن، چمن‌زن ساکن در ابتدای ردیف خودش می‌نشیند
- *  - RUNNING -> «در حال حرکت»: چمن‌زن با سرعتِ مدل به سمت راست، توی همان ستون/ردیفِ خودش حرکت می‌کند
- *
- * DESTROYED یعنی چمن‌زن از صفحه خارج شده (LawnMover.update وقتی position.x از ۱۰۰۰ رد شود این
- * حالت را ست می‌کند)؛ همان لحظه دیگر نیازی به رسم نیست، پس drawLawnMower برای این حالت هیچ‌چیزی
- * رسم نمی‌کند (نه کرش می‌کند، نه چیزِ نامربوطی نشان می‌دهد).
- *
- * دقیقاً مثلِ بقیه‌ی انیمیتورها (PlantAnimator/ZombieAnimator/...): یک فایل PAM مشترک (چون فقط یک
- * نوع چمن‌زن در بازی داریم)، با pamPlayer.loadSync لود می‌شود و کلیپ‌ها با tryGetClip (بدون کرش اگر
- * کلیپی در فایل نبود) کش می‌شوند.
- */
+
 public class LawnMoverAnimator {
 
-    private static final String CLIP_IDLE = "idle";       // ثابت، آخر (ابتدای) زمین
-    private static final String CLIP_RUNNING = "transition"; // در حال حرکت توی ستون خودش
+    private static final String CLIP_IDLE = "idle";
+    private static final String CLIP_RUNNING = "transition";
 
-    // یک فایل PAM مشترک برای همه‌ی چمن‌زن‌ها کافی‌ست (فقط یک نوع چمن‌زن در بازی داریم)
+
     private final Map<String, ClipRef> lawnMoverAnimations = new HashMap<>();
-    // اندازه‌ی واقعیِ بومِ هرکدام از کلیپ‌های بالا — دقیقاً همان تکنیکِ PlantAnimator.plantBounds
+
     private final Map<String, Rectangle> lawnMoverBounds = new HashMap<>();
 
     private final PamPlayer pamPlayer;
@@ -73,12 +59,11 @@ public class LawnMoverAnimator {
         try {
             return pamPlayer.getClip(pamPath, clipName);
         } catch (IllegalArgumentException e) {
-            return null; // اگر کلیپ در فایل نبود، کرش نمی‌کند
+            return null;
         }
     }
 
-    // اندازه‌ی واقعیِ بومِ یک کلیپ را می‌خواند و اگر معتبر بود کش می‌کند — دقیقاً همان تکنیکِ
-    // PlantAnimator.plantBounds
+
     private void putBoundsIfValid(String pamPath, String clipKey) {
         try {
             Rectangle bounds = pamPlayer.bounds(pamPath, clipKey);
@@ -90,7 +75,7 @@ public class LawnMoverAnimator {
         }
     }
 
-    // اسکیلِ دقیقِ رسمِ یک کلیپ — دقیقاً طبقِ همان روشی که PlantAnimator اسکیلِ گیاه را حساب می‌کند
+
     private float scaleXFor(String clipKey) {
         return UniversalPamScale.scaleX(pamPlayer, mapServices);
     }
@@ -99,11 +84,9 @@ public class LawnMoverAnimator {
         return UniversalPamScale.scaleY(pamPlayer, mapServices);
     }
 
-    /**
-     * رسم موجودیتِ چمن‌زن در هر فریم؛ حالت مستقیماً از روی خودِ موجودیتِ LawnMover خوانده می‌شود.
-     */
+
     public void drawLawnMower(Batch batch, LawnMover lawnMover, float stateTime, float x, float y) {
-        if (lawnMover == null || lawnMover.isDestroyed()) return; // از صفحه خارج شده؛ چیزی رسم نمی‌شود
+        if (lawnMover == null || lawnMover.isDestroyed()) return;
 
         String clipKey = resolveClipKey(lawnMover.getState());
         ClipRef clip = lawnMoverAnimations.getOrDefault(clipKey, lawnMoverAnimations.get(CLIP_IDLE));
@@ -111,10 +94,10 @@ public class LawnMoverAnimator {
 
         String usedClipKey = lawnMoverAnimations.containsKey(clipKey) ? clipKey : CLIP_IDLE;
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                scaleXFor(usedClipKey), scaleYFor(usedClipKey), true, null);
+            scaleXFor(usedClipKey), scaleYFor(usedClipKey), true, null);
     }
 
-    // نسخه‌ی ساده — مثلاً برای پیش‌نمایش/تست مستقیم با نام حالت، بدون نیاز به خودِ موجودیت
+
     public void drawLawnMower(Batch batch, LawnMoverState state, float stateTime, float x, float y) {
         String clipKey = resolveClipKey(state);
         ClipRef clip = lawnMoverAnimations.getOrDefault(clipKey, lawnMoverAnimations.get(CLIP_IDLE));
@@ -122,18 +105,15 @@ public class LawnMoverAnimator {
 
         String usedClipKey = lawnMoverAnimations.containsKey(clipKey) ? clipKey : CLIP_IDLE;
         pamPlayer.draw(batch, clip, stateTime, x, y,
-                scaleXFor(usedClipKey), scaleYFor(usedClipKey), true, null);
+            scaleXFor(usedClipKey), scaleYFor(usedClipKey), true, null);
     }
 
     private String resolveClipKey(LawnMoverState state) {
         if (state == LawnMoverState.RUNNING) return CLIP_RUNNING;
-        return CLIP_IDLE; // IDLE و همچنین حالتِ پیش‌فرضِ امن برای DESTROYED (که در عمل رسم نمی‌شود)
+        return CLIP_IDLE;
     }
 
-    // =================================================================
-    // TODO (مسیرِ فایل PAM): مسیرِ دقیقِ فایلِ چمن‌زن را جایگزینِ null کنید (طبق کتابخونه‌ی libpvz)،
-    // باید حداقل دو کلیپ به نام‌های "idle" و "running" داشته باشد.
-    // =================================================================
+
     private String getPamPathForLawnMover() {
         return "768/FULL/MOWERS/MOWER_MODERN/MOWER_MODERN.PAM";
     }

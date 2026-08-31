@@ -49,7 +49,8 @@ public class PeashooterZombieAbility implements ZombieAbility {
         Tile tile = zombie.getTile();
         if (tile == null) return;
 
-        com.workshop.models.gameModels.CurrentGameData.postMessage(String.format(zombie.getType() + " shot a pea forward!"));
+        com.workshop.models.gameModels.CurrentGameData.postMessage(
+                String.format(zombie.getType() + " shot a pea forward!"));
 
         // برای سفارشی‌کردن نقطه‌ی پرتاب این زامبی خاص، به‌جای DEFAULT_THROW_OFFSET یک Vector2 دلخواه بدهید
         ZombieProjectile pea = new ZombieProjectile(zombie, 40, false, null, ZombieProjectile.DEFAULT_THROW_OFFSET);

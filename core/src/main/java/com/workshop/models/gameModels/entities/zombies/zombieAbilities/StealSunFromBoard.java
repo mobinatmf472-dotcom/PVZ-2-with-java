@@ -86,24 +86,25 @@ public class StealSunFromBoard extends StealSun {
 
         stealingProgressSeconds += lastDelta;
 
-        // دیگر هیچ جابه‌جاییِ اضافه‌ای روی خورشید اعمال نمی‌شود؛ خورشید مسیرِ طبیعیِ خودش را (در
-        // Sun.update) طی می‌کند و فقط وقتی این اکشنِ دزدی کامل می‌شود، در پایینِ همین متد غیب
-        // (حذف) خواهد شد
         if (stealingProgressSeconds >= SECONDS_REQUIRED_TO_STEAL) {
-            int sunValue = targetSun.getValue();
-            int col = targetSun.getTile() != null ? targetSun.getTile().getColumn() : -1;
-            int row = targetSun.getTile() != null ? targetSun.getTile().getRow() : -1;
-
-            targetSun.setBeingStolen(false);
-            gameData.unregisterEntity(targetSun);
-            increaseSunCount(sunValue);
-
-            com.workshop.models.gameModels.CurrentGameData
-                    .postMessage("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
-
-            targetSun = null;
-            stealingProgressSeconds = 0;
+            completeSteal(gameData);
         }
+    }
+
+    private void completeSteal(CurrentGameData gameData) {
+        int sunValue = targetSun.getValue();
+        int col = targetSun.getTile() != null ? targetSun.getTile().getColumn() : -1;
+        int row = targetSun.getTile() != null ? targetSun.getTile().getRow() : -1;
+
+        targetSun.setBeingStolen(false);
+        gameData.unregisterEntity(targetSun);
+        increaseSunCount(sunValue);
+
+        com.workshop.models.gameModels.CurrentGameData
+                .postMessage("Ra zombie stole a sun (worth " + sunValue + ") from (" + col + ", " + row + ")");
+
+        targetSun = null;
+        stealingProgressSeconds = 0;
     }
 
     @Override

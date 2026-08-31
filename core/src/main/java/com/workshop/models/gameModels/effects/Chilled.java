@@ -46,7 +46,8 @@ public class Chilled extends Effect {
                 isApplied = true;
             }
 
-            if (forceExpire || CurrentGameData.getCurrentGameData().getElapsedTime() - gotChilledSeconds >= durationSeconds) {
+            if (forceExpire
+                    || CurrentGameData.getCurrentGameData().getElapsedTime() - gotChilledSeconds >= durationSeconds) {
                 if (zombie.getSpeed() != null) {
                     zombie.getSpeed().x = originalSpeedX;
                 }

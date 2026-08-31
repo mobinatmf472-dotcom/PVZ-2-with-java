@@ -67,7 +67,8 @@ public class ClonePlantFoodEffect implements PlantFoodEffect {
             Plant clone = new com.workshop.factories.PlantFactory().createNewPlant(plant.getPlantType());
             if (!mechanismServices.checkCanPlant(clone, tile)) continue;
 
-            mechanismServices.addPlant(clone, tile, com.workshop.models.gameModels.CurrentGameData.getCurrentGameData());
+            mechanismServices.addPlant(
+                    clone, tile, com.workshop.models.gameModels.CurrentGameData.getCurrentGameData());
 
             if (clone.getNormalAction() != null) {
                 clone.getNormalAction().applyBuff("INSTANT_ARM");

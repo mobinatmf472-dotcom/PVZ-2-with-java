@@ -12,6 +12,7 @@ import com.workshop.models.gameModels.entities.CombatLivings;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
+import com.workshop.models.gameModels.entities.zombies.zombieAbilities.StealSun;
 import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
 import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbilityTiming;
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.FlyingMovement;
@@ -279,7 +280,7 @@ public class Zombie extends CombatLivings implements Moveable {
         }
 
         for (ZombieAbility ability : abilities) {
-            if (ability instanceof com.workshop.models.gameModels.entities.zombies.zombieAbilities.StealSun stealSunAbility) {
+            if (ability instanceof StealSun stealSunAbility) {
                 stealSunAbility.returnSuns();
             }
         }
@@ -413,6 +414,17 @@ public class Zombie extends CombatLivings implements Moveable {
             return;
         }
 
+        boolean frozenSolid = updateMovementAndAbilities(delta);
+
+        releaseFinishedTarget();
+        // وسط کار خاص (مثلاً پرتاب ایمپ) حمله قطع شود تا smash و throw با هم قاطی نشوند
+        if (abilityAnimationSecondsRemaining <= 0f) {
+            attackTarget(frozenSolid, delta);
+        }
+        moveWhenNoTarget(delta);
+    }
+
+    private boolean updateMovementAndAbilities(float delta) {
         if (movementStrategy != null) {
             movementStrategy.updateStrategies(this, CurrentGameData.getCurrentGameData());
             movementStrategy.applyMovement(this, delta);
@@ -434,13 +446,7 @@ public class Zombie extends CombatLivings implements Moveable {
         finishAllstarKickIfNeeded();
 
         updateEffects(delta);
-
-        releaseFinishedTarget();
-        // وسط کار خاص (مثلاً پرتاب ایمپ) حمله قطع شود تا smash و throw با هم قاطی نشوند
-        if (abilityAnimationSecondsRemaining <= 0f) {
-            attackTarget(frozenSolid, delta);
-        }
-        moveWhenNoTarget(delta);
+        return frozenSolid;
     }
 
     private void handleDeath() {

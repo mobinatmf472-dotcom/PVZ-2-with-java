@@ -14,57 +14,15 @@ import com.workshop.models.gameModels.enums.ZombieState;
 import com.workshop.services.TiledService;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import com.badlogic.gdx.math.Vector2;
 
 public class ShootAction implements PlantAction {
     //بعضیاش موندن
 
-    // برای هر گیاهی که اکشن شلیکش از بلوک default در executeAction رد می‌شود (یعنی گیاهانی که فقط
-    // یک پروجکتایل در هر شلیک می‌فرستند — هر گیاه شوتِ غیر SPLIT_PEA/THREE_PEA/STAR/DIAGONAL_PEA/
-    // LIGHTNING/MAGIC، مثلاً Peashooter, Repeater, Snow Pea, Cactus, Melon-pult و...)، می‌توان اینجا
-    // بر حسب PlantType همان گیاه یک آفست دهن مختص تعریف کرد؛ گیاهانی که چند پروجکتایل هم‌زمان
-    // می‌فرستند همچنان مقدار هر پروجکتایل را جداگانه در executeAction ست می‌کنند (تغییر نکرده).
-    // هر PlantType که اینجا مقدار خاصی نداشته باشد، همچنان از PlantProjectile.DEFAULT_MOUTH_OFFSET
-    // استفاده می‌کند. فعلاً همه‌ی مقادیر (0,0) هستند؛ بعداً برحسب نیاز مقداردهی می‌شوند.
-    private static final Map<PlantType, Vector2> DEFAULT_CASE_MOUTH_OFFSETS = new HashMap<>();
-    static {
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEASHOOTER, new Vector2(50.0f, 19.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.REPEATER, new Vector2(50.0f, 19.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.THREEPEATER, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SNOW_PEA, new Vector2(50.0f, 19.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ROTOBAGA, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEA_POD, new Vector2(22.0f, -26.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SPLIT_PEA, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CITRON, new Vector2(0f, 0f));// خودش 0 و 0 عه
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CAULIPOWER, new Vector2(-22.0f, 115.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.ELECTRIC_BLUEBERRY, new Vector2(20.0f, 35.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.BOWLING_BULB, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CACTUS, new Vector2(44.0f, 42.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FIRE_PEASHOOTER, new Vector2(50.0f, 19.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.STARFRUIT, new Vector2(0f, 0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.GOO_PEASHOOTER, new Vector2(76.0f, 23.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MEGA_GATLING_PEA, new Vector2(50.0f, 19.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.SEA_SHROOM, new Vector2(39.0f, 14.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PUFF_SHROOM, new Vector2(26.0f, -6.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.FUME_SHROOM, new Vector2(73.0f, 37.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CABBAGE_PULT, new Vector2(75.0f, 107.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.KERNEL_PULT, new Vector2(53.0f, 143.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MELON_PULT, new Vector2(54.0f, 93.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.WINTER_MELON, new Vector2(54.0f, 93.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.PEPPER_PULT, new Vector2(69.0f, 92.0f));
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.MAGNET_SHROOM, new Vector2(0f, 0f));//چرا این شکلیه
-        DEFAULT_CASE_MOUTH_OFFSETS.put(PlantType.CAT_TAIL, new Vector2(0f, 0f));// انیمیشن گیاهش نیست
-    }
-
-    // فود افکت‌های گیاهی (GatlingShootFoodEffect, ArtilleryFoodEffect, MagnetFoodEffect) هم برای پیدا کردن
-    // نقطهِ شلیک (محل خروج پروجکتایل) از همین جدول استفاده می‌کنند تا دقیقاً همان عددهایی باشد
-    // که در حالت عادی (شات معمولی) استفاده می‌شود؛ مقدار مپ (Map) را داخل کلاس نگه می‌دارد
     public static Vector2 getMouthOffsetForPlant(PlantType plantType) {
-        return DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plantType, PlantProjectile.DEFAULT_MOUTH_OFFSET);
+        return ShootActionMouthOffsets.getMouthOffsetForPlant(plantType);
     }
 
     // طبقِ درخواستِ کاربر: نقطهِ پرتاب (آفستِ دهن) برای شلیکِ SplitPea به جلو و به عقب جداگانه
@@ -144,7 +102,7 @@ public class ShootAction implements PlantAction {
     private float lifespanBonusSeconds = 0;
     private boolean plantLinkedStateInitialized = false;
 
-    private Zombie lockedFxTarget = null;
+    private final ShootFxTargeting fxTargeting = new ShootFxTargeting();
 
     // coolDownSeconds/animationDurationSeconds/burstDelaySeconds از PlantActionType همانند بقیهٔ
     // اکشن‌ها (MeleeAction, InstantExplodeAction, TrapExplodeAction, WallNutAction,
@@ -188,8 +146,8 @@ public class ShootAction implements PlantAction {
 
     public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType plantProjectileType,
             int damage, int burstCount, float burstDelaySeconds) {
-        this(coolDownSeconds, animationDurationSeconds, plantProjectileType, damage, burstCount, burstDelaySeconds, null, 0,
-                0);
+        this(coolDownSeconds, animationDurationSeconds, plantProjectileType, damage, burstCount,
+                burstDelaySeconds, null, 0, 0);
     }
 
     public ShootAction(float coolDownSeconds, float animationDurationSeconds, PlantProjectileType primaryType,
@@ -302,91 +260,111 @@ public class ShootAction implements PlantAction {
 
         switch (plant.getState()) {
             case ACTIONING:
-                burstSecondsTimer += delta;
-                actioningElapsedSeconds += delta;
-
-                // شلیک اول باید به اندازه‌ی animationDurationSeconds صبر کند تا انیمیشن
-                // shoot/attack واقعاً روی صفحه پخش شود (قبلاً این مقدار اصلاً استفاده نمی‌شد
-                // و burstSecondsTimer از همان ابتدا برابر burstDelaySeconds ست می‌شد، پس شلیک
-                // در همان فریمِ ورود به ACTIONING انجام و بلافاصله به IDLE برمی‌گشت و عملاً
-                // انیمیشن حمله دیده نمی‌شد)
-                float requiredDelaySeconds = (shotsFired == 0) ? getFirstShotDelaySeconds() : burstDelaySeconds;
-                if (shotsFired < burstCount && burstSecondsTimer >= requiredDelaySeconds) {
-                    executeAction(plant);
-                    shotsFired++;
-                    burstSecondsTimer = 0;
-                }
-
-                // فیکسِ باگ: وقتی withProjectileLaunchDelay زودتر از animationDurationSeconds
-                // مقداردهی شده باشد (مثلاً Cabbage Pult)، قبلاً همین که آخرین پرتابه شلیک می‌شد
-                // (shotsFired >= burstCount) بلافاصله وضعیت IDLE می‌شد و بقیه‌ی مسیرِ انیمیشنِ
-                // شلیک هرگز پخش نمی‌شد (قطع می‌شد). حالا صرفِ شلیکِ همه‌ی پرتابه‌های این چرخه کافی
-                // نیست؛ باید حداقل به اندازه‌ی animationDurationSeconds هم در ACTIONING مانده باشیم
-                // (یا اگر برستِ چندتایی از این هم بیشتر طول می‌کشد، به اندازه‌ی زمانِ شلیکِ آخرین
-                // پرتابه‌ی همان برست) تا انیمیشن کامل مسیرش را طی کند و بعد IDLE شود
-                float lastShotSeconds = getFirstShotDelaySeconds()
-                        + Math.max(0, burstCount - 1) * burstDelaySeconds;
-                float minimumActioningSeconds = Math.max(animationDurationSeconds, lastShotSeconds);
-                if (shotsFired >= burstCount && actioningElapsedSeconds >= minimumActioningSeconds) {
-                    shotsFired = 0;
-                    actioningElapsedSeconds = 0;
-                    clearLockedFxTarget();
-                    plant.setState(PlantState.IDLE);
-                }
+                handleActioningState(plant, delta);
                 break;
 
             default:
-                // باگ قبلی: وقتی هدفی دیده نمی‌شد، currentSeconds صفر می‌شد. پس با ورود
-                // زامبی به ستون، شمارنده‌ی کول‌داون از صفر شروع می‌شد و گیاه باید کامل
-                // coolDownSeconds (مثلاً ۱۵ ثانیه برای Peashooter) صبر می‌کرد تا اولین
-                // شلیک انجام شود؛ در همین فاصله زامبی به گیاه نزدیک‌تر می‌شد و به نظر
-                // می‌رسید شلیک فقط وقتی زامبی نزدیک شود شروع می‌شود.
-                // مثل MeleeAction، حالا currentSeconds حتی وقتی هدفی دیده نمی‌شود هم تا
-                // سقف coolDownSeconds بالا می‌رود ("شارژ" آماده‌به‌شلیک)؛ در نتیجه به محض
-                // ورود زامبی به ستون، گیاه تقریباً فوری (نه بعد از یک کول‌داون کامل) شلیک می‌کند
-                if (canSeeTarget(plant)) {
-                    currentSeconds += delta;
-                    if (currentSeconds >= coolDownSeconds) {
-                        currentSeconds = 0;
-                        burstSecondsTimer = 0;
-                        actioningElapsedSeconds = 0;
-                        plant.setState(PlantState.ACTIONING);
-                        lockBoardHomingFxTarget(plant);
-                        // طبقِ درخواستِ کاربر: جهتِ شلیکِ SplitPea (جلو/عقب/هردو) دقیقاً همین‌جا،
-                        // در لحظهِ شروعِ اکشن، یک‌بار مشخص و تا پایانِ همین اکشن ثابت می‌ماند
-                        if (plantProjectileType == PlantProjectileType.SPLIT_PEA) {
-                            Tile centerTile = plant.getTile();
-                            TiledService tiledService = TiledService.getInstance();
-                            splitPeaFrontActive = hasShootTargetInTiles(tiledService.getTilesAheadInRow(centerTile), false);
-                            splitPeaBackActive = hasShootTargetInTiles(tiledService.getTilesBehindInRow(centerTile), true);
-                        }
-                        // Kernel-pult (و هر گیاه دیگری با پرتابهِ جایگزین): نوع پرتابه همین‌جا یک‌بار
-                        // رول می‌شود تا انیمیشن و پرتابهِ واقعی در کل این اکشن یکی باشند
-                        pendingShootAlt = false;
-                        if (this.altProjectileType != null && this.altProbability > 0) {
-                            pendingShootAlt = new Random().nextInt(100) < this.altProbability;
-                        }
-
-                        // Tebgh md: Bowling Bulb -- entekhab-e in ke in dor Cyan/Blue/Orange partab
-                        // beshe daghighan hamin-ja (shoru-e ACTIONING) yek-bar ghofl mishe. Orange
-                        // (bishtarin dore, ghavitarin) avaliat dare; agar amade nabashe, Blue barresi
-                        // mishe; agar hich kodum amade nabashan, hamun noe-e asli (Cyan) partab mishe
-                        pendingBulbOverrideType = null;
-                        if (bulbTier3Type != null && bulbTier3Timer >= bulbTier3IntervalSeconds) {
-                            pendingBulbOverrideType = bulbTier3Type;
-                            pendingBulbOverrideDamage = bulbTier3Damage;
-                            bulbTier3Timer = 0f;
-                            bulbTier2Timer = 0f;
-                        } else if (bulbTier2Type != null && bulbTier2Timer >= bulbTier2IntervalSeconds) {
-                            pendingBulbOverrideType = bulbTier2Type;
-                            pendingBulbOverrideDamage = bulbTier2Damage;
-                            bulbTier2Timer = 0f;
-                        }
-                    }
-                } else if (currentSeconds < coolDownSeconds) {
-                    currentSeconds += delta;
-                }
+                handleIdleState(plant, delta);
                 break;
+        }
+    }
+
+    private void handleActioningState(Plant plant, float delta) {
+        burstSecondsTimer += delta;
+        actioningElapsedSeconds += delta;
+
+        // شلیک اول باید به اندازه‌ی animationDurationSeconds صبر کند تا انیمیشن
+        // shoot/attack واقعاً روی صفحه پخش شود (قبلاً این مقدار اصلاً استفاده نمی‌شد
+        // و burstSecondsTimer از همان ابتدا برابر burstDelaySeconds ست می‌شد، پس شلیک
+        // در همان فریمِ ورود به ACTIONING انجام و بلافاصله به IDLE برمی‌گشت و عملاً
+        // انیمیشن حمله دیده نمی‌شد)
+        float requiredDelaySeconds = (shotsFired == 0) ? getFirstShotDelaySeconds() : burstDelaySeconds;
+        if (shotsFired < burstCount && burstSecondsTimer >= requiredDelaySeconds) {
+            executeAction(plant);
+            shotsFired++;
+            burstSecondsTimer = 0;
+        }
+
+        // فیکسِ باگ: وقتی withProjectileLaunchDelay زودتر از animationDurationSeconds
+        // مقداردهی شده باشد (مثلاً Cabbage Pult)، قبلاً همین که آخرین پرتابه شلیک می‌شد
+        // (shotsFired >= burstCount) بلافاصله وضعیت IDLE می‌شد و بقیه‌ی مسیرِ انیمیشنِ
+        // شلیک هرگز پخش نمی‌شد (قطع می‌شد). حالا صرفِ شلیکِ همه‌ی پرتابه‌های این چرخه کافی
+        // نیست؛ باید حداقل به اندازه‌ی animationDurationSeconds هم در ACTIONING مانده باشیم
+        // (یا اگر برستِ چندتایی از این هم بیشتر طول می‌کشد، به اندازه‌ی زمانِ شلیکِ آخرین
+        // پرتابه‌ی همان برست) تا انیمیشن کامل مسیرش را طی کند و بعد IDLE شود
+        float lastShotSeconds = getFirstShotDelaySeconds()
+                + Math.max(0, burstCount - 1) * burstDelaySeconds;
+        float minimumActioningSeconds = Math.max(animationDurationSeconds, lastShotSeconds);
+        if (shotsFired >= burstCount && actioningElapsedSeconds >= minimumActioningSeconds) {
+            shotsFired = 0;
+            actioningElapsedSeconds = 0;
+            clearLockedFxTarget();
+            plant.setState(PlantState.IDLE);
+        }
+    }
+
+    private void handleIdleState(Plant plant, float delta) {
+        // باگ قبلی: وقتی هدفی دیده نمی‌شد، currentSeconds صفر می‌شد. پس با ورود
+        // زامبی به ستون، شمارنده‌ی کول‌داون از صفر شروع می‌شد و گیاه باید کامل
+        // coolDownSeconds (مثلاً ۱۵ ثانیه برای Peashooter) صبر می‌کرد تا اولین
+        // شلیک انجام شود؛ در همین فاصله زامبی به گیاه نزدیک‌تر می‌شد و به نظر
+        // می‌رسید شلیک فقط وقتی زامبی نزدیک شود شروع می‌شود.
+        // مثل MeleeAction، حالا currentSeconds حتی وقتی هدفی دیده نمی‌شود هم تا
+        // سقف coolDownSeconds بالا می‌رود ("شارژ" آماده‌به‌شلیک)؛ در نتیجه به محض
+        // ورود زامبی به ستون، گیاه تقریباً فوری (نه بعد از یک کول‌داون کامل) شلیک می‌کند
+        if (canSeeTarget(plant)) {
+            currentSeconds += delta;
+            if (currentSeconds >= coolDownSeconds) {
+                currentSeconds = 0;
+                burstSecondsTimer = 0;
+                actioningElapsedSeconds = 0;
+                plant.setState(PlantState.ACTIONING);
+                lockBoardHomingFxTarget(plant);
+                lockSplitPeaDirections(plant);
+                rollPendingAltProjectile();
+                rollPendingBulbOverride();
+            }
+        } else if (currentSeconds < coolDownSeconds) {
+            currentSeconds += delta;
+        }
+    }
+
+    private void lockSplitPeaDirections(Plant plant) {
+        // طبقِ درخواستِ کاربر: جهتِ شلیکِ SplitPea (جلو/عقب/هردو) دقیقاً همینجا،
+        // در لحزهِ شروعِ اکشن، یک‌بار مشخص و تا قاینِ همین اکشن ثابت می‌ماند
+        if (plantProjectileType != PlantProjectileType.SPLIT_PEA) return;
+        Tile centerTile = plant.getTile();
+        TiledService tiledService = TiledService.getInstance();
+        splitPeaFrontActive = ShootTileScanUtils.hasShootTargetInTiles(
+                tiledService.getTilesAheadInRow(centerTile), false);
+        splitPeaBackActive = ShootTileScanUtils.hasShootTargetInTiles(
+                tiledService.getTilesBehindInRow(centerTile), true);
+    }
+
+    private void rollPendingAltProjectile() {
+        // Kernel-pult (و هر گیاه دیگری با پرتابهِ جایگزین): نوع پرتابه همین‌جا یک‌بار
+        // رول می‌شود تا انیمیشن و پرتابهِ واقعی در کل این اکشن یکی باشند
+        pendingShootAlt = false;
+        if (this.altProjectileType != null && this.altProbability > 0) {
+            pendingShootAlt = new Random().nextInt(100) < this.altProbability;
+        }
+    }
+
+    private void rollPendingBulbOverride() {
+        // Tebgh md: Bowling Bulb -- entekhab-e in ke in dor Cyan/Blue/Orange partab
+        // beshe daghighan hamin-ja (shoru-e ACTIONING) yek-bar ghofl mishe. Orange
+        // (bishtarin dore, ghavitarin) avaliat dare; agar amade nabashe, Blue barresi
+        // mishe; agar hich kodum amade nabashan, hamun noe-e asli (Cyan) partab mishe
+        pendingBulbOverrideType = null;
+        if (bulbTier3Type != null && bulbTier3Timer >= bulbTier3IntervalSeconds) {
+            pendingBulbOverrideType = bulbTier3Type;
+            pendingBulbOverrideDamage = bulbTier3Damage;
+            bulbTier3Timer = 0f;
+            bulbTier2Timer = 0f;
+        } else if (bulbTier2Type != null && bulbTier2Timer >= bulbTier2IntervalSeconds) {
+            pendingBulbOverrideType = bulbTier2Type;
+            pendingBulbOverrideDamage = bulbTier2Damage;
+            bulbTier2Timer = 0f;
         }
     }
 
@@ -402,48 +380,19 @@ public class ShootAction implements PlantAction {
                 break;
 
             case THREE_PEA:
-                // Threepeater se piaz-e KAAMELAN yeksan (har se PlantProjectileType.THREE_PEA)
-                // ra hamzaman be samt-e se radif mikhabad; tanha tafavot-e in se shot, zaviye/
-                // mahal-e spawn ast, na noe-e piaz (bar khalaf-e Bowling Bulb ke vaghean se noe-e
-                // motafavet -- Cyan/Blue/Orange -- dare; nagah konid be ShootAction case BULB)
-                // FIX: shakhe-ye BALAI (offset-e ba bishtarin y, (60,21)) bayad ROO BE BALA
-                // shelik kone (speed.y manfi -> row kam mishe -> tasvir bala mire) ta pichak be
-                // vasat-e tile-e balaei beresad; shakhe-ye PAEENI (mokhtasat-e (0,0)) bayad ROO
-                // BE PAEEN shelik kone (speed.y mosbat -> row ziad mishe) ta be vasat-e tile-e
-                // paeeni beresad; shakhe-ye vasat (59,16) hamchenan mostaghim mire (speed.y=0)
-                spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,30f), PlantProjectileType.THREE_PEA);
-                spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(0f,0f), PlantProjectileType.THREE_PEA);
-                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(48.0f, 16.0f), PlantProjectileType.THREE_PEA);
+                executeThreePea(startTile, baseSpeed);
                 break;
 
             case BULB:
-                // Tebgh md: Bowling Bulb se noe-e motafavet-e piaz dare (Cyan=BULB, Blue=BULB_BLUE,
-                // Orange=BULB_ORANGE) ke har bar faghat YEKI az anha partab mishavad; entekhab-e
-                // in ke kodam noe in dor partab shavad, dar lahze-ye shoru-e ACTIONING (paayin,
-                // dar update()) yek-bar mohasebe va dar pendingBulbOverrideType negah dashte
-                // mishavad -- daghighan hamun olgooy-e pendingShootAlt-e Kernel-pult
-                Vector2 bulbOffset = DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plant.getPlantType(),
-                        PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                if (pendingBulbOverrideType != null) {
-                    spawnProj(startTile, null, bulbOffset, pendingBulbOverrideType, pendingBulbOverrideDamage);
-                } else {
-                    spawnProj(startTile, null, bulbOffset);
-                }
+                executeBulb(plant, startTile);
                 break;
 
             case STAR:
-                spawnProj(startTile, new Vector2(0f, baseSpeed), new Vector2(-10.0f,40.0f));
-                spawnProj(startTile, new Vector2(-baseSpeed, 0f), new Vector2(-40.0f,0f));
-                spawnProj(startTile, new Vector2(-baseSpeed/2, -baseSpeed/2), new Vector2(-8.0f,-40.0f));
-                spawnProj(startTile, new Vector2(baseSpeed/2, -baseSpeed/2), new Vector2(15.0f,-25.0f));
-                spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(37.0f,20.0f));
+                executeStar(startTile, baseSpeed);
                 break;
 
             case DIAGONAL_PEA:
-                spawnProj(startTile, new Vector2(baseSpeed, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(baseSpeed, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(-baseSpeed, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, new Vector2(-baseSpeed, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+                executeDiagonalPea(startTile, baseSpeed);
                 break;
 
             case LIGHTNING:
@@ -455,15 +404,63 @@ public class ShootAction implements PlantAction {
                 break;
 
             default:
-                // گیاهی که اکشنش از همین بلوک رد می‌شود (یعنی هر شات تک‌پروجکتایلی، مثلاً Peashooter,
-                // Cactus, Melon-pult) آفست دهن خودش را بر اساس PlantType همان گیاه از
-                // DEFAULT_CASE_MOUTH_OFFSETS می‌گیرد؛ اگر برای آن PlantType چیزی تنظیم نشده باشد، از
-                // PlantProjectile.DEFAULT_MOUTH_OFFSET (مقدار مشترک کلی) استفاده می‌شود
-                Vector2 defaultCaseOffset = DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plant.getPlantType(),
-                        PlantProjectile.DEFAULT_MOUTH_OFFSET);
-                spawnProj(startTile, null, defaultCaseOffset);
+                executeDefaultShot(plant, startTile);
                 break;
         }
+    }
+
+    private void executeThreePea(Tile startTile, float baseSpeed) {
+        // Threepeater se piaz-e KAAMELAN yeksan (har se PlantProjectileType.THREE_PEA)
+        // ra hamzaman be samt-e se radif mikhabad; tanha tafavot-e in se shot, zaviye/
+        // mahal-e spawn ast, na noe-e piaz (bar khalaf-e Bowling Bulb ke vaghean se noe-e
+        // motafavet -- Cyan/Blue/Orange -- dare; nagah konid be ShootAction case BULB)
+        // FIX: shakhe-ye BALAI (offset-e ba bishtarin y, (60,21)) bayad ROO BE BALA
+        // shelik kone (speed.y manfi -> row kam mishe -> tasvir bala mire) ta pichak be
+        // vasat-e tile-e balaei beresad; shakhe-ye PAEENI (mokhtasat-e (0,0)) bayad ROO
+        // BE PAEEN shelik kone (speed.y mosbat -> row ziad mishe) ta be vasat-e tile-e
+        // paeeni beresad; shakhe-ye vasat (59,16) hamchenan mostaghim mire (speed.y=0)
+        spawnProj(startTile, new Vector2(baseSpeed, 10f), new Vector2(0f,30f), PlantProjectileType.THREE_PEA);
+        spawnProj(startTile, new Vector2(baseSpeed, -10f), new Vector2(0f,0f), PlantProjectileType.THREE_PEA);
+        spawnProj(
+                startTile, new Vector2(baseSpeed, 0f), new Vector2(48.0f, 16.0f), PlantProjectileType.THREE_PEA);
+    }
+
+    private void executeBulb(Plant plant, Tile startTile) {
+        // Tebgh md: Bowling Bulb se noe-e motafavet-e piaz dare (Cyan=BULB, Blue=BULB_BLUE,
+        // Orange=BULB_ORANGE) ke har bar faghat YEKI az anha partab mishavad; entekhab-e
+        // in ke kodam noe in dor partab shavad, dar lahze-ye shoru-e ACTIONING (paayin,
+        // dar update()) yek-bar mohasebe va dar pendingBulbOverrideType negah dashte
+        // mishavad -- daghighan hamun olgooy-e pendingShootAlt-e Kernel-pult
+        Vector2 bulbOffset = getMouthOffsetForPlant(plant.getPlantType());
+        if (pendingBulbOverrideType != null) {
+            spawnProj(startTile, null, bulbOffset, pendingBulbOverrideType, pendingBulbOverrideDamage);
+        } else {
+            spawnProj(startTile, null, bulbOffset);
+        }
+    }
+
+    private void executeStar(Tile startTile, float baseSpeed) {
+        spawnProj(startTile, new Vector2(0f, baseSpeed), new Vector2(-10.0f,40.0f));
+        spawnProj(startTile, new Vector2(-baseSpeed, 0f), new Vector2(-40.0f,0f));
+        spawnProj(startTile, new Vector2(-baseSpeed/2, -baseSpeed/2), new Vector2(-8.0f,-40.0f));
+        spawnProj(startTile, new Vector2(baseSpeed/2, -baseSpeed/2), new Vector2(15.0f,-25.0f));
+        spawnProj(startTile, new Vector2(baseSpeed, 0f), new Vector2(37.0f,20.0f));
+    }
+
+    private void executeDiagonalPea(Tile startTile, float baseSpeed) {
+        spawnProj(startTile, new Vector2(baseSpeed, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+        spawnProj(startTile, new Vector2(baseSpeed, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+        spawnProj(startTile, new Vector2(-baseSpeed, baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+        spawnProj(startTile, new Vector2(-baseSpeed, -baseSpeed), PlantProjectile.DEFAULT_MOUTH_OFFSET);
+    }
+
+    private void executeDefaultShot(Plant plant, Tile startTile) {
+        // گیاهی که اکشنش از همین بلوک رد می‌شود (یعنی هر شات تک‌پروجکتایلی، مثلاً Peashooter,
+        // Cactus, Melon-pult) آفست دهن خودش را بر اساس PlantType همان گیاه از
+        // توابعِ مقدارهای افستِ دهن (ShootActionMouthOffsets) می‌گیرد؛ اگر برای آن PlantType چیزی تنظیم نشده باشد، از
+        // PlantProjectile.DEFAULT_MOUTH_OFFSET (مقدار مشترک کلی) استفاده می‌شود
+        Vector2 defaultCaseOffset = getMouthOffsetForPlant(plant.getPlantType());
+        spawnProj(startTile, null, defaultCaseOffset);
     }
 
     // طبقِ درخواستِ کاربر: جهتِ شلیک (splitPeaFrontActive/splitPeaBackActive) در لحظهِ شروعِ
@@ -483,9 +480,9 @@ public class ShootAction implements PlantAction {
     }
 
     private void executeLightning() {
-        Zombie target = lockedFxTarget;
-        if (!isEligibleBoardHomingTarget(target)) {
-            target = pickLightningTarget();
+        Zombie target = fxTargeting.getLockedTarget();
+        if (!ShootBoardHomingTargets.isEligibleBoardHomingTarget(target)) {
+            target = ShootBoardHomingTargets.pickLightningTarget(prioritizeStrongestTarget);
         }
         if (target == null) return;
         target.takeDamage(damage);
@@ -493,18 +490,18 @@ public class ShootAction implements PlantAction {
 
     private void executeMagic(Tile startTile) {
         if (damage > 0) {
-            Zombie hypnoTarget = lockedFxTarget;
-            if (!isEligibleBoardHomingTarget(hypnoTarget)) {
-                hypnoTarget = pickHypnoTarget();
+            Zombie hypnoTarget = fxTargeting.getLockedTarget();
+            if (!ShootBoardHomingTargets.isEligibleBoardHomingTarget(hypnoTarget)) {
+                hypnoTarget = ShootBoardHomingTargets.pickHypnoTarget();
             }
             if (hypnoTarget != null) {
                 hypnoTarget.setHypnotized(true);
             }
             return;
         }
-        Zombie armoredTarget = lockedFxTarget;
+        Zombie armoredTarget = fxTargeting.getLockedTarget();
         if (armoredTarget == null || armoredTarget.isDeadOrDying() || !armoredTarget.hasMetallicArmor()) {
-            armoredTarget = findMetalArmoredZombieNearTile(startTile);
+            armoredTarget = ShootBoardHomingTargets.findMetalArmoredZombieNearTile(startTile, rangeInTiles);
         }
         if (armoredTarget != null && armoredTarget.stealOneMetallicArmor()) {
             com.workshop.models.gameModels.CurrentGameData.postMessage(
@@ -513,43 +510,11 @@ public class ShootAction implements PlantAction {
     }
 
     private void lockBoardHomingFxTarget(Plant plant) {
-        clearLockedFxTarget();
-        if (plantProjectileType == PlantProjectileType.LIGHTNING) {
-            lockedFxTarget = pickLightningTarget();
-            if (lockedFxTarget != null) lockedFxTarget.setAttackFx(ZombieAttackFx.THUNDER_CLOUD);
-        } else if (plantProjectileType == PlantProjectileType.MAGIC && damage > 0) {
-            lockedFxTarget = pickHypnoTarget();
-            if (lockedFxTarget != null) lockedFxTarget.setAttackFx(ZombieAttackFx.CAULIPOWER_FRONT);
-        } else if (plantProjectileType == PlantProjectileType.MAGIC) {
-            lockedFxTarget = plant != null ? findMetalArmoredZombieNearTile(plant.getTile()) : null;
-            if (lockedFxTarget != null) lockedFxTarget.setAttackFx(ZombieAttackFx.MAGNET_FRONT);
-        }
+        fxTargeting.lock(plant, plantProjectileType, damage, prioritizeStrongestTarget, rangeInTiles);
     }
 
     private void clearLockedFxTarget() {
-        if (lockedFxTarget != null) lockedFxTarget.clearAttackFx();
-        lockedFxTarget = null;
-    }
-
-    private Zombie pickLightningTarget() {
-        List<Zombie> allEnemies = getEligibleBoardHomingEnemies();
-        if (allEnemies.isEmpty()) return null;
-        if (prioritizeStrongestTarget) {
-            Zombie target = allEnemies.get(0);
-            for (Zombie zombie : allEnemies) {
-                if (zombie.getHp() > target.getHp()) target = zombie;
-            }
-            return target;
-        }
-        return allEnemies.get(new Random().nextInt(allEnemies.size()));
-    }
-
-    private Zombie pickHypnoTarget() {
-        Zombie hypnoTarget = null;
-        for (Zombie zombie : getEligibleBoardHomingEnemies()) {
-            if (hypnoTarget == null || zombie.getHp() > hypnoTarget.getHp()) hypnoTarget = zombie;
-        }
-        return hypnoTarget;
+        fxTargeting.clear();
     }
 
     // گلوله‌ی جدید می‌سازد و به سمت هدف پرتاب می‌کند
@@ -582,7 +547,8 @@ public class ShootAction implements PlantAction {
 
         Vector2 offsetToUse = mouthOffset != null ? mouthOffset : PlantProjectile.DEFAULT_MOUTH_OFFSET;
 
-        PlantProjectile newProjectile = new PlantProjectile(startTile, typeToShoot, damageToDeal, customSpeed, offsetToUse);
+        PlantProjectile newProjectile =
+                new PlantProjectile(startTile, typeToShoot, damageToDeal, customSpeed, offsetToUse);
 
         if (pierceCount > 0) newProjectile.setPierceRemaining(pierceCount);
         if (splashDamage > 0) newProjectile.setSplashDamage(splashDamage);
@@ -643,142 +609,40 @@ public class ShootAction implements PlantAction {
 
         switch (plantProjectileType) {
             case LIGHTNING:
-                return hasEligibleBoardHomingTarget();
+                return ShootBoardHomingTargets.hasEligibleBoardHomingTarget();
 
             case HOMING_SPIKE:
-                return hasShootTargetInTiles(service.getAllTiles(), false);
+                return ShootTileScanUtils.hasShootTargetInTiles(service.getAllTiles(), false);
 
             case MAGIC:
-                if (damage > 0) return hasEligibleBoardHomingTarget();
-                return findMetalArmoredZombieNearTile(centerTile) != null;
+                if (damage > 0) return ShootBoardHomingTargets.hasEligibleBoardHomingTarget();
+                return ShootBoardHomingTargets.findMetalArmoredZombieNearTile(centerTile, rangeInTiles) != null;
 
             case SPLIT_PEA:
-                return hasShootTargetInTiles(service.getTilesAheadInRow(centerTile), false) ||
-                        hasShootTargetInTiles(service.getTilesBehindInRow(centerTile), true);
+                return ShootTileScanUtils.hasShootTargetInTiles(service.getTilesAheadInRow(centerTile), false) ||
+                        ShootTileScanUtils.hasShootTargetInTiles(service.getTilesBehindInRow(centerTile), true);
 
             case THREE_PEA:
                 combinedSight.addAll(service.getThreeRowsTiles(centerTile));
-                return hasShootTargetInTiles(combinedSight, false);
+                return ShootTileScanUtils.hasShootTargetInTiles(combinedSight, false);
 
             case STAR:
                 combinedSight.addAll(service.getStarPatternTiles(centerTile));
-                return hasShootTargetInTiles(combinedSight, false);
+                return ShootTileScanUtils.hasShootTargetInTiles(combinedSight, false);
 
             case DIAGONAL_PEA:
                 combinedSight.addAll(service.getDiagonalTiles(centerTile));
-                return hasShootTargetInTiles(combinedSight, false);
+                return ShootTileScanUtils.hasShootTargetInTiles(combinedSight, false);
 
             default:
                 List<Tile> aheadTiles = service.getTilesAheadInRow(centerTile);
                 if (rangeInTiles > 0 && aheadTiles.size() > rangeInTiles) {
                     aheadTiles = aheadTiles.subList(0, rangeInTiles);
                 }
-                return hasShootTargetInTiles(aheadTiles, false);
+                return ShootTileScanUtils.hasShootTargetInTiles(aheadTiles, false);
         }
     }
 
-    private boolean hasEnemyInTiles(List<Tile> tiles, boolean includeComingFromBehind) {
-        if (tiles == null) return false;
-        for (Tile tile : tiles) {
-            if (tile == null) continue;
-            for (Zombie zombie : tile.getZombies()) {
-                if (zombie.isDeadOrDying() || zombie.isHypnotized()) continue;
-                if (!includeComingFromBehind && zombie.isIgnoredByForwardProjectiles()) continue;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean hasGraveInTiles(List<Tile> tiles) {
-        if (tiles == null) return false;
-        for (Tile tile : tiles) {
-            if (tile != null && tile.hasGrave()) return true;
-        }
-        return false;
-    }
-
-    private boolean hasBarrelInTiles(List<Tile> tiles) {
-        if (tiles == null) return false;
-        for (Tile tile : tiles) {
-            if (tile != null && tile.hasBarrel()) return true;
-        }
-        return false;
-    }
-
-    private boolean hasOctopusedPlantInTiles(List<Tile> tiles) {
-        if (tiles == null) return false;
-        for (Tile tile : tiles) {
-            if (tile == null) continue;
-            for (Plant plantOnTile : tile.getPlants()) {
-                if (plantOnTile != null && plantOnTile.isOctopused()) return true;
-            }
-        }
-        return false;
-    }
-
-    // زامبی، گیاه اختاپوسی، قبر یا بشکه در همان محدوده‌ی دید، همه هدفِ شلیک‌اند
-    private boolean hasShootTargetInTiles(List<Tile> tiles) {
-        return hasShootTargetInTiles(tiles, false);
-    }
-
-    private boolean hasShootTargetInTiles(List<Tile> tiles, boolean includeComingFromBehind) {
-        return hasEnemyInTiles(tiles, includeComingFromBehind) || hasOctopusedPlantInTiles(tiles)
-                || hasGraveInTiles(tiles) || hasBarrelInTiles(tiles);
-    }
-
-    private static final float BOARD_HOMING_MIN_ADVANCE_COLUMNS = 1.5f;
-
-    private List<Zombie> getAllEnemiesOnBoard() {
-        List<Zombie> enemies = new ArrayList<>();
-        List<Tile> allTiles = TiledService.getInstance().getAllTiles();
-        for (Tile tile : allTiles) {
-            for (Zombie zombie : tile.getZombies()) {
-                if (!zombie.isHypnotized() && !zombie.isDeadOrDying()) {
-                    enemies.add(zombie);
-                }
-            }
-        }
-        return enemies;
-    }
-
-    // Caulipower / Electric Blueberry: تا زامبی حداقل ۱.۵ ستون جلو نیاید هدف نمی‌شود
-    private boolean isEligibleBoardHomingTarget(Zombie zombie) {
-        if (zombie == null || zombie.isHypnotized() || zombie.isDeadOrDying()) return false;
-        return zombie.hasAdvancedAtLeast(BOARD_HOMING_MIN_ADVANCE_COLUMNS);
-    }
-
-    private List<Zombie> getEligibleBoardHomingEnemies() {
-        List<Zombie> enemies = new ArrayList<>();
-        for (Zombie zombie : getAllEnemiesOnBoard()) {
-            if (isEligibleBoardHomingTarget(zombie)) enemies.add(zombie);
-        }
-        return enemies;
-    }
-
-    private boolean hasEligibleBoardHomingTarget() {
-        return !getEligibleBoardHomingEnemies().isEmpty();
-    }
-    private Zombie findMetalArmoredZombieNearTile(Tile centerTile) {
-        if (centerTile == null) return null;
-        Zombie closest = null;
-        int closestDist = Integer.MAX_VALUE;
-        int radius = Math.max(1, rangeInTiles);
-        for (Tile tile : TiledService.getInstance().getTilesInRadius(centerTile, radius)) {
-            if (tile == null) continue;
-            int dist = Math.max(Math.abs(tile.getRow() - centerTile.getRow()),
-                    Math.abs(tile.getColumn() - centerTile.getColumn()));
-            for (Zombie zombie : tile.getZombies()) {
-                if (zombie.isHypnotized() || zombie.isDeadOrDying() || zombie.isSubmerged()) continue;
-                if (!zombie.hasMetallicArmor()) continue;
-                if (dist < closestDist) {
-                    closestDist = dist;
-                    closest = zombie;
-                }
-            }
-        }
-        return closest;
-    }
 
     private void initPlantLinkedState(Plant plant) {
         if (plantLinkedStateInitialized) return;
