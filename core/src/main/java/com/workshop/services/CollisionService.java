@@ -23,7 +23,7 @@ import com.workshop.models.gameModels.entities.zombies.zombieStrategies.Movement
 
 public class CollisionService {
     private final Game game;
-    private static final int TILE_WIDTH = 100; // a consist in game
+    private static final int TILE_WIDTH = 100;
 
     public CollisionService(Game game) {
         this.game = game;
@@ -74,13 +74,7 @@ public class CollisionService {
                 }
                 continue;
             }
-            // فیکسِ باگ: زامبیِ چتری (Parasol) در برابرِ پرتابه‌های منجنیقی (Lobber) مصون است؛
-            // قبلاً این مصونیت با «رد شدنِ کامل» از findHitTarget پیاده شده بود، پس وقتی پرتابه‬
-            // دقیقاً روی سرِ همین زامبی فرود می‌آمد، هیچ‌وقت هیچ برخوردی برایش ثبت نمی‌شد و درست
-            // مثلِ باگِ «هدف مرده»، تا ابد همان‌جا معلق می‌ماند. حالا وقتی یک پرتابه‌ی فرودآمده به
-            // این زامبی می‌خورد، دقیقاً مثلِ برخورد با چترش نابود می‌شود؛ ولی چون چتر جلویش را
-            // می‌گیرد، هیچ آسیبی به خودِ زامبی وارد نمی‌شود (و طبقِ رفتارِ چترش، مانعِ رسیدنِ‬
-            // پرتابه به زامبیِ پشتش هم می‌شود)
+
             Zombie parasolBlocker = findParasolBlockingLobbedShot(plantProj, zombies);
             if (parasolBlocker != null) {
                 plantProj.markHit(parasolBlocker);
@@ -88,13 +82,13 @@ public class CollisionService {
                 continue;
             }
 
-            // normal -> damage to the closest one
+
             Zombie hitTarget = findHitTarget(plantProj, zombies);
             if (hitTarget != null) applyProjectileHit(plantProj, hitTarget, zombies);
         }
     }
 
-    // آیا این زامبیِ چتری (Parasol) جلوی همین شلیکِ منجنیقیِ فرودآمده را می‌گیرد؟
+
     private Zombie findParasolBlockingLobbedShot(PlantProjectile plantProj, List<Zombie> zombies) {
         if (!plantProj.isLobbed() || !plantProj.isReadyToHitGroundTarget()) return null;
         for (Zombie zombie : zombies) {
@@ -115,9 +109,7 @@ public class CollisionService {
             PlantProjectile plantProj = (PlantProjectile) projectile;
 
             if (plantProj.isDestroyed() || plantProj.isImpacting()) continue;
-            // فیکسِ باگ: قبلاً پرتابه‌های منجنیقی (کلم‌پرت و بقیه‌ی pult ها) کلاً از این تابع رد
-            // می‌شدند و هیچ‌وقت به قبرها آسیب نمی‌زدند؛ حالا فقط تا زمانی که هنوز در هوا هستند
-            // (hasLanded()==false) رد می‌شوند و پس از «فرود» دقیقاً مثلِ شلیکِ مستقیم آسیب می‌زنند
+
             if (plantProj.isLobbed() && !plantProj.isReadyToHitGroundTarget()) continue;
 
             int row = plantProj.isTargetLocked() ? plantProj.getLockedTargetRow() : plantProj.getRow();
@@ -138,9 +130,7 @@ public class CollisionService {
                         }
                     } else {
                         currentTile.getGrave().decreaseHP(plantProj.getDamage());
-                        // Tebgh darkhast-e karbar: Bowling Bulb ba barkhord be ghabr ham nabud
-                        // nemishavad, faghat monharef mishavad va be masirash edame midahad
-                        // (har se noe-e piaz-e Bowling Bulb -- Cyan/Blue/Orange -- hamin raftar ro daran)
+
                         if (plantProj.getType() == PlantProjectileType.BULB
                                 || plantProj.getType() == PlantProjectileType.BULB_FOOD_EFFECT
                                 || plantProj.getType() == PlantProjectileType.BULB_BLUE
@@ -149,9 +139,7 @@ public class CollisionService {
                         } else {
                             plantProj.onHit();
                         }
-                        // قبلاً قبر با جونِ صفر فقط از رندر حذف می‌شد ولی روی تایل می‌ماند (تایل برای
-                        // همیشه غیرقابل‌کاشت!) و پاداشش هم آزاد نمی‌شد، چون Tile.update هرگز صدا زده
-                        // نمی‌شود؛ حالا نابودی قبر همین‌جا کامل انجام می‌شود — مثل بشکه در ادامه
+
                         if (currentTile.getGrave().getHp() <= 0) {
                             String released = currentTile.destroyGraveAndReleaseBonus();
                             com.workshop.models.gameModels.CurrentGameData.postMessage(
@@ -178,8 +166,7 @@ public class CollisionService {
                             }
                         } else {
                             barrel.decreaseHP(plantProj.getDamage());
-                            // Mesle ghabr, Bowling Bulb ba barkhord be barrel ham nabud nemishavad
-                            // (har se noe-e piaz-e Bowling Bulb -- Cyan/Blue/Orange -- hamin raftar ro daran)
+
                             if (plantProj.getType() == PlantProjectileType.BULB
                                     || plantProj.getType() == PlantProjectileType.BULB_FOOD_EFFECT
                                     || plantProj.getType() == PlantProjectileType.BULB_BLUE
@@ -190,7 +177,6 @@ public class CollisionService {
                             }
                             if (barrel.getHp() <= 0) {
                                 dataTiles[row][col].setBarrel(null);
-                                // when the barrel breaks, two imps come out of it in this row
                                 com.workshop.models.gameModels.entities.zombies.zombieAbilities.BarrelRoll.releaseImps(row, col);
                             }
                         }
@@ -245,7 +231,7 @@ public class CollisionService {
                 if (!plant.isFullyFrozen()) continue;
 
                 if (plantProj.getType() == PlantProjectileType.FIRE_PEA) {
-                    plant.getFrozenEffect().melt(plant); // fire pea melt the ice immediately
+                    plant.getFrozenEffect().melt(plant);
                 } else {
                     plant.getFrozenEffect().damageIce(plant, plantProj.getDamage());
                 }
@@ -259,7 +245,7 @@ public class CollisionService {
         if (projectile.getPosition() == null || zombie.getPosition() == null) return false;
         if (isIgnoredByForwardProjectile(projectile, zombie)) return false;
         float hitX = zombie.getCollisionX();
-        // تیرِ روبه‌جلو وقتی از چپ به زامبی/دستگاه رسیده؛ تیرِ روبه‌عقب وقتی از راست رسیده
+
         if (projectile.getSpeed() != null && projectile.getSpeed().x < 0) {
             return projectile.getPosition().x <= hitX;
         }
@@ -278,7 +264,7 @@ public class CollisionService {
 
         for (Zombie zombie : allZombies) {
             if (zombie.isHypnotized()) continue;
-            if (zombie.isDeadOrDying()) continue; // a dying zombie must not start attacking again
+            if (zombie.isDeadOrDying()) continue;
 
             if (zombie.isFlyingNow()) continue;
 
@@ -435,7 +421,7 @@ public class CollisionService {
                     mower.recordKilledZombie(zombie.getType() != null ? zombie.getType().getZombieName()
                         : zombie.getClass().getSimpleName());
                     game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService
-                            .onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
+                            .onLawnMowerKill();
                     zombie.dying();
                 }
             }
@@ -450,11 +436,7 @@ public class CollisionService {
         for (Projectile projectile : new ArrayList<>(projectiles)) {
             if (projectile == null || projectile.isDestroyed() || projectile.isImpacting()) continue;
 
-            // فیکسِ باگ: پرتابه‌هایی که از خودِ یک گیاه به چند جهت هم‌زمان شلیک می‌شوند (مثلاً شلی��ِ
-            // عقبِ Split Pea یا شلیک‌های عمودی/مورب Starfruit و Rotobaga) دقیقاً از همان تایلِ گیاهِ
-            // شلیک‌کننده شروع می‌شوند؛ قبلاً همین پرتابه‌ها بلافاصله توسطِ همین متد به‌عنوانِ برخورد
-            // با «یک گیاه» (خودِ گیاهِ شلیک‌کننده) شناسایی و به آن آسیب می‌زدند. این پرتابه‌ها هرگز
-            // نباید بتوانند گیاهی را آسیب بزنند (هدفِ آن‌ها فقط زامبی‌هاست)، پس اصلاً وارد این بررسی نمی‌شوند
+
             boolean isReflectedPlantShot = projectile instanceof PlantProjectile
                     && ((PlantProjectile) projectile).isReflected();
             boolean isOriginalMultiDirectionalPlantShot = projectile instanceof PlantProjectile
@@ -539,14 +521,14 @@ public class CollisionService {
             if (zombie == null || zombie.isDeadOrDying()) continue;
             if (!zombies.contains(zombie)) continue;
             if (zombie.getRow() != mower.getLine()) continue;
-            if (isBossZombie(zombie)) continue; // boss skip the lawn mover
+            if (isBossZombie(zombie)) continue;
             if (zombie.getPosition() != null
                     && zombie.getPosition().x > mowerX) continue; // only zombies at/behind the mower
 
             mower.recordKilledZombie(zombie.getType() != null ? zombie.getType().getZombieName()
                 : zombie.getClass().getSimpleName());
             game.getCurrentGameData().increaseZombiesKilledWithLawnMover(); QuestService
-                    .onLawnMowerKill(); // کوئست «وقت چمن‌زنی»
+                    .onLawnMowerKill();
             zombie.dying();
         }
     }
@@ -596,9 +578,7 @@ public class CollisionService {
         applyExplorerTorchFromProjectile(plantProj, hitTarget);
         applyProspectorIceFromProjectile(plantProj, hitTarget);
         plantProj.markHit(hitTarget);
-        // Tebgh darkhast-e karbar: Bowling Bulb be jaye nabud shodan, faghat damage mizanad va
-        // yek bar ba zaviye-ye 45 daraje monharef mishavad va be masirash edame midahad
-        // (har se noe-e piaz-e Bowling Bulb -- Cyan/Blue/Orange -- hamin raftar ro daran)
+
         if (plantProj.getType() == PlantProjectileType.BULB
                 || plantProj.getType() == PlantProjectileType.BULB_FOOD_EFFECT
                 || plantProj.getType() == PlantProjectileType.BULB_BLUE

@@ -1,9 +1,7 @@
 package com.workshop.models.gameModels.entities.zombies;
 
 import com.workshop.ObjectDTO.ZombieDTO;
-import com.workshop.models.Game;
 import com.workshop.models.GeneralApp;
-import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.effects.Effect;
 import com.workshop.models.gameModels.effects.Hypnotized;
@@ -12,13 +10,14 @@ import com.workshop.models.gameModels.entities.CombatLivings;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
-import com.workshop.models.gameModels.entities.zombies.zombieAbilities.StealSun;
 import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbility;
 import com.workshop.models.gameModels.entities.zombies.zombieAbilities.ZombieAbilityTiming;
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.FlyingMovement;
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.MovementStrategies.NormalMovement;
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
 import com.workshop.models.gameModels.enums.*;
+import com.workshop.services.ZombieCombatService;
+import com.workshop.services.ZombieMovementService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,11 +33,8 @@ public class Zombie extends CombatLivings implements Moveable {
     private NormalMovement movementStrategy;
     private AttackStrategy attackStrategy;
     private int row;
-    private LandType land;
-    private boolean canSpawnPlantFood;
     private int cost;
     private int eatDps;
-    private int wavePointCost;
 
     private CombatLivings target = null;
 
@@ -62,19 +58,6 @@ public class Zombie extends CombatLivings implements Moveable {
         return pendingAllstarKickTarget != null;
     }
 
-    private void finishAllstarKickIfNeeded() {
-        if (pendingAllstarKickTarget == null) return;
-        if (abilityAnimationSecondsRemaining > 0f) return;
-        CombatLivings kickTarget = pendingAllstarKickTarget;
-        pendingAllstarKickTarget = null;
-        hasEatenPlant = true;
-        if (kickTarget instanceof Plant plant && plant.getHp() > 0) {
-            plant.die();
-        } else if (kickTarget instanceof Zombie hypnotized && !hypnotized.isDeadOrDying()) {
-            hypnotized.takeDamage(Math.max(1, hypnotized.getHp()));
-        }
-    }
-
     private ArrayList<ArmorType> armors;
     private ArrayList<Integer> armorsHp;
 
@@ -86,12 +69,9 @@ public class Zombie extends CombatLivings implements Moveable {
     private boolean comingFromBehind = false;
     private boolean barrelDroppedAsObstacle = false;
     private boolean hasThrownImp = false;
-    private static final float PROSPECTOR_DYNAMITE_SECONDS = 10f;
     public static final float EXPLORER_BURN_RANGE = 100f;
 
     public static final float Z_GROUND = 100f;
-    private static final float THROW_GRAVITY = 6.0f;
-    private static final float THROW_INITIAL_SPEED_Z = -40f;
     private float z = Z_GROUND;
     private float speedZ = 0f;
     private boolean airborne = false;
@@ -99,10 +79,6 @@ public class Zombie extends CombatLivings implements Moveable {
 
     private boolean killedByExplosion = false;
     private float deathAnimSecondsLeft = 0f;
-    private static final float DEATH_ANIM_SECONDS = 1.6f;
-    private static final float POWDER_ANIM_SECONDS = 1.5f;
-
-    private static final float NEAR_FINISH_LINE_X = 150f;
 
     private boolean glowing = Math.random() < 0.05;
 
@@ -123,7 +99,6 @@ public class Zombie extends CombatLivings implements Moveable {
         this.row = (int)(yPosition / 100);
 
         this.cost = Math.max(1, (int) Math.round(type.getWaveCost() * GeneralApp.difficultyDecreaseFactor()));
-        this.wavePointCost = this.cost;
         this.eatDps = (int) Math.round(type.getEatDps() * GeneralApp.difficultyIncreaseFactor());
 
         this.attackStrategy = type.createAttackStrategy();
@@ -140,7 +115,7 @@ public class Zombie extends CombatLivings implements Moveable {
 
         this.armors = new ArrayList<>(type.getDefaultArmors());
         this.armorsHp = new ArrayList<>();
-        syncArmors();
+        ZombieCombatService.syncArmors(this);
 
         this.zombieState = ZombieState.MOVING;
         this.movementStrategy= new NormalMovement();
@@ -152,95 +127,28 @@ public class Zombie extends CombatLivings implements Moveable {
         this.dynamiteLit = type == ZombieType.PROSPECTOR;
     }
 
-    private void syncArmors() {
-        if (armors == null) armors = new ArrayList<>();
-        if (armorsHp == null) armorsHp = new ArrayList<>();
+    public ArrayList<ArmorType> getArmorsRaw() { return armors; }
+    public void setArmorsRaw(ArrayList<ArmorType> armors) { this.armors = armors; }
+    public ArrayList<Integer> getArmorsHpRaw() { return armorsHp; }
+    public void setArmorsHpRaw(ArrayList<Integer> armorsHp) { this.armorsHp = armorsHp; }
 
-        while (armorsHp.size() < armors.size()) {
-            armorsHp.add(armors.get(armorsHp.size()).getHp());
-        }
-        while (armorsHp.size() > armors.size()) {
-            armorsHp.remove(armorsHp.size() - 1);
-        }
-    }
+    public ArrayList<ArmorType> getArmors() { return ZombieCombatService.getArmors(this); }
 
-    public ArrayList<ArmorType> getArmors() {
-        syncArmors();
-        return armors;
-    }
+    public ArrayList<Integer> getArmorsHp() { return ZombieCombatService.getArmorsHp(this); }
 
-    public ArrayList<Integer> getArmorsHp() {
-        syncArmors();
-        return armorsHp;
-    }
-
-    public boolean hasMetallicArmor() {
-        syncArmors();
-        for (ArmorType armorType : armors) {
-            if (armorType != null && armorType.isMetallic()) return true;
-        }
-        return false;
-    }
+    public boolean hasMetallicArmor() { return ZombieCombatService.hasMetallicArmor(this); }
 
     // خلع یک شیء فلزی بیرونی (آخرین زره فلزی) همراه با HP متناظرش — بدون CME و بدون به هم ریختن armorsHp
-    public boolean stealOneMetallicArmor() {
-        syncArmors();
-        for (int index = armors.size() - 1; index >= 0; index--) {
-            ArmorType armorType = armors.get(index);
-            if (armorType != null && armorType.isMetallic()) {
-                armors.remove(index);
-                if (index < armorsHp.size()) armorsHp.remove(index);
-                syncArmors();
-                return true;
-            }
-        }
-        return false;
-    }
+    public boolean stealOneMetallicArmor() { return ZombieCombatService.stealOneMetallicArmor(this); }
 
-    public int stealAllMetallicArmors() {
-        int stolen = 0;
-        while (stealOneMetallicArmor()) stolen++;
-        return stolen;
-    }
+    public int stealAllMetallicArmors() { return ZombieCombatService.stealAllMetallicArmors(this); }
 
     public void takeDamage(int damage) {
-        applyDamage(damage, false);
+        ZombieCombatService.applyDamage(this, damage, false);
     }
 
     public void takeDamageHittingBarrel(int damage) {
-        applyDamage(damage, true);
-    }
-
-    private void applyDamage(int damage, boolean hitBarrel) {
-        if (isDeadOrDying()) return;
-
-        syncArmors();
-        int remainingDamage = damage;
-
-        for (int index = armors.size() - 1; index >= 0; index--) {
-            if (remainingDamage <= 0) break;
-            ArmorType armorType = armors.get(index);
-            if (!hitBarrel && armorType == ArmorType.BARREL) continue;
-
-            int currentArmorHp = armorsHp.get(index);
-            if (currentArmorHp > remainingDamage) {
-                armorsHp.set(index, currentArmorHp - remainingDamage);
-                remainingDamage = 0;
-            } else {
-                remainingDamage -= currentArmorHp;
-                armors.remove(index);
-                armorsHp.remove(index);
-                if (type == ZombieType.KNIGHT) {
-                    remainingDamage = 0;
-                }
-            }
-        }
-
-        if (remainingDamage > 0) {
-            this.hp -= remainingDamage;
-        }
-
-        triggerHitFlash();
+        ZombieCombatService.applyDamage(this, damage, true);
     }
 
     public void takeDamageDirectly(int damage) {
@@ -269,85 +177,17 @@ public class Zombie extends CombatLivings implements Moveable {
         this.hitFlashSecondsRemaining = active ? HIT_FLASH_DURATION_SECONDS : 0f;
     }
 
-    public String dying() {
-        if (isDeadOrDying()) return "";
-        this.hp = 0;
-        this.zombieState = killedByExplosion ? ZombieState.POWDERED : ZombieState.DEAD;
-        this.deathAnimSecondsLeft = killedByExplosion ? POWDER_ANIM_SECONDS : DEATH_ANIM_SECONDS;
+    public float getHitFlashSecondsRemaining() { return hitFlashSecondsRemaining; }
+    public void setHitFlashSecondsRemaining(float seconds) { this.hitFlashSecondsRemaining = seconds; }
 
-        if (CurrentGameData.getCurrentGameData() != null) {
-            CurrentGameData.getCurrentGameData().increaseKilledZombies();
-        }
-
-        for (ZombieAbility ability : abilities) {
-            if (ability instanceof StealSun stealSunAbility) {
-                stealSunAbility.returnSuns();
-            }
-        }
-
-        dropBarrelAsObstacleIfNeeded();
-
-        com.workshop.models.gameModels.CurrentGameData.postMessage(type + " died!");
-        if (killedByExplosion) {
-            com.workshop.models.gameModels.CurrentGameData.postMessage(type + " was powdered by the explosion!");
-        }
-
-        if (glowing && CurrentGameData.getCurrentGameData() != null) {
-            CurrentGameData gameData = CurrentGameData.getCurrentGameData();
-            Tile foodTile = gameData.findTile(getRow(), getColumn());
-            if (foodTile != null) {
-                new com.workshop.models.gameModels.entities.PlantFoodDrop(foodTile);
-                CurrentGameData.postMessage(type + " dropped a plant food! pick it up from the ground.");
-                CurrentGameData.postCollectPlantFoodMessage();
-            } else {
-                gameData.increasePlantFood();
-            }
-        }
-
-        String questMessages = com.workshop.services.QuestService.onZombieKilled(this);
-        String dropMessage = rollItemDrop();
-        String result = questMessages + dropMessage;
-        if (!result.isEmpty()) {
-            CurrentGameData.postMessage(result);
-        }
-        return result;
-    }
-
-    // شانس افتادن آیتم از زامبی مرده را محاسبه می‌کند
-    private String rollItemDrop() {
-        java.util.Random random = new java.util.Random();
-        if (random.nextInt(100) >= 10) return "";
-
-        com.workshop.models.Player player = com.workshop.models.GeneralApp.getCurrentPlayer();
-        if (player == null) return "";
-
-        switch (random.nextInt(3)) {
-            case 0 -> {
-                player.addCoins(50);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted(50,"coin", player.getCoins(), "coin");
-            }
-            case 1 -> {
-                player.addDiamonds(1);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted(1, "diamond", player.getDiamonds(),
-                        "diamond");
-            }
-            default -> {
-                player.addPots(1);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted(1,"pot", player.getPots(), "pot");
-            }
-        }
-    }
-
-    // فقط تایمرِ ف��شِ رنگی را جلو می‌برد؛ دیگر هیچ استیتی را عوض نمی‌کند
-    private void updateHitFlash(float delta) {
-        if (hitFlashSecondsRemaining > 0f) {
-            hitFlashSecondsRemaining = Math.max(0f, hitFlashSecondsRemaining - delta);
-        }
-    }
+    public String dying() { return ZombieCombatService.dying(this); }
 
     private float spawnTime = -1;
     private float spawnX = -1f;
     public float getSpawnTime() { return spawnTime; }
+    public void setSpawnTime(float spawnTime) { this.spawnTime = spawnTime; }
+    public float getSpawnX() { return spawnX; }
+    public void setSpawnX(float spawnX) { this.spawnX = spawnX; }
 
     // ستون‌هایی که زامبی از نقطهٔ ورود به سمت خانه جلو آمده (زامبی‌ها به چپ می‌روند)
     public float getColumnsAdvanced() {
@@ -382,140 +222,13 @@ public class Zombie extends CombatLivings implements Moveable {
         return attackFxSeconds;
     }
 
+    public void setAttackFxSeconds(float seconds) { this.attackFxSeconds = seconds; }
+
     // هر فریم حرکت، حمله و توانایی‌های زامبی را بر اساس delta به‌روز می‌کند
-    public void update(float delta) {
-        if (zombieState == ZombieState.DEAD || zombieState == ZombieState.POWDERED) {
-            // let the death/powder animation play out, then remove the body
-            deathAnimSecondsLeft -= delta;
-            if (deathAnimSecondsLeft <= 0f) {
-                die(); // unregisters the entity from the game
-            }
-            return;
-        }
-        if (airborne) {
-            updateThrownPhysics(delta);
-            return;
-        }
-        if (spawnTime < 0 && CurrentGameData.getCurrentGameData() != null) {
-            spawnTime = CurrentGameData.getCurrentGameData().getElapsedTime();
-            if (position != null) spawnX = position.x;
-        }
-        updateProspectorDynamite();
-        if (attackFx != com.workshop.models.gameModels.enums.ZombieAttackFx.NONE) {
-            attackFxSeconds += delta;
-        }
-        if (this.hp <= 0) {
-            handleDeath();
-            return;
-        }
-
-        if (tornadoDelaySeconds > 0f) {
-            tornadoDelaySeconds -= delta;
-            return;
-        }
-
-        boolean frozenSolid = updateMovementAndAbilities(delta);
-
-        releaseFinishedTarget();
-        // وسط کار خاص (مثلاً پرتاب ایمپ) حمله قطع شود تا smash و throw با هم قاطی نشوند
-        if (abilityAnimationSecondsRemaining <= 0f) {
-            attackTarget(frozenSolid, delta);
-        }
-        moveWhenNoTarget(delta);
-    }
-
-    private boolean updateMovementAndAbilities(float delta) {
-        if (movementStrategy != null) {
-            movementStrategy.updateStrategies(this, CurrentGameData.getCurrentGameData());
-            movementStrategy.applyMovement(this, delta);
-        }
-        updateHitFlash(delta);
-
-        boolean frozenSolid = isFrozenSolid();
-
-        if (!frozenSolid) {
-            for (int index = abilities.size() - 1; index >= 0; index--) {
-                abilities.get(index).update(delta);
-            }
-        }
-
-        if (abilityAnimationSecondsRemaining > 0f) {
-            abilityAnimationSecondsRemaining = Math.max(0f, abilityAnimationSecondsRemaining - delta);
-            zombieState = ZombieState.USING_ABILITY;
-        }
-        finishAllstarKickIfNeeded();
-
-        updateEffects(delta);
-        return frozenSolid;
-    }
-
-    private void handleDeath() {
-        dying();
-        com.workshop.services.MioPointService.onZombieKilled(this);
-    }
+    public void update(float delta) { ZombieCombatService.update(this, delta); }
 
     public boolean shouldPassThroughPlant(Plant plant) {
         return type == ZombieType.DODO && FlyingMovement.isDodoObstacle(plant);
-    }
-
-    private void releaseFinishedTarget() {
-        if (target instanceof Plant plant && shouldPassThroughPlant(plant)) {
-            target = null;
-            zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
-            return;
-        }
-        if (target != null && (target.getHp() <= 0
-                || (target instanceof com.workshop.models.gameModels.entities.plants.Plant
-                    && ((Plant) target).isCatCursed()))) {
-            if (target instanceof com.workshop.models.gameModels.entities.plants.Plant && target.getHp() <= 0) {
-                hasEatenPlant = true;
-            }
-            target = null;
-            zombieState = ZombieState.MOVING;
-        }
-    }
-
-    private void attackTarget(boolean frozenSolid, float delta) {
-        if (target instanceof Plant plant && shouldPassThroughPlant(plant)) {
-            target = null;
-            return;
-        }
-        if (target != null && attackStrategy != null && !frozenSolid) {
-            if (type == ZombieType.NEWS_PAPER && (armors == null || armors.isEmpty())) {
-                attackStrategy.attack(target, delta);
-                attackStrategy.attack(target, delta);
-            }
-            attackStrategy.attack(target, delta);
-        }
-    }
-
-    private void moveWhenNoTarget(float delta) {
-        if (target == null) {
-            if (type == ZombieType.FISHERMAN && position != null && speed != null) {
-                float stopX = (Game.PLAYABLE_COLS - 1) * 100f + 50f;
-                if (position.x <= stopX) {
-                    position.x = stopX;
-                    speed.x = 0;
-                }
-            }
-            if (abilityAnimationSecondsRemaining <= 0f) {
-                zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
-            } else if (!(type == ZombieType.JUGGLER && isJugglerSpinning())) {
-                return;
-            }
-            float ticksElapsed = delta * Game.TICKS_PER_SECOND;
-            float dx = speed.x * ticksElapsed;
-            changePosition(new Vector2(dx, speed.y * ticksElapsed));
-            if (type == ZombieType.FISHERMAN && position != null) {
-                float stopX = (Game.PLAYABLE_COLS - 1) * 100f + 50f;
-                if (position.x <= stopX) {
-                    position.x = stopX;
-                    if (speed != null) speed.x = 0;
-                    dx = 0f;
-                }
-            }
-            pushIceChain(dx);
-        }
     }
 
     public boolean isUnderWater() { return isUnderWater; }
@@ -528,22 +241,23 @@ public class Zombie extends CombatLivings implements Moveable {
                 && !movementStrategy.getFlyingMovement().isOnGround();
     }
 
-    public boolean isDeadOrDying() {
-        return zombieState == ZombieState.DEAD || zombieState == ZombieState.POWDERED;
-    }
+    public boolean isDeadOrDying() { return ZombieCombatService.isDeadOrDying(this); }
 
-    public boolean isNearFinishLine() {
-        if (comingFromBehind) return false;
-        return !isDeadOrDying() && position != null && position.x <= NEAR_FINISH_LINE_X;
-    }
+    public boolean isNearFinishLine() { return ZombieCombatService.isNearFinishLine(this); }
 
-    public boolean isIgnoredByForwardProjectiles() {
-        return isComingFromBehind();
-    }
+    public boolean isIgnoredByForwardProjectiles() { return ZombieCombatService.isIgnoredByForwardProjectiles(this); }
 
     public boolean isAirborne() { return airborne; }
+    public void setAirborne(boolean airborne) { this.airborne = airborne; }
     public float getZ() { return z; }
+    public void setZ(float z) { this.z = z; }
+    public float getSpeedZ() { return speedZ; }
+    public void setSpeedZ(float speedZ) { this.speedZ = speedZ; }
+    public float getThrowTargetX() { return throwTargetX; }
+    public void setThrowTargetX(float throwTargetX) { this.throwTargetX = throwTargetX; }
     public boolean isKilledByExplosion() { return killedByExplosion; }
+    public float getDeathAnimSecondsLeft() { return deathAnimSecondsLeft; }
+    public void setDeathAnimSecondsLeft(float seconds) { this.deathAnimSecondsLeft = seconds; }
 
     public float getHeightAboveGround() {
         return airborne ? Math.max(0f, Z_GROUND - z) : 0f;
@@ -553,96 +267,20 @@ public class Zombie extends CombatLivings implements Moveable {
         return attackStrategy;
     }
 
-    public String getAttackAnimClipName() {
-        return attackStrategy != null ? attackStrategy.getCurrentAnimClipName() : null;
-    }
+    public String getAttackAnimClipName() { return ZombieCombatService.getAttackAnimClipName(this); }
 
-    public String getAbilityAnimClipName() {
-        if (abilities == null) return null;
-        for (ZombieAbility ability : abilities) {
-            String clipName = ability.getCurrentAnimClipName();
-            if (clipName != null) return clipName;
-        }
-        return null;
-    }
+    public String getAbilityAnimClipName() { return ZombieCombatService.getAbilityAnimClipName(this); }
 
     // این زامبی را با یک قوس فرضی روی محور z به سمت targetX پرتاب می‌کند (پرتاب ایمپ)
     public void launchTowards(float targetX) {
-        launchTowards(targetX, null);
+        ZombieMovementService.launchTowards(this, targetX, null);
     }
 
     public void launchTowards(float targetX, Vector2 throwOffset) {
-        if (position == null) return;
-        airborne = true;
-        zombieState = ZombieState.FLYING;
-        this.throwTargetX = targetX;
-        this.z = Z_GROUND - 20f;
-        this.speedZ = THROW_INITIAL_SPEED_Z;
-        if (throwOffset != null && throwOffset.y != 0f) {
-            this.z -= throwOffset.y;
-        }
-        if (speed == null) speed = new Vector2();
-        speed.x = 0f;
-        speed.y = 0f;
-        aimThrownHorizontalSpeed();
+        ZombieMovementService.launchTowards(this, targetX, throwOffset);
     }
 
-    private float remainingThrowFlightTicks() {
-        float a = 0.5f * THROW_GRAVITY;
-        float b = speedZ;
-        float c = z - Z_GROUND;
-        float discriminant = b * b - 4f * a * c;
-        if (discriminant < 0f || a <= 0f) return -1f;
-        return (-b + (float) Math.sqrt(discriminant)) / (2f * a);
-    }
-
-    private void aimThrownHorizontalSpeed() {
-        if (position == null || throwTargetX < 0f) return;
-        if (speed == null) speed = new Vector2();
-        float remainingTicks = remainingThrowFlightTicks();
-        if (remainingTicks <= 0.01f) {
-            if (Z_GROUND - z <= 8f) {
-                position.x = throwTargetX;
-                speed.x = 0f;
-            }
-            return;
-        }
-        speed.x = (throwTargetX - position.x) / remainingTicks;
-        speed.y = 0f;
-    }
-
-    private void updateThrownPhysics(float delta) {
-        float ticksElapsed = delta * Game.TICKS_PER_SECOND;
-        if (position != null) {
-            position.y = row * 100f + 50f;
-        }
-        aimThrownHorizontalSpeed();
-        changePosition(new Vector2(speed != null ? speed.x * ticksElapsed : 0f, 0f));
-        speedZ += THROW_GRAVITY * ticksElapsed;
-        z += speedZ * ticksElapsed;
-        if (z >= Z_GROUND) {
-            z = Z_GROUND;
-            speedZ = 0f;
-            airborne = false;
-            if (position != null && throwTargetX >= 0f) {
-                position.x = throwTargetX;
-                position.y = row * 100f + 50f;
-            }
-            throwTargetX = -1f;
-            speed = new Vector2((float) (-type.getSpeedPerTick() * GeneralApp.difficultyIncreaseFactor()), 0);
-            zombieState = ZombieState.MOVING;
-            CurrentGameData.postMessage(type + " landed!");
-        }
-    }
-
-    public boolean isSubmerged() {
-        if (!hasTag(ZombieTagType.CAN_GO_UNDER_WATER)) return false;
-        if (target != null || zombieState == ZombieState.ATTACKING) return false;
-        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
-        if (gameData == null) return false;
-        Tile tile = gameData.findTile(getRow(), getColumn());
-        return tile != null && tile.getType() == TileType.WATER;
-    }
+    public boolean isSubmerged() { return ZombieMovementService.isSubmerged(this); }
 
     public boolean isFrozenSolid() {
         for (Effect effect : getEffects()) {
@@ -655,9 +293,6 @@ public class Zombie extends CombatLivings implements Moveable {
     public void setHasEatenPlant(boolean hasEatenPlant) { this.hasEatenPlant = hasEatenPlant; }
 
     public static final float ARCADE_MACHINE_FRONT_OFFSET = 170f;
-    private static final float ICE_CONNECT_GAP = 120f;
-    private static final float ICE_FRONT_INSET = 50f;
-    private static final float PLANT_HIT_RADIUS = 50f;
 
     public boolean isPushingArcadeMachine() {
         return type == ZombieType.ARCADE
@@ -673,78 +308,13 @@ public class Zombie extends CombatLivings implements Moveable {
         return isPushingArcadeMachine() || isPushingIceBlocks();
     }
 
-    public float getCollisionX() {
-        if (position == null) return 0f;
-        if (isPushingArcadeMachine()) {
-            return isHypnotized()
-                    ? position.x + ARCADE_MACHINE_FRONT_OFFSET
-                    : position.x - ARCADE_MACHINE_FRONT_OFFSET;
-        }
-        return position.x;
-    }
+    public float getCollisionX() { return ZombieMovementService.getCollisionX(this); }
 
-    public float getPushFrontX() {
-        if (position == null) return 0f;
-        if (isPushingArcadeMachine()) {
-            return isHypnotized()
-                    ? position.x + ARCADE_MACHINE_FRONT_OFFSET
-                    : position.x - ARCADE_MACHINE_FRONT_OFFSET;
-        }
-        List<Zombie> iceChain = getPushedIceChain();
-        if (!iceChain.isEmpty()) {
-            Zombie leftmost = iceChain.get(iceChain.size() - 1);
-            if (leftmost.getPosition() != null) {
-                return leftmost.getPosition().x - ICE_FRONT_INSET;
-            }
-        }
-        return position.x;
-    }
+    public float getPushFrontX() { return ZombieMovementService.getPushFrontX(this); }
 
-    public List<Zombie> getPushedIceChain() {
-        List<Zombie> chain = new ArrayList<>();
-        if (type != ZombieType.TROGLOBITE || position == null) return chain;
-        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
-        if (gameData == null || gameData.getZombies() == null) return chain;
+    public List<Zombie> getPushedIceChain() { return ZombieMovementService.getPushedIceChain(this); }
 
-        List<Zombie> inFront = new ArrayList<>();
-        for (Zombie other : gameData.getZombies()) {
-            if (other == null || other == this || other.isDeadOrDying()) continue;
-            if (other.getRow() != getRow()) continue;
-            if (!other.isFrozenSolid()) continue;
-            if (other.getPosition() == null) continue;
-            if (other.getPosition().x >= position.x) continue;
-            inFront.add(other);
-        }
-        inFront.sort((a, b) -> Float.compare(b.getPosition().x, a.getPosition().x));
-        float cursor = position.x;
-        for (Zombie ice : inFront) {
-            if (cursor - ice.getPosition().x <= ICE_CONNECT_GAP) {
-                chain.add(ice);
-                cursor = ice.getPosition().x;
-            } else {
-                break;
-            }
-        }
-        return chain;
-    }
-
-    private void pushIceChain(float dx) {
-        if (dx == 0f) return;
-        for (Zombie ice : getPushedIceChain()) {
-            if (ice.getPosition() == null) continue;
-            ice.getPosition().x += dx;
-            ice.getPosition().y = position.y;
-            ice.setRow(getRow());
-        }
-    }
-
-    public boolean pushFrontReached(Plant plant) {
-        if (plant == null || plant.getPosition() == null || position == null) return false;
-        if (plant.getRow() != getRow()) return false;
-        float frontX = getPushFrontX();
-        return frontX <= plant.getPosition().x + PLANT_HIT_RADIUS
-                && position.x >= plant.getPosition().x;
-    }
+    public boolean pushFrontReached(Plant plant) { return ZombieMovementService.pushFrontReached(this, plant); }
 
     public Vector2 getSpeed() { return speed; }
     public void setSpeed(Vector2 speed) { this.speed = speed; }
@@ -762,7 +332,7 @@ public class Zombie extends CombatLivings implements Moveable {
     // =================================================================
     // گردباد (فصل مصر باستان): وقتی AncientEgyptStrategy.onZombieEntering زامبی را چند خانه
     // جلوتر می‌اندازد، این تایمر برای مدتی (پیش‌فرض AncientEgyptChapter.TORNADO_DELAY_SECONDS)
-    // حرکتِ زامبی را کاملاً متوقف می‌کند تا انیمیشنِ گردباد رویش پخش شود؛ بعد از اتمامِ آن،
+    // حرکتِ زامبی را کاملاً متو��ف می‌کند تا انیمیشنِ گردباد رویش پخش شود؛ بعد از اتمامِ آن،
     // زامبی طبیعی شروع به حرکت می‌کند. GameView از isInTornado() برای رسمِ جلوه‌ی گردباد
     // (به‌صورت یک پاسِ جداگانه، روی همه‌چیزِ دیگرِ صفحه) استفاده می‌کند.
     // =================================================================
@@ -776,11 +346,10 @@ public class Zombie extends CombatLivings implements Moveable {
         this.tornadoDelaySeconds = Math.max(this.tornadoDelaySeconds, durationSeconds);
     }
 
+    public float getTornadoDelaySeconds() { return tornadoDelaySeconds; }
+    public void setTornadoDelaySeconds(float seconds) { this.tornadoDelaySeconds = seconds; }
+
     public ZombieType getType() { return type; }
-
-    public LandType getLand() { return land; }
-
-    public boolean isCanSpawnPlantFood() { return canSpawnPlantFood; }
 
     @Override
     public int getHp() { return hp; }
@@ -796,29 +365,31 @@ public class Zombie extends CombatLivings implements Moveable {
         return maxHpOverride > 0 ? maxHpOverride : super.getFirstHp();
     }
 
-    public void setMovementStrategy(NormalMovement movementStrategy) { this.movementStrategy = movementStrategy; }
-
-    public void destroyPushingObj() {}
-    public void removeArmor() {}
-    public void addArmor() {}
-
     public int getCost() { return cost; }
     public int getEatDps() { return eatDps; }
-    public int getWavePointCost() { return wavePointCost; }
     public List<ZombieAbility> getAbilities() { return abilities; }
 
     public CombatLivings getTarget() { return target; }
+    public void setTarget(CombatLivings target) { this.target = target; }
+
+    public NormalMovement getMovementStrategy() { return movementStrategy; }
+
+    public void updateCombatEffects(float delta) { updateEffects(delta); }
+
+    public float getAbilityAnimationSecondsRemaining() { return abilityAnimationSecondsRemaining; }
+    public void setAbilityAnimationSecondsRemaining(float seconds) {
+        this.abilityAnimationSecondsRemaining = seconds;
+    }
+
+    public CombatLivings getPendingAllstarKickTarget() { return pendingAllstarKickTarget; }
+    public void setPendingAllstarKickTarget(CombatLivings target) { this.pendingAllstarKickTarget = target; }
 
     public void forceStopAttackingIfTargeting(CombatLivings removedTarget) {
-        if (removedTarget != null && target == removedTarget) {
-            target = null;
-            zombieState = isFlyingNow() ? ZombieState.FLYING : ZombieState.MOVING;
-        }
+        ZombieCombatService.forceStopAttackingIfTargeting(this, removedTarget);
     }
 
     public void prepareForAttacking(CombatLivings target) {
-        this.target = target;
-        zombieState = ZombieState.ATTACKING;
+        ZombieCombatService.prepareForAttacking(this, target);
     }
 
     public boolean hasTag(ZombieTagType tag) {
@@ -830,11 +401,9 @@ public class Zombie extends CombatLivings implements Moveable {
         return barrelDroppedAsObstacle;
     }
 
-    public boolean hasAttachedBarrel() {
-        return type == ZombieType.BARREL_ROLLER
-                && !barrelDroppedAsObstacle
-                && getArmors().contains(ArmorType.BARREL);
-    }
+    public void setBarrelDroppedAsObstacle(boolean dropped) { this.barrelDroppedAsObstacle = dropped; }
+
+    public boolean hasAttachedBarrel() { return ZombieCombatService.hasAttachedBarrel(this); }
 
     public boolean hasThrownImp() {
         return hasThrownImp;
@@ -842,38 +411,6 @@ public class Zombie extends CombatLivings implements Moveable {
 
     public void markImpThrown() {
         this.hasThrownImp = true;
-    }
-
-    private void dropBarrelAsObstacleIfNeeded() {
-        if (type != ZombieType.BARREL_ROLLER || barrelDroppedAsObstacle) return;
-        syncArmors();
-        int barrelIndex = armors.indexOf(ArmorType.BARREL);
-        if (barrelIndex < 0) return;
-
-        CurrentGameData gameData = CurrentGameData.getCurrentGameData();
-        if (gameData == null) return;
-        Tile[][] gamePlay = gameData.getGamePlay();
-        int barrelRow = getRow();
-        int barrelCol = getColumn();
-        if (gamePlay == null || barrelRow < 0 || barrelRow >= gamePlay.length
-                || barrelCol < 0 || barrelCol >= gamePlay[barrelRow].length
-                || gamePlay[barrelRow][barrelCol] == null) {
-            return;
-        }
-
-        int remainingBarrelHp = barrelIndex < armorsHp.size() ? armorsHp.get(barrelIndex) : ArmorType.BARREL.getHp();
-        if (!gamePlay[barrelRow][barrelCol].hasBarrel()) {
-            com.workshop.models.gameModels.entities.Barrel leftover =
-                    new com.workshop.models.gameModels.entities.Barrel();
-            leftover.setHp(Math.max(1, remainingBarrelHp));
-            gamePlay[barrelRow][barrelCol].setBarrel(leftover);
-            CurrentGameData.postMessage(String.format("The barrel remains at (%d, %d)", barrelCol, barrelRow));
-        }
-
-        armors.remove(barrelIndex);
-        if (barrelIndex < armorsHp.size()) armorsHp.remove(barrelIndex);
-        syncArmors();
-        barrelDroppedAsObstacle = true;
     }
 
     public boolean isTorchLit() { return torchLit; }
@@ -889,28 +426,14 @@ public class Zombie extends CombatLivings implements Moveable {
     }
 
     public boolean isDynamiteLit() { return dynamiteLit; }
+    public void setDynamiteLit(boolean dynamiteLit) { this.dynamiteLit = dynamiteLit; }
 
     public boolean isComingFromBehind() { return comingFromBehind; }
+    public void setComingFromBehind(boolean comingFromBehind) { this.comingFromBehind = comingFromBehind; }
 
     public void extinguishDynamite() {
         if (type != ZombieType.PROSPECTOR || comingFromBehind) return;
         dynamiteLit = false;
-    }
-
-    private void updateProspectorDynamite() {
-        if (type != ZombieType.PROSPECTOR || comingFromBehind || !dynamiteLit) return;
-        if (spawnTime < 0 || CurrentGameData.getCurrentGameData() == null) return;
-        if (CurrentGameData.getCurrentGameData().getElapsedTime() - spawnTime < PROSPECTOR_DYNAMITE_SECONDS) return;
-        explodeProspector();
-    }
-
-    private void explodeProspector() {
-        dynamiteLit = false;
-        comingFromBehind = true;
-        if (position != null) position.x = 50f;
-        float base = (float) (Math.abs(type.getSpeedPerTick()) * GeneralApp.difficultyIncreaseFactor());
-        if (speed != null) speed.x = base;
-        CurrentGameData.postMessage(type + " dynamite exploded and landed at the house!");
     }
 
     public boolean isJugglerSpinning() {
@@ -943,34 +466,11 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // زامبی را به ردیف مقصد جابه‌جا می‌کند
     public void moveToRow(int newRow) {
-        if (newRow < 0 || newRow > 4 || newRow == this.row) return;
-        if (isDeadOrDying()) return;
-
-        Tile oldTile = getTile();
-        if (oldTile != null) {
-            oldTile.removeZombie(this);
-        }
-
-        if (getPosition() != null) {
-            getPosition().y += (newRow - this.row) * 100;
-        }
-        this.row = newRow;
-
-        Tile newTile = getTile();
-        if (newTile != null && !newTile.getZombies().contains(this)) {
-            newTile.addZombie(this);
-        }
-
-        this.target = null;
-        this.zombieState = ZombieState.MOVING;
+        ZombieMovementService.moveToRow(this, newRow);
     }
 
     public void shiftLane() {
-        int delta = new java.util.Random().nextBoolean() ? 1 : -1;
-        if (this.row + delta < 0 || this.row + delta > 4) {
-            delta = -delta;
-        }
-        moveToRow(this.row + delta);
+        ZombieMovementService.shiftLane(this);
     }
 
     public Tile getTile(){
@@ -979,45 +479,10 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // وضعیت زامبی را برای ذخیره‌سازی به DTO تبدیل می‌کند
     public ZombieDTO toDTO() {
-        ZombieDTO dto = new ZombieDTO();
-
-        dto.zombieType = this.type;
-        dto.hp = this.hp;
-        dto.zombieState = this.zombieState;
-        dto.row = this.row;
-
-        if (this.position != null) {
-            dto.x = this.position.x;
-            dto.y = this.position.y;
-        }
-
-        dto.isUnderWater = this.isUnderWater;
-        dto.hasEatenPlant = this.hasEatenPlant;
-        dto.isHypnotized = this.isHypnotized;
-
-        dto.armors = (this.armors != null) ? new ArrayList<>(this.armors) : new ArrayList<>();
-        dto.armorsHp = (this.armorsHp != null) ? new ArrayList<>(this.armorsHp) : new ArrayList<>();
-
-        return dto;
+        return ZombieMovementService.toDTO(this);
     }
 
     public void restoreFromDTO(ZombieDTO dto) {
-        this.hp = dto.hp;
-        this.zombieState = dto.zombieState;
-        this.isUnderWater = dto.isUnderWater;
-        this.hasEatenPlant = dto.hasEatenPlant;
-        this.row = dto.row;
-
-        if (dto.isHypnotized) {
-            this.setHypnotized(true);
-        }
-
-        if (this.position != null) {
-            this.position.x = dto.x;
-            this.position.y = dto.y;
-        }
-
-        this.armors = (dto.armors != null) ? new ArrayList<>(dto.armors) : new ArrayList<>();
-        this.armorsHp = (dto.armorsHp != null) ? new ArrayList<>(dto.armorsHp) : new ArrayList<>();
+        ZombieMovementService.restoreFromDTO(this, dto);
     }
 }

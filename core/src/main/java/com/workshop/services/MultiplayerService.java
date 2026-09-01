@@ -10,16 +10,7 @@ import com.workshop.net.payload.MatchFound;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-/**
- * لایه‌ی میانی سیستم انتخاب رقیب سمت کلاینت.
- *
- * دو کار می‌کند:
- *  1) پیام‌های «پوش» سرور (دعوت ورودی، نتیجه‌ی دعوت، شکل‌گرفتن مسابقه) را
- *     از NetworkClient می‌گیرد و در صف‌های جداگانه می‌ریزد تا لایه‌ی گرافیکی بخواند.
- *  2) درخواست‌های شبکه‌ای را روی ترد جداگانه می‌فرستد تا تردِ رندر بازی قفل نشود.
- *
- * متد update() باید هر فریم صدا زده شود (در MultiplayerUi.update() انجام می‌شود).
- */
+
 public class MultiplayerService {
 
     private static final MultiplayerService INSTANCE = new MultiplayerService();
@@ -31,7 +22,7 @@ public class MultiplayerService {
     private final Queue<InviteIncoming> incomingInvites = new ConcurrentLinkedQueue<>();
     private final Queue<InviteResult> inviteResults = new ConcurrentLinkedQueue<>();
     private final Queue<MatchFound> foundMatches = new ConcurrentLinkedQueue<>();
-    /** پیام‌های دیگر (STATE_UPDATE / REACTION / GAME_OVER) برای قدم بعدی */
+
     private final Queue<Message> gamePushes = new ConcurrentLinkedQueue<>();
 
     private volatile boolean inRandomQueue = false;
@@ -39,7 +30,7 @@ public class MultiplayerService {
     private MultiplayerService() {
     }
 
-    /** خواندن همه‌ی پیام‌های پوشِ رسیده و دسته‌بندی آنها. */
+
     public void update() {
         NetworkClient client = NetworkClient.getInstance();
         Message message;
@@ -74,8 +65,6 @@ public class MultiplayerService {
         }
     }
 
-    // ---------------- خواندن رویدادها ----------------
-
     public InviteIncoming pollIncomingInvite() {
         return incomingInvites.poll();
     }
@@ -88,7 +77,6 @@ public class MultiplayerService {
         return foundMatches.poll();
     }
 
-    /** برای قدم بعدی (همگام‌سازی بازی دونفره). */
     public Message pollGamePush() {
         return gamePushes.poll();
     }
@@ -97,9 +85,6 @@ public class MultiplayerService {
         return inRandomQueue;
     }
 
-    // ---------------- ارسال درخواست‌ها (غیرهم‌زمان) ----------------
-
-    /** دعوت کاربر مشخص؛ نتیجه در صف inviteResults قرار می‌گیرد. */
     public void sendInviteAsync(final String targetUsername) {
         new Thread(new Runnable() {
             @Override
@@ -131,7 +116,7 @@ public class MultiplayerService {
         }, "invite-reply").start();
     }
 
-    /** ورود به صف انتطار؛ وضعیت به‌صورت InviteResult در صف نتایج می‌افتد. */
+
     public void joinRandomQueueAsync() {
         new Thread(new Runnable() {
             @Override
@@ -148,7 +133,7 @@ public class MultiplayerService {
         }, "random-queue").start();
     }
 
-    /** خروج از صف انتطار. */
+
     public void cancelRandomQueueAsync() {
         inRandomQueue = false;
         new Thread(new Runnable() {
@@ -162,7 +147,6 @@ public class MultiplayerService {
         }, "random-queue-cancel").start();
     }
 
-    /** برای خروج/لاگ‌اوت: پاک کردن همه‌ی صف‌ها. */
     public void reset() {
         incomingInvites.clear();
         inviteResults.clear();

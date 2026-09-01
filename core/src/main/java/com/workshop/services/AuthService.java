@@ -3,13 +3,6 @@ package com.workshop.services;
 import com.workshop.models.Player;
 import com.workshop.net.ServerApi;
 
-/**
- * اعتبارسنجی فرم‌ها — نسخه‌ی شبکه‌ای.
- *
- * بررسی فرمت (رجکس‌ها) همچنان سمت کلاینت می‌ماند تا کاربر سریع خطا ببیند؛
- * ولی بررسی «تکراری نبودن نام کاربری» و ذخیره‌ی نهایی کاربر از طریق سرور انجام می‌شود.
- * (سرور هم همین بررسی‌ها را دوباره انجام می‌دهد و حرف آخر با سرور است.)
- */
 public class AuthService {
 
     private enum ValidationPattern {

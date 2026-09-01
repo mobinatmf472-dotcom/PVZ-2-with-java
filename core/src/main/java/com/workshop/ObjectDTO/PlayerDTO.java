@@ -19,7 +19,6 @@ public class PlayerDTO {
     public int gamesPlayed;
     public int levelsPassed;
     public int highestMewpoint;
-    // بازی امتیازی تحت شبکه: false یعنی هنوز MioPoint بازی نکرده و نباید امتیازی در ستون My Point داشته باشد
     public boolean mioPointPlayed = false;
     public int passedMinigames;
     public int lastCompletedChapter;
@@ -35,8 +34,7 @@ public class PlayerDTO {
     public Map<String, ChapterProgressDTO> chapterProgress = new HashMap<>();
     public Map<String, Integer> miniGameProgress = new HashMap<>();
 
-    // 🌟 باگ‌فیکس سیو: تنظیمات بازیکن و پیشرفتِ کوئست‌ها هم داخل فایل سیو ذخیره می‌شوند.
-    // (activeGameSaves فقط برای سازگاری با فایل‌های سیوِ قدیمی مانده و دیگر پر نمی‌شود)
+
     public int gameSpeed = 1;
     public boolean showGrid = false;
     public boolean debugMode = false;

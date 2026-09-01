@@ -11,13 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 🌟 باگ‌فیکس سیو: سیو و لودِ پیشرفتِ کوئست‌ها به عنوان بخشی از «پیشرفت بازیکن».
- *
- * قبلا کوئست‌ها فقط در حافطه‌ی QuestManager زنده بودند و با بستن بازی پاک می‌شدند؛
- * حالا درصد پیشرفت، کامل‌شدن و پاداشِ گرفته‌شده‌ی هر کوئست داخل فایل سیو می‌رود.
- * کوئست‌های روزانه فقط تا پایان همان روز بازگردانده می‌شوند و روزِ بعد از صفر شروع می‌شوند.
- */
+
 public class QuestProgressService {
 
     public void saveQuestProgressToPlayer() {
@@ -51,7 +45,7 @@ public class QuestProgressService {
         QuestManager manager = QuestManager.getInstance();
         List<Quest> quests = manager.getQuests();
 
-        // reset first so a previous player progress can never leak into the new player
+
         for (Quest quest : quests) quest.reset();
 
         if (player == null || player.getQuestProgress() == null || player.getQuestProgress().isEmpty()) return;
@@ -61,7 +55,7 @@ public class QuestProgressService {
             if (dto == null || dto.questName == null) continue;
             Quest quest = manager.findQuest(dto.questName);
             if (quest == null) continue;
-            // a daily quest saved on another day must start from zero again
+
             if (!sameDay && quest.getCategory() == QuestCategory.DAILY) continue;
             quest.restoreState(dto.progress, dto.completed, dto.rewardApplied);
         }
