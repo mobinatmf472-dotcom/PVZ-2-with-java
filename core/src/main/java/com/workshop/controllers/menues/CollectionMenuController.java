@@ -9,7 +9,6 @@ import com.workshop.services.CollectionMenuService;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.workshop.models.enums.messages.CollectionMenuMessages;
 
 public class CollectionMenuController extends Menu {
     private Player getPlayer() {
@@ -36,33 +35,12 @@ public class CollectionMenuController extends Menu {
         return new ArrayList<>(GeneralApp.getInstance().getAllZombies());
     }
 
-    public String getPlantDetails(String plantName) {
-        return CollectionMenuService.getPlantInfo(plantName);
-    }
-
-    public String getZombieDetails(String zombieName) {
-        return CollectionMenuService.getZombieInfo(zombieName);
-    }
-
     public String upgradePlant(String plantName) {
         String result = CollectionMenuService.processUpgrade(getPlayer(), plantName);
         if (!result.startsWith("Error:")) {
             new com.workshop.services.PlayerSessionService().persistCurrentPlayer();
         }
         return result;
-    }
-
-    public String unlockAllPlantsCheat() {
-        if (getPlayer() == null) return CollectionMenuMessages.NO_PLAYER_LOGGED_IN.getFormatted();
-        int newlyUnlocked = 0;
-        for (PlantType plantType : PlantType.values()) {
-            if (!getPlayer().getOpenedPlants().contains(plantType)) {
-                getPlayer().getOpenedPlants().add(plantType);
-                newlyUnlocked++;
-            }
-        }
-        return CollectionMenuMessages.CHEAT_UNLOCK_ALL.getFormatted(newlyUnlocked,
-                getPlayer().getOpenedPlants().size());
     }
 
     public String purchasePlant(String plantName) {

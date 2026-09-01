@@ -14,7 +14,7 @@
   "levelsPassed": 6,
   "highestMewpoint": 0,
   "mioPointPlayed": false,
-  "passedMinigames": 0,
+  "passedMinigames": 1,
   "lastCompletedChapter": 1,
   "lastCompletedLevel": 1,
   "dailyQuestsDone": 13,
@@ -224,7 +224,7 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 50,
+      "targetAmount": 20,
       "completed": true,
       "rewardApplied": true
     },
