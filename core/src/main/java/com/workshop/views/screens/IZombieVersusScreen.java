@@ -20,8 +20,11 @@ import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.Wave;
+import com.workshop.models.gameModels.entities.Sun;
+import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.enums.GameStrategyType;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SunOwner;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
@@ -353,6 +356,12 @@ public class IZombieVersusScreen implements Screen {
                         }
                     }
                     break;
+                case COLLECT_SUN:
+                    if (iAmPlants && !ended) {
+                        VersusAction a = msg.payloadAs(VersusAction.class);
+                        if (a != null) collectZombieSunAt(a.row, a.col);
+                    }
+                    break;
                 case GAME_OVER:
                     GameOverPayload gop = msg.payloadAs(GameOverPayload.class);
                     if (gop != null) finishMatch(gop.winnerUsername, gop.reason, false);
@@ -447,7 +456,7 @@ public class IZombieVersusScreen implements Screen {
         }
 
         private boolean handlePlantPlace(int row, int col) {
-            if (selectedPlant == null) return false;
+            if (selectedPlant == null) return collectLocalSunAt(row, col);
             String error = strategy.tryPlacePlant(selectedPlant, row, col);
             if (error == null || error.isEmpty()) selectedPlant = null;
             else gameView.showMessage(error);
@@ -456,7 +465,7 @@ public class IZombieVersusScreen implements Screen {
         }
 
         private boolean handleZombiePlace(int row, int col) {
-            if (selectedZombie == null) return false;
+            if (selectedZombie == null) { ServerApi.sendCollectSun(row, col); return true; }
             int cost = IZombie.getZombiePrice(selectedZombie);
             if (netService.mirrorZombieSun < cost) {
                 gameView.showMessage("Not enough sun! Requires " + cost); return true;
@@ -467,6 +476,29 @@ public class IZombieVersusScreen implements Screen {
             }
             ServerApi.sendPlaceZombie(selectedZombie.name(), row, col);
             selectedZombie = null; refreshHandRow(); return true;
+        }
+
+        private boolean collectLocalSunAt(int row, int col) {
+            Tile[][] tiles = gameData.getGamePlay();
+            if (tiles == null || row < 0 || row >= tiles.length) return false;
+            if (col < 0 || col >= tiles[row].length || tiles[row][col] == null) return false;
+            for (Sun sun : new ArrayList<>(tiles[row][col].getSuns())) {
+                if (sun.getOwner() == SunOwner.ZOMBIE) continue;
+                sun.collect();
+                return true;
+            }
+            return false;
+        }
+    }
+
+    private void collectZombieSunAt(int row, int col) {
+        Tile[][] tiles = gameData.getGamePlay();
+        if (tiles == null || row < 0 || row >= tiles.length) return;
+        if (col < 0 || col >= tiles[row].length || tiles[row][col] == null) return;
+        for (Sun sun : new ArrayList<>(tiles[row][col].getSuns())) {
+            if (sun.getOwner() != SunOwner.ZOMBIE) continue;
+            sun.collect();
+            return;
         }
     }
 

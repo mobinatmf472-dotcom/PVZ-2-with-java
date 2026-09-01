@@ -4,8 +4,11 @@ import com.badlogic.gdx.math.Vector2;
 import com.workshop.factories.ZombieFactory;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
+import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.SunOwner;
+import com.workshop.models.gameModels.enums.SunType;
 import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
@@ -52,10 +55,17 @@ public class SunGeneratorZombies {
             float interval = intervalSeconds(alive);
             float previous = alive - delta;
             if (Math.floor(alive / interval) > Math.floor(previous / interval)) {
-                gameData.increaseSun(SUN_AWARD);
+                spawnGroundSun(generator);
             }
         }
         generators.removeAll(deadGenerators);
+    }
+
+    private void spawnGroundSun(Zombie generator) {
+        Tile tile = generator.getTile();
+        if (tile == null) return;
+        Sun sun = new Sun(tile, 5.0f, SunType.NORMAL, true);
+        sun.setOwner(SunOwner.ZOMBIE);
     }
 
     public boolean isGenerator(Zombie zombie) {

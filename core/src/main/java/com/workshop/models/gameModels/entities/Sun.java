@@ -8,6 +8,7 @@ import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.SunOwner;
 import com.workshop.models.gameModels.enums.SunType;
+import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
 import com.badlogic.gdx.math.Vector2;
 
 public class Sun extends Entity implements Moveable, GridObject {
@@ -120,11 +121,26 @@ public class Sun extends Entity implements Moveable, GridObject {
         CurrentGameData gameData = CurrentGameData.getCurrentGameData();
         String questMessages = "";
         if (gameData != null) {
-            gameData.increaseSun(getValue());
+            creditSun(gameData);
             questMessages = com.workshop.services.QuestService.onSunCollected(getValue());
         }
         removeFromGame();
         return questMessages;
+    }
+
+    private void creditSun(CurrentGameData gameData) {
+        IZombieVersus versus = resolveVersusStrategy(gameData);
+        if (versus != null && owner == SunOwner.PLANT) {
+            versus.addPlantSun(getValue());
+            return;
+        }
+        gameData.increaseSun(getValue());
+    }
+
+    private IZombieVersus resolveVersusStrategy(CurrentGameData gameData) {
+        if (gameData.getCurrGame() == null) return null;
+        if (gameData.getCurrGame().getGameStrategy() instanceof IZombieVersus versus) return versus;
+        return null;
     }
 
     public void expire() {

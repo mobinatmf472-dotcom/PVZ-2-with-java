@@ -188,6 +188,11 @@ public class ServerApi {
     }
 
 
+    public static void sendCollectSun(int row, int col) {
+        client().sendOnly(Message.of(MessageType.COLLECT_SUN, VersusAction.tile(row, col)));
+    }
+
+
     public static void sendGameSnapshot(GameSnapshot snapshot) {
         client().sendOnly(Message.of(MessageType.STATE_UPDATE, snapshot));
     }

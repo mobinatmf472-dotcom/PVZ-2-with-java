@@ -211,6 +211,10 @@ public class IZombieVersus implements GameStrategy {
         return plantSun;
     }
 
+    public void addPlantSun(int amount) {
+        plantSun += amount;
+    }
+
     public String getWinner() {
         return winner;
     }

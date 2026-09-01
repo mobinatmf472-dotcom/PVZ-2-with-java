@@ -49,6 +49,7 @@ public enum MessageType {
     GAME_START,
     PLACE_ZOMBIE,
     PLACE_PLANT,
+    COLLECT_SUN,
     STATE_UPDATE,
     REACTION,
     GAME_OVER,

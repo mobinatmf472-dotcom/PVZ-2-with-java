@@ -74,6 +74,7 @@ public class CouchPlayScreen implements Screen {
             gameEngine = new GameEngine(gameData.getCurrGame());
             gc.setGameEngine(gameEngine);
         }
+        keyboardHandler.setCollectHandler(gc::collectSunAt);
 
         InputAdapter tileAdapter = createTileAdapter(gc);
 
@@ -282,7 +283,7 @@ public class CouchPlayScreen implements Screen {
                     + "  Right-click to cancel selection.\n\n"
                     + "P2 (Keyboard) = Zombies\n"
                     + "  1-5: select zombie | W/S: move row | A/D: move column\n"
-                    + "  Space/Enter: place zombie | Esc/Q: cancel\n\n"
+                    + "  Space/Enter: place zombie | C: collect sun | Esc/Q: cancel\n\n"
                     + "Zombies win: eat all 5 brains.\n"
                     + "Plants win: survive 2 minutes.";
             Label rulesLabel = new Label(rules, skin, "default");

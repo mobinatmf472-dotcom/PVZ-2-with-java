@@ -25,4 +25,11 @@ public class VersusAction {
         action.col = col;
         return action;
     }
+
+    public static VersusAction tile(int row, int col) {
+        VersusAction action = new VersusAction();
+        action.row = row;
+        action.col = col;
+        return action;
+    }
 }

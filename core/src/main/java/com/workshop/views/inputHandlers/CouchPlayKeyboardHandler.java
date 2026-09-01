@@ -8,6 +8,7 @@ import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
 import com.workshop.views.GameView;
 
+import java.util.function.BiConsumer;
 
 public class CouchPlayKeyboardHandler extends InputAdapter {
 
@@ -24,12 +25,14 @@ public class CouchPlayKeyboardHandler extends InputAdapter {
     private int cursorRow = 2;
     private int cursorCol = 6;
     private Runnable onStateChanged;
+    private BiConsumer<Integer, Integer> collectHandler;
 
     public CouchPlayKeyboardHandler(GameView gameView) {
         this.gameView = gameView;
     }
 
     public void setOnStateChanged(Runnable r) { this.onStateChanged = r; }
+    public void setCollectHandler(BiConsumer<Integer, Integer> h) { this.collectHandler = h; }
     public ZombieType getSelectedZombie() { return selectedZombie; }
     public int getCursorRow() { return cursorRow; }
     public int getCursorCol() { return cursorCol; }
@@ -47,6 +50,7 @@ public class CouchPlayKeyboardHandler extends InputAdapter {
             case Keys.A: case Keys.LEFT:  moveCursor(0, -1); return true;
             case Keys.D: case Keys.RIGHT: moveCursor(0, +1); return true;
             case Keys.SPACE: case Keys.ENTER: placeZombie(); return true;
+            case Keys.C: collectSun(); return true;
             case Keys.ESCAPE: case Keys.Q:
                 selectedZombie = null;
                 notifyChange();
@@ -73,6 +77,10 @@ public class CouchPlayKeyboardHandler extends InputAdapter {
         }
         selectedZombie = type;
         notifyChange();
+    }
+
+    private void collectSun() {
+        if (collectHandler != null) collectHandler.accept(cursorRow, cursorCol);
     }
 
     private void moveCursor(int dRow, int dCol) {
