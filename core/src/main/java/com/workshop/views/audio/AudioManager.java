@@ -43,8 +43,6 @@ public final class AudioManager {
 
     private static boolean updateWired = false;
 
-    private AudioManager() {
-    }
 
     public static boolean isAvailable() {
         try {

@@ -24,10 +24,6 @@ public class GameServer {
 
     private final MatchmakingService matchmaking = new MatchmakingService(this, accountService);
 
-    public MatchmakingService getMatchmaking() {
-        return matchmaking;
-    }
-
     public boolean isOnline(String username) {
         return username != null && onlineUsers.containsKey(username);
     }

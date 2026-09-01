@@ -90,8 +90,6 @@ final class ZombieAnimatorData {
         "768/INITIAL/EFFECTS/CAULIPOWER_PROJECTILE/CAULIPOWER_PROJECTILE.PAM";
     static final String MAGNET_TARGET_FX_CLIP_NAME = "animation";
 
-    private ZombieAnimatorData() {
-    }
 
     private static Map<ArmorType, String[]> buildArmorParts() {
         Map<ArmorType, String[]> parts = new EnumMap<>(ArmorType.class);
