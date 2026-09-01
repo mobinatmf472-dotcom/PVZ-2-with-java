@@ -29,12 +29,6 @@ import com.workshop.views.screens.WallNutBowlingScreen;
 
 import java.util.List;
 
-/**
- * ‫منوی مأموریت‌ها / سفرنامه (فاز دو): هر کوئست به‌همراه نام، توضیح مختصر، جایزه و میزان پیشرفت،‬
- * ‫به ترتیب اولویت نمایش داده می‌شود. صفحه‌ی «پیشرفت» وضعیت کلی بازیکن رو هم نشون می‌ده.‬
- * ‫دسترسی به مینی‌گیم‌ها از همین منو (طبق سند) با یک دکمه فراهم شده؛ چون خود منوی مینی‌گیم‌ها هنوز‬
- * ‫به Screen تبدیل نشده (در دسته‌ی بعدی انجام می‌شود)، فعلا فقط پیام راهنما نشان می‌دهد.‬
- */
 public class TravelLogMenuView implements Screen {
 
     private enum Tab { MAIN, DAILY, EPIC, PROGRESS }
@@ -79,7 +73,7 @@ public class TravelLogMenuView implements Screen {
 
         root.add(new Label("QUESTS / TRAVEL LOG", skin, "big_outline")).padTop(10).padBottom(10).row();
 
-        // ---------------- تب‌ها ----------------
+        //tabs
         Table tabs = new Table();
         tabs.add(tabButton("Main", Tab.MAIN)).pad(4);
         tabs.add(tabButton("Daily", Tab.DAILY)).pad(4);
@@ -92,7 +86,6 @@ public class TravelLogMenuView implements Screen {
 
         root.add(tabs).padBottom(20).row();
 
-        // ---------------- محتوا ----------------
         contentTable = new Table();
         contentTable.top();
         ScrollPane scrollPane = new ScrollPane(contentTable, skin);
@@ -251,7 +244,6 @@ public class TravelLogMenuView implements Screen {
         stage.dispose();
     }
 
-    /** فعلاً فقط Vase Breaker گرافیکی شده؛ بقیه هنوز دستوری‌ان و به‌زودی اضافه می‌شن. */
     private void showMiniGamesPicker() {
         Uimanager.showOverlay(stage, "Mini Games", 420, (content, close) -> {
             TextButton vaseBreakerBtn = new TextButton("Vase Breaker", skin, "green");
@@ -264,8 +256,6 @@ public class TravelLogMenuView implements Screen {
             content.add(vaseBreakerBtn).width(280).height(45).padBottom(10).row();
             TextButton IZombieBtn = new TextButton("I, Zombie", skin, "green");
             IZombieBtn.addListener(clickHandler(() -> {
-                // طبق فاز ۳: این مینی‌گیم دونفره است؛ اول رقیب انتخاب می‌شود
-                // (رقیب مشخص یا صف انتطار) و بعد با تایید طرف مقابل بازی شروع می‌شود
                 close.run();
                 com.workshop.views.multiplayer.OpponentPickerOverlay.show(stage);
             }));
@@ -296,7 +286,6 @@ public class TravelLogMenuView implements Screen {
             }));
             content.add(zombotanyBtn).width(280).height(45).padBottom(10).row();
 
-            // ---- Couch Play ----
             com.badlogic.gdx.scenes.scene2d.ui.TextButton couchBtn =
                 new com.badlogic.gdx.scenes.scene2d.ui.TextButton("Couch Play (2P Local)", skin, "purple");
             couchBtn.addListener(clickHandler(() -> {

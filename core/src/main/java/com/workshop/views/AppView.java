@@ -22,16 +22,6 @@ import com.workshop.services.ProfileService;
 
 import java.util.Scanner;
 
-/**
- * رابط کنسولی بازی — دقیقاً همان کامندها و پیام‌های فازهای قبل،
- * ولی حالا همه‌ی عملیات حساب کاربری از طریق سرور انجام می‌شود.
- *
- * اجرا: روی همین کلاس راست‌کلیک و Run (متد main دارد).
- * پیش‌نیاز: سرور روشن باشد  →  ./gradlew server:run
- *
- * جریان منوها:
- *   AUTH_MENU  (ثبت‌نام)  ←→  LOGIN_MENU (ورود)  →  MAIN_MENU  ←→  PROFILE_MENU
- */
 public class AppView {
 
     private enum ConsoleMenu { AUTH_MENU, LOGIN_MENU, MAIN_MENU, PROFILE_MENU }
@@ -52,16 +42,14 @@ public class AppView {
     }
 
     public static void run() {
-        // ۱) اتصال به سرور
         if (!ServerApi.connect(SERVER_HOST, SERVER_PORT)) {
             System.out.println(LoginMenuMessages.SERVER_UNAVAILABLE.getFormatted());
         }
 
-        // ۲) ورود خودکار (اگر stay-logged-in روی این دستگاه ذخیره شده باشد)
+        // auto login
         currentMenu = tryAutoLogin() ? ConsoleMenu.MAIN_MENU : ConsoleMenu.AUTH_MENU;
         printMenuHelp(currentMenu);
 
-        // ۳) حلقه‌ی کامندها
         while (true) {
             String input = scanner.nextLine().trim();
             if (input.isEmpty()) continue;
@@ -89,7 +77,6 @@ public class AppView {
 
     // ---------------- منوی ثبت‌نام ----------------
     private static boolean handleAuthMenu(String input) {
-        // وسط ثبت‌نام (انتخاب سؤال امنیتی) فقط pick question یا exit معتبر است
         if (authController.isWaitingForSecurityQuestion()
                 && !AuthMenuCommands.PICK_QUESTION.matches(input)
                 && !AuthMenuCommands.EXIT.matches(input)) {
@@ -162,22 +149,16 @@ public class AppView {
 
     // ---------------- منوی ورود ----------------
     private static boolean handleLoginMenu(String input) {
-        // حالت بازیابی رمز: فقط answer / cancel / exit معتبر است
-        if (loginController.isWaitingForPasswordReset()
-                && !LoginMenuCommands.ANSWER.matches(input)
-                && !input.equalsIgnoreCase("cancel")
-                && !LoginMenuCommands.EXIT.matches(input)) {
+        if (loginController.isWaitingForPasswordReset() && !LoginMenuCommands.ANSWER.matches(input)
+                && !input.equalsIgnoreCase("cancel") && !LoginMenuCommands.EXIT.matches(input)) {
             System.out.println(LoginMenuMessages.RESET_MODE_LOCK.getFormatted());
             System.out.println(LoginMenuMessages.ANSWER_FORMAT.getFormatted());
             return true;
         }
-
         if (LoginMenuCommands.LOGIN.matches(input)) {
             boolean stayLoggedIn = LoginMenuCommands.LOGIN.getGroup(input, "stay") != null;
-            String result = loginController.handleLogin(
-                    LoginMenuCommands.LOGIN.getGroup(input, "username"),
-                    LoginMenuCommands.LOGIN.getGroup(input, "password"),
-                    stayLoggedIn);
+            String result = loginController.handleLogin(LoginMenuCommands.LOGIN.getGroup(input, "username"),
+                    LoginMenuCommands.LOGIN.getGroup(input, "password"), stayLoggedIn);
             System.out.println(result);
             if (result.equals(LoginMenuMessages.SUCCESS.getFormatted())) {
                 System.out.println(LoginMenuMessages.ENTER_MAIN_MENU.getFormatted());
@@ -185,14 +166,12 @@ public class AppView {
             }
             return true;
         }
-
         if (LoginMenuCommands.FORGOT_PASSWORD.matches(input)) {
             System.out.println(loginController.handleForgotPasswordStep1(
                     LoginMenuCommands.FORGOT_PASSWORD.getGroup(input, "username"),
                     LoginMenuCommands.FORGOT_PASSWORD.getGroup(input, "email")));
             return true;
         }
-
         if (LoginMenuCommands.ANSWER.matches(input)) {
             System.out.println(loginController.handleForgotPasswordStep2(
                     LoginMenuCommands.ANSWER.getGroup(input, "answer"),
@@ -200,23 +179,19 @@ public class AppView {
                     LoginMenuCommands.ANSWER.getGroup(input, "passwordConfirm")));
             return true;
         }
-
         if (input.equalsIgnoreCase("cancel")) {
             System.out.println(loginController.cancelResetPassword());
             return true;
         }
-
         if (LoginMenuCommands.ENTER_REGISTER_MENU.matches(input)) {
             System.out.println(loginController.enterRegisterMenu());
             switchTo(ConsoleMenu.AUTH_MENU);
             return true;
         }
-
         if (LoginMenuCommands.SHOW_CURRENT.matches(input)) {
             System.out.println(MenuMessages.CURRENT_MENU_IS.getFormatted(currentMenu.name()));
             return true;
         }
-
         if (LoginMenuCommands.EXIT.matches(input)) {
             System.out.println(loginController.exit());
             return false;
@@ -336,7 +311,6 @@ public class AppView {
         }
     }
 
-    /** ورود خودکار با اعتبارنامه‌ی ذخیره‌شده روی این دستگاه؛ احراز هویت از طریق سرور. */
     private static boolean tryAutoLogin() {
         LoginService loginService = new LoginService();
         String username = loginService.getStayLoggedInUsername();

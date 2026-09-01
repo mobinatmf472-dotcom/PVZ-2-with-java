@@ -18,12 +18,6 @@ import com.workshop.views.pam.PlantCardActor;
 import java.util.List;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * ‫منوی انتخاب گیاهان (فاز دو): طبق تصویر مرجع - فهرست گیاهان قابل‌دسترس (باز شده و مجاز در این‬
- * ‫مرحله)، هزینه‌ی خورشیدی، امکان تقویت (Boost) با الماس، و دکمه‌ی شروع بازی. کارت هر گیاه دقیقاً‬
- * ‫همون Actor مشترکیه که تو منوی کلکسیون هم استفاده می‌شه (PlantCardActor) - طبق تأکید سند برای‬
- * ‫جلوگیری از کد تکراری.‬
- */
 public class ChoosePlantView implements Screen {
 
     private final Chapter chapter;
@@ -68,21 +62,18 @@ public class ChoosePlantView implements Screen {
 
         root.add(new Label("CHOOSE YOUR PLANTS", skin, "big_outline")).padTop(4).padBottom(10).row();
 
-        // ---------------- ردیف گیاهان انتخاب‌شده (شبیه نوار بذر بالای صفحه‌ی مرجع) ----------------
         slotsRow = new Table();
         root.add(slotsRow).padBottom(6).row();
 
         slotsLabel = new Label("", skin, "secondary");
         root.add(slotsLabel).padBottom(14).row();
 
-        // ---------------- گرید گیاهان قابل‌دسترس ----------------
         gridTable = new Table();
         gridTable.top();
         ScrollPane scrollPane = new ScrollPane(gridTable, skin);
         scrollPane.setFadeScrollBars(false);
         root.add(scrollPane).width(780).height(340).row();
 
-        // ---------------- دکمه‌ی شروع بازی ----------------
         TextButton startButton = new TextButton("LET'S ROCK!", skin, "green");
         startButton.getLabel().setFontScale(UiFonts.scale(1.2f));
         startButton.addListener(clickHandler(this::handleStartGame));
@@ -188,7 +179,7 @@ public class ChoosePlantView implements Screen {
         }
     }
 
-    /** ‫وقتی Imitater انتخاب می‌شه، باید مشخص کنیم کدوم گیاه‌ دیگه رو کپی کنه. */
+    //for the imitator choose copy
     private void showImitaterCopyPicker() {
         List<PlantType> candidates = controller.getSelectedPlants();
         candidates.removeIf(p -> p == PlantType.IMITATER);
@@ -214,8 +205,6 @@ public class ChoosePlantView implements Screen {
             return;
         }
 
-        // ۱. انتقال به اسکرین گرافیکی بازی (GameScreen از فایل زیپ)
-        // این اسکرین خودش GameView و GameHud را لود می‌کند
         com.workshop.views.screens.GameScreen gameScreen = new com.workshop.views.screens.GameScreen(Uimanager.getMain());
         Uimanager.setScreen(gameScreen);
     }

@@ -52,8 +52,6 @@ public class LeaderboardMenuView implements Screen {
 
     private void rebuild() {
         stage.clear();
-
-        // ---- پس‌زمینه از اطلس بازی ----
         Image bg = UiAssets.image(UiAssets.QUESTS, "image_ui_quests_panel_edge_to_edge_ten");
         if (bg == null) bg = UiAssets.image(UiAssets.MAINMENU, "mainmenu_background");
         if (bg != null) {
@@ -62,14 +60,12 @@ public class LeaderboardMenuView implements Screen {
             bg.setTouchable(Touchable.disabled);
             stage.addActor(bg);
         }
-
         Table root = new Table();
         root.setFillParent(true);
         if (bg == null) root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
-
-        // ---- هدر ----
+        // header
         Table header = new Table();
         ImageButton backBtn = new ImageButton(skin, "previous");
         backBtn.addListener(new ClickListener() {
@@ -80,8 +76,6 @@ public class LeaderboardMenuView implements Screen {
         header.add(backBtn).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
-
-        // ---- عنوان با جام ----
         Table titleRow = new Table();
         for (String icon : new String[]{"MM_Trophy", "trophy_star", "trophy", "MM_Trophies"}) {
             Image ic = UiAssets.image(UiAssets.MAINMENU, icon);
@@ -96,18 +90,14 @@ public class LeaderboardMenuView implements Screen {
         Label titleLabel = new Label("LEADERBOARD", skin, "big_outline");
         titleRow.add(titleLabel);
         root.add(titleRow).padTop(4).padBottom(14).row();
-
-        // ---- نوار مرتب‌سازی با پوسته ----
+        // sort bar
         Table sortBar = new Table();
-        // پس‌زمینه‌ی نوار مرتب‌سازی از اطلس فروشگاه یا مأموریت‌ها
         TextureRegion tabBg = UiAssets.region(UiAssets.QUESTS, "tab_bar_bg");
         if (tabBg == null) tabBg = UiAssets.region(UiAssets.ALWAYS_LOADED, "finish_timer_background");
         if (tabBg != null) sortBar.setBackground(new TextureRegionDrawable(tabBg));
-
         sortBar.pad(6, 10, 6, 10);
         Label sortByLabel = new Label("Sort: ", skin, "secondary");
         sortBar.add(sortByLabel).padRight(6);
-
         for (int i = 0; i < SORT_FIELDS.length; i++) {
             final String field = SORT_FIELDS[i];
             final String label = SORT_LABELS[i];
@@ -126,13 +116,10 @@ public class LeaderboardMenuView implements Screen {
             sortBar.add(tb).height(38).padLeft(4);
         }
         root.add(sortBar).padBottom(8).row();
-
-        // ---- جدول داخل ScrollPane ----
         root.add(buildListPanel()).grow().pad(0, 12, 12, 12).row();
     }
 
     private ScrollPane buildListPanel() {
-        // پانل با پس‌زمینه
         Table listTable = new Table();
         listTable.top();
         TextureRegion panelBg = UiAssets.region(UiAssets.QUESTS, "image_ui_quests_panel_inner_bkgd");
@@ -143,18 +130,14 @@ public class LeaderboardMenuView implements Screen {
         float[] widths = {50f, 170f, 130f, 100f, 110f, 90f, 90f};
         String[] headers = {"#", "Username", "Last Level", "Mini-Games", "Daily Quests", "Quests", "My Point"};
 
-        // سرستون‌ها
         for (int i = 0; i < headers.length; i++) {
             Label h = new Label(headers[i], skin, "medium");
             h.setAlignment(Align.center);
             listTable.add(h).width(widths[i]).height(40).pad(2);
         }
         listTable.row();
-
-        // خط جداکننده
         addDivider(listTable, widths);
 
-        // داده‌ها
         List<LeaderboardEntry> entries;
         try {
             entries = service.getAllPlayers();
@@ -171,7 +154,7 @@ public class LeaderboardMenuView implements Screen {
             return wrapScroll(listTable);
         }
 
-        // مرتب‌سازی
+        // sort
         Comparator<LeaderboardEntry> cmp = comparatorFor(sortField);
         if (!ascending) cmp = cmp.reversed();
         entries.sort(cmp);
@@ -187,23 +170,22 @@ public class LeaderboardMenuView implements Screen {
     }
 
     private void addRow(Table t, int rank, LeaderboardEntry e, boolean highlight, float[] widths) {
-        // رنگ ردیف
+        // row color
         com.badlogic.gdx.graphics.Color rowColor;
         if (highlight) {
             rowColor = new com.badlogic.gdx.graphics.Color(0.3f, 1f, 0.45f, 1f);
         } else if (rank == 1) {
-            rowColor = new com.badlogic.gdx.graphics.Color(1f, 0.85f, 0.1f, 1f); // طلایی
+            rowColor = new com.badlogic.gdx.graphics.Color(1f, 0.85f, 0.1f, 1f); // golden
         } else if (rank == 2) {
-            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.82f, 0.85f, 1f); // نقره‌ای
+            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.82f, 0.85f, 1f); // silver
         } else if (rank == 3) {
-            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.55f, 0.2f, 1f); // برنزی
+            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.55f, 0.2f, 1f); // bronze
         } else {
             rowColor = rank % 2 == 0
                     ? new com.badlogic.gdx.graphics.Color(1f, 1f, 1f, 0.9f)
                     : new com.badlogic.gdx.graphics.Color(0.82f, 0.86f, 1f, 0.9f);
         }
 
-        // آیکون رتبه
         String rankText = rank == 1 ? "1 \uD83E\uDD47" : rank == 2 ? "2 \uD83E\uDD48" : rank == 3 ? "3 \uD83E\uDD49" : String.valueOf(rank);
 
         String[] cells = {
@@ -230,7 +212,6 @@ public class LeaderboardMenuView implements Screen {
     private void addDivider(Table t, float[] widths) {
         float total = 0;
         for (float w : widths) total += w;
-        // خط از است اطلس اگر بود
         Image divLine = UiAssets.image(UiAssets.QUESTS, "MM_Divider");
         if (divLine == null) divLine = UiAssets.image("MM_Divider");
         if (divLine != null) {

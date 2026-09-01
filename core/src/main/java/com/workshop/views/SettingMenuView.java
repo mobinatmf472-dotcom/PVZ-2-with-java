@@ -22,18 +22,9 @@ import com.workshop.views.ui.PauseMenu;
 import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * ‫منوی تنظیمات: پاپ‌آپی روی همان صفحه‌ای که از آن باز شده، با همان زبانِ گرافیکیِ‬
- * ‫منوی توقف: قابِ blank_card، سردرِ windowtopper، ردیف‌هایی روی inset_bkgd و‬
- * ‫تیک‌باکس‌های checkbox_enabled/disabled.‬
- *
- * ‫افزوده‌شده: تنظیمِ موسیقی (بلندیِ موسیقی، بلندیِ افکت‌ها و روشن/خاموشِ موسیقی).‬
- */
 public class SettingMenuView {
 
-    /** ‫اطلسِ منوی توقف (قاب و سردر).‬ */
     private static final String PAUSE = "ui_pausemenu";
-    /** ‫اطلسِ منوی اصلی (تیک‌باکس، قابِ ردیف، جداکننده، آیکونِ تنظیمات).‬ */
     private static final String MM = UiAssets.MAINMENU;
 
     public static void open(final Stage stage) {
@@ -58,7 +49,6 @@ public class SettingMenuView {
             }
         };
 
-        // ------------------------------------------------------- قابِ اصلی
         Table panel = new Table();
         Drawable frame = UiAssets.isEnabled() ? UiAssets.ninePatch(PAUSE, "blank_card", 20, 20, 20, 20) : null;
         if (frame == null) frame = skinDrawable(skin, "image_ui_dialog_asset_inner_bkgd_10");
@@ -69,14 +59,12 @@ public class SettingMenuView {
         Label title = new Label("SETTINGS", skin, "big_outline");
         panel.add(title).padBottom(16f).row();
 
-        // ------------------------------------------------- بخشِ صدا و موسیقی
         Table audioGroup = section(skin, "AUDIO");
         audioGroup.add(PauseMenu.volumeRow(skin, "Music", true)).padBottom(8f).row();
         audioGroup.add(PauseMenu.volumeRow(skin, "Sound FX", false)).padBottom(8f).row();
         audioGroup.add(toggleRow(skin, "Music playing", !AudioManager.isMusicMuted(), new BoolSetter() {
             @Override
             public void set(boolean on) {
-                // ‫روشن/خاموشِ موسیقی؛ خاموش که شود قطعه مکس و پوز می‌شود.‬
                 AudioManager.setMusicMuted(!on);
                 if (on) {
                     AudioManager.resumeMusic();
@@ -90,7 +78,6 @@ public class SettingMenuView {
         Actor divider = dividerStrip();
         if (divider != null) panel.add(divider).width(500f).height(12f).padBottom(14f).row();
 
-        // ------------------------------------------------------ بخشِ گیم‌پلی
         Table gameGroup = section(skin, "GAMEPLAY");
 
         final Label difficultyLabel = new Label("Difficulty (" + controller.getCurrentDifficulty() + ")", skin, "medium_outline");
@@ -145,18 +132,17 @@ public class SettingMenuView {
 
         panel.add(gameGroup).width(520f).padBottom(20f).row();
 
-        // ---------------------------------------------------------- دکمه‌ی بستن
         TextButton doneBtn = new TextButton("DONE", skin, "green");
         doneBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
         doneBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                Uimanager.setScreen(new MainMenuView());
                 close.run();
             }
         });
         panel.add(doneBtn).width(180f).height(50f);
 
-        // -------------------------------------------- سردرِ چمنی + چرخ‌دنده
         Stack panelStack = new Stack();
         panelStack.add(panel);
 
@@ -181,9 +167,6 @@ public class SettingMenuView {
         wrapper.add(panelStack).width(600f).padTop(60f);
     }
 
-    // ------------------------------------------------------------------ اجزا
-
-    /** ‫یک جعبه‌ی عنوان‌دار روی قابِ inset_bkgd.‬ */
     private static Table section(Skin skin, String caption) {
         Table group = new Table();
         Drawable bg = UiAssets.isEnabled() ? UiAssets.ninePatch(MM, "inset_bkgd", 18, 18, 18, 18) : null;
@@ -196,7 +179,6 @@ public class SettingMenuView {
         return group;
     }
 
-    /** ‫جداکننده‌ی سه‌تکه‌ی منوی اصلی.‬ */
     private static Actor dividerStrip() {
         Image left = uiImage(MM, "MM_divider_left");
         Image mid = uiImage(MM, "MM_divider_middle");
@@ -213,7 +195,6 @@ public class SettingMenuView {
         return strip;
     }
 
-    /** ‫ردیفِ روشن/خاموش با تیک‌باکسِ خودِ بازی.‬ */
     private static Table toggleRow(Skin skin, String caption, boolean initial, final BoolSetter setter) {
         Table row = new Table();
         Label label = new Label(caption, skin, "medium_outline");
@@ -224,10 +205,6 @@ public class SettingMenuView {
         return row;
     }
 
-    /**
-     * ‫تیک‌باکس: دو تصویرِ checkbox_enabled/checkbox_disabled روی هم و تعویضِ دیده‌شدن.‬
-     * ‫اگر استِ تیک‌باکس نبود، همان دکمه‌ی دوحالته‌ی اسکین برگردانده می‌شود.‬
-     */
     private static Actor checkbox(Skin skin, String caption, boolean initial, final BoolSetter setter) {
         final Image on = uiImage(MM, "checkbox_enabled");
         final Image off = uiImage(MM, "checkbox_disabled");
@@ -271,9 +248,6 @@ public class SettingMenuView {
         return holder;
     }
 
-    // ---------------------------------------------------------------- کمکی‌ها
-
-    /** ‫کارکردِ ساده‌ی بولین (جایگزینِ Consumer برای خوانایی).‬ */
     private interface BoolSetter {
         void set(boolean on);
     }
