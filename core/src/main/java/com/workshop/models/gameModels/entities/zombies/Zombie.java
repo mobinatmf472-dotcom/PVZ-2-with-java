@@ -17,6 +17,7 @@ import com.workshop.models.gameModels.entities.zombies.zombieStrategies.Movement
 import com.workshop.models.gameModels.entities.zombies.zombieStrategies.attackStrategies.AttackStrategy;
 import com.workshop.models.gameModels.enums.*;
 import com.workshop.services.ZombieCombatService;
+import com.workshop.services.ZombieMovementService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -272,14 +273,14 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // این زامبی را با یک قوس فرضی روی محور z به سمت targetX پرتاب می‌کند (پرتاب ایمپ)
     public void launchTowards(float targetX) {
-        ZombieCombatService.launchTowards(this, targetX, null);
+        ZombieMovementService.launchTowards(this, targetX, null);
     }
 
     public void launchTowards(float targetX, Vector2 throwOffset) {
-        ZombieCombatService.launchTowards(this, targetX, throwOffset);
+        ZombieMovementService.launchTowards(this, targetX, throwOffset);
     }
 
-    public boolean isSubmerged() { return ZombieCombatService.isSubmerged(this); }
+    public boolean isSubmerged() { return ZombieMovementService.isSubmerged(this); }
 
     public boolean isFrozenSolid() {
         for (Effect effect : getEffects()) {
@@ -307,13 +308,13 @@ public class Zombie extends CombatLivings implements Moveable {
         return isPushingArcadeMachine() || isPushingIceBlocks();
     }
 
-    public float getCollisionX() { return ZombieCombatService.getCollisionX(this); }
+    public float getCollisionX() { return ZombieMovementService.getCollisionX(this); }
 
-    public float getPushFrontX() { return ZombieCombatService.getPushFrontX(this); }
+    public float getPushFrontX() { return ZombieMovementService.getPushFrontX(this); }
 
-    public List<Zombie> getPushedIceChain() { return ZombieCombatService.getPushedIceChain(this); }
+    public List<Zombie> getPushedIceChain() { return ZombieMovementService.getPushedIceChain(this); }
 
-    public boolean pushFrontReached(Plant plant) { return ZombieCombatService.pushFrontReached(this, plant); }
+    public boolean pushFrontReached(Plant plant) { return ZombieMovementService.pushFrontReached(this, plant); }
 
     public Vector2 getSpeed() { return speed; }
     public void setSpeed(Vector2 speed) { this.speed = speed; }
@@ -331,7 +332,7 @@ public class Zombie extends CombatLivings implements Moveable {
     // =================================================================
     // گردباد (فصل مصر باستان): وقتی AncientEgyptStrategy.onZombieEntering زامبی را چند خانه
     // جلوتر می‌اندازد، این تایمر برای مدتی (پیش‌فرض AncientEgyptChapter.TORNADO_DELAY_SECONDS)
-    // حرکتِ زامبی را کاملاً متوقف می‌کند تا انیمیشنِ گردباد رویش پخش شود؛ بعد از اتمامِ آن،
+    // حرکتِ زامبی را کاملاً متو��ف می‌کند تا انیمیشنِ گردباد رویش پخش شود؛ بعد از اتمامِ آن،
     // زامبی طبیعی شروع به حرکت می‌کند. GameView از isInTornado() برای رسمِ جلوه‌ی گردباد
     // (به‌صورت یک پاسِ جداگانه، روی همه‌چیزِ دیگرِ صفحه) استفاده می‌کند.
     // =================================================================
@@ -465,11 +466,11 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // زامبی را به ردیف مقصد جابه‌جا می‌کند
     public void moveToRow(int newRow) {
-        ZombieCombatService.moveToRow(this, newRow);
+        ZombieMovementService.moveToRow(this, newRow);
     }
 
     public void shiftLane() {
-        ZombieCombatService.shiftLane(this);
+        ZombieMovementService.shiftLane(this);
     }
 
     public Tile getTile(){
@@ -478,10 +479,10 @@ public class Zombie extends CombatLivings implements Moveable {
 
     // وضعیت زامبی را برای ذخیره‌سازی به DTO تبدیل می‌کند
     public ZombieDTO toDTO() {
-        return ZombieCombatService.toDTO(this);
+        return ZombieMovementService.toDTO(this);
     }
 
     public void restoreFromDTO(ZombieDTO dto) {
-        ZombieCombatService.restoreFromDTO(this, dto);
+        ZombieMovementService.restoreFromDTO(this, dto);
     }
 }
