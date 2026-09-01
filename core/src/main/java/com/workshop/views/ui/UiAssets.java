@@ -23,7 +23,6 @@ public class UiAssets {
     public static final String ALWAYS_LOADED = "ui_alwaysloaded_768_00";
     public static final String ALWAYS_LOADED_2 = "ui_alwaysloaded_768_01";
     public static final String UNCOMPRESSED = "ui_alwaysloaded_uncompressed";
-    public static final String COLLECTABLE = "collectablecommon";
     public static final String COLLECTABLE_UNIQUE = "collectableunique";
     public static final String WORLDMAP_UI = "ui_worldmap";
     public static final String QUESTS = "ui_quests";
@@ -35,12 +34,12 @@ public class UiAssets {
 
     private static boolean enabled = false;
     private static FileHandle root;
-    private static final Map<String, FileHandle> files = new HashMap<>();
-    private static final Map<String, FileHandle> flat = new HashMap<>();
-    private static final Map<String, TextureRegion> regionCache = new HashMap<>();
-    private static final Map<String, Drawable> drawableCache = new HashMap<>();
-    private static final List<Texture> loaded = new ArrayList<>();
-    private static final java.util.Set<String> missing = new java.util.HashSet<>();
+    private static final Map<String, FileHandle> FILES = new HashMap<>();
+    private static final Map<String, FileHandle> FLAT = new HashMap<>();
+    private static final Map<String, TextureRegion> REGION_CACHE = new HashMap<>();
+    private static final Map<String, Drawable> DRAWABLE_CACHE = new HashMap<>();
+    private static final List<Texture> LOADED = new ArrayList<>();
+    private static final java.util.Set<String> MISSING = new java.util.HashSet<>();
 
     private UiAssets() {
     }
@@ -48,11 +47,11 @@ public class UiAssets {
     public static void init(String exportsRootPath, boolean internal) {
         try {
             FileHandle handle = AssetRoots.resolve("UiAssets", exportsRootPath,
-                    AssetRoots.PROP_UI_EXPORTS, UiAssets::hasAtlasFolders);
+                AssetRoots.PROP_UI_EXPORTS, UiAssets::hasAtlasFolders);
 
             if (handle == null) {
                 throw new IllegalArgumentException("UI exports root not found for '" + exportsRootPath
-                        + "' (internal=" + internal + ")");
+                    + "' (internal=" + internal + ")");
             }
 
             if (!hasAtlasFolders(handle)) {
@@ -63,12 +62,12 @@ public class UiAssets {
             }
 
             root = handle;
-            files.clear();
-            flat.clear();
+            FILES.clear();
+            FLAT.clear();
             indexFolder(root);
-            enabled = !files.isEmpty();
+            enabled = !FILES.isEmpty();
 
-            System.out.println("UiAssets: indexed " + files.size() + " UI images from " + root);
+            System.out.println("UiAssets: indexed " + FILES.size() + " UI images from " + root);
             logIndexedFolders();
             checkKey(WORLDMAP_UI, "buttons_hud_menu_normal");
             checkKey(WORLDMAP_UI, "buttons_hud_almanac_normal");
@@ -80,14 +79,14 @@ public class UiAssets {
             checkKey("worldmap_dark_768", "island21");
         } catch (Exception e) {
             System.err.println("UiAssets: could not index UI exports from '" + exportsRootPath
-                    + "' (internal=" + internal + ") - falling back to skin drawables. Reason: " + e);
+                + "' (internal=" + internal + ") - falling back to skin drawables. Reason: " + e);
             enabled = false;
         }
     }
 
     private static void logIndexedFolders() {
         Map<String, Integer> perFolder = new java.util.TreeMap<>();
-        for (String key : files.keySet()) {
+        for (String key : FILES.keySet()) {
             int slash = key.indexOf('/');
             String dir = slash < 0 ? "(root)" : key.substring(0, slash);
             Integer previous = perFolder.get(dir);
@@ -131,8 +130,8 @@ public class UiAssets {
                 indexFolder(child, child.name().toLowerCase(), depth + 1);
             } else if ("png".equalsIgnoreCase(child.extension())) {
                 String name = child.nameWithoutExtension().toLowerCase();
-                files.put(dir + "/" + name, child);
-                if (!flat.containsKey(name)) flat.put(name, child);
+                FILES.put(dir + "/" + name, child);
+                if (!FLAT.containsKey(name)) FLAT.put(name, child);
             }
         }
     }
@@ -148,14 +147,14 @@ public class UiAssets {
     public static TextureRegion region(String atlasHint, String name) {
         if (!enabled || name == null) return null;
         String key = (atlasHint == null ? "" : atlasHint.toLowerCase() + "|") + name.toLowerCase();
-        TextureRegion cached = regionCache.get(key);
+        TextureRegion cached = REGION_CACHE.get(key);
         if (cached != null) return cached;
 
         FileHandle file = find(atlasHint, name.toLowerCase());
         if (file == null) {
-            if (missing.add(key)) {
+            if (MISSING.add(key)) {
                 System.err.println("UiAssets: missing sprite '" + name + "'"
-                        + (atlasHint == null ? "" : " (atlas hint: " + atlasHint + ")"));
+                    + (atlasHint == null ? "" : " (atlas hint: " + atlasHint + ")"));
             }
             return null;
         }
@@ -163,9 +162,9 @@ public class UiAssets {
         try {
             Texture texture = new Texture(file);
             texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-            loaded.add(texture);
+            LOADED.add(texture);
             TextureRegion textureRegion = new TextureRegion(texture);
-            regionCache.put(key, textureRegion);
+            REGION_CACHE.put(key, textureRegion);
             return textureRegion;
         } catch (Exception e) {
             System.err.println("UiAssets: failed to load " + file + " - " + e);
@@ -176,12 +175,12 @@ public class UiAssets {
     private static FileHandle find(String atlasHint, String name) {
         if (atlasHint != null) {
             String hint = atlasHint.toLowerCase();
-            for (Map.Entry<String, FileHandle> entry : files.entrySet()) {
+            for (Map.Entry<String, FileHandle> entry : FILES.entrySet()) {
                 String key = entry.getKey();
                 if (key.endsWith("/" + name) && key.contains(hint)) return entry.getValue();
             }
         }
-        return flat.get(name);
+        return FLAT.get(name);
     }
 
     public static Drawable drawable(String name) {
@@ -191,21 +190,21 @@ public class UiAssets {
     public static Drawable drawable(String atlasHint, String name) {
         if (!enabled || name == null) return null;
         String key = "d|" + (atlasHint == null ? "" : atlasHint.toLowerCase() + "|") + name.toLowerCase();
-        Drawable cached = drawableCache.get(key);
+        Drawable cached = DRAWABLE_CACHE.get(key);
         if (cached != null) return cached;
 
         TextureRegion textureRegion = region(atlasHint, name);
         if (textureRegion == null) return null;
         Drawable result = new TextureRegionDrawable(textureRegion);
-        drawableCache.put(key, result);
+        DRAWABLE_CACHE.put(key, result);
         return result;
     }
 
     public static Drawable ninePatch(String atlasHint, String name, int left, int right, int top, int bottom) {
         if (!enabled || name == null) return null;
         String key = "n|" + (atlasHint == null ? "" : atlasHint.toLowerCase() + "|") + name.toLowerCase()
-                + "|" + left + "," + right + "," + top + "," + bottom;
-        Drawable cached = drawableCache.get(key);
+            + "|" + left + "," + right + "," + top + "," + bottom;
+        Drawable cached = DRAWABLE_CACHE.get(key);
         if (cached != null) return cached;
 
         TextureRegion textureRegion = region(atlasHint, name);
@@ -219,20 +218,20 @@ public class UiAssets {
         int b = Math.max(0, Math.min(bottom, (h - 1) / 2));
 
         Drawable result = new NinePatchDrawable(new NinePatch(textureRegion, l, r, t, b));
-        drawableCache.put(key, result);
+        DRAWABLE_CACHE.put(key, result);
         return result;
     }
 
     public static Drawable tiled(String atlasHint, String name) {
         if (!enabled || name == null) return null;
         String key = "t|" + (atlasHint == null ? "" : atlasHint.toLowerCase() + "|") + name.toLowerCase();
-        Drawable cached = drawableCache.get(key);
+        Drawable cached = DRAWABLE_CACHE.get(key);
         if (cached != null) return cached;
 
         TextureRegion textureRegion = region(atlasHint, name);
         if (textureRegion == null) return null;
         Drawable result = new TiledDrawable(textureRegion);
-        drawableCache.put(key, result);
+        DRAWABLE_CACHE.put(key, result);
         return result;
     }
 
@@ -247,14 +246,14 @@ public class UiAssets {
 
     public static void dispose() {
         CardFrameDrawable.invalidate();
-        for (Texture texture : loaded) {
+        for (Texture texture : LOADED) {
             texture.dispose();
         }
-        loaded.clear();
-        regionCache.clear();
-        drawableCache.clear();
-        files.clear();
-        flat.clear();
+        LOADED.clear();
+        REGION_CACHE.clear();
+        DRAWABLE_CACHE.clear();
+        FILES.clear();
+        FLAT.clear();
         enabled = false;
     }
 }

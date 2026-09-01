@@ -54,7 +54,9 @@ public class ChoosePlantView implements Screen {
         ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(clickHandler(() -> {
             controller.exit();
-            Uimanager.setScreen(chapter != null ? new ChapterLevelMapView(chapter) : new GameChapterMenuView());
+            Uimanager.setScreen(chapter != null
+                ? new ChapterLevelMapView(chapter)
+                : new GameChapterMenuView());
         }));
         header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
@@ -121,43 +123,48 @@ public class ChoosePlantView implements Screen {
         int columns = 6;
         int count = 0;
         for (PlantType plant : available) {
-            boolean isSelected = selected.contains(plant);
-            String caption = plant.getPlantName() + (boosted.contains(plant) ? " (Boosted)" : "");
-            PlantCardActor card = new PlantCardActor(skin, plant, true,
-                    "Sun: " + plant.getSunCost(), caption, isSelected);
-
-            PlantType locker = controller.getFamilyLocker(plant);
-            if (locker != null && !isSelected) {
-                Label lockedInfo = new Label("Family taken by\n" + locker.getPlantName(), skin, "secondary");
-                lockedInfo.setColor(Color.SCARLET);
-                lockedInfo.setFontScale(UiFonts.scale(0.6f));
-                lockedInfo.setAlignment(Align.center);
-                card.add(lockedInfo).padTop(2);
-            }
-
-            card.addListener(clickHandler(() -> togglePlant(plant)));
-
-            Stack stack = new Stack();
-            stack.add(card);
-            if (!isSelected && !boosted.contains(plant)) {
-                Table boostCorner = new Table();
-                boostCorner.bottom().right();
-                TextButton boostBtn = new TextButton("Boost", skin, "purple");
-                boostBtn.getLabel().setFontScale(UiFonts.scale(0.6f));
-                boostBtn.addListener(clickHandler(() -> {
-                    String result = controller.boostPlant(plant.getPlantName());
-                    Uimanager.showToast(stage, result, result.toLowerCase().contains("error")
-                            || result.toLowerCase().contains("need"));
-                    refreshGrid();
-                }));
-                boostCorner.add(boostBtn).size(50, 24).pad(2);
-                stack.add(boostCorner);
-            }
-
+            Stack stack = createGridCard(plant, selected, boosted);
             gridTable.add(stack).width(112).height(122).pad(6);
             count++;
             if (count % columns == 0) gridTable.row();
         }
+    }
+
+    private Stack createGridCard(PlantType plant, List<PlantType> selected, List<PlantType> boosted) {
+        boolean isSelected = selected.contains(plant);
+        String caption = plant.getPlantName() + (boosted.contains(plant) ? " (Boosted)" : "");
+        PlantCardActor card = new PlantCardActor(skin, plant, true,
+            "Sun: " + plant.getSunCost(), caption, isSelected);
+
+        PlantType locker = controller.getFamilyLocker(plant);
+        if (locker != null && !isSelected) {
+            Label lockedInfo = new Label("Family taken by\n" + locker.getPlantName(), skin, "secondary");
+            lockedInfo.setColor(Color.SCARLET);
+            lockedInfo.setFontScale(UiFonts.scale(0.6f));
+            lockedInfo.setAlignment(Align.center);
+            card.add(lockedInfo).padTop(2);
+        }
+
+        card.addListener(clickHandler(() -> togglePlant(plant)));
+        Stack stack = new Stack();
+        stack.add(card);
+
+        if (!isSelected && !boosted.contains(plant)) {
+            Table boostCorner = new Table();
+            boostCorner.bottom().right();
+            TextButton boostBtn = new TextButton("Boost", skin, "purple");
+            boostBtn.getLabel().setFontScale(UiFonts.scale(0.6f));
+            boostBtn.addListener(clickHandler(() -> {
+                String result = controller.boostPlant(plant.getPlantName());
+                boolean error = result.toLowerCase().contains("error")
+                    || result.toLowerCase().contains("need");
+                Uimanager.showToast(stage, result, error);
+                refreshGrid();
+            }));
+            boostCorner.add(boostBtn).size(50, 24).pad(2);
+            stack.add(boostCorner);
+        }
+        return stack;
     }
 
     private void togglePlant(PlantType plant) {
@@ -179,7 +186,6 @@ public class ChoosePlantView implements Screen {
         }
     }
 
-    //for the imitator choose copy
     private void showImitaterCopyPicker() {
         List<PlantType> candidates = controller.getSelectedPlants();
         candidates.removeIf(p -> p == PlantType.IMITATER);
@@ -205,9 +211,11 @@ public class ChoosePlantView implements Screen {
             return;
         }
 
-        com.workshop.views.screens.GameScreen gameScreen = new com.workshop.views.screens.GameScreen(Uimanager.getMain());
+        com.workshop.views.screens.GameScreen gameScreen =
+            new com.workshop.views.screens.GameScreen(Uimanager.getMain());
         Uimanager.setScreen(gameScreen);
     }
+
     private ClickListener clickHandler(Runnable action) {
         return new ClickListener() {
             @Override

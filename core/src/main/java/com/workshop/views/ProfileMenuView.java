@@ -42,7 +42,19 @@ public class ProfileMenuView implements Screen {
         root.top();
         stage.addActor(root);
 
-        //header
+        buildHeader(root);
+        root.add(new Label("PROFILE", skin, "big_outline")).padTop(10).padBottom(20).row();
+
+        Player player = GeneralApp.getCurrentPlayer();
+        statsLabel = new Label(buildStatsText(player), skin, "default");
+        statsLabel.setAlignment(Align.left);
+
+        buildStatsPanel(root);
+        buildEditPanel(root, player);
+        buildPasswordPanel(root);
+    }
+
+    private void buildHeader(Table root) {
         Table header = new Table();
         ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(new ClickListener() {
@@ -55,17 +67,16 @@ public class ProfileMenuView implements Screen {
         header.add(backButton).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
+    }
 
-        root.add(new Label("PROFILE", skin, "big_outline")).padTop(10).padBottom(20).row();
-        Player player = GeneralApp.getCurrentPlayer();
-        statsLabel = new Label(buildStatsText(player), skin, "default");
-        statsLabel.setAlignment(Align.left);
-
+    private void buildStatsPanel(Table root) {
         Table statsPanel = new Table();
         statsPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         statsPanel.add(statsLabel).pad(20).left();
         root.add(statsPanel).width(500).padBottom(30).row();
+    }
 
+    private void buildEditPanel(Table root, Player player) {
         Table editPanel = new Table();
         editPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
 
@@ -99,6 +110,9 @@ public class ProfileMenuView implements Screen {
         addFieldRow(editPanel, emailField, emailBtn);
 
         root.add(editPanel).width(500).padBottom(30).row();
+    }
+
+    private void buildPasswordPanel(Table root) {
         Table passwordPanel = new Table();
         passwordPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
 

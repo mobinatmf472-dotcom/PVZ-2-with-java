@@ -53,22 +53,22 @@ public class IZombieVersusScreen implements Screen {
     private static final float SNAPSHOT_INTERVAL    = 0.1f;
     private static final float HAND_REFRESH_INTERVAL = 0.5f;
 
-    private final Main         mainGame;
+    private final Main   mainGame;
     private final MatchSession match;
-    private final boolean      iAmPlants;
-    private final String       myUsername;
-    private final String       opponentUsername;
+    private final boolean   iAmPlants;
+    private final String   myUsername;
+    private final String   opponentUsername;
 
-    private Game             game;
+    private Game   game;
     private CurrentGameData  gameData;
     private IZombieVersus    strategy;
-    private GameView         gameView;
+    private GameView  gameView;
     private CollisionService collisionService;
     private VersusNetService netService;
 
-    private Label         timerLabel;
-    private Label         sunLabel;
-    private Label         statusLabel;
+    private Label timerLabel;
+    private Label  sunLabel;
+    private Label  statusLabel;
     private final Label[] brainLabels = new Label[5];
 
     private Table handRow;
@@ -91,8 +91,6 @@ public class IZombieVersusScreen implements Screen {
         opponentUsername = match != null ? match.getOpponentUsername() : "?";
     }
 
-    // ------------------------------------------------------------------ show
-
     @Override
     public void show() {
         if (match == null) { Uimanager.setScreen(new MainMenuView()); return; }
@@ -112,7 +110,7 @@ public class IZombieVersusScreen implements Screen {
 
     private void buildGameShell() {
         game     = new Game(new ArrayList<>(IZombieVersus.ZOMBIE_HAND),
-                            new ArrayList<Wave>(), 103, 1, GameStrategyType.I_ZOMBIE_VERSUS);
+            new ArrayList<Wave>(), 103, 1, GameStrategyType.I_ZOMBIE_VERSUS);
         gameData = new CurrentGameData(game);
         gameData.setCurrGame(game);
         GeneralApp.getInstance().setCurrentGameData(gameData);
@@ -125,8 +123,6 @@ public class IZombieVersusScreen implements Screen {
             collisionService = new CollisionService(game);
         }
     }
-
-    // --------------------------------------------------------------- status bar
 
     private void buildStatusBar() {
         Skin skin = Uimanager.getSkin();
@@ -172,8 +168,6 @@ public class IZombieVersusScreen implements Screen {
         return (iAmPlants ? "You: PLANTS" : "You: ZOMBIES") + "  vs  " + opponentUsername;
     }
 
-    // ----------------------------------------------------------------- hand row
-
     private void buildHandRow() {
         handRow = new Table();
         Table wrapper = new Table();
@@ -195,7 +189,7 @@ public class IZombieVersusScreen implements Screen {
         for (final PlantType type : IZombieVersus.PLANT_HAND) {
             boolean affordable = strategy != null && strategy.getPlantSun() >= type.getSunCost();
             Table card = buildCard(CreatureAssets.forPlant(type), type.getPlantName(),
-                    type.getSunCost(), affordable, selectedPlant == type);
+                type.getSunCost(), affordable, selectedPlant == type);
             card.addListener(click(() -> {
                 if (!started || ended) return;
                 selectedZombie = null;
@@ -211,7 +205,7 @@ public class IZombieVersusScreen implements Screen {
             int cost = IZombie.getZombiePrice(type);
             boolean affordable = netService.mirrorZombieSun >= cost;
             Table card = buildCard(CreatureAssets.forZombie(type), type.name(),
-                    cost, affordable, selectedZombie == type);
+                cost, affordable, selectedZombie == type);
             card.addListener(click(() -> {
                 if (!started || ended) return;
                 selectedPlant  = null;
@@ -240,8 +234,6 @@ public class IZombieVersusScreen implements Screen {
         return card;
     }
 
-    // --------------------------------------------------------------- overlays
-
     private void showStartOverlay() {
         String obj = iAmPlants
             ? "You are the PLANTS!\nDefend your 5 brains for 2 minutes.\nPlace plants to stop the zombies."
@@ -268,7 +260,7 @@ public class IZombieVersusScreen implements Screen {
     private void showEndOverlay(boolean iWon, String reason, String winnerName) {
         Uimanager.showOverlay(gameView.getStage(), iWon ? "VICTORY!" : "DEFEAT", 460, false, (content, close) -> {
             Label winner = new Label(iWon ? "You won the match! (+1 minigame win)"
-                    : winnerName + " won the match.", skin(), "medium");
+                : winnerName + " won the match.", skin(), "medium");
             winner.setAlignment(Align.center);
             content.add(winner).width(400).padBottom(10).row();
             Label rl = new Label(translateReason(reason), skin(), "secondary");
@@ -283,8 +275,6 @@ public class IZombieVersusScreen implements Screen {
             content.add(back).width(240).height(50);
         });
     }
-
-    // ------------------------------------------------------------------ render
 
     @Override
     public void render(float delta) {
@@ -309,7 +299,7 @@ public class IZombieVersusScreen implements Screen {
 
     private String resolveWinner() {
         return IZombieVersus.WINNER_ZOMBIES.equals(strategy.getWinner())
-                ? zombieUsername() : plantsUsername();
+            ? zombieUsername() : plantsUsername();
     }
 
     private void stepSimulation(float delta) {
@@ -332,8 +322,6 @@ public class IZombieVersusScreen implements Screen {
             refreshStatusBar();
         }
     }
-
-    // ---------------------------------------------------------- network messages
 
     private void drainNetworkMessages() {
         MultiplayerService mp = MultiplayerService.getInstance();
@@ -376,8 +364,6 @@ public class IZombieVersusScreen implements Screen {
         }
     }
 
-    // --------------------------------------------------------------- match state
-
     private void finishMatch(String winner, String reason, boolean notify) {
         if (ended) return;
         ended = true;
@@ -401,25 +387,21 @@ public class IZombieVersusScreen implements Screen {
         Uimanager.setScreen(new MainMenuView());
     }
 
-    // -------------------------------------------------------------- status bar refresh
-
     private void refreshStatusBar() {
         if (timerLabel == null) return;
         float remaining = (iAmPlants && strategy != null)
-                ? strategy.getRemainingSeconds() : netService.mirrorRemainingSeconds;
+            ? strategy.getRemainingSeconds() : netService.mirrorRemainingSeconds;
         timerLabel.setText(formatTime(remaining));
         int sun = (iAmPlants && strategy != null) ? strategy.getPlantSun() : netService.mirrorZombieSun;
         sunLabel.setText(iAmPlants ? "Your Sun (Plants): " + sun : "Your Sun (Zombies): " + sun);
         boolean[] brains = (iAmPlants && strategy != null)
-                ? strategy.getBrainsEaten() : netService.mirrorBrains;
+            ? strategy.getBrainsEaten() : netService.mirrorBrains;
         for (int i = 0; i < 5; i++)
             if (brainLabels[i] != null) brainLabels[i].setColor(brains[i] ? Color.GRAY : Color.WHITE);
         if (gameView != null) gameView.setBrainRowStates(brains);
         if (!iAmPlants && netService.firstSnapshotReceived && statusLabel != null && started && !ended)
             statusLabel.setText("");
     }
-
-    // ----------------------------------------------------------------- helpers
 
     private static String formatTime(float s) {
         int t = Math.max(0, (int) Math.ceil(s));
@@ -439,8 +421,6 @@ public class IZombieVersusScreen implements Screen {
             @Override public void clicked(InputEvent event, float x, float y) { action.run(); }
         };
     }
-
-    // ----------------------------------------------------------------- input
 
     private class VersusInput extends InputAdapter {
         @Override
@@ -472,7 +452,7 @@ public class IZombieVersusScreen implements Screen {
             }
             if (col < IZombieVersus.ZOMBIE_SPAWN_MIN_COL) {
                 gameView.showMessage("Zombies must be placed on or behind column "
-                        + IZombieVersus.ZOMBIE_SPAWN_MIN_COL + "!"); return true;
+                    + IZombieVersus.ZOMBIE_SPAWN_MIN_COL + "!"); return true;
             }
             ServerApi.sendPlaceZombie(selectedZombie.name(), row, col);
             selectedZombie = null; refreshHandRow(); return true;
@@ -501,8 +481,6 @@ public class IZombieVersusScreen implements Screen {
             return;
         }
     }
-
-    // ----------------------------------------------------------------- lifecycle
 
     @Override public void resize(int w, int h) { if (gameView != null) gameView.resize(w, h); }
     @Override public void pause()  {}

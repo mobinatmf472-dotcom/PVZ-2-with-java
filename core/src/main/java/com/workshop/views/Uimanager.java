@@ -69,9 +69,9 @@ public class Uimanager {
             Player current = GeneralApp.getCurrentPlayer();
             walletHolder.clearChildren();
             walletHolder.add(CurrencyBox.wallet(skin,
-                    current != null ? current.getDiamonds() : 0,
-                    current != null ? current.getCoins() : 0,
-                    () -> setScreen(new ShopMenuView())));
+                current != null ? current.getDiamonds() : 0,
+                current != null ? current.getCoins() : 0,
+                () -> setScreen(new ShopMenuView())));
         };
         refresh.run();
 
@@ -120,15 +120,15 @@ public class Uimanager {
         container.add(label).width(Math.min(500, stage.getViewport().getWorldWidth() - 40)).pad(16);
         container.pack();
         container.setPosition(
-                (stage.getViewport().getWorldWidth() - container.getWidth()) / 2f,
-                stage.getViewport().getWorldHeight() * 0.78f
+            (stage.getViewport().getWorldWidth() - container.getWidth()) / 2f,
+            stage.getViewport().getWorldHeight() * 0.78f
         );
 
         stage.addActor(container);
         container.addAction(Actions.sequence(
-                Actions.delay(2.2f),
-                Actions.fadeOut(0.6f),
-                Actions.removeActor()
+            Actions.delay(2.2f),
+            Actions.fadeOut(0.6f),
+            Actions.removeActor()
         ));
     }
 
@@ -144,23 +144,17 @@ public class Uimanager {
         showOverlay(stage, title, width, true, contentBuilder);
     }
 
-    public static void showOverlay(Stage stage, String title, float width, boolean dismissible, OverlayContent contentBuilder) {
+    public static void showOverlay(
+        Stage stage, String title, float width,
+        boolean dismissible, OverlayContent contentBuilder) {
+
         setCurrentStage(stage);
         Skin skin = getSkin();
 
-        Table dimTable = new Table();
-        dimTable.setFillParent(true);
-        dimTable.setBackground(dim());
-        stage.addActor(dimTable);
-
-        Table panel = new Table();
-        panel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        panel.pad(20);
-
-        Table wrapper = new Table();
-        wrapper.setFillParent(true);
-        wrapper.add(panel).width(width);
-        stage.addActor(wrapper);
+        Table[] base = setupOverlayBase(stage, width, skin);
+        Table dimTable = base[0];
+        Table wrapper = base[1];
+        Table panel = base[2];
 
         Runnable close = () -> {
             dimTable.remove();
@@ -168,20 +162,7 @@ public class Uimanager {
         };
 
         if (title != null && !title.isEmpty()) {
-            Table header = new Table();
-            Label titleLabel = new Label(title, skin, "big");
-            header.add(titleLabel).expandX().center();
-            if (dismissible) {
-                ImageButton closeBtn = new ImageButton(skin, "generic_close");
-                closeBtn.addListener(new ClickListener() {
-                    @Override
-                    public void clicked(InputEvent event, float x, float y) {
-                        close.run();
-                    }
-                });
-                header.add(closeBtn).size(36).right();
-            }
-            panel.add(header).fillX().padBottom(16).row();
+            buildOverlayHeader(skin, panel, title, dismissible, close);
         }
 
         Table content = new Table();
@@ -198,10 +179,50 @@ public class Uimanager {
         }
     }
 
-    public static TextButton toggleButton(String label, boolean initial, java.util.function.Consumer<Boolean> onChange) {
+    private static Table[] setupOverlayBase(Stage stage, float width, Skin skin) {
+        Table dimTable = new Table();
+        dimTable.setFillParent(true);
+        dimTable.setBackground(dim());
+        stage.addActor(dimTable);
+
+        Table panel = new Table();
+        panel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        panel.pad(20);
+
+        Table wrapper = new Table();
+        wrapper.setFillParent(true);
+        wrapper.add(panel).width(width);
+        stage.addActor(wrapper);
+
+        return new Table[]{dimTable, wrapper, panel};
+    }
+
+    private static void buildOverlayHeader(Skin skin, Table panel, String title,
+                                           boolean dismissible, Runnable close) {
+        Table header = new Table();
+        Label titleLabel = new Label(title, skin, "big");
+        header.add(titleLabel).expandX().center();
+        if (dismissible) {
+            ImageButton closeBtn = new ImageButton(skin, "generic_close");
+            closeBtn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    close.run();
+                }
+            });
+            header.add(closeBtn).size(36).right();
+        }
+        panel.add(header).fillX().padBottom(16).row();
+    }
+
+    public static TextButton toggleButton(
+        String label, boolean initial,
+        java.util.function.Consumer<Boolean> onChange) {
+
         Skin skin = getSkin();
         boolean[] state = {initial};
-        TextButton button = new TextButton(label + (state[0] ? ": ON" : ": OFF"), skin, state[0] ? "green" : "brown");
+        TextButton button = new TextButton(label + (state[0] ? ": ON" : ": OFF"),
+            skin, state[0] ? "green" : "brown");
         button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -244,7 +265,8 @@ public class Uimanager {
         Pixmap selectionPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         selectionPixmap.setColor(Color.LIGHT_GRAY);
         selectionPixmap.fill();
-        TextureRegionDrawable selectionDrawable = new TextureRegionDrawable(new TextureRegion(new Texture(selectionPixmap)));
+        TextureRegionDrawable selectionDrawable = new TextureRegionDrawable(
+            new TextureRegion(new Texture(selectionPixmap)));
         bgPixmap.dispose();
         listBgPixmap.dispose();
         selectionPixmap.dispose();

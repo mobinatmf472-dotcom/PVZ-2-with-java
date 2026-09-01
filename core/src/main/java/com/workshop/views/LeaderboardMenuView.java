@@ -50,6 +50,20 @@ public class LeaderboardMenuView implements Screen {
 
     private void rebuild() {
         stage.clear();
+        buildBackground();
+
+        Table root = new Table();
+        root.setFillParent(true);
+        root.top();
+        stage.addActor(root);
+
+        root.add(buildHeader()).fillX().row();
+        root.add(buildTitleRow()).padTop(4).padBottom(14).row();
+        root.add(buildSortBar()).padBottom(8).row();
+        root.add(buildListPanel()).grow().pad(0, 12, 12, 12).row();
+    }
+
+    private void buildBackground() {
         Image bg = UiAssets.image(UiAssets.QUESTS, "image_ui_quests_panel_edge_to_edge_ten");
         if (bg == null) bg = UiAssets.image(UiAssets.MAINMENU, "mainmenu_background");
         if (bg != null) {
@@ -58,12 +72,9 @@ public class LeaderboardMenuView implements Screen {
             bg.setTouchable(Touchable.disabled);
             stage.addActor(bg);
         }
-        Table root = new Table();
-        root.setFillParent(true);
-        if (bg == null) root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        root.top();
-        stage.addActor(root);
+    }
 
+    private Table buildHeader() {
         Table header = new Table();
         ImageButton backBtn = new ImageButton(skin, "previous");
         backBtn.addListener(new ClickListener() {
@@ -74,7 +85,10 @@ public class LeaderboardMenuView implements Screen {
         });
         header.add(backBtn).size(50).left().pad(10);
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
-        root.add(header).fillX().row();
+        return header;
+    }
+
+    private Table buildTitleRow() {
         Table titleRow = new Table();
         for (String icon : new String[]{"MM_Trophy", "trophy_star", "trophy", "MM_Trophies"}) {
             Image ic = UiAssets.image(UiAssets.MAINMENU, icon);
@@ -88,8 +102,10 @@ public class LeaderboardMenuView implements Screen {
         }
         Label titleLabel = new Label("LEADERBOARD", skin, "big_outline");
         titleRow.add(titleLabel);
-        root.add(titleRow).padTop(4).padBottom(14).row();
+        return titleRow;
+    }
 
+    private Table buildSortBar() {
         Table sortBar = new Table();
         TextureRegion tabBg = UiAssets.region(UiAssets.QUESTS, "tab_bar_bg");
         if (tabBg == null) tabBg = UiAssets.region(UiAssets.ALWAYS_LOADED, "finish_timer_background");
@@ -118,8 +134,7 @@ public class LeaderboardMenuView implements Screen {
             });
             sortBar.add(tb).height(38).padLeft(4);
         }
-        root.add(sortBar).padBottom(8).row();
-        root.add(buildListPanel()).grow().pad(0, 12, 12, 12).row();
+        return sortBar;
     }
 
     private ScrollPane buildListPanel() {
@@ -157,7 +172,6 @@ public class LeaderboardMenuView implements Screen {
             return wrapScroll(listTable);
         }
 
-
         Comparator<LeaderboardEntry> cmp = comparatorFor(sortField);
         if (!ascending) cmp = cmp.reversed();
         entries.sort(cmp);
@@ -189,7 +203,10 @@ public class LeaderboardMenuView implements Screen {
                 : new com.badlogic.gdx.graphics.Color(0.82f, 0.86f, 1f, 0.9f);
         }
 
-        String rankText = rank == 1 ? "1 \uD83E\uDD47" : rank == 2 ? "2 \uD83E\uDD48" : rank == 3 ? "3 \uD83E\uDD49" : String.valueOf(rank);
+        String rankText = String.valueOf(rank);
+        if (rank == 1) rankText = "1 \uD83E\uDD47";
+        else if (rank == 2) rankText = "2 \uD83E\uDD48";
+        else if (rank == 3) rankText = "3 \uD83E\uDD49";
 
         String[] cells = {
             rankText,
@@ -220,9 +237,6 @@ public class LeaderboardMenuView implements Screen {
         if (divLine != null) {
             divLine.setScaling(Scaling.stretchX);
             t.add(divLine).colspan(widths.length).width(total).height(8).padBottom(4).row();
-        } else {
-
-
         }
     }
 

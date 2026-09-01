@@ -36,36 +36,29 @@ import java.util.Set;
 
 class VersusNetService {
 
-
     float mirrorRemainingSeconds = IZombieVersus.MATCH_DURATION_SECONDS;
     int mirrorZombieSun = IZombieVersus.ZOMBIE_START_SUN;
     boolean[] mirrorBrains = new boolean[5];
     boolean firstSnapshotReceived = false;
-
-
     private static final String[] REACTION_TEXTS = {"Good luck!", "Nice move!", "Oops!"};
     private static final String[] REACTION_EMOJIS = {EmojiTextures.HAPPY, EmojiTextures.WOW, EmojiTextures.ANGRY};
     private static final String[] REACTION_STICKER_IDS = {"ZOMBIE", "PEASHOOTER", "SUNFLOWER"};
     private static final float BUBBLE_SECONDS = 3.5f;
     private static final float TOAST_SECONDS = 3.0f;
-
     private Table reactionPicker;
     private Table reactionBubble;
     private Label reactionBubbleSender;
     private Table reactionBubbleContent;
     private float bubbleSecondsLeft = 0f;
-
     private Table reactionToast;
     private Table reactionToastContent;
     private float toastSecondsLeft = 0f;
-
 
     void buildReactionUi(Stage stage) {
         buildReactionPicker(stage);
         buildReactionBubble(stage);
         buildReactionToast(stage);
     }
-
     private void buildReactionPicker(Stage stage) {
         Skin skin = Uimanager.getSkin();
         reactionPicker = new Table();
@@ -82,7 +75,6 @@ class VersusNetService {
         wrapper.add(reactionPicker).padBottom(128).padRight(16);
         stage.addActor(wrapper);
     }
-
     private Table buildTextReactions(Skin skin) {
         Table row = new Table();
         for (final String text : REACTION_TEXTS) {
@@ -92,7 +84,6 @@ class VersusNetService {
         }
         return row;
     }
-
     private Table buildEmojiReactions() {
         Table row = new Table();
         for (final String eid : REACTION_EMOJIS) {
@@ -103,7 +94,6 @@ class VersusNetService {
         }
         return row;
     }
-
     private Table buildStickerReactions(Skin skin) {
         Table row = new Table();
         for (final String sid : REACTION_STICKER_IDS) {
@@ -116,7 +106,6 @@ class VersusNetService {
         }
         return row;
     }
-
     private void buildReactionBubble(Stage stage) {
         Skin skin = Uimanager.getSkin();
         reactionBubble = new Table();
@@ -133,7 +122,6 @@ class VersusNetService {
         wrapper.add(reactionBubble).padTop(64).padRight(16);
         stage.addActor(wrapper);
     }
-
     private void buildReactionToast(Stage stage) {
         Skin skin = Uimanager.getSkin();
         reactionToast = new Table();
@@ -150,17 +138,14 @@ class VersusNetService {
         stage.addActor(wrapper);
     }
 
-
     void toggleReactionPicker() {
         if (reactionPicker != null) reactionPicker.setVisible(!reactionPicker.isVisible());
     }
-
     void sendReaction(String kind, String value) {
         ServerApi.sendReaction(kind, value);
         showOwnReactionToast(kind, value);
         if (reactionPicker != null) reactionPicker.setVisible(false);
     }
-
     void showReactionBubble(String kind, String value, String sender) {
         if (reactionBubble == null) return;
         Skin skin = Uimanager.getSkin();
@@ -179,7 +164,6 @@ class VersusNetService {
         reactionBubble.setVisible(true);
         bubbleSecondsLeft = BUBBLE_SECONDS;
     }
-
     private void showOwnReactionToast(String kind, String value) {
         if (reactionToast == null) return;
         Skin skin = Uimanager.getSkin();
@@ -197,8 +181,6 @@ class VersusNetService {
         reactionToast.setVisible(true);
         toastSecondsLeft = TOAST_SECONDS;
     }
-
-
     void tickReactionTimers(float delta) {
         if (bubbleSecondsLeft > 0f) {
             bubbleSecondsLeft -= delta;
@@ -209,14 +191,12 @@ class VersusNetService {
             if (toastSecondsLeft <= 0f && reactionToast != null) reactionToast.setVisible(false);
         }
     }
-
     private static CreatureAssets.PamRef stickerRef(String id) {
         if ("ZOMBIE".equals(id)) return CreatureAssets.forZombie(ZombieType.DEFAULT);
         if ("PEASHOOTER".equals(id)) return CreatureAssets.forPlant(PlantType.PEASHOOTER);
         if ("SUNFLOWER".equals(id)) return CreatureAssets.forPlant(PlantType.SUNFLOWER);
         return null;
     }
-
     private static com.badlogic.gdx.scenes.scene2d.utils.ClickListener click(Runnable r) {
         return new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
             @Override
@@ -225,7 +205,6 @@ class VersusNetService {
             }
         };
     }
-
 
     void sendSnapshot(IZombieVersus strategy, CurrentGameData gameData) {
         GameSnapshot snapshot = new GameSnapshot();
@@ -238,7 +217,6 @@ class VersusNetService {
         populateProjectilesSnapshot(snapshot, gameData);
         ServerApi.sendGameSnapshot(snapshot);
     }
-
     private void populatePlantsSnapshot(GameSnapshot snap, CurrentGameData gd) {
         for (Plant p : new ArrayList<>(gd.getPlants())) {
             if (p.getPosition() == null || p.getPlantType() == null) continue;
@@ -251,7 +229,6 @@ class VersusNetService {
             snap.plants.add(ps);
         }
     }
-
     private void populateZombiesSnapshot(GameSnapshot snap, CurrentGameData gd) {
         for (Zombie z : new ArrayList<>(gd.getZombies())) {
             if (z.getPosition() == null || z.getType() == null) continue;
@@ -272,7 +249,6 @@ class VersusNetService {
             snap.zombies.add(zs);
         }
     }
-
     private void populateProjectilesSnapshot(GameSnapshot snap, CurrentGameData gd) {
         for (Projectile p : new ArrayList<>(gd.getProjectiles())) {
             if (p.getPosition() == null || p.isDestroyed()) continue;
@@ -296,7 +272,6 @@ class VersusNetService {
         }
     }
 
-
     void applySnapshot(GameSnapshot snap, CurrentGameData gd) {
         firstSnapshotReceived = true;
         mirrorRemainingSeconds = snap.remainingSeconds;
@@ -307,7 +282,6 @@ class VersusNetService {
         syncZombies(snap.zombies, gd);
         syncProjectiles(snap.projectiles, gd);
     }
-
 
     private void syncPlants(List<GameSnapshot.PlantSnap> wanted, CurrentGameData gd) {
         if (wanted == null) wanted = new ArrayList<GameSnapshot.PlantSnap>();
@@ -329,14 +303,12 @@ class VersusNetService {
         for (GameSnapshot.PlantSnap ps : wanted)
             if (findMirrorPlant(ps.row, ps.col, ps.type, gd) == null) spawnMirrorPlant(ps, gd);
     }
-
     private GameSnapshot.PlantSnap findPlantSnap(List<GameSnapshot.PlantSnap> list, Plant plant) {
         for (GameSnapshot.PlantSnap ps : list)
             if (ps.row == plant.getRow() && ps.col == plant.getColumn()
                 && plant.getPlantType().name().equals(ps.type)) return ps;
         return null;
     }
-
     private Plant findMirrorPlant(int row, int col, String type, CurrentGameData gd) {
         for (Plant p : gd.getPlants())
             if (p.getPosition() != null && p.getPlantType() != null
@@ -344,7 +316,6 @@ class VersusNetService {
                 && p.getPlantType().name().equals(type)) return p;
         return null;
     }
-
     private void spawnMirrorPlant(GameSnapshot.PlantSnap ps, CurrentGameData gd) {
         try {
             Plant plant = new PlantFactory().createNewPlant(PlantType.valueOf(ps.type));
@@ -362,8 +333,6 @@ class VersusNetService {
         } catch (Exception ignored) {
         }
     }
-
-
     private void syncZombies(List<GameSnapshot.ZombieSnap> wanted, CurrentGameData gd) {
         if (wanted == null) wanted = new ArrayList<GameSnapshot.ZombieSnap>();
         Set<Integer> seen = new HashSet<>();
@@ -376,12 +345,10 @@ class VersusNetService {
         for (Zombie z : new ArrayList<>(gd.getZombies()))
             if (!seen.contains(z.getNetId())) gd.unregisterEntity(z);
     }
-
     private Zombie findZombieByNetId(int netId, CurrentGameData gd) {
         for (Zombie z : gd.getZombies()) if (z.getNetId() == netId) return z;
         return null;
     }
-
     private Zombie spawnMirrorZombie(GameSnapshot.ZombieSnap zs, CurrentGameData gd) {
         try {
             Zombie z = ZombieFactory.createNewZombie(ZombieType.valueOf(zs.type),
@@ -398,7 +365,6 @@ class VersusNetService {
             return null;
         }
     }
-
     private void applyZombieSnap(Zombie z, GameSnapshot.ZombieSnap zs) {
         if (z.getPosition() != null) {
             z.getPosition().x = zs.x;
@@ -428,7 +394,6 @@ class VersusNetService {
         if (zs.armorsHp != null) z.getArmorsHp().addAll(zs.armorsHp);
         syncZombieEffects(z, zs.effects);
     }
-
     private void syncZombieEffects(Zombie z, List<String> wanted) {
         if (wanted == null) wanted = new ArrayList<String>();
         for (Effect e : new ArrayList<>(z.getEffects()))
@@ -457,13 +422,10 @@ class VersusNetService {
         }
         if (!wanted.contains("Hypnotized") && z.isHypnotized()) z.setHypnotized(false);
     }
-
     private boolean hasZombieEffect(Zombie z, String name) {
         for (Effect e : z.getEffects()) if (e != null && e.getClass().getSimpleName().equals(name)) return true;
         return false;
     }
-
-
     private void syncProjectiles(List<GameSnapshot.ProjectileSnap> wanted, CurrentGameData gd) {
         if (wanted == null) wanted = new ArrayList<GameSnapshot.ProjectileSnap>();
         Set<Integer> seen = new HashSet<>();
@@ -487,16 +449,15 @@ class VersusNetService {
         for (Projectile p : new ArrayList<>(gd.getProjectiles()))
             if (!seen.contains(p.getNetId())) gd.removeProjectile(p);
     }
-
     private Projectile findProjectileByNetId(int netId, CurrentGameData gd) {
         for (Projectile p : gd.getProjectiles()) if (p.getNetId() == netId) return p;
         return null;
     }
-
     private Projectile spawnMirrorProjectile(GameSnapshot.ProjectileSnap ps, CurrentGameData gd) {
         try {
             if ("PLANT".equals(ps.kind)) {
-                PlantProjectileType type = ps.type != null ? PlantProjectileType.valueOf(ps.type) : PlantProjectileType.PEA;
+                PlantProjectileType type = ps.type != null ?
+                    PlantProjectileType.valueOf(ps.type) : PlantProjectileType.PEA;
                 int col = Math.max(0, Math.min(Game.TOTAL_COLS - 1, (int) (ps.x / 100f)));
                 Tile tile = gd.findTile(ps.row, col);
                 if (tile == null) return null;
@@ -523,8 +484,6 @@ class VersusNetService {
             return null;
         }
     }
-
-
     void mirrorDeadReckoning(float delta, CurrentGameData gd) {
         float ticks = delta * Game.TICKS_PER_SECOND;
         for (Zombie z : new ArrayList<>(gd.getZombies())) {
@@ -532,8 +491,10 @@ class VersusNetService {
             z.getPosition().x += z.getSpeed().x * ticks;
         }
         for (Projectile p : new ArrayList<>(gd.getProjectiles())) {
-            if (p.getPosition() == null || p.getSpeed() == null || p.getProjectileState() != ProjectileState.FLYING)
+            if (p.getPosition() == null || p.getSpeed() == null
+                || p.getProjectileState() != ProjectileState.FLYING) {
                 continue;
+            }
             p.getPosition().x += p.getSpeed().x * ticks;
             p.getPosition().y += p.getSpeed().y * ticks;
         }

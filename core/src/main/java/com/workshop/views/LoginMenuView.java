@@ -39,6 +39,28 @@ public class LoginMenuView implements Screen {
 
     private void rebuild() {
         stage.clear();
+        buildBackground();
+
+        Table root = new Table();
+        root.setFillParent(true);
+        root.center();
+        stage.addActor(root);
+
+        Table card = new Table();
+        card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
+        card.pad(32, 40, 32, 40);
+
+        buildLogo(card);
+
+        Label loginTitle = new Label("LOGIN", skin, "medium_outline");
+        card.add(loginTitle).colspan(2).padBottom(20).row();
+
+        buildFieldsAndButtons(card, 260f, 44f);
+
+        root.add(card).width(380);
+    }
+
+    private void buildBackground() {
         Image bg = UiAssets.image(UiAssets.MAINMENU, "mainmenu_background");
         if (bg == null) bg = UiAssets.image("mainmenu_background");
         if (bg != null) {
@@ -47,17 +69,9 @@ public class LoginMenuView implements Screen {
             bg.setTouchable(Touchable.disabled);
             stage.addActor(bg);
         }
+    }
 
-        Table root = new Table();
-        root.setFillParent(true);
-        if (bg == null) root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        root.center();
-        stage.addActor(root);
-
-        Table card = new Table();
-        card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-        card.pad(32, 40, 32, 40);
-
+    private void buildLogo(Table card) {
         Image logo = UiAssets.image(UiAssets.MAINMENU, "mainmenulogo");
         if (logo == null) logo = UiAssets.image("mainmenulogo");
         if (logo != null) {
@@ -67,11 +81,20 @@ public class LoginMenuView implements Screen {
             Label title = new Label("Plants vs Zombies 2", skin, "big_outline");
             card.add(title).colspan(2).padBottom(16).row();
         }
+    }
 
-        Label loginTitle = new Label("LOGIN", skin, "medium_outline");
-        card.add(loginTitle).colspan(2).padBottom(20).row();
-        float fieldW = 260f, fieldH = 44f;
+    private void buildFieldsAndButtons(Table card, float fieldW, float fieldH) {
+        TextField usernameField = buildUsernameField(card, fieldW, fieldH);
+        TextField passwordField = buildPasswordField(card, fieldW, fieldH);
 
+        boolean[] stayLoggedIn = {false};
+        Actor stayBtn = Uimanager.toggleButton("Stay Logged In", false, checked -> stayLoggedIn[0] = checked);
+        card.add(stayBtn).colspan(2).padBottom(20).row();
+
+        buildActionButtons(card, fieldW, usernameField, passwordField, stayLoggedIn);
+    }
+
+    private TextField buildUsernameField(Table card, float fieldW, float fieldH) {
         Label usernameLabel = new Label("Username", skin, "secondary");
         usernameLabel.setAlignment(Align.left);
         card.add(usernameLabel).colspan(2).left().padBottom(4).row();
@@ -79,7 +102,10 @@ public class LoginMenuView implements Screen {
         TextField usernameField = new TextField("", skin);
         usernameField.setMessageText("Enter your username");
         card.add(usernameField).colspan(2).width(fieldW).height(fieldH).padBottom(14).row();
+        return usernameField;
+    }
 
+    private TextField buildPasswordField(Table card, float fieldW, float fieldH) {
         Label passwordLabel = new Label("Password", skin, "secondary");
         passwordLabel.setAlignment(Align.left);
         card.add(passwordLabel).colspan(2).left().padBottom(4).row();
@@ -89,18 +115,20 @@ public class LoginMenuView implements Screen {
         passwordField.setPasswordMode(true);
         passwordField.setPasswordCharacter('*');
         card.add(passwordField).colspan(2).width(fieldW).height(fieldH).padBottom(10).row();
+        return passwordField;
+    }
 
-        boolean[] stayLoggedIn = {false};
-        Actor stayBtn = Uimanager.toggleButton("Stay Logged In", false, checked -> stayLoggedIn[0] = checked);
-        card.add(stayBtn).colspan(2).padBottom(20).row();
-
+    private void buildActionButtons(Table card, float fieldW, TextField usernameField,
+                                    TextField passwordField, boolean[] stayLoggedIn) {
         TextButton loginBtn = new TextButton("  Login  ", skin, "green");
         loginBtn.getLabel().setFontScale(UiFonts.buttonScale(1f));
         loginBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                String result = controller.handleLogin(usernameField.getText(), passwordField.getText(), stayLoggedIn[0]);
-                boolean success = result.contains("SUCCESS") || result.equals(LoginMenuMessages.SUCCESS.getFormatted());
+                String result = controller.handleLogin(
+                    usernameField.getText(), passwordField.getText(), stayLoggedIn[0]);
+                boolean success = result.contains("SUCCESS")
+                    || result.equals(LoginMenuMessages.SUCCESS.getFormatted());
                 if (success) {
                     Uimanager.setScreen(new MainMenuView());
                 } else {
@@ -126,11 +154,8 @@ public class LoginMenuView implements Screen {
             }
         });
         card.add(registerBtn).colspan(2).width(fieldW).height(40).row();
-
-        root.add(card).width(380);
     }
 
-    // forgetting pass part1
     private void showForgotStep1() {
         Uimanager.showOverlay(stage, "Reset Password", 420, (content, close) -> {
             TextField userField = new TextField("", skin);
@@ -147,7 +172,8 @@ public class LoginMenuView implements Screen {
 
             go.addListener(new ChangeListener() {
                 @Override public void changed(ChangeEvent event, Actor actor) {
-                    String result = controller.handleForgotPasswordStep1(userField.getText(), emailField.getText());
+                    String result = controller.handleForgotPasswordStep1(
+                        userField.getText(), emailField.getText());
                     if (controller.isWaitingForPasswordReset()) {
                         close.run();
                         showForgotStep2(result);
@@ -160,7 +186,6 @@ public class LoginMenuView implements Screen {
         });
     }
 
-    // forgetting pass part2
     private void showForgotStep2(String question) {
         Uimanager.showOverlay(stage, "Security Question", 440, (content, close) -> {
             Label qLabel = new Label(question, skin, "default");
@@ -187,12 +212,16 @@ public class LoginMenuView implements Screen {
             content.add(btns).row();
 
             cancelBtn.addListener(new ChangeListener() {
-                @Override public void changed(ChangeEvent event, Actor actor) { controller.cancelResetPassword(); close.run(); }
+                @Override public void changed(ChangeEvent event, Actor actor) {
+                    controller.cancelResetPassword(); close.run();
+                }
             });
             submitBtn.addListener(new ChangeListener() {
                 @Override public void changed(ChangeEvent event, Actor actor) {
-                    String result = controller.handleForgotPasswordStep2(answerField.getText(), newPass.getText(), confirmPass.getText());
-                    boolean ok = result.contains("PASSWORD_CHANGED") || result.contains("successfully");
+                    String result = controller.handleForgotPasswordStep2(
+                        answerField.getText(), newPass.getText(), confirmPass.getText());
+                    boolean ok = result.contains("PASSWORD_CHANGED")
+                        || result.contains("successfully");
                     close.run();
                     Uimanager.showToast(stage, result, !ok);
                 }

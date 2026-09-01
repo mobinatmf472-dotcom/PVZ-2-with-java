@@ -22,7 +22,7 @@ public final class CardFrameDrawable {
     private static final Color LOCK_INNER = new Color(0.17f, 0.13f, 0.10f, 0.85f);
     private static final Color TRANSPARENT = new Color(0f, 0f, 0f, 0f);
 
-    private static final List<Texture> textures = new ArrayList<>();
+    private static final List<Texture> TEXTURES = new ArrayList<>();
 
     private static Drawable plantFill;
     private static Drawable plantBorder;
@@ -85,7 +85,7 @@ public final class CardFrameDrawable {
         Texture texture = new Texture(pixmap);
         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         pixmap.dispose();
-        textures.add(texture);
+        TEXTURES.add(texture);
 
         int inset = radius + 1;
         NinePatch patch = new NinePatch(new TextureRegion(texture), inset, inset, inset, inset);
@@ -108,10 +108,10 @@ public final class CardFrameDrawable {
     }
 
     public static void invalidate() {
-        for (Texture texture : textures) {
+        for (Texture texture : TEXTURES) {
             texture.dispose();
         }
-        textures.clear();
+        TEXTURES.clear();
         plantFill = null;
         plantBorder = null;
         plant = null;

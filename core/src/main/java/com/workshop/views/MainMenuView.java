@@ -77,8 +77,6 @@ public class MainMenuView implements Screen {
         root.add(buildCredits()).padBottom(8f);
     }
 
-    // ------------------------------------------------------------------ header
-
     private Table buildHeader() {
         Table header = new Table();
         Actor almanacButton = iconButton(ALMANAC, "plants_active", "plants_down", "almanac", new Runnable() {
@@ -87,12 +85,13 @@ public class MainMenuView implements Screen {
                 Uimanager.setScreen(new CollectionMenuView());
             }
         });
-        Actor questsButton = iconButton(ALWAYS_1, "buttons_hud_quests_normal", "buttons_hud_quests_selected", "hud_quests", new Runnable() {
-            @Override
-            public void run() {
-                Uimanager.setScreen(new TravelLogMenuView());
-            }
-        });
+        Actor questsButton = iconButton(ALWAYS_1, "buttons_hud_quests_normal",
+            "buttons_hud_quests_selected", "hud_quests", new Runnable() {
+                @Override
+                public void run() {
+                    Uimanager.setScreen(new TravelLogMenuView());
+                }
+            });
         header.add(almanacButton).size(58f).left().padRight(6f);
         header.add(questsButton).size(58f).left();
 
@@ -138,6 +137,7 @@ public class MainMenuView implements Screen {
         int unreadCount = newsController.getUnreadCount();
         String bannerText = (allNews != null && !allNews.isEmpty()) ? allNews.get(0) : "No news at the moment.";
         Stack stack = new Stack();
+
         Drawable frame = firstDrawable(new String[] {"inset_bkgd", "btn_bkgd", "MM_tile"}, MM);
         if (frame == null) frame = skinDrawable("image_ui_quests_panel_edge_to_edge_ten");
         if (frame != null) {
@@ -146,6 +146,22 @@ public class MainMenuView implements Screen {
             stack.add(frameHolder);
         }
 
+        stack.add(buildNewsBannerContent(bannerText));
+
+        if (unreadCount > 0) {
+            stack.add(buildNewsBannerBadge(unreadCount));
+        }
+
+        stack.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                NewsMenuView.open(stage);
+                rebuild();
+            }
+        });
+        return stack;
+    }
+
+    private Table buildNewsBannerContent(String bannerText) {
         Table content = new Table();
         content.pad(12f);
         Image newsIcon = uiImage(MM, "MM_NewsIcon");
@@ -169,33 +185,25 @@ public class MainMenuView implements Screen {
             arrow.setScaling(Scaling.fit);
             content.add(arrow).size(40f, 46f).right();
         }
-        stack.add(content);
+        return content;
+    }
 
-        if (unreadCount > 0) {
-            Table badgeCorner = new Table();
-            badgeCorner.top().right().pad(6f);
-            Stack badge = new Stack();
-            Image badgeBg = firstImage(new String[] {"sku_banner_yellow", "earmark_basic_white"}, STORE);
-            if (badgeBg != null) {
-                badgeBg.setScaling(Scaling.stretch);
-                badge.add(badgeBg);
-            }
-            Table badgeText = new Table();
-            Label badgeLabel = new Label(String.valueOf(unreadCount), skin, "medium_outline");
-            badgeLabel.setFontScale(UiFonts.scale(0.3f));
-            badgeText.add(badgeLabel).expand().center();
-            badge.add(badgeText);
-            badgeCorner.add(badge).size(56f, 34f);
-            stack.add(badgeCorner);
+    private Table buildNewsBannerBadge(int unreadCount) {
+        Table badgeCorner = new Table();
+        badgeCorner.top().right().pad(6f);
+        Stack badge = new Stack();
+        Image badgeBg = firstImage(new String[] {"sku_banner_yellow", "earmark_basic_white"}, STORE);
+        if (badgeBg != null) {
+            badgeBg.setScaling(Scaling.stretch);
+            badge.add(badgeBg);
         }
-
-        stack.addListener(new ClickListener() {
-            @Override public void clicked(InputEvent event, float x, float y) {
-                NewsMenuView.open(stage);
-                rebuild();
-            }
-        });
-        return stack;
+        Table badgeText = new Table();
+        Label badgeLabel = new Label(String.valueOf(unreadCount), skin, "medium_outline");
+        badgeLabel.setFontScale(UiFonts.scale(0.3f));
+        badgeText.add(badgeLabel).expand().center();
+        badge.add(badgeText);
+        badgeCorner.add(badge).size(56f, 34f);
+        return badgeCorner;
     }
 
     private Actor buildPlayButton() {
@@ -206,8 +214,8 @@ public class MainMenuView implements Screen {
             }
         };
         return UiButton.textButton(skin, STORE,
-                "free_coins_button_large_golden_505x130", "free_coins_button_large_golden_505x130_2",
-                "PLAY", "big_outline", 0.62f, "green", play);
+            "free_coins_button_large_golden_505x130", "free_coins_button_large_golden_505x130_2",
+            "PLAY", "big_outline", 0.62f, "green", play);
     }
 
     private Table buildNavRow() {
@@ -381,8 +389,8 @@ public class MainMenuView implements Screen {
         if (!UiAssets.isEnabled()) return null;
         for (String name : names) {
             Drawable drawable = atlasHint == null
-                    ? UiAssets.drawable(name)
-                    : UiAssets.drawable(atlasHint, name);
+                ? UiAssets.drawable(name)
+                : UiAssets.drawable(atlasHint, name);
             if (drawable != null) return drawable;
         }
         return null;

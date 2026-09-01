@@ -52,6 +52,19 @@ public final class AssetRoots {
             }
         }
 
+        FileHandle fallback = scanFallbackBases(label, check);
+        if (fallback != null) {
+            return fallback;
+        }
+
+        System.err.println(label + ": asset folder not found. tried -> " + tried
+            + "  | working dir = " + new java.io.File(".").getAbsolutePath()
+            + "  | hint: put the folder next to the game or run with -D"
+            + systemProp + "=<absolute path>");
+        return null;
+    }
+
+    private static FileHandle scanFallbackBases(String label, Check check) {
         String[] scanBases = {".", "assets", "assets/assets", "core/assets", ".."};
         for (String base : scanBases) {
             FileHandle baseHandle = null;
@@ -76,8 +89,6 @@ public final class AssetRoots {
             } catch (Exception ignored) {
             }
         }
-        System.err.println(label + ": asset folder not found. tried -> " + tried + "  | working dir = " + new java.io.File(".").getAbsolutePath()
-                + "  | hint: put the folder next to the game or run with -D" + systemProp + "=<absolute path>");
         return null;
     }
 

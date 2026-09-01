@@ -97,6 +97,12 @@ public class AuthMenuView implements Screen {
         card.add(new Label("Gender", skin, "secondary")).colspan(2).left().padTop(8).padBottom(4).row();
         card.add(genderBox).colspan(2).width(fw).padBottom(20).row();
 
+        addStep1Buttons(card, usernameField, passwordField, confirmField, nicknameField, emailField, genderBox);
+    }
+
+    private void addStep1Buttons(Table card, TextField usernameField, TextField passwordField,
+                                 TextField confirmField, TextField nicknameField,
+                                 TextField emailField, SelectBox<String> genderBox) {
         Table btns = new Table();
         TextButton backBtn = new TextButton("Back to Login", skin, "brown");
         backBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
@@ -112,9 +118,9 @@ public class AuthMenuView implements Screen {
         nextBtn.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) {
                 String result = controller.handleRegistration(
-                        usernameField.getText(), passwordField.getText(),
-                        confirmField.getText(), nicknameField.getText(),
-                        emailField.getText(), genderBox.getSelected());
+                    usernameField.getText(), passwordField.getText(),
+                    confirmField.getText(), nicknameField.getText(),
+                    emailField.getText(), genderBox.getSelected());
                 if (result.equals(AuthMenuMessages.SHOW_SECURITY_QUESTIONS.getFormatted())) {
                     step = 2;
                     rebuild();
@@ -132,7 +138,8 @@ public class AuthMenuView implements Screen {
     private void buildStep2(Table card) {
         float fw = 320f, fh = 44f;
 
-        Label hint = new Label("Choose a security question and answer.\nYou'll need this to recover your password.", skin, "secondary");
+        Label hint = new Label("Choose a security question and answer.\n"
+            + "You'll need this to recover your password.", skin, "secondary");
         hint.setWrap(true);
         hint.setAlignment(Align.center);
         card.add(hint).colspan(2).width(fw).padBottom(16).row();
@@ -159,10 +166,11 @@ public class AuthMenuView implements Screen {
         submitBtn.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) {
                 String result = controller.handleSecurityQuestion(
-                        qBox.getSelected().getNumber(),
-                        answerField.getText(),
-                        confirmAnswer.getText());
-                boolean ok = result.equals(AuthMenuMessages.SUCCESS.getFormatted()) || result.equals("SUCCESS");
+                    qBox.getSelected().getNumber(),
+                    answerField.getText(),
+                    confirmAnswer.getText());
+                boolean ok = result.equals(AuthMenuMessages.SUCCESS.getFormatted())
+                    || result.equals("SUCCESS");
                 if (ok) {
                     Uimanager.showToast(stage, "Registration successful! Welcome!", false);
                     controller.enterLoginMenu();

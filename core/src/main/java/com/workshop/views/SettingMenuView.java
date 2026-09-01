@@ -49,6 +49,29 @@ public class SettingMenuView {
             }
         };
 
+        Table panel = buildPanel(skin);
+        panel.add(buildAudioGroup(skin)).width(520f).padBottom(14f).row();
+
+        Actor divider = dividerStrip();
+        if (divider != null) panel.add(divider).width(500f).height(12f).padBottom(14f).row();
+
+        panel.add(buildGameGroup(skin, controller)).width(520f).padBottom(20f).row();
+
+        TextButton doneBtn = new TextButton("DONE", skin, "green");
+        doneBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
+        doneBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                Uimanager.setScreen(new MainMenuView());
+                close.run();
+            }
+        });
+        panel.add(doneBtn).width(180f).height(50f);
+
+        buildPanelStack(wrapper, panel);
+    }
+
+    private static Table buildPanel(Skin skin) {
         Table panel = new Table();
         Drawable frame = UiAssets.isEnabled() ? UiAssets.ninePatch(PAUSE, "blank_card", 20, 20, 20, 20) : null;
         if (frame == null) frame = skinDrawable(skin, "image_ui_dialog_asset_inner_bkgd_10");
@@ -58,7 +81,10 @@ public class SettingMenuView {
 
         Label title = new Label("SETTINGS", skin, "big_outline");
         panel.add(title).padBottom(16f).row();
+        return panel;
+    }
 
+    private static Table buildAudioGroup(Skin skin) {
         Table audioGroup = section(skin, "AUDIO");
         audioGroup.add(PauseMenu.volumeRow(skin, "Music", true)).padBottom(8f).row();
         audioGroup.add(PauseMenu.volumeRow(skin, "Sound FX", false)).padBottom(8f).row();
@@ -73,14 +99,34 @@ public class SettingMenuView {
                 }
             }
         })).row();
-        panel.add(audioGroup).width(520f).padBottom(14f).row();
+        return audioGroup;
+    }
 
-        Actor divider = dividerStrip();
-        if (divider != null) panel.add(divider).width(500f).height(12f).padBottom(14f).row();
-
+    private static Table buildGameGroup(Skin skin, SettingsMenuController controller) {
         Table gameGroup = section(skin, "GAMEPLAY");
+        gameGroup.add(buildDifficultyRow(skin, controller)).padBottom(8f).row();
+        gameGroup.add(buildSpeedRow(skin, controller)).padBottom(8f).row();
 
-        final Label difficultyLabel = new Label("Difficulty (" + controller.getCurrentDifficulty() + ")", skin, "medium_outline");
+        gameGroup.add(toggleRow(skin, "Lawn grid lines", controller.isShowGrid(), new BoolSetter() {
+            @Override
+            public void set(boolean on) {
+                controller.setShowGrid(on);
+            }
+        })).padBottom(8f).row();
+
+        gameGroup.add(toggleRow(skin, "Debug mode (cheats)", controller.isDebugMode(), new BoolSetter() {
+            @Override
+            public void set(boolean on) {
+                controller.setDebugMode(on);
+            }
+        })).row();
+
+        return gameGroup;
+    }
+
+    private static Table buildDifficultyRow(Skin skin, SettingsMenuController controller) {
+        final Label difficultyLabel = new Label("Difficulty (" + controller.getCurrentDifficulty() + ")",
+            skin, "medium_outline");
         difficultyLabel.setFontScale(UiFonts.scale(0.32f));
         difficultyLabel.setAlignment(Align.right);
         final Slider difficultySlider = new Slider(1, 5, 1, false, skin);
@@ -96,8 +142,10 @@ public class SettingMenuView {
         Table difficultyRow = new Table();
         difficultyRow.add(difficultyLabel).width(220f).right().padRight(12f);
         difficultyRow.add(difficultySlider).width(230f);
-        gameGroup.add(difficultyRow).padBottom(8f).row();
+        return difficultyRow;
+    }
 
+    private static Table buildSpeedRow(Skin skin, SettingsMenuController controller) {
         final Label speedLabel = new Label("Game Speed (" + controller.getGameSpeed() + ")", skin, "medium_outline");
         speedLabel.setFontScale(UiFonts.scale(0.32f));
         speedLabel.setAlignment(Align.right);
@@ -114,35 +162,10 @@ public class SettingMenuView {
         Table speedRow = new Table();
         speedRow.add(speedLabel).width(220f).right().padRight(12f);
         speedRow.add(speedSlider).width(230f);
-        gameGroup.add(speedRow).padBottom(8f).row();
+        return speedRow;
+    }
 
-        gameGroup.add(toggleRow(skin, "Lawn grid lines", controller.isShowGrid(), new BoolSetter() {
-            @Override
-            public void set(boolean on) {
-                controller.setShowGrid(on);
-            }
-        })).padBottom(8f).row();
-
-        gameGroup.add(toggleRow(skin, "Debug mode (cheats)", controller.isDebugMode(), new BoolSetter() {
-            @Override
-            public void set(boolean on) {
-                controller.setDebugMode(on);
-            }
-        })).row();
-
-        panel.add(gameGroup).width(520f).padBottom(20f).row();
-
-        TextButton doneBtn = new TextButton("DONE", skin, "green");
-        doneBtn.getLabel().setFontScale(UiFonts.scale(0.9f));
-        doneBtn.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                Uimanager.setScreen(new MainMenuView());
-                close.run();
-            }
-        });
-        panel.add(doneBtn).width(180f).height(50f);
-
+    private static void buildPanelStack(Table wrapper, Table panel) {
         Stack panelStack = new Stack();
         panelStack.add(panel);
 

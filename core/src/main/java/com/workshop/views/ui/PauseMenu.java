@@ -3,6 +3,8 @@ package com.workshop.views.ui;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -32,7 +34,8 @@ public final class PauseMenu {
     private PauseMenu() {
     }
 
-    public static void show(final Stage stage, String objective, final Runnable onResume, final Runnable onRestart, String exitLabel, final Runnable onExit) {
+    public static void show(final Stage stage, String objective, final Runnable onResume,
+                            final Runnable onRestart, String exitLabel, final Runnable onExit) {
         final Skin skin = Uimanager.getSkin();
         final Table dim = new Table();
         dim.setFillParent(true);
@@ -64,17 +67,26 @@ public final class PauseMenu {
         }
         panel.add(volumeRow(skin, "Music", true)).padBottom(8f).row();
         panel.add(volumeRow(skin, "Sound FX", false)).padBottom(20f).row();
+        panel.add(buildButtons(skin, close, onResume, onRestart, exitLabel, onExit));
+        buildPanelStack(wrapper, panel);
+    }
+
+    private static Table buildButtons(Skin skin, Runnable close, Runnable onResume,
+                                      Runnable onRestart, String exitLabel, Runnable onExit) {
         Table buttons = new Table();
         if (onExit != null) {
             buttons.add(button(skin, exitLabel == null ? "SAVE AND EXIT" : exitLabel, "purple", close, onExit))
-                    .width(190f).height(50f).padRight(10f);
+                .width(190f).height(50f).padRight(10f);
         }
         if (onRestart != null) {
             buttons.add(button(skin, "RESTART", "brown", close, onRestart))
-                    .width(160f).height(50f).padRight(10f);
+                .width(160f).height(50f).padRight(10f);
         }
         buttons.add(button(skin, "RESUME", "green", close, onResume)).width(160f).height(50f);
-        panel.add(buttons);
+        return buttons;
+    }
+
+    private static void buildPanelStack(Table wrapper, Table panel) {
         Stack panelStack = new Stack();
         panelStack.add(panel);
         Image topper = uiImage(PAUSE, "windowtopper");
@@ -98,7 +110,7 @@ public final class PauseMenu {
     }
 
     public static void show(Stage stage, String objective, Runnable onResume,
-                           Runnable onRestart, Runnable onSaveExit) {
+                            Runnable onRestart, Runnable onSaveExit) {
         show(stage, objective, onResume, onRestart, "SAVE AND EXIT", onSaveExit);
     }
 
@@ -258,7 +270,8 @@ public final class PauseMenu {
     }
 
     private static Drawable solid(Color color) {
-        TextureRegionDrawable drawable = new TextureRegionDrawable(new com.badlogic.gdx.graphics.g2d.TextureRegion(pixel()));
+        TextureRegionDrawable drawable = new TextureRegionDrawable(
+            new com.badlogic.gdx.graphics.g2d.TextureRegion(pixel()));
         return drawable.tint(color);
     }
 

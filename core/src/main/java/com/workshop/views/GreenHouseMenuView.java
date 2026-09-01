@@ -31,14 +31,11 @@ public class GreenHouseMenuView implements Screen {
 
     private static final String ZEN = "zengarden";
     private static final String LOD = "ui_lod_768";
-
     private static final float CELL_W = 168f;
     private static final float CELL_H = 216f;
     private static final float PLANT_SIZE = 112f;
-
     private static Texture potTexture;
     private static boolean potLoadTried;
-
     private final Stage stage;
     private final Skin skin;
 
@@ -47,16 +44,29 @@ public class GreenHouseMenuView implements Screen {
         this.stage = new Stage(new ScreenViewport());
         new GreenHouseController();
     }
-
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
         rebuild();
     }
-
     private void rebuild() {
         stage.clear();
-
+        buildBackgroundLayers();
+        Table root = new Table();
+        root.setFillParent(true);
+        root.top();
+        stage.addActor(root);
+        root.add(buildHeader()).growX().padTop(10f).padLeft(14f).padRight(14f).row();
+        Label title = new Label("GREEN HOUSE", skin, "big_outline");
+        title.setFontScale(UiFonts.scale(0.8f));
+        root.add(title).padTop(2f).row();
+        Label subtitle = new Label("Water your sprouts and collect grown plants", skin, "secondary");
+        subtitle.setFontScale(UiFonts.scale(0.9f));
+        root.add(subtitle).padBottom(8f).row();
+        root.add(buildGridPane()).grow().padLeft(14f).padRight(14f).padBottom(6f).row();
+        root.add(buildFooter()).growX().padBottom(8f).padLeft(14f).padRight(14f);
+    }
+    private void buildBackgroundLayers() {
         Table background = new Table();
         background.setFillParent(true);
         background.setTouchable(Touchable.disabled);
@@ -64,7 +74,6 @@ public class GreenHouseMenuView implements Screen {
         if (backdrop == null) backdrop = skinDrawable("image_ui_dialog_asset_inner_bkgd_10");
         if (backdrop != null) background.setBackground(backdrop);
         stage.addActor(background);
-
         Image glow = uiImage(ZEN, "boostGlow");
         if (glow != null) {
             glow.setScaling(Scaling.fit);
@@ -76,22 +85,8 @@ public class GreenHouseMenuView implements Screen {
             glowHolder.add(glow).size(820f, 820f);
             stage.addActor(glowHolder);
         }
-
-        Table root = new Table();
-        root.setFillParent(true);
-        root.top();
-        stage.addActor(root);
-
-        root.add(buildHeader()).growX().padTop(10f).padLeft(14f).padRight(14f).row();
-
-        Label title = new Label("GREEN HOUSE", skin, "big_outline");
-        title.setFontScale(UiFonts.scale(0.8f));
-        root.add(title).padTop(2f).row();
-
-        Label subtitle = new Label("Water your sprouts and collect grown plants", skin, "secondary");
-        subtitle.setFontScale(UiFonts.scale(0.9f));
-        root.add(subtitle).padBottom(8f).row();
-
+    }
+    private ScrollPane buildGridPane() {
         Table grid = new Table();
         for (int y = 1; y <= 4; y++) {
             for (int x = 1; x <= 5; x++) {
@@ -99,19 +94,13 @@ public class GreenHouseMenuView implements Screen {
             }
             grid.row();
         }
-
         ScrollPane scroll = new ScrollPane(grid, skin);
         scroll.setFadeScrollBars(false);
         scroll.setOverscroll(false, false);
-        root.add(scroll).grow().padLeft(14f).padRight(14f).padBottom(6f).row();
-
-        root.add(buildFooter()).growX().padBottom(8f).padLeft(14f).padRight(14f);
+        return scroll;
     }
-
-
     private Table buildHeader() {
         Table header = new Table();
-
         Runnable back = new Runnable() {
             @Override
             public void run() {
@@ -131,9 +120,7 @@ public class GreenHouseMenuView implements Screen {
             backButton = fallback;
         }
         header.add(backButton).size(60f, 58f).left();
-
         header.add(new Actor()).expandX();
-
         Table wallet = new Table();
         Player player = GeneralApp.getCurrentPlayer();
         wallet.add(counter("coin", player == null ? 0 : player.getCoins())).padRight(10f);
@@ -141,12 +128,10 @@ public class GreenHouseMenuView implements Screen {
         header.add(wallet).right();
         return header;
     }
-
     private Table counter(String iconName, int amount) {
         Table pill = new Table();
         Drawable frame = firstDrawable(new String[]{"button_generic_currency_normal", "finish_timer_background"}, null);
         if (frame != null) pill.setBackground(frame);
-
         Image icon = uiImage(UiAssets.ALWAYS_LOADED_2, iconName);
         if (icon != null) {
             icon.setScaling(Scaling.fit);
@@ -157,10 +142,8 @@ public class GreenHouseMenuView implements Screen {
         pill.add(value).padRight(12f).padLeft(icon == null ? 12f : 0f);
         return pill;
     }
-
     private Table buildFooter() {
         Table footer = new Table();
-
         Runnable toShop = new Runnable() {
             @Override
             public void run() {
@@ -175,7 +158,6 @@ public class GreenHouseMenuView implements Screen {
         return footer;
     }
 
-
     private class PotWidget extends Table {
         private final int xPos;
         private final int yPos;
@@ -188,74 +170,20 @@ public class GreenHouseMenuView implements Screen {
         private final Image waterHint;
         private String currentPlantShown;
         private String currentAction = "";
-
         PotWidget(int x, int y, Skin skin) {
             this.xPos = x;
             this.yPos = y;
-
             Label coords = new Label("(" + x + "," + y + ")", skin, "secondary");
             coords.setColor(new Color(1f, 1f, 1f, 0.7f));
             coords.setFontScale(UiFonts.scale(0.7f));
             add(coords).padTop(4f).row();
-
-            Stack potStack = new Stack();
-
-            readyGlow = uiImage(ZEN, "highlight_217x217");
-            if (readyGlow != null) {
-                readyGlow.setScaling(Scaling.fit);
-                readyGlow.setColor(1f, 0.95f, 0.6f, 0.75f);
-                readyGlow.setVisible(false);
-                potStack.add(readyGlow);
-            }
-
-            Image pot = potImage();
-            if (pot != null) {
-                pot.setScaling(Scaling.fit);
-                Table potHolder = new Table();
-                potHolder.add(pot).size(120f, 108f).expand().bottom();
-                potStack.add(potHolder);
-            }
-
             plantSlot = new Table();
-            Table plantHolder = new Table();
-            plantHolder.add(plantSlot).size(PLANT_SIZE, PLANT_SIZE).expand().bottom().padBottom(34f);
-            potStack.add(plantHolder);
-
             lockIcon = uiImage(ZEN, "locked_pot_icon");
-            if (lockIcon != null) {
-                lockIcon.setScaling(Scaling.fit);
-                lockIcon.setVisible(false);
-                Table lockHolder = new Table();
-                lockHolder.add(lockIcon).size(52f, 60f).expand().center();
-                potStack.add(lockHolder);
-            }
-
+            readyGlow = uiImage(ZEN, "highlight_217x217");
             waterHint = uiImage(ZEN, "readytowater");
-            if (waterHint != null) {
-                waterHint.setScaling(Scaling.fit);
-                waterHint.setVisible(false);
-                Table hintHolder = new Table();
-                hintHolder.add(waterHint).size(46f, 46f).expand().top().right().pad(2f);
-                potStack.add(hintHolder);
-            }
-
-            add(potStack).size(158f, 132f).row();
-
-            Stack statusRow = new Stack();
-            Image statusBg = uiImage(ZEN, "finish_timer_background");
-            if (statusBg != null) {
-                statusBg.setScaling(Scaling.stretch);
-                statusRow.add(statusBg);
-            }
+            add(buildPotStack()).size(158f, 132f).row();
             statusLabel = new Label("Checking...", skin, "medium_outline");
-            statusLabel.setAlignment(Align.center);
-            statusLabel.setWrap(true);
-            statusLabel.setFontScale(UiFonts.scale(0.26f));
-            Table statusHolder = new Table();
-            statusHolder.add(statusLabel).width(CELL_W - 34f).expand().center();
-            statusRow.add(statusHolder);
-            add(statusRow).width(CELL_W - 18f).height(38f).padTop(2f).row();
-
+            add(buildStatusRow()).width(CELL_W - 18f).height(38f).padTop(2f).row();
             Runnable action = new Runnable() {
                 @Override
                 public void run() {
@@ -271,7 +199,53 @@ public class GreenHouseMenuView implements Screen {
             }
             add(actionButton).width(CELL_W - 40f).height(40f).padTop(2f).padBottom(6f);
         }
-
+        private Stack buildPotStack() {
+            Stack potStack = new Stack();
+            if (readyGlow != null) {
+                readyGlow.setScaling(Scaling.fit);
+                readyGlow.setColor(1f, 0.95f, 0.6f, 0.75f);
+                readyGlow.setVisible(false);
+                potStack.add(readyGlow);
+            }
+            Image pot = potImage();
+            if (pot != null) {
+                pot.setScaling(Scaling.fit);
+                Table potHolder = new Table();
+                potHolder.add(pot).size(120f, 108f).expand().bottom();
+                potStack.add(potHolder);
+            }            Table plantHolder = new Table();
+            plantHolder.add(plantSlot).size(PLANT_SIZE, PLANT_SIZE).expand().bottom().padBottom(34f);
+            potStack.add(plantHolder);            if (lockIcon != null) {
+                lockIcon.setScaling(Scaling.fit);
+                lockIcon.setVisible(false);
+                Table lockHolder = new Table();
+                lockHolder.add(lockIcon).size(52f, 60f).expand().center();
+                potStack.add(lockHolder);
+            }
+            if (waterHint != null) {
+                waterHint.setScaling(Scaling.fit);
+                waterHint.setVisible(false);
+                Table hintHolder = new Table();
+                hintHolder.add(waterHint).size(46f, 46f).expand().top().right().pad(2f);
+                potStack.add(hintHolder);
+            }
+            return potStack;
+        }
+        private Stack buildStatusRow() {
+            Stack statusRow = new Stack();
+            Image statusBg = uiImage(ZEN, "finish_timer_background");
+            if (statusBg != null) {
+                statusBg.setScaling(Scaling.stretch);
+                statusRow.add(statusBg);
+            }
+            statusLabel.setAlignment(Align.center);
+            statusLabel.setWrap(true);
+            statusLabel.setFontScale(UiFonts.scale(0.26f));
+            Table statusHolder = new Table();
+            statusHolder.add(statusLabel).width(CELL_W - 34f).expand().center();
+            statusRow.add(statusHolder);
+            return statusRow;
+        }
         private Label findLabel(Actor actor) {
             if (actor instanceof Label) return (Label) actor;
             if (actor instanceof Group) {
@@ -282,80 +256,81 @@ public class GreenHouseMenuView implements Screen {
             }
             return null;
         }
-
         private void setActionText(String text) {
             if (text.equals(currentAction)) return;
             currentAction = text;
             if (actionLabel != null) actionLabel.setText(text);
             else if (actionButton instanceof TextButton) ((TextButton) actionButton).setText(text);
         }
-
         @Override
         public void act(float delta) {
             super.act(delta);
             updatePotUI();
         }
-
         private void updatePotUI() {
             int index = (yPos - 1) * 5 + (xPos - 1);
             if (index >= GreenHouseController.pots.size()) return;
             Pot pot = GreenHouseController.pots.get(index);
-
             if (!pot.isActive()) {
-                statusLabel.setText("LOCKED");
-                statusLabel.setColor(Color.SALMON);
-                actionButton.setVisible(false);
-                if (lockIcon != null) lockIcon.setVisible(true);
-                if (readyGlow != null) readyGlow.setVisible(false);
-                if (waterHint != null) waterHint.setVisible(false);
-                updatePlantSlot(null);
+                setLockedState();
                 return;
             }
-
             if (lockIcon != null) lockIcon.setVisible(false);
             actionButton.setVisible(true);
-
             if (pot.getPlantName() == null) {
-                statusLabel.setText("EMPTY");
-                statusLabel.setColor(Color.WHITE);
-                setActionText("PLANT");
-                if (readyGlow != null) readyGlow.setVisible(false);
-                if (waterHint != null) waterHint.setVisible(true);
-                updatePlantSlot(null);
+                setEmptyState();
                 return;
             }
-
             updatePlantSlot(pot.getPlantName());
             long currentTimeSeconds = System.currentTimeMillis() / 1000;
             long totalPeriod = pot.getPlantName().equalsIgnoreCase("Marigold") ? 7200 : 28800;
             long secondsLeft = totalPeriod - (currentTimeSeconds - pot.getLastTakeIn());
-
             if (secondsLeft <= 0) {
-                statusLabel.setText(pot.getPlantName() + " READY!");
-                statusLabel.setColor(Color.GOLD);
-                setActionText("COLLECT");
-                if (readyGlow != null) readyGlow.setVisible(true);
-                if (waterHint != null) waterHint.setVisible(false);
+                setReadyState(pot.getPlantName());
             } else {
-                long hours = secondsLeft / 3600;
-                long minutes = (secondsLeft % 3600) / 60;
-                long seconds = secondsLeft % 60;
-                statusLabel.setText(pot.getPlantName() + " "
-                    + String.format("%02d:%02d:%02d", hours, minutes, seconds));
-                statusLabel.setColor(Color.SKY);
-                setActionText("GROW (GEM)");
-                if (readyGlow != null) readyGlow.setVisible(false);
-                if (waterHint != null) waterHint.setVisible(false);
+                setGrowingState(pot.getPlantName(), secondsLeft);
             }
         }
-
+        private void setLockedState() {
+            statusLabel.setText("LOCKED");
+            statusLabel.setColor(Color.SALMON);
+            actionButton.setVisible(false);
+            if (lockIcon != null) lockIcon.setVisible(true);
+            if (readyGlow != null) readyGlow.setVisible(false);
+            if (waterHint != null) waterHint.setVisible(false);
+            updatePlantSlot(null);
+        }
+        private void setEmptyState() {
+            statusLabel.setText("EMPTY");
+            statusLabel.setColor(Color.WHITE);
+            setActionText("PLANT");
+            if (readyGlow != null) readyGlow.setVisible(false);
+            if (waterHint != null) waterHint.setVisible(true);
+            updatePlantSlot(null);
+        }
+        private void setReadyState(String plantName) {
+            statusLabel.setText(plantName + " READY!");
+            statusLabel.setColor(Color.GOLD);
+            setActionText("COLLECT");
+            if (readyGlow != null) readyGlow.setVisible(true);
+            if (waterHint != null) waterHint.setVisible(false);
+        }
+        private void setGrowingState(String plantName, long secondsLeft) {
+            long hours = secondsLeft / 3600;
+            long minutes = (secondsLeft % 3600) / 60;
+            long seconds = secondsLeft % 60;
+            statusLabel.setText(plantName + " "
+                + String.format("%02d:%02d:%02d", hours, minutes, seconds));
+            statusLabel.setColor(Color.SKY);
+            setActionText("GROW (GEM)");
+            if (readyGlow != null) readyGlow.setVisible(false);
+            if (waterHint != null) waterHint.setVisible(false);
+        }
         private void updatePlantSlot(String plantName) {
             if (java.util.Objects.equals(plantName, currentPlantShown)) return;
             currentPlantShown = plantName;
             plantSlot.clearChildren();
-
             if (plantName == null) {
-
                 Image sprout = uiImage(ZEN, "sprout_39x25");
                 if (sprout == null) sprout = uiImage(ZEN, "sprout_23x47");
                 if (sprout != null) {
@@ -365,7 +340,6 @@ public class GreenHouseMenuView implements Screen {
                 }
                 return;
             }
-
             if (!PamAssets.isEnabled()) return;
             PlantType type = PlantType.fromString(plantName);
             if (type == null) return;
@@ -374,7 +348,6 @@ public class GreenHouseMenuView implements Screen {
             PamActor plant = new PamActor(ref);
             plantSlot.add(plant).size(PLANT_SIZE, PLANT_SIZE).expand().bottom();
         }
-
         private void handleAction() {
             String resultMessage = "";
             if ("PLANT".equals(currentAction)) {
@@ -387,7 +360,6 @@ public class GreenHouseMenuView implements Screen {
             Uimanager.showToast(stage, resultMessage, resultMessage.toLowerCase().contains("error"));
         }
     }
-
     private Image potImage() {
         TextureRegion custom = potRegion();
         if (custom != null) return new Image(custom);
@@ -395,7 +367,6 @@ public class GreenHouseMenuView implements Screen {
             "Zen_Pot_Water_160x97", "Growing_Plant_Slot_184x161",
             "Growing_Plant_Slot_122x161", "Growing_Plant_Slot_176x106"}, ZEN);
     }
-
     private static Texture scanForPot() {
         String[] bases = {".", "assets", "assets/assets", "core/assets", "lwjgl3", "lwjgl3/assets", ".."};
         for (String base : bases) {
@@ -414,7 +385,6 @@ public class GreenHouseMenuView implements Screen {
         }
         return null;
     }
-
     private static java.io.File findPotFile(java.io.File dir, int depth) {
         if (depth > 2) return null;
         java.io.File direct = new java.io.File(dir, "pot.png");
@@ -430,7 +400,6 @@ public class GreenHouseMenuView implements Screen {
         }
         return null;
     }
-
     public static TextureRegion potRegion() {
         if (potTexture == null && !potLoadTried) {
             potLoadTried = true;
@@ -484,7 +453,6 @@ public class GreenHouseMenuView implements Screen {
         }
         return null;
     }
-
     private Drawable firstDrawable(String[] names, String atlasHint) {
         for (String name : names) {
             TextureRegion region = atlasHint == null ? UiAssets.region(name) : UiAssets.region(atlasHint, name);
@@ -492,12 +460,10 @@ public class GreenHouseMenuView implements Screen {
         }
         return null;
     }
-
     private Image uiImage(String atlasHint, String name) {
         TextureRegion region = atlasHint == null ? UiAssets.region(name) : UiAssets.region(atlasHint, name);
         return region == null ? null : new Image(region);
     }
-
     private Drawable skinDrawable(String name) {
         try {
             return skin.getDrawable(name);
@@ -505,7 +471,6 @@ public class GreenHouseMenuView implements Screen {
             return null;
         }
     }
-
     private ClickListener clickHandler(final Runnable action) {
         return new ClickListener() {
             @Override
@@ -514,7 +479,6 @@ public class GreenHouseMenuView implements Screen {
             }
         };
     }
-
     @Override
     public void render(float delta) {
         PamAssets.update();
@@ -523,24 +487,19 @@ public class GreenHouseMenuView implements Screen {
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1f / 30f));
         stage.draw();
     }
-
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
-
     @Override
     public void pause() {
     }
-
     @Override
     public void resume() {
     }
-
     @Override
     public void hide() {
     }
-
     @Override
     public void dispose() {
         stage.dispose();
