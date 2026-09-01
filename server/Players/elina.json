@@ -224,22 +224,22 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 40,
+      "targetAmount": 20,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 300,
-      "targetAmount": 5000,
+      "progress": 0,
+      "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
     },
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 2,
+      "progress": 0,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -279,10 +279,10 @@
     {
       "questName": "Blooming in Limits",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Win after Win",
@@ -303,18 +303,18 @@
     {
       "questName": "No OCD",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Cloudy Day",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "One Column Less",
@@ -327,10 +327,10 @@
     {
       "questName": "Defenseless Row",
       "category": "DAILY",
-      "progress": 1,
+      "progress": 0,
       "targetAmount": 1,
-      "completed": true,
-      "rewardApplied": true
+      "completed": false,
+      "rewardApplied": false
     },
     {
       "questName": "Defenseless Cross",
@@ -341,5 +341,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-31"
+  "questDailyDate": "2026-09-01"
 }

@@ -31,25 +31,15 @@ import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiButton;
 import com.workshop.views.ui.UiFonts;
 
-/**
- * ‫منوی گلخانه با طراحیِ باغِ زنِ PvZ2: هر خانه یک گلدانِ تصویری،‬
- * ‫زیرِ پایِ خاکی، هاله‌ی آماده‌بودن، قفلِ گلدانِ بازنشده و تایمرِ روی نوار.‬
- *
- * <p>‫تصویرِ گلدان از فایلِ pot.png خوانده می‌شود و بقیه‌ی تصویرها از‬
- * {@code ATLASIMAGE_ATLAS_ZENGARDENGROUP_768_00} ‫و اطلس‌های عمومی.‬</p>
- */
 public class GreenHouseMenuView implements Screen {
 
-    /** ‫اطلسِ باغِ زن (گلدان، آب، جوانه، قفل).‬ */
     private static final String ZEN = "zengarden";
     private static final String LOD = "ui_lod_768";
 
     private static final float CELL_W = 168f;
     private static final float CELL_H = 216f;
-    /** ‫اندازهٔ نمایشِ خودِ گیاه — بدونِ مربعِ پس‌زمینه.‬ */
     private static final float PLANT_SIZE = 112f;
 
-    /** ‫تکسچرِ گلدانِ سفارشی (یک‌بار لود می‌شود).‬ */
     private static Texture potTexture;
     private static boolean potLoadTried;
 
@@ -67,8 +57,6 @@ public class GreenHouseMenuView implements Screen {
         Gdx.input.setInputProcessor(stage);
         rebuild();
     }
-
-    // --------------------------------------------------------------- structure
 
     private void rebuild() {
         stage.clear();
@@ -109,7 +97,6 @@ public class GreenHouseMenuView implements Screen {
         root.add(subtitle).padBottom(8f).row();
 
         Table grid = new Table();
-        // ‫کنترلر: y از ۱ تا ۴ و x از ۱ تا ۵.‬
         for (int y = 1; y <= 4; y++) {
             for (int x = 1; x <= 5; x++) {
                 grid.add(new PotWidget(x, y, skin)).size(CELL_W, CELL_H).pad(4f);
@@ -159,7 +146,6 @@ public class GreenHouseMenuView implements Screen {
         return header;
     }
 
-    /** ‫شمارنده‌ی سکه/جواهر.‬ */
     private Table counter(String iconName, int amount) {
         Table pill = new Table();
         Drawable frame = firstDrawable(new String[] {"button_generic_currency_normal", "finish_timer_background"}, null);
@@ -176,7 +162,6 @@ public class GreenHouseMenuView implements Screen {
         return pill;
     }
 
-    /** ‫پایینِ صفحه: دکمه‌ی فروشگاه و نوارِ دیباگ.‬ */
     private Table buildFooter() {
         Table footer = new Table();
 
@@ -190,16 +175,11 @@ public class GreenHouseMenuView implements Screen {
                 "brandconnectbutton_golden", "brandconnectbutton_golden_down",
                 "GO TO SHOP", "medium_outline", 0.32f, "brown", toShop);
         footer.add(shopButton).size(210f, 60f).left();
-        // ‫نوارِ Coins:/Gems: پایین حذف شد؛ همان موجودیِ بالایِ صفحه کافی است.‬
         footer.add().expandX();
         return footer;
     }
 
-    // ------------------------------------------------------------------ widget
-
-    /**
-     * ‫ویجتِ هر گلدان که وضعیتِ خودش را هر فریم به‌روز می‌کند (تایمرِ رشد).‬
-     */
+    // widget for pots and its shows
     private class PotWidget extends Table {
         private final int xPos;
         private final int yPos;
@@ -217,14 +197,11 @@ public class GreenHouseMenuView implements Screen {
             this.xPos = x;
             this.yPos = y;
 
-            // ‫بدونِ هیچ پس‌زمینه‌ای؛ فقط گلدان و گیاه دیده می‌شوند.‬
-
             Label coords = new Label("(" + x + "," + y + ")", skin, "secondary");
             coords.setColor(new Color(1f, 1f, 1f, 0.7f));
             coords.setFontScale(UiFonts.scale(0.7f));
             add(coords).padTop(4f).row();
 
-            // ‫لایه‌های گلدان: هاله ← گلدان ← گیاه ← قفل/آب.‬
             Stack potStack = new Stack();
 
             readyGlow = uiImage(ZEN, "highlight_217x217");
@@ -268,7 +245,6 @@ public class GreenHouseMenuView implements Screen {
 
             add(potStack).size(158f, 132f).row();
 
-            // ‫تایمر/وضعیت روی نوارِ پس‌زمینه.‬
             Stack statusRow = new Stack();
             Image statusBg = uiImage(ZEN, "finish_timer_background");
             if (statusBg != null) {
@@ -284,7 +260,6 @@ public class GreenHouseMenuView implements Screen {
             statusRow.add(statusHolder);
             add(statusRow).width(CELL_W - 18f).height(38f).padTop(2f).row();
 
-            // ‫دکمه‌ی عملیات با اسپرایتِ باغِ زن.‬
             Runnable action = new Runnable() {
                 @Override
                 public void run() {
@@ -301,7 +276,6 @@ public class GreenHouseMenuView implements Screen {
             add(actionButton).width(CELL_W - 40f).height(40f).padTop(2f).padBottom(6f);
         }
 
-        /** ‫لی��لِ داخلِ دکمه تا متنش را بتوانیم عوض کنیم.‬ */
         private Label findLabel(Actor actor) {
             if (actor instanceof Label) return (Label) actor;
             if (actor instanceof Group) {
@@ -418,23 +392,14 @@ public class GreenHouseMenuView implements Screen {
         }
     }
 
-    // -------------------------------------------------------------- asset utils
-
-    /**
-     * ‫تصویرِ گلدانِ سفارشی (pot.png). مسیرهای مختلف امتحان می‌شوند تا‬
-     * ‫فرقی نکند فایل را کجای پوشه‌ی assets گذاشته باشی؛ اگر نبود،‬
-     * ‫به اسپرایتِ خودِ بازی برمی‌گردد.‬
-     */
     private Image potImage() {
         TextureRegion custom = potRegion();
         if (custom != null) return new Image(custom);
-        // ‫اگر تصویرِ گلدان پیدا نشد، سراغِ گلدان‌هایِ خودِ باغِ زن می‌رویم — دیگر مربعِ قهوه‌ای نه.‬
         return firstImage(new String[] {
                 "Zen_Pot_Water_160x97", "Growing_Plant_Slot_184x161",
                 "Growing_Plant_Slot_122x161", "Growing_Plant_Slot_176x106"}, ZEN);
     }
 
-    /** ‫جستجویِ عمیقِ pot.png در پوشه‌هایِ معمولیِ پروژه.‬ */
     private static Texture scanForPot() {
         String[] bases = {".", "assets", "assets/assets", "core/assets", "lwjgl3", "lwjgl3/assets", ".."};
         for (String base : bases) {
@@ -449,7 +414,6 @@ public class GreenHouseMenuView implements Screen {
                     return texture;
                 }
             } catch (Exception ignored) {
-                // ‫این مسیر جواب نداد؛ بعدی.‬
             }
         }
         return null;
@@ -503,7 +467,6 @@ public class GreenHouseMenuView implements Screen {
                         break;
                     }
                 } catch (Exception ignored) {
-                    // ‫این مسیر جواب نداد؛ بعدی.‬
                 }
             }
             if (potTexture == null) {
@@ -516,15 +479,6 @@ public class GreenHouseMenuView implements Screen {
             }
         }
         return potTexture == null ? null : new TextureRegion(potTexture);
-    }
-
-    /** ‫آزادکردنِ تکسچرِ گلدان در پایانِ بازی.‬ */
-    public static void disposeShared() {
-        if (potTexture != null) {
-            potTexture.dispose();
-            potTexture = null;
-        }
-        potLoadTried = false;
     }
 
     private Image firstImage(String[] names, String atlasHint) {
@@ -564,8 +518,6 @@ public class GreenHouseMenuView implements Screen {
             }
         };
     }
-
-    // ------------------------------------------------------------------ screen
 
     @Override
     public void render(float delta) {

@@ -22,25 +22,13 @@ import java.util.Set;
  */
 public final class AssetRoots {
 
-    /** ‫اجازه‌ی تعیینِ دستیِ مسیر با -Dpvz.ui.exports=... یا -Dpvz.assets=...‬ */
     public static final String PROP_UI_EXPORTS = "pvz.ui.exports";
     public static final String PROP_PAM_ASSETS = "pvz.assets";
 
-    /** ‫شرطِ درست بودنِ یک پوشه (مثلا این‌که داخلش پوشه‌های ATLASIMAGE_... باشد).‬ */
     public interface Check {
         boolean isValid(FileHandle candidate);
     }
 
-    private AssetRoots() {
-    }
-
-    /**
-     * @param label       ‫اسمِ نمایشی برای لاگ (مثلا "UiAssets").‬
-     * @param configured  ‫مسیری که در Main نوشته شده (مثلا "assets/Exports").‬
-     * @param systemProp  ‫اسمِ system property برای بازنویسیِ مسیر؛ می‌تواند null باشد.‬
-     * @param check       ‫شرطِ معتبر بودنِ پوشه.‬
-     * @return ‫اولین پوشه‌ی معتبر یا null.‬
-     */
     public static FileHandle resolve(String label, String configured, String systemProp, Check check) {
         List<FileHandle> candidates = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
@@ -62,7 +50,6 @@ public final class AssetRoots {
             try {
                 if (!candidate.exists()) continue;
                 if (check != null && !check.isValid(candidate)) {
-                    // ‫شاید یک لایه اضافه دارد (Exports/Exports یا assets/assets).‬
                     FileHandle nested = nested(candidate, check);
                     if (nested != null) {
                         System.out.println(label + ": using asset root " + nested);
@@ -73,11 +60,9 @@ public final class AssetRoots {
                 System.out.println(label + ": using asset root " + candidate);
                 return candidate;
             } catch (Exception ignored) {
-                // ‫این کاندید قابلِ خواندن نبود؛ برو بعدی.‬
             }
         }
 
-        // ‫آخرین تلاش: از ریشه‌های معمول به طور بازگشتی می‌گردیم.‬
         String[] scanBases = {".", "assets", "assets/assets", "core/assets", ".."};
         for (String base : scanBases) {
             FileHandle baseHandle = null;
@@ -99,18 +84,14 @@ public final class AssetRoots {
                     System.out.println(label + ": using asset root (deep scan) " + found);
                     return found;
                 }
-            } catch (Exception ignored) {
-                // ‫این ریشه قابلِ گشتن نبود.‬
+            } catch (Exception ignored) { // not possible to check
             }
         }
-
-        System.err.println(label + ": asset folder not found. tried -> " + tried
-                + "  | working dir = " + new java.io.File(".").getAbsolutePath()
+        System.err.println(label + ": asset folder not found. tried -> " + tried + "  | working dir = " + new java.io.File(".").getAbsolutePath()
                 + "  | hint: put the folder next to the game or run with -D" + systemProp + "=<absolute path>");
         return null;
     }
 
-    /** ‫تا سه لایه پایین‌تر را هم می‌گردد (پوشه‌ی هم‌نام یا زیرپوشه‌ها).‬ */
     private static FileHandle nested(FileHandle folder, Check check) {
         return nested(folder, check, 0);
     }
@@ -128,12 +109,11 @@ public final class AssetRoots {
                 if (deeper != null) return deeper;
             }
         } catch (Exception ignored) {
-            // ‫لیست‌کردن ممکن نبود.‬
+            // not possible to open
         }
         return null;
     }
 
-    /** ‫حالت‌های مختلفِ همان مسیر: با/بدون پیشوندِ assets و یک پوشه بالاتر.‬ */
     private static List<String> variants(String configured) {
         List<String> out = new ArrayList<>();
         if (configured == null || configured.trim().isEmpty()) return out;
@@ -144,8 +124,6 @@ public final class AssetRoots {
         addUnique(out, path);
         if (path.startsWith("assets/")) addUnique(out, path.substring("assets/".length()));
 
-        // ‫مهم: بعضی پروژه‌ها یک لایه‌ی assets درونِ assets دارند،‬
-        // ‫پس "assets/Exports" روی دیسک می‌شود "assets/assets/Exports".‬
         addUnique(out, "assets/" + path);
 
         String leaf = path.contains("/") ? path.substring(path.lastIndexOf('/') + 1) : path;

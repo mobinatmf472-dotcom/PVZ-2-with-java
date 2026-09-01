@@ -17,23 +17,14 @@ import com.workshop.views.ui.UiFonts;
 
 import java.util.List;
 
-/**
- * ‫منوی اخبار (فاز دو): طبق تصویر مرجع «News and Updates»، یک لایه (پاپ‌آپ) روی صفحه‌ای که از آن‬
- * ‫باز شده می‌نشیند.‬
- * <p>
- * ‫باگِ قبلی: خبرِ خوانده‌نشده فقط بجِ علامتِ تعجب را روشن می‌کرد ولی در این لیست دیده نمی‌شد؛‬
- * ‫چون لیست از {@code fetchAllNews()} پر می‌شد و خوانده‌نشده‌ها هرگز داخلِ allNews نمی‌رفتند. حالا‬
- * ‫همهٔ خبرها از یک انبارهٔ مشترک خوانده می‌شوند و خوانده‌نشده‌ها با نشانِ NEW مشخصند.‬
- */
 public class NewsMenuView {
 
     public static void open(Stage stage) {
         Skin skin = Uimanager.getSkin();
         NewsMenuController controller = new NewsMenuController();
 
-        // ‫اول لیست گرفته می‌شود، بعد خوانده‌شده علامت می‌خورد؛ وگرنه نشانِ NEW همین بار هم پاک می‌شد.‬
         final List<News> items = controller.getNewsItems();
-        controller.markAllRead();
+        controller.markAllRead(); // opening == they've been read
 
         Uimanager.showOverlay(stage, "News and Updates", 620, (content, close) -> {
             Table listTable = new Table();
@@ -56,7 +47,6 @@ public class NewsMenuView {
         });
     }
 
-    /** ‫یک کارتِ خبر: آیکن، عنوان، متن، و برچسبِ NEW برای خوانده‌نشده‌ها.‬ */
     private static Table newsCard(Skin skin, News item) {
         Table card = new Table();
         card.setBackground(skin.getDrawable("image_ui_quests_panel_edge_to_edge_ten"));

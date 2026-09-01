@@ -21,22 +21,12 @@ import com.workshop.views.ui.UiButton;
 import com.workshop.views.ui.UiFonts;
 import com.workshop.views.LeaderboardMenuView;
 
-/**
- * ‫منوی اصلی. ظاهر کاملاً با است‌های خودِ بازی ساخته می‌شود:‬
- * ‫پس‌زمینه‌ی mainmenu_background، لوگوی pvz2_logo_horizontal و آیکون‌های MM_* از‬
- * ‫اطلسِ UI_MAINMENU. منطقِ کنترلرها (لاگ‌اوت، اخبار، تنظیمات، جدولِ امتیازات) دست‌نخورده است.‬
- */
 public class MainMenuView implements Screen {
 
-    /** ‫اطلسِ پس‌زمینه‌ی منوی اصلی (یک تصویرِ تمام‌صفحه).‬ */
     private static final String BG = "mainmenu_background";
-    /** ‫اطلسِ لوگوی بازی.‬ */
     private static final String LOGO = "mainmenulogo";
-    /** ‫اطلسِ آیکون‌ها و قاب‌های منوی اصلی.‬ */
     private static final String MM = UiAssets.MAINMENU;
-    /** ‫اطلسِ فروشگاه (برای دکمه‌ی طلاییِ PLAY).‬ */
     private static final String STORE = "ui_store_768";
-    /** ‫اطلس‌هایی که آیکونِ هم‌معنای هر دکمه درونِشان هست.‬ */
     private static final String ALWAYS_0 = UiAssets.ALWAYS_LOADED;
     private static final String ALWAYS_1 = UiAssets.ALWAYS_LOADED_2;
     private static final String ALMANAC = UiAssets.ALMANAC;
@@ -61,8 +51,6 @@ public class MainMenuView implements Screen {
 
     private void rebuild() {
         stage.clear();
-
-        // ---------------- پس‌زمینه‌ی تمام‌صفحه از است خودِ بازی ----------------
         Image backdrop = uiImage(BG, "mainmenu_background");
         if (backdrop != null) {
             backdrop.setScaling(Scaling.fill);
@@ -93,8 +81,6 @@ public class MainMenuView implements Screen {
 
     private Table buildHeader() {
         Table header = new Table();
-
-        // ‫آلماناخ ← آیکونِ گیاهِ تبِ آلماناخ، مأموریت‌ها ← آیکونِ رسمیِ quests.‬
         Actor almanacButton = iconButton(ALMANAC, "plants_active", "plants_down", "almanac", new Runnable() {
             @Override
             public void run() {
@@ -118,8 +104,6 @@ public class MainMenuView implements Screen {
         })).expandX().right();
         return header;
     }
-
-    // -------------------------------------------------------------------- logo
 
     private Actor buildLogo() {
         Stack stack = new Stack();
@@ -149,17 +133,11 @@ public class MainMenuView implements Screen {
         return stack;
     }
 
-    // ------------------------------------------------------------- news banner
-
     private Actor buildNewsBanner() {
         java.util.List<String> allNews = newsController.getAllNews();
-        // ‫قبلا اینجا getUnreadNews() صدا زده می‌شد که خودش لیستِ خوانده‌نشده‌ها را پاک می‌کرد؛‬
-        // ‫پس علامتِ تعجب می‌آمد ولی خبر دیگر هیچ‌جا دیده نمی‌شد. این فقط شمارش می‌کند.‬
         int unreadCount = newsController.getUnreadCount();
         String bannerText = (allNews != null && !allNews.isEmpty()) ? allNews.get(0) : "No news at the moment.";
-
         Stack stack = new Stack();
-
         Drawable frame = firstDrawable(new String[] {"inset_bkgd", "btn_bkgd", "MM_tile"}, MM);
         if (frame == null) frame = skinDrawable("image_ui_quests_panel_edge_to_edge_ten");
         if (frame != null) {
@@ -170,26 +148,22 @@ public class MainMenuView implements Screen {
 
         Table content = new Table();
         content.pad(12f);
-
         Image newsIcon = uiImage(MM, "MM_NewsIcon");
         if (newsIcon != null) {
             newsIcon.setScaling(Scaling.fit);
             content.add(newsIcon).size(66f, 66f).padRight(10f);
         }
-
         Table textColumn = new Table();
         Label heading = new Label("NEWS", skin, "medium_outline");
         heading.setFontScale(UiFonts.scale(0.34f));
         heading.setColor(new Color(1f, 0.92f, 0.55f, 1f));
         textColumn.add(heading).left().row();
-
         Label bannerLabel = new Label(bannerText, skin, "secondary");
         bannerLabel.setWrap(true);
         bannerLabel.setAlignment(Align.left);
         bannerLabel.setFontScale(UiFonts.scale(0.85f));
         textColumn.add(bannerLabel).width(430f).left().padTop(4f);
         content.add(textColumn).expandX().left();
-
         Image arrow = uiImage(MM, "MM_arrow_right");
         if (arrow != null) {
             arrow.setScaling(Scaling.fit);
@@ -197,7 +171,6 @@ public class MainMenuView implements Screen {
         }
         stack.add(content);
 
-        // ‫نشانِ خبرِ خوانده‌نشده در گوشه‌ی بالا-راست.‬
         if (unreadCount > 0) {
             Table badgeCorner = new Table();
             badgeCorner.top().right().pad(6f);
@@ -217,17 +190,13 @@ public class MainMenuView implements Screen {
         }
 
         stack.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
+            @Override public void clicked(InputEvent event, float x, float y) {
                 NewsMenuView.open(stage);
-                // ‫بعد از دیدنِ خبرها، بجِ خوانده‌نشده باید برود؛ پس بنر بازساخته می‌شود.‬
                 rebuild();
             }
         });
         return stack;
     }
-
-    // -------------------------------------------------------------- play button
 
     private Actor buildPlayButton() {
         Runnable play = new Runnable() {
@@ -241,11 +210,8 @@ public class MainMenuView implements Screen {
                 "PLAY", "big_outline", 0.62f, "green", play);
     }
 
-    // ----------------------------------------------------------------- nav row
-
     private Table buildNavRow() {
         Table navRow = new Table();
-        // ‫هر کاشی آیکونِ هم‌معنای خودش را دارد؛ اگر نبود، فقط نامِ دکمه نوشته می‌شود.‬
         navRow.add(navTile("GREEN HOUSE", ALWAYS_0, "sprout_icon", new Runnable() {
             @Override
             public void run() {
@@ -273,7 +239,6 @@ public class MainMenuView implements Screen {
         return navRow;
     }
 
-    /** ‫کاشیِ ناوبری: قابِ btn_bkgd + آیکون + متن.‬ */
     private Actor navTile(String text, String iconAtlas, String iconName, final Runnable action) {
         Stack stack = new Stack();
 
@@ -294,21 +259,17 @@ public class MainMenuView implements Screen {
             label.setFontScale(UiFonts.scale(0.26f));
             content.add(label).expandX().center().padRight(10f);
         } else {
-            // ‫استِ هم‌معنا پیدا نشد → فقط نامِ دکمه، وسط‌چین و کمی بزرگ‌تر.‬
             label.setFontScale(UiFonts.scale(0.3f));
             content.add(label).expand().center().pad(6f);
         }
         stack.add(content);
 
         if (frame == null) {
-            // ‫اگر است نبود، دکمه‌ی معمولیِ اسکین.‬
             return skinTextButton(text, "brown", action);
         }
         stack.addListener(clickHandler(action));
         return stack;
     }
-
-    // ---------------------------------------------------------------- divider
 
     private Table buildDivider() {
         Table divider = new Table();
@@ -330,8 +291,6 @@ public class MainMenuView implements Screen {
         return divider;
     }
 
-    // ------------------------------------------------------------- bottom bar
-
     private Table buildBottomBar() {
         Table bottomTable = new Table();
 
@@ -342,7 +301,6 @@ public class MainMenuView implements Screen {
                 Uimanager.setScreen(new LoginMenuView());
             }
         };
-        // ‫برای لاگ‌اوت آیکونِ متناسبی در است‌ها نیست → فقط نامِ دکمه.‬
         Actor logoutButton = navTile("LOGOUT", null, null, logout);
         bottomTable.add(logoutButton).size(150f, 54f).pad(6f);
 
@@ -369,7 +327,6 @@ public class MainMenuView implements Screen {
                 showLeaderboard();
             }
         };
-        // ‫جدولِ امتیازات ← جامِ واقعیِ بازی (modern_trophy).‬
         Actor trophyButton = navTile("TROPHY", TROPHIES, "modern_trophy", trophy);
         bottomTable.add(trophyButton).size(150f, 54f).pad(6f);
 
@@ -393,16 +350,10 @@ public class MainMenuView implements Screen {
         return credits;
     }
 
-    // ----------------------------------------------------------- leaderboard
-
-    /** ‫جدول امتیازات — باز کردن صفحه‌ی مجزا با UI گرافیکی کامل.‬ */
     private void showLeaderboard() {
         Uimanager.setScreen(new LeaderboardMenuView());
     }
 
-    // --------------------------------------------------------------- helpers
-
-    /** ‫دکمه‌ی تصویری از اطلس؛ اگر است نبود، آیکونِ اسکین.‬ */
     private Actor iconButton(String atlasHint, String normal, String down, String skinStyle, Runnable action) {
         Actor button = UiButton.imageButton(atlasHint, normal, down, action);
         if (button != null) return button;
