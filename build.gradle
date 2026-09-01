@@ -38,7 +38,7 @@ configure(subprojects) {
 
   checkstyleMain {
     source = fileTree('src/main/java') {
-      include 'com/workshop/models/**'
+      include 'com/workshop/views/**'
     }
   }
 
