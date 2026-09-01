@@ -39,21 +39,14 @@ public class MatchSession {
         return current != null;
     }
 
-    public String getMatchId() {
-        return matchId;
-    }
+
 
     public String getOpponentUsername() {
         return opponentUsername;
     }
 
-    public String getRole() {
-        return role;
-    }
 
-    public String getMatchType() {
-        return matchType;
-    }
+
 
     public boolean isZombie() {
         return MatchFound.ROLE_ZOMBIE.equals(role);
@@ -63,7 +56,5 @@ public class MatchSession {
         return MatchFound.ROLE_PLANTS.equals(role);
     }
 
-    public String getRoleLabel() {
-        return isZombie() ? "Zombies" : "Plants";
-    }
+
 }

@@ -266,7 +266,7 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 10,
+      "targetAmount": 50,
       "completed": true,
       "rewardApplied": true
     },
@@ -383,5 +383,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-31"
+  "questDailyDate": "2026-09-01"
 }

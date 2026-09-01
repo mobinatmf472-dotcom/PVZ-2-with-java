@@ -68,11 +68,10 @@ public class FrozenCavesChapter extends Chapter {
     private static final int[] WAVE_COSTS_LEVEL_2 = {1200, 1700, 2200};
     private static final int[] WAVE_COSTS_LEVEL_3 = {1300, 1800, 2300};
 
-    // تعدادِ زامبیِ هدف برای تکمیلِ ماموریتِ Timed War
+
     public static final int TIMED_WAR_TARGET_KILLS = 5;
 
-    // اندازه‌ی پنجره‌ی زمانیِ رولینگ (نه یک ددلاینِ یک‌بارِ ثابت از ابتدای بازی): در هر لحظه،
-    // تعدادِ زامبی‌هایی که دقیقاً در همین چند ثانیه‌ی اخیر کشته شده‌اند حساب می‌شود
+
     public static final float TIMED_WAR_DURATION_SECONDS = 10.0f;
 
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(
@@ -177,7 +176,7 @@ public class FrozenCavesChapter extends Chapter {
     }
 
     @Override
-    // زمین لول‌های چپتر غار یخی را آماده می‌کند
+
     protected void setUpLevelGround(Game game, int level) {
         checkLevelImplemented(level);
         int[][] slipperyTiles = (level == 1) ? SLIPPERY_TILES_LEVEL_1

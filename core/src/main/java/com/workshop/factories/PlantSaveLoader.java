@@ -9,7 +9,6 @@ import java.util.List;
 
 
 
- //PlantDTO -> PlantFactory.createNewPlant(type) -> Plant.restoreFromDTO(dto) -> CurrentGameData.spawnPlant(plant)
 
 public class PlantSaveLoader {
 

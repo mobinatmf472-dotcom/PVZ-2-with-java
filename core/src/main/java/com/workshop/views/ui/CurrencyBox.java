@@ -14,17 +14,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Scaling;
 
-/**
- * ‫باکسِ سکه/الماس — همان طراحیِ منوی ادونچر، حالا به صورتِ ویجتِ مشترک برای همهٔ منوها.‬
- * <p>
- * ‫قبلا فقط GameChapterMenuView یک متدِ خصوصیِ counter(...) داشت و بقیهٔ منوها از نوارِ سادهٔ‬
- * ‫«Coins: 0 / Gems: 0» در Uimanager استفاده می‌کردند. این کلاس همان باکسِ گرافیکی را یک‌جا می‌سازد:‬
- * ‫پس‌زمینهٔ قرصیِ button_generic_currency + آیکنِ coin/gem + عدد + فلشِ سبزِ «+»، و کلیکِ روی آن‬
- * ‫کاربر را به منوی فروشگاه می‌برد.‬
- */
+
 public final class CurrencyBox {
 
-    /** ‫آیکنِ سکه و الماس در همین اطلسِ همیشه‌لودِ بازی هستند.‬ */
     private static final String ATLAS = UiAssets.ALWAYS_LOADED_2;
 
     private static Texture fallbackPixel;
@@ -32,12 +24,6 @@ public final class CurrencyBox {
     private CurrencyBox() {
     }
 
-    /**
-     * ‫یک باکسِ تکی (سکه یا الماس).‬
-     *
-     * @param iconName ‏{@code "coin"} ‫یا‬ ‏{@code "gem"}
-     * @param onPlus   ‫وقتی کاربر روی باکس کلیک کند (معمولا رفتن به فروشگاه)؛ می‌تواند null باشد.‬
-     */
     public static Table single(Skin skin, String iconName, String value, Runnable onPlus) {
         Table box = new Table();
 
@@ -77,9 +63,6 @@ public final class CurrencyBox {
         return box;
     }
 
-    /**
-     * ‫جفتِ الماس + سکه به همان ترتیبِ منوی ادونچر (اول الماس، بعد سکه).‬
-     */
     public static Table wallet(Skin skin, int gems, int coins, Runnable onPlus) {
         Table row = new Table();
         row.add(single(skin, "gem", String.valueOf(gems), onPlus)).height(38f).padRight(10f);
@@ -87,7 +70,6 @@ public final class CurrencyBox {
         return row;
     }
 
-    /** ‫اگر اسپرایتِ قاب پیدا نشد، یک قابِ تیرهٔ نیمه‌شفاف تا متن روی هر پس‌زمینه‌ای خوانا بماند.‬ */
     private static Drawable translucentPanel() {
         if (fallbackPixel == null) {
             Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -97,12 +79,5 @@ public final class CurrencyBox {
             pixmap.dispose();
         }
         return new TextureRegionDrawable(fallbackPixel);
-    }
-
-    public static void disposeShared() {
-        if (fallbackPixel != null) {
-            fallbackPixel.dispose();
-            fallbackPixel = null;
-        }
     }
 }

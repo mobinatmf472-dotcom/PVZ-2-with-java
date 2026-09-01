@@ -67,11 +67,7 @@ public class RamApp {
         return null;
     }
 
-    public void putActiveGameSave(GameSaveDTO save) {
-        if (save == null) return;
-        removeActiveGameSave(save.chapterName, save.chapterLevel);
-        activeGameSaves.add(save);
-    }
+
 
     public boolean removeActiveGameSave(String chapterName, int level) {
         return activeGameSaves.removeIf(element -> element != null && element.chapterLevel == level

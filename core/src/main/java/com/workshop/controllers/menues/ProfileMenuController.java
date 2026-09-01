@@ -34,10 +34,6 @@ public class ProfileMenuController extends Menu {
         return profileService.updatePassword(oldPassword, newPassword);
     }
 
-    public String getUserInfoString() {
-        return profileService.fetchUserStats();
-    }
-
     @Override
     public String exit() {
         return exitTo(MenuMode.GAME_CHAPTER_MENU);

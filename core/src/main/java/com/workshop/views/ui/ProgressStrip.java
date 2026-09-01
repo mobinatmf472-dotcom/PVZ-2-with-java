@@ -4,11 +4,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 
-/**
- * ‫نوار پیشرفتِ بذر روی کارت‌های آلماناک (همان نوار سبز زیر هر گیاه در تصویر مرجع).‬
- * ‫چرا ProgressBar خودِ Scene2D استفاده نشد؟ چون استایل‌های اسکین ارتفاع/۹-برشِ خودشان را دارند و‬
- * ‫با اسپرایت‌های خام بازی (progress_bar_upgrade_background + ..._green_fill) دقیقا جفت نمی‌شوند.‬
- */
 public class ProgressStrip extends Actor {
 
     private final Drawable background;
@@ -23,7 +18,6 @@ public class ProgressStrip extends Actor {
         setValue(value);
     }
 
-    /** ‫مقدار بین ۰ و ۱.‬ */
     public void setValue(float value) {
         this.value = Math.max(0f, Math.min(1f, value));
     }

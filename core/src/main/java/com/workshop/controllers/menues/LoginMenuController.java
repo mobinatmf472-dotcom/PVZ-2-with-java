@@ -10,12 +10,6 @@ import com.workshop.services.AuthService;
 import com.workshop.services.LoginService;
 import com.workshop.services.PlayerSessionService;
 
-/**
- * کنترلر منوی ورود — نسخه‌ی شبکه‌ای.
- * تمام بررسی‌های حساس (وجود کاربر، درستی رمز، قفل تلاش اشتباه، سؤال امنیتی)
- * حالا سمت سرور انجام می‌شود؛ این کلاس فقط درخواست می‌فرستد و همان پیام‌های
- * قدیمی (LoginMenuMessages) را برمی‌گرداند.
- */
 public class LoginMenuController extends Menu {
 
     private final LoginService loginService;
@@ -40,7 +34,6 @@ public class LoginMenuController extends Menu {
             return mapLoginError(result.error);
         }
 
-        // ورود موفق: پروفایل از سرور آمد؛ سشن محلی را برقرار کن
         Player player = PlayerSaveMapper.fromDTO(result.player);
         new PlayerSessionService().establishSession(player);
 
@@ -53,7 +46,6 @@ public class LoginMenuController extends Menu {
         return LoginMenuMessages.SUCCESS.getFormatted();
     }
 
-    /** نگاشت کدهای خطای سرور به همان پیام‌های قدیمی منو. */
     private String mapLoginError(String error) {
         if (error == null || error.equals("no_connection")) {
             return LoginMenuMessages.SERVER_UNAVAILABLE.getFormatted();
@@ -124,7 +116,6 @@ public class LoginMenuController extends Menu {
 
         if (!ServerApi.isConnected()) return LoginMenuMessages.SERVER_UNAVAILABLE.getFormatted();
 
-        // بررسی جواب سؤال امنیتی و تغییر رمز، هر دو سمت سرور انجام می‌شوند
         boolean done = ServerApi.resetPassword(this.resetPlayername, answer, newPassword);
         if (!done) {
             return LoginMenuMessages.WRONG_SECURITY_ANSWER.getFormatted();
