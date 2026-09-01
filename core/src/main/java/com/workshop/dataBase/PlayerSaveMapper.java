@@ -28,7 +28,7 @@ public class PlayerSaveMapper {
         dto.levelsPassed = player.getLevelsPassed();
         dto.highestMewpoint = player.getHighestMewpoint();
         dto.mioPointPlayed = player.hasPlayedMioPoint();
-        // 🌟 باگ‌فیکس سیو: تنظیمات بازیکن (سختی، سرعت بازی، گرید، دیباگ) هم ذخیره می‌شود
+
         if (player.getRamApp() != null) {
             dto.hardness = player.getRamApp().getHardness();
             dto.gameSpeed = player.getRamApp().getGameSpeed();
@@ -39,14 +39,11 @@ public class PlayerSaveMapper {
         dto.openedZombies.addAll(player.getOpenedZombies());
         dto.seedPackets.addAll(player.getSeedPackets());
         dto.plantLevels.putAll(player.getPlantLevels());
-        // 🌟 باگ‌فیکس سیو (درخواست کاربر): هیچ اسنپ‌شاتی از وضعیتِ زنده‌ی بازی داخل فایل سیو
-        // نوشته نمی‌شود. فقط «پیشرفت بازیکن» ذخیره می‌شود، پس dto.activeGameSaves عمدا خالی می‌ماند.
+
         if (player.getChapterProgress() != null) dto.chapterProgress.putAll(player.getChapterProgress());
 
-        // 🌟 باگ‌فیکس سیو: پیشرفت مینی‌گیم‌ها هم باید داخل فایل سیو برود
         if (player.getMiniGameProgress() != null) dto.miniGameProgress.putAll(player.getMiniGameProgress());
 
-        // 🌟 باگ‌فیکس سیو: پیشرفت کوئست‌ها (درصد، کامل‌شدن، پاداشِ گرفته‌شده) + تاریخِ کوئست‌های روزانه
         if (player.getQuestProgress() != null) dto.questProgress.addAll(player.getQuestProgress());
         dto.questDailyDate = player.getQuestDailyDate();
         return dto;
@@ -75,9 +72,8 @@ public class PlayerSaveMapper {
         if (dto.plantLevels != null) player.getPlantLevels().putAll(dto.plantLevels);
         if (dto.chapterProgress != null) player.getChapterProgress().putAll(dto.chapterProgress);
 
-        // 🌟 باگ‌فیکس سیو: برگرداندن پیشرفت مینی‌گیم‌ها هنگام لود سشن بعدی
+
         if (dto.miniGameProgress != null) player.getMiniGameProgress().putAll(dto.miniGameProgress);
-        // 🌟 باگ‌فیکس سیو: برگرداندن پیشرفتِ کوئست‌ها
         if (dto.questProgress != null) player.setQuestProgress(dto.questProgress);
         player.setQuestDailyDate(dto.questDailyDate);
         if (player.getRamApp() != null) {
@@ -85,7 +81,6 @@ public class PlayerSaveMapper {
             player.getRamApp().setGameSpeed(dto.gameSpeed <= 0 ? 1 : dto.gameSpeed);
             player.getRamApp().setShowGrid(dto.showGrid);
             player.getRamApp().setDebugMode(dto.debugMode);
-            // اسنپ‌شات‌های باقی‌مانده در فایل‌های سیوِ قدیمی نادیده گرفته می‌شوند تا مرحله از اول شروع شود
             player.getRamApp().getActiveGameSaves().clear();
         }
         return player;

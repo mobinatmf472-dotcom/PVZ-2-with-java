@@ -7,18 +7,13 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
-/**
- * یک ترد به‌ازای هر کلاینت وصل‌شده.
- * کارش: خواندن پیام‌های خط‌به‌خط JSON از سوکت، دادنشان به GameServer،
- * و فرستادن جواب به همین کلاینت.
- * وقتی اتصال قطع شود، سرور را خبر می‌کند تا کاربر آفلاین شود.
- */
+
 public class ClientHandler implements Runnable {
 
     private final Socket socket;
     private final GameServer server;
     private PrintWriter out;
-    private String username;   // بعد از لاگین موفق پر می‌شود (قدم‌های بعدی)
+    private String username;
 
     public ClientHandler(Socket socket, GameServer server) {
         this.socket = socket;
@@ -33,7 +28,7 @@ public class ClientHandler implements Runnable {
         this.username = username;
     }
 
-    /** ارسال یک پیام به همین کلاینت. synchronized چون چند ترد ممکن است هم‌زمان صداش بزنند. */
+
     public synchronized void send(Message message) {
         if (out != null) {
             out.println(message.toJson());
@@ -46,8 +41,7 @@ public class ClientHandler implements Runnable {
             out = new PrintWriter(socket.getOutputStream(), true);
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-            // حلقه‌ی خواندن؛ readLine تا رسیدن پیام بعدی صبر می‌کند (blocking)
-            // و اگر کلاینت قطع شود null برمی‌گرداند
+
             String line;
             while ((line = in.readLine()) != null) {
                 System.out.println("[SERVER] <- " + line);

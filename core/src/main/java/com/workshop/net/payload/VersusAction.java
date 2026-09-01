@@ -1,14 +1,9 @@
 package com.workshop.net.payload;
 
-/**
- * اکشن داخل مسابقه‌ی دونفره‌ی I, Zombie.
- * سمت زامبی: PLACE_ZOMBIE با zombieType + row + col (ستون ۵ به بعد، پشت خط قرمز).
- * سمت گیاه: PLACE_PLANT با plantType + row + col (فعلاً کاشت گیاه محلیِ میزبان است
- * و این پیام برای توسعه‌های بعدی رزرو می‌شود).
- */
+
 public class VersusAction {
-    public String zombieType; // نام ZombieType برای PLACE_ZOMBIE
-    public String plantType;  // نام PlantType برای PLACE_PLANT
+    public String zombieType;
+    public String plantType;
     public int row;
     public int col;
 

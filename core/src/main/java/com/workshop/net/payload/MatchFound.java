@@ -1,11 +1,6 @@
 package com.workshop.net.payload;
 
-/**
- * پیام «پوش» سرور به هر دو بازیکن: مسابقه شکل گرفت.
- * نقش‌ها را سرور تعیین می‌کند تا هر دو کلاینت روی یک چیز توافق داشته باشند:
- *   دعوت‌کننده / نفر دومِ صف  ->  ZOMBIE
- *   دعوت‌شده  / نفر اولِ صف   ->  PLANTS
- */
+
 public class MatchFound {
     public static final String ROLE_PLANTS = "PLANTS";
     public static final String ROLE_ZOMBIE = "ZOMBIE";

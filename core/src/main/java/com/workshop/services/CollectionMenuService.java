@@ -41,14 +41,14 @@ public class CollectionMenuService {
         int coinsNeeded;
         int seedsNeeded;
         if (type.isMint()) {
-            // سکه از ۲۰ شروع، هر مرحله +۱۰ ← 20/30/40
+
             coinsNeeded = 20 + (currentLevel - 1) * 10;
-            // بذر از ۱۵ شروع، هر مرحله +۱۰ ← 15/25/35
+
             seedsNeeded = 15 + (currentLevel - 1) * 10;
         } else {
-            // سکه: 1→2: 20٪ / 2→3: 30٪ / 3→4: 40٪ از cost
+
             coinsNeeded = (int) Math.round(cost * (currentLevel == 1 ? 0.20 : currentLevel == 2 ? 0.30 : 0.40));
-            // بذر: 1→2: 15٪ / 2→3: 20٪ / 3→4: 25٪ از cost
+
             seedsNeeded = (int) Math.round(cost * (currentLevel == 1 ? 0.15 : currentLevel == 2 ? 0.20 : 0.25));
         }
         int seedsHave = player.countSeedPackets(type);

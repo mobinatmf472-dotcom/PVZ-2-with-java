@@ -9,12 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import com.workshop.models.enums.messages.MainMenuMessages;
 
-/**
- * سرویس لیدربورد — نسخه‌ی امن.
- * باگ‌فیکس امنیتی: به‌جای Player کامل (با passwordHash و securityAnswer)،
- * فقط LeaderboardEntry سبک از سرور گرفته می‌شود؛ پس داده‌ی حساس هیچ‌وقت
- * به کلاینت نمی‌رسد. منطق مرتب‌سازی و نمایش دقیقاً مثل قبل مانده است.
- */
+
 public class LeaderBoardMenuService {
     private final PlayerSessionService sessionService = new PlayerSessionService();
 
@@ -35,7 +30,7 @@ public class LeaderBoardMenuService {
         StringBuilder sb = new StringBuilder("Leaderboard (sorted by " + normalizedField
                 + (ascending ? ", ascending" : ", descending") + "):\n");
         String rowFormat = "%-4s %-16s %-24s %-10s %-13s %-13s %-11s%n";
-        // ستون «My Point» (سند فاز ۳): همان امتیاز بازی امتیازی تحت شبکه (MioPoint) است
+
         sb.append(String.format(rowFormat,
                 "#", "username", "last completed", "minigames", "daily quests", "other quests", "My Point"));
         sb.append("-".repeat(96)).append("\n");
@@ -97,10 +92,7 @@ public class LeaderBoardMenuService {
         return best;
     }
 
-    /**
-     * ستون My Point (سند فاز ۳): کاربری که هنوز بازی امتیازی تحت شبکه را انجام نداده،
-     * نباید امتیاز قبلی یا ساختگی داشته باشد؛ برایش «-» نمایش داده می‌شود.
-     */
+
     private String myPointText(LeaderboardEntry entry) {
         return entry.mioPointPlayed ? String.valueOf(entry.highestMewpoint) : "-";
     }

@@ -14,24 +14,14 @@ import com.workshop.net.payload.UpdateUsernameRequest;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * مغز سرور: وضعیت کلی (کاربران آنلاین) اینجا نگه داشته می‌شود و
- * هر پیام ورودی به سرویس مناسب هدایت می‌شود.
- *
- *  - AccountService: همه‌ی کارهای حساب کاربری و دیتای بازیکن‌ها
- *  - onlineUsers: چه کسی الان وصل است (برای دعوت به بازی در فازهای بعد)
- *
- * نکته‌ی مهم: جوابِ هر پیام، id همان پیامِ درخواست را می‌گیرد تا کلاینت
- * بتواند جواب را به درخواستش وصل کند (متد respond این کار را می‌کند).
- */
+
 public class GameServer {
 
-    // نام کاربری -> هندلر اتصالش (بعد از لاگین پر می‌شود)
+
     private final Map<String, ClientHandler> onlineUsers = new ConcurrentHashMap<>();
 
     private final AccountService accountService = new AccountService();
 
-    /** سیستم انتخاب رقیب: دعوت کاربر مشخص + صف انتطار بازی تصادفی */
     private final MatchmakingService matchmaking = new MatchmakingService(this, accountService);
 
     public MatchmakingService getMatchmaking() {
@@ -67,7 +57,7 @@ public class GameServer {
         }
     }
 
-    /** ورودی مرکزی: هر پیامی که از هر کلاینتی برسد اینجا هدایت می‌شود. */
+
     public void handle(Message message, ClientHandler sender) {
         if (message == null || message.type == null) return;
 
@@ -76,7 +66,7 @@ public class GameServer {
                 respond(message, new Message(MessageType.PONG, "hello from server"), sender);
                 break;
 
-            // ---------- حساب کاربری ----------
+
             case CHECK_USERNAME: {
                 boolean available = accountService.isUsernameAvailable(message.payload);
                 respond(message, new Message(MessageType.CHECK_USERNAME_RES,
@@ -117,7 +107,7 @@ public class GameServer {
                 if (message.payload != null && message.payload.equals(sender.getUsername())) {
                     sender.setUsername(null);
                 }
-                break; // جواب لازم ندارد
+                break;
 
             case SAVE_PROGRESS: {
                 PlayerDTO progress = message.payloadAs(PlayerDTO.class);
@@ -159,7 +149,7 @@ public class GameServer {
                 UpdateUsernameRequest request = message.payloadAs(UpdateUsernameRequest.class);
                 boolean done = request != null && accountService.updateUsername(
                         request.oldUsername, request.newUsername);
-                // اگر کاربر آنلاین است، کلید نقشه‌ی آنلاین‌ها هم به‌روز شود
+
                 if (done) {
                     ClientHandler handler = onlineUsers.remove(request.oldUsername);
                     if (handler != null) {
@@ -172,19 +162,16 @@ public class GameServer {
                 break;
             }
 
-            // ---------- لیدربورد ----------
+
             case LEADERBOARD_REQ: {
-                // نسخه‌ی امن: فقط فیلدهای غیرحساس (بدون passwordHash/securityAnswer) فرستاده می‌شود
                 LeaderboardResponse body = new LeaderboardResponse();
                 body.players = accountService.loadLeaderboardEntries();
                 respond(message, Message.of(MessageType.LEADERBOARD_RES, body), sender);
                 break;
             }
 
-            // ---------- بازی امتیازی تحت شبکه (MioPoint) ----------
             case SUBMIT_MIO_POINT: {
                 MioPointSubmitRequest request = message.payloadAs(MioPointSubmitRequest.class);
-                // نام کاربری از خودِ اتصالِ لاگین‌شده خوانده می‌شود، نه از payload (جلوگیری از جعل امتیاز برای دیگران)
                 String username = sender.getUsername();
                 MioPointSubmitResponse result = (username == null || request == null)
                         ? null
@@ -197,7 +184,6 @@ public class GameServer {
                 break;
             }
 
-            // ---------- سیستم انتخاب رقیب ----------
             case INVITE:
                 matchmaking.handleInvite(message, sender);
                 break;
@@ -216,36 +202,33 @@ public class GameServer {
 
             case LEAVE_MATCH:
                 matchmaking.handleLeaveMatch(sender.getUsername());
-                break; // جواب لازم ندارد
+                break;
 
-            // ---------- اکشن‌ها و همگام‌سازی مسابقه‌ی دونفره ----------
             case PLACE_ZOMBIE:
             case PLACE_PLANT:
             case STATE_UPDATE:
-                // رله‌ی مستقیم به حریف؛ سرور محتوای زمین را نمی‌خواند
                 matchmaking.relayToOpponent(sender.getUsername(), message);
-                break; // جواب لازم ندارد
+                break;
 
             case REACTION:
-                // واکنش‌ها (متن/ایموجی/استیکر) — رله‌ی مستقیم به حریف + لاگِ عیب‌یابی: اگر موقعِ
-                // فرستادنِ واکنش این خط توی کنسول دیده نشد، یعنی سرورِ در حال اجرا بیلدِ قدیمی است
+
                 System.out.println("[SERVER] relay REACTION from " + sender.getUsername());
                 matchmaking.relayToOpponent(sender.getUsername(), message);
-                break; // جواب لازم ندارد
+                break;
 
             case GAME_OVER:
                 matchmaking.handleGameOver(sender.getUsername(), message);
-                break; // جواب لازم ندارد
+                break;
 
             default:
-                // بازی دونفره و واکنش‌ها در قدم‌های بعدی اینجا اضافه می‌شوند
+
                 System.out.println("[SERVER] received " + message.type + " - not implemented yet");
                 respond(message, new Message(MessageType.ERROR,
                         "not implemented yet: " + message.type), sender);
         }
     }
 
-    /** جواب با همان id درخواست فرستاده می‌شود تا کلاینت بتواند جواب را تشخیص دهد. */
+
     void respond(Message request, Message response, ClientHandler sender) {
         response.id = request.id;
         sender.send(response);

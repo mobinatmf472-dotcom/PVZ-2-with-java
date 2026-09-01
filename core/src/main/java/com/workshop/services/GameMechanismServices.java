@@ -42,10 +42,10 @@ public class GameMechanismServices {
             }
             return false;
         }
-        // Grave tiles: only Grave Buster may be planted there (it eats that grave)
+
         if (tile.hasGrave()) return plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.GRAVE_BUSTER;
         if (plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.GRAVE_BUSTER) return false;
-        if (tile.hasBarrel()) return false; // barrel tile is not plantable (like grave)
+        if (tile.hasBarrel()) return false;
         if (tile.getType() == TileType.WATER) {
             boolean hasLilyPadUnder = false;
             for (Plant tilePlant : tile.getPlants()) {
@@ -53,7 +53,6 @@ public class GameMechanismServices {
             }
             if (!hasLilyPadUnder && !plant.hasTag(PlantTag.WATER)) return false;
         }
-        //water plant can not be planted on dry field
         else if (plant.hasTag(PlantTag.WATER)) return false;
         if (tile.getPlants().isEmpty()) return true;
         if (plant.getPlantType() == com.workshop.models.gameModels.enums.PlantType.HOT_POTATO) {
@@ -75,10 +74,7 @@ public class GameMechanismServices {
     public void removePlant(Plant plant, Tile tile, CurrentGameData gameData) {
         if (tile != null) tile.removePlant(plant);
         gameData.unregisterEntity(plant);
-        // فیکسِ باگ: اگر یک زامبی همین الان مشغولِ خوردنِ همین گیاه بود، با کنده‌شدنِ گیاه باید
-        // بلافاصله دست از خوردن بکشد؛ وگرنه به‌طورِ نامرئی به «خوردنِ» گیاهی که دیگر وجود ندارد
-        // ادامه می‌داد. همه‌ی زامبی‌ها چک می‌شوند (نه فقط زامبی‌های همان تایل) چون ممکن است tile
-        // این‌جا null باشد یا زامبی هنوز کاملاً روی همان تایل ثبت نشده باشد.
+
         if (gameData != null && gameData.getZombies() != null) {
             for (com.workshop.models.gameModels.entities.zombies.Zombie zombie
                     : new java.util.ArrayList<>(gameData.getZombies())) {
@@ -127,11 +123,11 @@ public class GameMechanismServices {
                 return mower.isActive() ? "(~M  ) " : "(M   ) ";
             }
         }
-        return "(X   ) "; // it got out of range
+        return "(X   ) ";
     }
 
     public String tryLoadSavedGame(String chapterName, int level, GameController gameController) {
-        // 🌟 باگ‌فیکس سیو: منطقِ «ادامه دادنِ اسنپ‌شاتِ مرحله» غیرفعال است
+
         if (!PlayerSessionService.SNAPSHOT_GAME_SAVES_ENABLED) return "";
         Player player = GeneralApp.getCurrentPlayer();
         if (player == null) return "";
