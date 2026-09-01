@@ -10,29 +10,19 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * ایموجی‌های ثابتِ واکنش‌ها (مینی‌گیم دونفره‌ی I, Zombie).
- *
- * چرا این‌جوری؟ چون فونتِ Skinِ بازی گلیفِ ایموجی ندارد و کاراکترهای یونیکدِ ایموجی
- * (😂 😮 😡) موقعِ رندر خالی/نامرئی می‌شدند. برای همین چهره‌ها را در لحظه با Pixmap
- * پیکسل‌به‌پیکسل می‌کشیم: هیچ فایلِ تصویری روی دیسک لازم نیست و هیچ اسمی از است‌های
- * پروژه استفاده نشده که بخواهد وجودش را چک کنیم. هر ایموجی یک‌بار ساخته و کش می‌شود؛
- * createIcon هر بار یک Image جدید روی همان تکسچرِ کش‌شده برمی‌گرداند.
- */
+
 public class EmojiTextures {
 
-    // شناسه‌های ایموجی — همین رشته‌ها در REACTION_EMOJIS و در payloadِ شبکه ردوبدل می‌شوند
-    public static final String HAPPY = "HAPPY";   // لبخند
-    public static final String WOW = "WOW";       // تعجب
-    public static final String ANGRY = "ANGRY";   // عصبانی
+    public static final String HAPPY = "HAPPY";
+    public static final String WOW = "WOW";
+    public static final String ANGRY = "ANGRY";
 
-    private static final int SIZE = 64; // بومِ کشیدن؛ نمایش بزرگ‌تر با فیلتر Linear نرم می‌ماند
+    private static final int SIZE = 64;
     private static final Map<String, TextureRegionDrawable> CACHE = new HashMap<>();
 
     private EmojiTextures() {
     }
 
-    /** آیکنِ آماده برای افزودن به یک Table در scene2d. */
     public static Image createIcon(String id) {
         return new Image(drawable(id));
     }
@@ -49,17 +39,16 @@ public class EmojiTextures {
         return created;
     }
 
-    /** کشیدنِ چهره. توجه: در Pixmap مبداً بالا-چپ است و y رو به پایین مثبت است. */
     private static Pixmap generate(String id) {
         Pixmap pm = new Pixmap(SIZE, SIZE, Pixmap.Format.RGBA8888);
         boolean angry = ANGRY.equals(id);
         boolean wow = WOW.equals(id);
 
         // صورت
-        if (angry) pm.setColor(0.95f, 0.38f, 0.30f, 1f); // سرخ برای عصبانی
-        else pm.setColor(1f, 0.83f, 0.20f, 1f);          // زردِ کلاسیک
+        if (angry) pm.setColor(0.95f, 0.38f, 0.30f, 1f);
+        else pm.setColor(1f, 0.83f, 0.20f, 1f);
         pm.fillCircle(32, 32, 27);
-        pm.setColor(0.55f, 0.42f, 0.10f, 1f);            // حاشیه‌ی تیره‌تر
+        pm.setColor(0.55f, 0.42f, 0.10f, 1f);
         pm.drawCircle(32, 32, 27);
         pm.drawCircle(32, 32, 26);
 
@@ -70,7 +59,6 @@ public class EmojiTextures {
         pm.fillCircle(43, 25, eyeR);
 
         if (angry) {
-            // ابروهای اخم: سرِ داخلی (سمتِ بینی) پایین‌تر است
             pm.drawLine(14, 15, 26, 21);
             pm.drawLine(14, 16, 26, 22);
             pm.drawLine(50, 15, 38, 21);
@@ -79,7 +67,7 @@ public class EmojiTextures {
 
         // دهان
         if (wow) {
-            pm.fillCircle(32, 45, 8); // دهانِ بازِ گرد برای تعجب
+            pm.fillCircle(32, 45, 8);
         } else if (angry) {
             drawArc(pm, 32, 56, 12, 200f, 340f, 2); // قوسِ رو‌به‌بالا = اخم
         } else {
@@ -88,7 +76,6 @@ public class EmojiTextures {
         return pm;
     }
 
-    /** قوس با چسبیدنِ خط‌های کوتاهِ پشت‌سرهم (فقط drawLine) تا به متدهای اضافیِ Pixmap وابسته نباشیم. */
     private static void drawArc(Pixmap pm, int cx, int cy, int radius, float startDeg, float endDeg, int thickness) {
         for (int t = 0; t < thickness; t++) {
             int r = radius - t;

@@ -23,16 +23,8 @@ import com.badlogic.gdx.utils.Scaling;
 import com.workshop.views.Uimanager;
 import com.workshop.views.audio.AudioManager;
 
-/**
- * ‫منوی توقفِ مشترکِ بازیِ اصلی و مینی‌گیم‌ها، ساخته‌شده با است‌هایِ‬
- * ‫ATLASIMAGE_ATLAS_UI_PAUSEMENU_768_00: قابِ blank_card، سردرِ چمنیِ windowtopper با‬
- * ‫sunflower_topper، کارتِ هدف (objective_card_left/mid/right) و لغزنده‌هایِ صدا با slider_bolt.‬
- *
- * ‫منطقِ دکمه‌ها درونِ همان اسکرین‌ها می‌ماند؛ این کلاس فقط ظاهر را می‌سازد.‬
- */
 public final class PauseMenu {
 
-    /** ‫اطلسِ منوی توقف.‬ */
     private static final String PAUSE = "ui_pausemenu";
 
     private static Texture pixel;
@@ -40,27 +32,13 @@ public final class PauseMenu {
     private PauseMenu() {
     }
 
-    /**
-     * ‫نمایشِ منوی توقف.‬
-     *
-     * @param stage     ‫استیجِ بازی.‬
-     * @param objective ‫متنِ هدفِ مرحله (می‌تواند null باشد).‬
-     * @param onResume  ‫ادامه‌ی بازی.‬
-     * @param onRestart ‫شروعِ دوباره؛ اگر null باشد دکمه‌اش نمایش داده نمی‌شود.‬
-     * @param exitLabel ‫متنِ دکمه‌ی خروج (مانند SAVE AND EXIT).‬
-     * @param onExit    ‫خروج؛ اگر null باشد دکمه‌اش نمایش داده نمی‌شود.‬
-     */
-    public static void show(final Stage stage, String objective, final Runnable onResume,
-                            final Runnable onRestart, String exitLabel, final Runnable onExit) {
+    public static void show(final Stage stage, String objective, final Runnable onResume, final Runnable onRestart, String exitLabel, final Runnable onExit) {
         final Skin skin = Uimanager.getSkin();
-
-        // ‫لایه‌ی تاریکِ پشت؛ کلیک رویِ آن منو را نمی‌بندد تا بازی قفل نشود.‬
         final Table dim = new Table();
         dim.setFillParent(true);
         dim.setBackground(solid(new Color(0f, 0f, 0f, 0.6f)));
         dim.setTouchable(Touchable.enabled);
         stage.addActor(dim);
-
         final Table wrapper = new Table();
         wrapper.setFillParent(true);
         stage.addActor(wrapper);
@@ -73,26 +51,19 @@ public final class PauseMenu {
             }
         };
 
-        // ---------------------------------------------------------- قابِ اصلی
         Table panel = new Table();
         Drawable frame = UiAssets.isEnabled() ? UiAssets.ninePatch(PAUSE, "blank_card", 20, 20, 20, 20) : null;
         if (frame == null) frame = skinDrawable(skin, "image_ui_dialog_asset_inner_bkgd_10");
         if (frame != null) panel.setBackground(frame);
         panel.pad(26f);
         panel.padTop(58f);
-
         Label title = new Label("GAME PAUSED", skin, "big_outline");
         panel.add(title).padBottom(14f).row();
-
         if (objective != null && !objective.isEmpty()) {
             panel.add(objectiveCard(skin, objective)).width(520f).height(112f).padBottom(16f).row();
         }
-
-        // ---------------------------------------------------------- لغزنده‌های صدا
         panel.add(volumeRow(skin, "Music", true)).padBottom(8f).row();
         panel.add(volumeRow(skin, "Sound FX", false)).padBottom(20f).row();
-
-        // ---------------------------------------------------------- دکمه‌ها
         Table buttons = new Table();
         if (onExit != null) {
             buttons.add(button(skin, exitLabel == null ? "SAVE AND EXIT" : exitLabel, "purple", close, onExit))
@@ -104,11 +75,8 @@ public final class PauseMenu {
         }
         buttons.add(button(skin, "RESUME", "green", close, onResume)).width(160f).height(50f);
         panel.add(buttons);
-
-        // ------------------------------------------- سردرِ چمنی + آفتابگردان
         Stack panelStack = new Stack();
         panelStack.add(panel);
-
         Image topper = uiImage(PAUSE, "windowtopper");
         if (topper != null) {
             topper.setScaling(Scaling.stretch);
@@ -117,7 +85,6 @@ public final class PauseMenu {
             topperHolder.add(topper).width(560f).height(104f).expand().top().padTop(-46f);
             panelStack.add(topperHolder);
         }
-
         Image flower = uiImage(PAUSE, "sunflower_topper");
         if (flower == null) flower = uiImage(PAUSE, "sunflower");
         if (flower != null) {
@@ -127,19 +94,14 @@ public final class PauseMenu {
             flowerHolder.add(flower).size(124f, 103f).expand().top().padTop(-92f);
             panelStack.add(flowerHolder);
         }
-
         wrapper.add(panelStack).width(600f).padTop(60f);
     }
 
-    /** ‫نمایشِ منوی توقف با سه دکمه‌ی استانداردِ بازیِ اصلی.‬ */
     public static void show(Stage stage, String objective, Runnable onResume,
                            Runnable onRestart, Runnable onSaveExit) {
         show(stage, objective, onResume, onRestart, "SAVE AND EXIT", onSaveExit);
     }
 
-    // --------------------------------------------------------------- اجزا
-
-    /** ‫کارتِ هدفِ مرحله از سه تکه‌ی objective_card.‬ */
     private static Actor objectiveCard(Skin skin, String text) {
         Stack stack = new Stack();
 
@@ -177,7 +139,6 @@ public final class PauseMenu {
         return stack;
     }
 
-    /** ‫یک ردیفِ تنزیمِ صدا (موسیقی یا افکت).‬ */
     public static Table volumeRow(Skin skin, String caption, boolean music) {
         Table row = new Table();
         Label label = new Label(caption, skin, "medium_outline");
@@ -202,10 +163,6 @@ public final class PauseMenu {
         return button;
     }
 
-    /**
-     * ‫لغزنده‌ی صدا: نوارِ سبز با دستگیره‌ی slider_bolt. اسکین استایلِ Slider ندارد،‬
-     * ‫پس خودمان با یک Group و یک InputListener می‌سازیمش.‬
-     */
     public static class VolumeBar extends Group {
         private final boolean music;
         private final Image track;
@@ -283,8 +240,6 @@ public final class PauseMenu {
         }
     }
 
-    // ------------------------------------------------------------ کمکی‌ها
-
     private static Image uiImage(String atlasHint, String name) {
         if (!UiAssets.isEnabled()) return null;
         try {
@@ -318,7 +273,6 @@ public final class PauseMenu {
         return pixel;
     }
 
-    /** ‫آزادکردنِ تکسچرِ یک‌پیکسلی در پایانِ بازی.‬ */
     public static void disposeShared() {
         if (pixel != null) {
             pixel.dispose();
