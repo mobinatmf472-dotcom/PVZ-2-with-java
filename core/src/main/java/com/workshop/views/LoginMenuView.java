@@ -39,8 +39,6 @@ public class LoginMenuView implements Screen {
 
     private void rebuild() {
         stage.clear();
-
-        // ---- پس‌زمینه ----
         Image bg = UiAssets.image(UiAssets.MAINMENU, "mainmenu_background");
         if (bg == null) bg = UiAssets.image("mainmenu_background");
         if (bg != null) {
@@ -56,12 +54,10 @@ public class LoginMenuView implements Screen {
         root.center();
         stage.addActor(root);
 
-        // ---- پنل مرکزی ----
         Table card = new Table();
         card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         card.pad(32, 40, 32, 40);
 
-        // --- لوگو ---
         Image logo = UiAssets.image(UiAssets.MAINMENU, "mainmenulogo");
         if (logo == null) logo = UiAssets.image("mainmenulogo");
         if (logo != null) {
@@ -72,11 +68,8 @@ public class LoginMenuView implements Screen {
             card.add(title).colspan(2).padBottom(16).row();
         }
 
-        // --- عنوان ---
         Label loginTitle = new Label("LOGIN", skin, "medium_outline");
         card.add(loginTitle).colspan(2).padBottom(20).row();
-
-        // --- فیلدهای ورودی ---
         float fieldW = 260f, fieldH = 44f;
 
         Label usernameLabel = new Label("Username", skin, "secondary");
@@ -97,12 +90,10 @@ public class LoginMenuView implements Screen {
         passwordField.setPasswordCharacter('*');
         card.add(passwordField).colspan(2).width(fieldW).height(fieldH).padBottom(10).row();
 
-        // --- stay logged in ---
         boolean[] stayLoggedIn = {false};
         Actor stayBtn = Uimanager.toggleButton("Stay Logged In", false, checked -> stayLoggedIn[0] = checked);
         card.add(stayBtn).colspan(2).padBottom(20).row();
 
-        // --- دکمه ورود ---
         TextButton loginBtn = new TextButton("  Login  ", skin, "green");
         loginBtn.getLabel().setFontScale(UiFonts.buttonScale(1f));
         loginBtn.addListener(new ChangeListener() {
@@ -119,7 +110,6 @@ public class LoginMenuView implements Screen {
         });
         card.add(loginBtn).colspan(2).width(fieldW).height(48).padBottom(10).row();
 
-        // --- دکمه فراموشی رمز ---
         TextButton forgotBtn = new TextButton("Forgot Password?", skin, "brown");
         forgotBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
         forgotBtn.addListener(new ChangeListener() {
@@ -127,7 +117,6 @@ public class LoginMenuView implements Screen {
         });
         card.add(forgotBtn).colspan(2).width(fieldW).height(40).padBottom(6).row();
 
-        // --- دکمه ثبت‌نام ---
         TextButton registerBtn = new TextButton("Create Account", skin, "purple");
         registerBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
         registerBtn.addListener(new ChangeListener() {
@@ -141,7 +130,7 @@ public class LoginMenuView implements Screen {
         root.add(card).width(380);
     }
 
-    // ---- مرحله ۱ فراموشی رمز ----
+    // forgetting pass part1
     private void showForgotStep1() {
         Uimanager.showOverlay(stage, "Reset Password", 420, (content, close) -> {
             TextField userField = new TextField("", skin);
@@ -171,7 +160,7 @@ public class LoginMenuView implements Screen {
         });
     }
 
-    // ---- مرحله ۲ فراموشی رمز ----
+    // forgetting pass part2
     private void showForgotStep2(String question) {
         Uimanager.showOverlay(stage, "Security Question", 440, (content, close) -> {
             Label qLabel = new Label(question, skin, "default");

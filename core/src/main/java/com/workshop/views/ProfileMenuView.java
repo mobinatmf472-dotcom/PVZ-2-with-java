@@ -13,10 +13,6 @@ import com.workshop.controllers.menues.ProfileMenuController;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
 
-/**
- * ‫منوی پروفایل (فاز دو): اطلاعات کاربر (نام کاربری، نام مستعار، تعداد بازی‌های انجام‌شده، سکه/الماس،‬
- * ‫تعداد مراحل تکمیل شده، بیشترین میوپوینت) + گزینه تغییر اطلاعات + تغییر رمز عبور (با تأیید رمز قبلی).‬
- */
 public class ProfileMenuView implements Screen {
 
     private final Stage stage;
@@ -46,7 +42,7 @@ public class ProfileMenuView implements Screen {
         root.top();
         stage.addActor(root);
 
-        // ---------------- نوار بالا: دکمه بازگشت + سکه/الماس (طبق سند در همه منوها) ----------------
+        //header
         Table header = new Table();
         ImageButton backButton = new ImageButton(skin, "previous");
         backButton.addListener(new ClickListener() {
@@ -61,8 +57,6 @@ public class ProfileMenuView implements Screen {
         root.add(header).fillX().row();
 
         root.add(new Label("PROFILE", skin, "big_outline")).padTop(10).padBottom(20).row();
-
-        // ---------------- بخش اطلاعات کاربر (نمایشی) ----------------
         Player player = GeneralApp.getCurrentPlayer();
         statsLabel = new Label(buildStatsText(player), skin, "default");
         statsLabel.setAlignment(Align.left);
@@ -72,7 +66,6 @@ public class ProfileMenuView implements Screen {
         statsPanel.add(statsLabel).pad(20).left();
         root.add(statsPanel).width(500).padBottom(30).row();
 
-        // ---------------- بخش تغییر اطلاعات ----------------
         Table editPanel = new Table();
         editPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
 
@@ -106,8 +99,6 @@ public class ProfileMenuView implements Screen {
         addFieldRow(editPanel, emailField, emailBtn);
 
         root.add(editPanel).width(500).padBottom(30).row();
-
-        // ---------------- بخش تغییر رمز عبور ----------------
         Table passwordPanel = new Table();
         passwordPanel.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
 

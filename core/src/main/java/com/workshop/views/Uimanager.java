@@ -22,31 +22,9 @@ import com.workshop.views.ui.CurrencyBox;
 import com.workshop.views.ui.UiFonts;
 import pvz.skin.PvzSkin;
 
-/**
- * ‫اسکین واقعی PvZ2 (کتابخانه‌ی pizpizi:pvz-skin، از طریق JitPack) جایگزین اسکین دست‌ساز قبلی شد.‬
- * ‫این کلاس فقط دو کار اضافه انجام می‌دهد که خودِ آن اسکین ندارد: ۱) نوار سکه/الماس مشترک بین همه‌ی‬
- * ‫منوها ۲) اعلان موقت (toast) برای خطاها. برای این دو مورد، دو Drawable ساده و بدون رنگ اسکین‬
- * ‫(نوار تیره‌ی نیمه‌شفاف پشت پاپ‌آپ‌ها) به‌صورت برنامه‌ای اضافه می‌شود چون بخشی از دارایی‌های گرافیکی‬
- * ‫اسکین نیستند (فقط رنگ ساده‌اند، نه یک عنصر طراحی‌شده).‬
- *
- * ‫نام سبک‌های موجود در اسکین (از مستندات کتابخانه):‬
- * ‫TextButton: default, brown, purple, green, green_small‬
- * ‫Label: default, big, secondary, medium, big_outline, medium_outline‬
- * ‫ImageButton: default, generic_close, generic_close_circle, settings, almanac, hud_quests,‬
- * ‫             hud_minigames, ingame_pause, ingame_2x, ingame_shovel, plantfood, next, previous, hud_zg‬
- * ‫CheckBox / ScrollPane / SelectBox / TextField / Slider(default-horizontal) / ProgressBar(default-horizontal,‬
- * ‫xp_green, xp_teal, xp_fuschia, xp_yellow, ingame_progress) / List: default‬
- * ‫این اسکین Window/Dialog ندارد؛ برای پاپ‌آپ‌ها به‌جای کلاس Dialog از Table با پس‌زمینه‌ی‬
- * ‫"image_ui_dialog_asset_inner_bkgd_10" استفاده می‌کنیم.‬
- */
 public class Uimanager {
     private static Main main;
     private static Skin skin;
-
-    /**
-     * استیج فعالِ فعلی. لازم است تا پیام‌های شبکه‌ای (مانند دعوت به بازی)
-     * هر جای بازی که باشیم بتوانند پاپ‌آپ نشان دهند.
-     */
     private static Stage currentStage;
 
     public static void setCurrentStage(Stage stage) {
@@ -68,7 +46,6 @@ public class Uimanager {
     public static Skin getSkin() {
         if (skin == null) {
             skin = buildSkin();
-            // ‫فونتِ همهٔ متن‌های منوها یک‌بار برای همیشه بزرگ می‌شود (دکمه‌ها بیشتر از بقیه).‬
             UiFonts.apply(skin);
         }
         return skin;
@@ -82,17 +59,10 @@ public class Uimanager {
         main.setScreen(screen);
     }
 
-    /**
-     * ‫سند فاز دو: «در تمامی منوها (حتی در حین بازی)، تعداد سکه‌ها و الماس‌های کاربر قابل مشاهده است.‬
-     * ‫همچنین در صورت فعال بودن حالت دیباگ، گزینه‌ای برای افزایش آن‌ها وجود دارد.»‬
-     */
     public static Table buildTopBar(Runnable onChanged) {
         Skin skin = getSkin();
         Table bar = new Table();
         bar.left();
-
-        // ‫درخواستِ کاربر: در همهٔ منوها همان باکسِ گرافیکیِ منوی ادونچر دیده شود،‬
-        // ‫نه نوشتهٔ خالیِ «Coins: 0 / Gems: 0». پس همان ویجتِ CurrencyBox بازسازی می‌شود.‬
         Table walletHolder = new Table();
 
         Runnable refresh = () -> {
@@ -137,9 +107,6 @@ public class Uimanager {
         return bar;
     }
 
-    /**
-     * ‫سند فاز دو: «پیشنهاد می‌شود برای نمایش خطاها (در تمامی منوها) از اعلان‌های موقت استفاده کنید.»‬
-     */
     public static void showToast(Stage stage, String message, boolean isError) {
         setCurrentStage(stage);
         Skin skin = getSkin();
@@ -165,15 +132,10 @@ public class Uimanager {
         ));
     }
 
-    /** پس‌زمینه‌ی نیمه‌شفاف پشتِ پاپ‌آپ‌ها (تنظیمات/اخبار) - بخشی از اسکین گرافیکی نیست، فقط یک رنگ ساده است. */
     public static com.badlogic.gdx.scenes.scene2d.utils.Drawable dim() {
         return solid(new Color(0f, 0f, 0f, 0.55f));
     }
 
-    /**
-     * ‫پاپ‌آپ عمومی روی Stage فعلی (این اسکین کلاس Dialog/Window ندارد، پس همه‌جا از این استفاده می‌شود‬
-     * ‫به‌جای new Dialog(...)). محتوا را contentBuilder می‌سازد و می‌تواند با فراخوانی close آن را ببندد.‬
-     */
     public interface OverlayContent {
         void build(Table content, Runnable close);
     }
@@ -182,12 +144,6 @@ public class Uimanager {
         showOverlay(stage, title, width, true, contentBuilder);
     }
 
-    /**
-     * ‫نسخه‌ی کامل با کنترل «بستن با کلیک بیرون / دکمه‌ی ضربدر».‬
-     * ‫dismissible=false برای پاپ‌آپ‌هایی که بستنِ بدونِ دکمه‌شان بازی را در حالت توقف گیر می‌اندازد‬
-     * ‫(اهداف مرحله، منوی توقف، پایان مرحله، دعوت و شروع مسابقه)؛ با این حالت کاربر مجبور است‬
-     * ‫یکی از دکمه‌ها را بزند تا منطقِ مربوط به آن (مثل paused=false) حتماً اجرا شود.‬
-     */
     public static void showOverlay(Stage stage, String title, float width, boolean dismissible, OverlayContent contentBuilder) {
         setCurrentStage(stage);
         Skin skin = getSkin();
@@ -242,15 +198,6 @@ public class Uimanager {
         }
     }
 
-    /** خط اتصال ساده بین گره‌های سطح در نقشه‌ی مراحل - رنگ ساده، نه دارایی گرافیکی اسکین. */
-    public static com.badlogic.gdx.scenes.scene2d.utils.Drawable connectorLine() {
-        return solid(new Color(0.9f, 0.75f, 0.2f, 1f));
-    }
-
-    /**
-     * ‫جایگزین موقت CheckBox (چون هنوز مطمئن نیستیم اسم استایل واقعی‌اش تو نسخه‌ی release چیه) -‬
-     * ‫یک دکمه‌ی دوحالته با استایل‌های سبز/قهوه‌ای که مطمئناً تو اسکین هستند.‬
-     */
     public static TextButton toggleButton(String label, boolean initial, java.util.function.Consumer<Boolean> onChange) {
         Skin skin = getSkin();
         boolean[] state = {initial};
@@ -294,28 +241,19 @@ public class Uimanager {
         listBgPixmap.setColor(Color.GRAY);
         listBgPixmap.fill();
         TextureRegionDrawable listBgDrawable = new TextureRegionDrawable(new TextureRegion(new Texture(listBgPixmap)));
-
-// پاکسازی مموری Pixmap ها
         bgPixmap.dispose();
         listBgPixmap.dispose();
-
-// ۲. ساخت استایل لیست (آیتم‌های داخل کشو)
         List.ListStyle listStyle = new List.ListStyle();
-        listStyle.font = skin1.getFont("ASHLEYSCRIPTMTSTD"); // استفاده از فونتی که در JSON شماست
+        listStyle.font = skin1.getFont("ASHLEYSCRIPTMTSTD");
         listStyle.fontColorSelected = Color.WHITE;
-        listStyle.fontColorUnselected = Color.LIGHT_GRAY;
-        listStyle.selection = bgDrawable; // رنگ پس‌زمینه وقتی م��س روی آیتم می‌رود
-        listStyle.background = listBgDrawable; // رنگ پس‌زمینه کل لیست
-
-// ۳. ساخت استایل اسکرول
+        listStyle.fontColorUnselected = Color.LIME;
+        listStyle.background = listBgDrawable;
         ScrollPane.ScrollPaneStyle scrollStyle = new ScrollPane.ScrollPaneStyle();
         scrollStyle.background = listBgDrawable;
-
-// ۴. ساخت استایل نهایی SelectBox
         SelectBox.SelectBoxStyle selectBoxStyle = new SelectBox.SelectBoxStyle();
         selectBoxStyle.font = skin1.getFont("ASHLEYSCRIPTMTSTD");
         selectBoxStyle.fontColor = Color.WHITE;
-        selectBoxStyle.background = bgDrawable; // رنگ پس‌زمینه خود دکمه کشویی
+        selectBoxStyle.background = bgDrawable;
         selectBoxStyle.scrollStyle = scrollStyle;
         selectBoxStyle.listStyle = listStyle;
 

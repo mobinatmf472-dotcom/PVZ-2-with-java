@@ -23,23 +23,12 @@ import com.workshop.models.Product;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiButton;
-
 import java.util.ArrayList;
 import java.util.List;
 import com.workshop.views.ui.UiFonts;
-
 import static com.workshop.views.GreenHouseMenuView.potRegion;
 
-/**
- * ‫منوی فروشگاه با طراحیِ PvZ2: زبانه‌بندی (Featured / Daily / Plants / Upgrades)،‬
- * ‫کارتِ کالا با قابِ رریتی، نوارِ بالایی، سایه‌ی گیاه و شمارنده‌ی سکه/جواهر.‬
- *
- * <p>‫تمامِ تصویرها از پوشه‌ی Exports خوانده می‌شوند (به ویژه‌‬
- * {@code ATLASIMAGE_ATLAS_UI_STORE_768_00}) و اگر نبودند، اسکین جایشان را پر می‌کند.</p>
- */
 public class ShopMenuView implements Screen {
-
-    /** ‫اطلسِ اختصاصیِ فروشگاه.‬ */
     private static final String STORE = "ui_store_768";
 
     private static final int TAB_FEATURED = 0;
@@ -67,12 +56,8 @@ public class ShopMenuView implements Screen {
         rebuild();
     }
 
-    // --------------------------------------------------------------- structure
-
     private void rebuild() {
         stage.clear();
-
-        // ‫لایه‌ی پشتی: پس‌زمینه‌ی فروشگاه و نورهای وسط.‬
         Table background = new Table();
         background.setFillParent(true);
         background.setTouchable(Touchable.disabled);
@@ -111,7 +96,6 @@ public class ShopMenuView implements Screen {
         root.add(buildFooter()).growX().padBottom(8f).padLeft(14f).padRight(14f);
     }
 
-    /** ‫نوارِ بالا: دکمه‌ی بازگشت، عنوان و کیفِ پول.‬ */
     private Table buildHeader() {
         Table header = new Table();
 
@@ -160,7 +144,6 @@ public class ShopMenuView implements Screen {
         return header;
     }
 
-    /** ‫شمارنده‌ی سکه/جواهر روی قابِ ارز.‬ */
     private Table counter(String iconName, int amount) {
         Table pill = new Table();
         Drawable frame = firstDrawable(new String[] {"button_generic_currency_normal", "pulls_status_bg"}, STORE);
@@ -177,7 +160,6 @@ public class ShopMenuView implements Screen {
         return pill;
     }
 
-    /** ‫زبانه‌های فروشگاه با اسپرایتِ tab_active / tab_down.‬ */
     private Table buildTabRow() {
         Table tabs = new Table();
         tabs.add(tab("featuredtab", "FEATURED", TAB_FEATURED)).padRight(6f);
@@ -201,7 +183,7 @@ public class ShopMenuView implements Screen {
         };
 
         Actor button = UiButton.textButton(skin, STORE, normal, down, text,
-                selected ? "medium_outline" : "medium", 0.34f, "brown", action);
+            selected ? "medium_outline" : "medium", 0.34f, "brown", action);
         if (button == null) {
             TextButton fallback = new TextButton(text, skin, selected ? "green" : "brown");
             fallback.getLabel().setFontScale(UiFonts.scale(0.34f));
@@ -213,7 +195,6 @@ public class ShopMenuView implements Screen {
         return cell;
     }
 
-    /** ‫محتوای زبانه‌ی فعال.‬ */
     private Actor buildContent() {
         if (activeTab == TAB_DAILY) return buildDailyTab();
 
@@ -233,7 +214,6 @@ public class ShopMenuView implements Screen {
         return scroll;
     }
 
-    /** ‫فهرستِ کالای هر زبانه.‬ */
     private List<Product> productsForTab(int tab) {
         List<Product> all = controller.getPrimitiveProducts();
         List<Product> result = new ArrayList<Product>();
@@ -247,7 +227,6 @@ public class ShopMenuView implements Screen {
         return result;
     }
 
-    /** ‫زبانه‌ی دیلی: پیشنهادِ ویژه‌ی امروز به علاوه‌ی صندوق‌های جایزه.‬ */
     private Actor buildDailyTab() {
         Table daily = new Table();
         daily.top();
@@ -277,7 +256,6 @@ public class ShopMenuView implements Screen {
         return daily;
     }
 
-    /** ‫کاشیِ صندوقِ گنج کنارِ پیشنهادِ روزانه.‬ */
     private Table chestTile(String sprite, String title, String hint) {
         Table tile = new Table();
         Drawable frame = firstDrawable(new String[] {"general_card", "card_promoted_background"}, STORE);
@@ -315,17 +293,11 @@ public class ShopMenuView implements Screen {
         return notice;
     }
 
-    // ------------------------------------------------------------------- cards
-
-    /**
-     * ‫کارتِ کالا: قابِ رریتی + نوارِ بالایی + آیکن روی زمینه‌ی گیاه + قیمت + دکمه.‬
-     */
     private Actor productCard(final Product product, final boolean soldOut) {
         String rarity = rarityOf(product);
 
         Stack card = new Stack();
 
-        // ‫هاله‌ی کارتِ ویژه پشتِ قاب (فقط epic/legendary).‬
         if ("legendary".equals(rarity) || "epic".equals(rarity)) {
             Image promoted = uiImage(STORE, "card_promoted_background");
             if (promoted != null) {
@@ -350,7 +322,6 @@ public class ShopMenuView implements Screen {
         Table body = new Table();
         body.top();
 
-        // ‫نوارِ بالایی با اسمِ کالا.‬
         Stack banner = new Stack();
         Image bannerArt = uiImage(STORE, rarity + "_card_top_banner");
         if (bannerArt == null) bannerArt = uiImage(STORE, "regular_card_top_banner");
@@ -366,7 +337,6 @@ public class ShopMenuView implements Screen {
         banner.add(bannerText);
         body.add(banner).width(CARD_W - 40f).height(46f).padTop(10f).row();
 
-        // ‫تصویرِ کالا روی زمینه‌ی گیاه و سایه.‬
         Stack art = new Stack();
         Image innerBg = uiImage(STORE, "inner_plant_bg");
         if (innerBg == null) innerBg = uiImage(STORE, "plant_card_" + rarity + "_bg");
@@ -401,7 +371,6 @@ public class ShopMenuView implements Screen {
         }
         body.add(art).width(CARD_W - 52f).height(128f).padTop(6f).row();
 
-        // ‫خطِ جداکننده‌ی درونِ کارت.‬
         Image cardDivider = uiImage(STORE, "divider");
         if (cardDivider != null) {
             cardDivider.setScaling(Scaling.stretch);
@@ -409,7 +378,6 @@ public class ShopMenuView implements Screen {
             body.add(cardDivider).width(CARD_W - 66f).height(8f).padTop(4f).row();
         }
 
-        // ‫توضیحِ کالا روی نوارِ متن.‬
         Stack textRow = new Stack();
         Image textBg = uiImage(STORE, rarity + "_seed_packet_text_bg");
         if (textBg == null) textBg = uiImage(STORE, "general_seed_packet_text_bg");
@@ -426,7 +394,6 @@ public class ShopMenuView implements Screen {
         textRow.add(textHolder);
         body.add(textRow).width(CARD_W - 52f).height(44f).padTop(6f).row();
 
-        // ‫قیمت و دکمه‌ی خرید.‬
         SelectBox<String> plantSelect = null;
         if ("chosen seed".equals(product.getType())) {
             plantSelect = new SelectBox<String>(skin, "default");
@@ -460,7 +427,6 @@ public class ShopMenuView implements Screen {
                 free.setFontScale(UiFonts.scale(0.32f));
                 price.add(free);
             }
-            // ‫قیمت روی نوارِ وضعیت.‬
             Stack priceRow = new Stack();
             Image priceBg = uiImage(STORE, rarity + "_pulls_text_bg");
             if (priceBg == null) priceBg = uiImage(STORE, "pulls_status_bg");
@@ -495,7 +461,6 @@ public class ShopMenuView implements Screen {
 
         card.add(body);
 
-        // ‫برچسبِ تعدادِ کالا (مانندِ x5) روی گوشه‌ی کارت.‬
         if (product.getCountOfProducts() > 1) {
             Stack badge = new Stack();
             Image badgeArt = uiImage(STORE, "sku_banner_yellow");
@@ -517,7 +482,6 @@ public class ShopMenuView implements Screen {
             card.add(badgeHolder);
         }
 
-        // ‫برچسبِ تخفیف برای پیشنهادِ روزانه.‬
         if ("daily offer".equals(product.getType())) {
             Image mark = uiImage(STORE, "earmark_sale_static");
             if (mark == null) mark = uiImage(STORE, "earmark_basic_white");
@@ -533,7 +497,6 @@ public class ShopMenuView implements Screen {
         return card;
     }
 
-    /** ‫حبابِ کوچکِ قیمت با آیکنِ ارز.‬ */
     private Table priceChip(String iconName, int amount) {
         Table chip = new Table();
         Image icon = uiImage(UiAssets.ALWAYS_LOADED_2, iconName);
@@ -547,7 +510,6 @@ public class ShopMenuView implements Screen {
         return chip;
     }
 
-    /** ‫رریتیِ هر کالا که رنگِ قاب را تعیین می‌کند.‬ */
     private String rarityOf(Product product) {
         String type = product.getType();
         if ("daily offer".equals(type)) return "legendary";
@@ -556,7 +518,6 @@ public class ShopMenuView implements Screen {
         return "general";
     }
 
-    /** ‫آیکنِ کالا از اطلس‌های مختلف.‬ */
     private Image productIcon(Product product) {
         String type = product.getType();
         if ("pot".equals(type)) {
@@ -582,7 +543,6 @@ public class ShopMenuView implements Screen {
         return firstImage(new String[] {"sprout_icon"}, null);
     }
 
-    /** ‫پایینِ صفحه: دکمه‌ی سکه‌ی مجانی و نوارِ دیباگ.‬ */
     private Table buildFooter() {
         Table footer = new Table();
 
@@ -599,9 +559,6 @@ public class ShopMenuView implements Screen {
         return footer;
     }
 
-    // ------------------------------------------------------------- confirmation
-
-    /** ‫لایه‌ی تاییدِ خرید.‬ */
     private void showPurchaseConfirmation(final Product product, final String targetPlant) {
         final Table overlay = new Table();
         overlay.setFillParent(true);
@@ -640,15 +597,12 @@ public class ShopMenuView implements Screen {
             public void run() {
                 String resultMessage = controller.buyProduct(product.getId(), 1, targetPlant);
                 String lower = resultMessage.toLowerCase();
-                Uimanager.showToast(stage, resultMessage, lower.contains("error")
-                        || lower.contains("not enough")
-                        || lower.contains("required"));
+                Uimanager.showToast(stage, resultMessage, lower.contains("error") || lower.contains("not enough") || lower.contains("required"));
                 overlay.remove();
                 rebuild();
             }
         };
-        Actor yesButton = UiButton.textButton(skin, STORE,
-                "brandconnectbutton_golden", "brandconnectbutton_golden_down",
+        Actor yesButton = UiButton.textButton(skin, STORE, "brandconnectbutton_golden", "brandconnectbutton_golden_down",
                 "YES", "medium_outline", 0.34f, "green", confirm);
         if (yesButton == null) {
             TextButton fallback = new TextButton("YES", skin, "green");
@@ -661,8 +615,7 @@ public class ShopMenuView implements Screen {
                 overlay.remove();
             }
         };
-        Actor noButton = UiButton.textButton(skin, STORE,
-                "brandconnectbutton_blue", "brandconnectbutton_blue_down",
+        Actor noButton = UiButton.textButton(skin, STORE, "brandconnectbutton_blue", "brandconnectbutton_blue_down",
                 "NO", "medium_outline", 0.34f, "brown", cancel);
         if (noButton == null) {
             TextButton fallback = new TextButton("NO", skin, "brown");
@@ -673,14 +626,10 @@ public class ShopMenuView implements Screen {
         buttonTable.add(yesButton).size(140f, 54f).pad(8f);
         buttonTable.add(noButton).size(140f, 54f).pad(8f);
         dialogBox.add(buttonTable);
-
         overlay.add(dialogBox).minWidth(460f).minHeight(250f);
         stage.addActor(overlay);
     }
 
-    // -------------------------------------------------------------- asset utils
-
-    /** ‫اولین تصویری که روی دیسک پیدا شود.‬ */
     private Image firstImage(String[] names, String atlasHint) {
         for (String name : names) {
             Image image = uiImage(atlasHint, name);
@@ -710,7 +659,6 @@ public class ShopMenuView implements Screen {
         }
     }
 
-    /** ‫پرده‌ی تک‌رنگ برای تاریک‌کردنِ پشتِ دیالوگ.‬ */
     private Drawable solid(Color color) {
         com.badlogic.gdx.graphics.Pixmap pixmap =
                 new com.badlogic.gdx.graphics.Pixmap(1, 1, com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
@@ -740,8 +688,6 @@ public class ShopMenuView implements Screen {
         };
     }
 
-    // ------------------------------------------------------------------ screen
-
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0.05f, 0.07f, 0.12f, 1f);
@@ -750,17 +696,13 @@ public class ShopMenuView implements Screen {
         stage.draw();
     }
 
-    @Override
-    public void resize(int width, int height) {
+    @Override public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
-
     @Override public void pause() {}
     @Override public void resume() {}
     @Override public void hide() {}
-
-    @Override
-    public void dispose() {
+    @Override public void dispose() {
         stage.dispose();
     }
 
@@ -791,5 +733,4 @@ public class ShopMenuView implements Screen {
         }
         return peanutTexture == null ? null : new com.badlogic.gdx.graphics.g2d.TextureRegion(peanutTexture);
     }
-
-    }
+}

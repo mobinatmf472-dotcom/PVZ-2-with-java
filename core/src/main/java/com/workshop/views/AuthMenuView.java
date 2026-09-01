@@ -24,7 +24,6 @@ public class AuthMenuView implements Screen {
     private final Skin skin;
     private final AuthMenuController controller;
 
-    // مرحله فعلی ثبت‌نام: 1 = اطلاعات پایه, 2 = سوال امنیتی
     private int step = 1;
     private Label stepLabel;
     private Table stepDots;
@@ -46,8 +45,6 @@ public class AuthMenuView implements Screen {
 
     private void rebuild() {
         stage.clear();
-
-        // ---- پس‌زمینه ----
         Image bg = UiAssets.image(UiAssets.MAINMENU, "mainmenu_background");
         if (bg == null) bg = UiAssets.image("mainmenu_background");
         if (bg != null) {
@@ -67,11 +64,9 @@ public class AuthMenuView implements Screen {
         card.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         card.pad(28, 40, 28, 40);
 
-        // --- عنوان ---
         Label title = new Label("CREATE ACCOUNT", skin, "medium_outline");
         card.add(title).colspan(2).padBottom(12).row();
 
-        // --- نشانگر مرحله ---
         stepLabel = new Label("Step " + step + " of 2", skin, "secondary");
         card.add(stepLabel).colspan(2).padBottom(16).row();
 
@@ -81,7 +76,6 @@ public class AuthMenuView implements Screen {
         root.add(card).width(420);
     }
 
-    // ---- مرحله ۱: اطلاعات اصلی ----
     private void buildStep1(Table card) {
         float fw = 320f, fh = 44f;
 
@@ -103,7 +97,6 @@ public class AuthMenuView implements Screen {
         card.add(new Label("Gender", skin, "secondary")).colspan(2).left().padTop(8).padBottom(4).row();
         card.add(genderBox).colspan(2).width(fw).padBottom(20).row();
 
-        // --- دکمه‌ها ---
         Table btns = new Table();
         TextButton backBtn = new TextButton("Back to Login", skin, "brown");
         backBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
@@ -136,7 +129,6 @@ public class AuthMenuView implements Screen {
         card.add(btns).colspan(2).padTop(4).row();
     }
 
-    // ---- مرحله ۲: سوال امنیتی ----
     private void buildStep2(Table card) {
         float fw = 320f, fh = 44f;
 
@@ -155,7 +147,6 @@ public class AuthMenuView implements Screen {
         addFieldRow(card, "Answer",         answerField,  fw, fh);
         addFieldRow(card, "Confirm Answer", confirmAnswer, fw, fh);
 
-        // --- دکمه‌ها ---
         Table btns = new Table();
         TextButton backBtn = new TextButton("< Back", skin, "brown");
         backBtn.getLabel().setFontScale(UiFonts.buttonScale(0.85f));
@@ -187,7 +178,6 @@ public class AuthMenuView implements Screen {
         card.add(btns).colspan(2).padTop(12).row();
     }
 
-    // ---- کمکی ----
     private TextField makeField(String hint, boolean password) {
         TextField f = new TextField("", skin);
         f.setMessageText(hint);
