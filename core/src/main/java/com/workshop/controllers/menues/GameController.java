@@ -19,7 +19,9 @@ import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantType;
+import com.workshop.models.gameModels.enums.SunOwner;
 import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.multiplayer.MatchSession;
 import com.workshop.services.GameMechanismServices;
 import com.workshop.services.GameInfoStringService;
 import com.workshop.services.PlayerSessionService;
@@ -58,7 +60,8 @@ public class GameController {
             for (Sun sun : new ArrayList<>(suns)) {
                 boolean matchesTargetTile = sun.getTile() != null
                         && sun.getTile().getCol() == xPosition && sun.getTile().getRow() == yPosition;
-                if (matchesTargetTile || (sun.getColumn() == xPosition && sun.getRow() == yPosition)) {
+                if ((matchesTargetTile || (sun.getColumn() == xPosition && sun.getRow() == yPosition))
+                        && canCollect(sun)) {
                     String collectResult = sun.collect();
                     if (collectResult != null) questMessages = collectResult;
                     collected = true;
@@ -530,12 +533,20 @@ public class GameController {
         for (Sun sun : new ArrayList<>(suns)) {
             boolean matchesTargetTile = sun.getTile() != null
                     && sun.getTile().getCol() == col && sun.getTile().getRow() == row;
-            if (matchesTargetTile || (sun.getColumn() == col && sun.getRow() == row)) {
+            if ((matchesTargetTile || (sun.getColumn() == col && sun.getRow() == row)) && canCollect(sun)) {
                 sun.collect();
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean canCollect(Sun sun) {
+        if (sun == null || !MatchSession.isInMatch() || sun.getOwner() == SunOwner.NEUTRAL) return true;
+        MatchSession session = MatchSession.getCurrent();
+        if (session == null) return true;
+        if (session.isZombie()) return sun.getOwner() == SunOwner.ZOMBIE;
+        return sun.getOwner() == SunOwner.PLANT;
     }
 
     // نسخه‌ی گرافیکی جمع‌کردن غذای گیاه: با کلیک روی خانه‌ای که غذای گیاه روی آن افتاده،

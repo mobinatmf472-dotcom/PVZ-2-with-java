@@ -26,8 +26,7 @@ public class IZombie implements GameStrategy {
     private final Game game;
     private boolean[] brainsEaten = new boolean[Game.ROWS];
 
-    private final List<Zombie> sunGenerators = new ArrayList<>();
-    private final Map<Zombie, Float> generatorSeconds = new HashMap<>();
+    private final SunGeneratorZombies sunGenerators = new SunGeneratorZombies();
 
     private static final Map<ZombieType, Integer> ZOMBIE_PRICES = new HashMap<>();
     static {
@@ -52,7 +51,6 @@ public class IZombie implements GameStrategy {
         gameData.clearLawnMovers();
         brainsEaten = new boolean[Game.ROWS];
         sunGenerators.clear();
-        generatorSeconds.clear();
 
         gameData.setSunAmount(150);
         gameData.setInitialSunAmount(150);
@@ -81,12 +79,9 @@ public class IZombie implements GameStrategy {
         }
 
         for (int rowIndex = 0; rowIndex < Game.ROWS; rowIndex++) {
-            Zombie sunGenZombie = ZombieFactory.createNewZombie(ZombieType.BUCKET_HEAD, gameData.findTile(rowIndex, 9));
-            sunGenZombie.setSpeed(new Vector2(0f, 0f));
-            gameData.spawnZombie(sunGenZombie);
-            sunGenerators.add(sunGenZombie);
-            generatorSeconds.put(sunGenZombie, 0f);
+            sunGenerators.spawnRow(gameData, rowIndex);
         }
+        ensureSunProducerInFirstColumn(gameData);
     }
 
     @Override
@@ -124,23 +119,7 @@ public class IZombie implements GameStrategy {
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
 
-        List<Zombie> deadGenerators = new ArrayList<>();
-        for (Zombie gen : sunGenerators) {
-            if (!gen.isAlive()) {
-                deadGenerators.add(gen);
-                continue;
-            }
-
-            float secondsAlive = generatorSeconds.getOrDefault(gen, 0f) + delta;
-            generatorSeconds.put(gen, secondsAlive);
-
-            float intervalSeconds = Math.max(7.0f, 10.0f - (secondsAlive / 150.0f));
-            float previousSeconds = secondsAlive - delta;
-            if (Math.floor(secondsAlive / intervalSeconds) > Math.floor(previousSeconds / intervalSeconds)) {
-                gameData.increaseSun(25);
-            }
-        }
-        sunGenerators.removeAll(deadGenerators);
+        sunGenerators.tick(gameData, delta);
 
         ensureBrainArray();
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
@@ -190,7 +169,7 @@ public class IZombie implements GameStrategy {
     }
 
     public boolean isSunGenerator(Zombie zombie) {
-        return zombie != null && sunGenerators.contains(zombie);
+        return sunGenerators.isGenerator(zombie);
     }
 
     private void ensureBrainArray() {
@@ -217,9 +196,7 @@ public class IZombie implements GameStrategy {
     private boolean isOutOfResources(CurrentGameData gameData) {
         if (gameData.getSunAmount() >= cheapestZombiePrice()) return false;
 
-        for (Zombie generator : sunGenerators) {
-            if (generator != null && generator.isAlive()) return false;
-        }
+        if (sunGenerators.hasAliveGenerator()) return false;
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (zombie != null && zombie.isAlive() && !isSunGenerator(zombie)) return false;
         }
@@ -235,5 +212,23 @@ public class IZombie implements GameStrategy {
         );
 
         return plantTypes;
+    }
+
+    public static void ensureSunProducerInFirstColumn(CurrentGameData gameData) {
+        if (gameData == null) return;
+        for (int rowIndex = 0; rowIndex < Game.ROWS; rowIndex++) {
+            Tile tile = gameData.findTile(rowIndex, 0);
+            if (tile != null && tile.getPlant() != null
+                    && tile.getPlant().getPlantType().getFamily() == PlantCategory.SUN_PRODUCER) {
+                return;
+            }
+        }
+        Tile target = gameData.findTile(0, 0);
+        if (target == null) return;
+        if (target.getPlant() != null) gameData.unregisterEntity(target.getPlant());
+        Plant plant = new PlantFactory().createNewPlant(PlantType.SUNFLOWER);
+        plant.setTile(target);
+        if (plant.getPosition() == null) plant.setPosition(new Vector2(50, 50));
+        gameData.spawnPlant(plant);
     }
 }

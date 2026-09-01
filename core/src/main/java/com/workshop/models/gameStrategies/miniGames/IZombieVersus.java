@@ -21,7 +21,6 @@ public class IZombieVersus implements GameStrategy {
     public static final int ZOMBIE_START_SUN = 150;
     public static final int PLANT_START_SUN = 100;
     public static final int SUN_PER_REGEN = 25;
-    public static final float ZOMBIE_SUN_INTERVAL = 7f;
     public static final float PLANT_SUN_INTERVAL = 5f;
 
     public static final int ZOMBIE_SPAWN_MIN_COL = 5;
@@ -37,9 +36,9 @@ public class IZombieVersus implements GameStrategy {
 
     private final Game game;
     private final boolean[] brainsEaten = new boolean[5];
+    private final SunGeneratorZombies sunGenerators = new SunGeneratorZombies();
 
     private int plantSun = PLANT_START_SUN;
-    private float zombieSunTimer = 0f;
     private float plantSunTimer = 0f;
     private float elapsedSeconds = 0f;
 
@@ -57,6 +56,7 @@ public class IZombieVersus implements GameStrategy {
         if (gameData == null) return;
 
         gameData.clearLawnMovers();
+        sunGenerators.clear();
         for (int i = 0; i < 5; i++) brainsEaten[i] = false;
 
         gameData.setSunAmount(ZOMBIE_START_SUN);
@@ -76,6 +76,10 @@ public class IZombieVersus implements GameStrategy {
                 gameData.spawnPlant(plant);
             }
         }
+        for (int rowIndex = 0; rowIndex < Game.ROWS; rowIndex++) {
+            sunGenerators.spawnRow(gameData, rowIndex);
+        }
+        IZombie.ensureSunProducerInFirstColumn(gameData);
     }
 
     @Override
@@ -99,11 +103,7 @@ public class IZombieVersus implements GameStrategy {
 
         elapsedSeconds += delta;
 
-        zombieSunTimer += delta;
-        while (zombieSunTimer >= ZOMBIE_SUN_INTERVAL) {
-            zombieSunTimer -= ZOMBIE_SUN_INTERVAL;
-            gameData.increaseSun(SUN_PER_REGEN);
-        }
+        sunGenerators.tick(gameData, delta);
         plantSunTimer += delta;
         while (plantSunTimer >= PLANT_SUN_INTERVAL) {
             plantSunTimer -= PLANT_SUN_INTERVAL;
@@ -126,7 +126,8 @@ public class IZombieVersus implements GameStrategy {
         } else if (getRemainingSeconds() <= 0f) {
             winner = WINNER_PLANTS;
             reason = "Time is up - the plants survived!";
-        } else if (gameData.getZombies().isEmpty() && gameData.getSunAmount() < cheapestZombiePrice()) {
+        } else if (!sunGenerators.hasAliveGenerator() && allPlacedZombiesDead(gameData)
+                && gameData.getSunAmount() < cheapestZombiePrice()) {
             winner = WINNER_PLANTS;
             reason = "Zombies ran out of sun and forces!";
         }
@@ -183,6 +184,13 @@ public class IZombieVersus implements GameStrategy {
         }
         gameData.spawnPlant(plant);
         return "";
+    }
+
+    private boolean allPlacedZombiesDead(CurrentGameData gameData) {
+        for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
+            if (zombie != null && zombie.isAlive() && !sunGenerators.isGenerator(zombie)) return false;
+        }
+        return true;
     }
 
     public boolean allBrainsEaten() {

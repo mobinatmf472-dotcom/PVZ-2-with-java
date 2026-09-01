@@ -6,6 +6,7 @@ import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
+import com.workshop.models.gameModels.enums.SunOwner;
 import com.workshop.models.gameModels.enums.SunType;
 import com.badlogic.gdx.math.Vector2;
 
@@ -21,6 +22,7 @@ public class Sun extends Entity implements Moveable, GridObject {
     private boolean isOnGround;
     private int value = 25;
     private boolean collected = false;
+    private SunOwner owner = SunOwner.NEUTRAL;
 
     private float fallSecondsElapsed = 0f;
     private boolean expiresOnGround = false;
@@ -207,6 +209,14 @@ public class Sun extends Entity implements Moveable, GridObject {
 
     public void setBeingStolen(boolean beingStolen) {
         this.beingStolen = beingStolen;
+    }
+
+    public SunOwner getOwner() {
+        return owner;
+    }
+
+    public void setOwner(SunOwner owner) {
+        this.owner = owner != null ? owner : SunOwner.NEUTRAL;
     }
 
     // ظاهر خورشید بر اساس این استیت انتخاب می‌شود (افتادن از آسمان / روی زمین / جمع‌شده)
