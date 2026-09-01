@@ -6,11 +6,6 @@ import com.workshop.net.ServerApi;
 
 import com.workshop.models.enums.messages.ProfileMenuMessages;
 
-/**
- * سرویس پروفایل — نسخه‌ی شبکه‌ای.
- * تغییر نام کاربری حالا روی سرور انجام می‌شود (چک تکراری‌نبودن + تغییر نام فایل).
- * بقیه‌ی ویرایش‌ها محلی انجام و بعد با persistCurrentPlayer روی سرور سیو می‌شوند.
- */
 public class ProfileService {
 
     private final AuthService authService = new AuthService();
@@ -32,7 +27,7 @@ public class ProfileService {
         if (oldUsername != null && oldUsername.equals(newUsername)) return false;
         if (authService.isUsernameTaken(newUsername)) return false;
 
-        // تغییر نام روی سرور (فایل کاربر هم آنجا rename می‌شود)
+
         if (!ServerApi.updateUsername(oldUsername, newUsername)) return false;
 
         player.setUsername(newUsername);

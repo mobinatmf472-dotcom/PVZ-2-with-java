@@ -14,7 +14,7 @@
   "levelsPassed": 6,
   "highestMewpoint": 0,
   "mioPointPlayed": false,
-  "passedMinigames": 0,
+  "passedMinigames": 1,
   "lastCompletedChapter": 1,
   "lastCompletedLevel": 1,
   "dailyQuestsDone": 13,
@@ -166,7 +166,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 279
+      "killedZombies": 276
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -178,7 +178,7 @@
   "miniGameProgress": {},
   "gameSpeed": 1,
   "showGrid": false,
-  "debugMode": true,
+  "debugMode": false,
   "questProgress": [
     {
       "questName": "Chapter Hunter",
@@ -231,8 +231,8 @@
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 300,
-      "targetAmount": 5000,
+      "progress": 75,
+      "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
     },

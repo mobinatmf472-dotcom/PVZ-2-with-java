@@ -20,7 +20,7 @@ public class GameInfoStringService {
 
     private final GameMechanismServices mechanismServices = new GameMechanismServices();
 
-   // zombie info for all zombies alive in game data
+
     public String buildZombiesInfo(CurrentGameData currentGameData) {
         ArrayList<Zombie> zombies = currentGameData.getZombies();
         if (zombies == null || zombies.isEmpty()) return GameMenuMessages.NO_ZOMBIES_ON_GROUND.getFormatted();

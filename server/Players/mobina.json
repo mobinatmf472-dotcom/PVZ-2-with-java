@@ -8,13 +8,13 @@
   "securityAnswer": "aghil",
   "coins": 150,
   "diamonds": 1,
-  "pots": 1,
+  "pots": 2,
   "foodEffectsHave": 0,
-  "gamesPlayed": 0,
+  "gamesPlayed": 1,
   "levelsPassed": 0,
   "highestMewpoint": 0,
   "mioPointPlayed": false,
-  "passedMinigames": 10,
+  "passedMinigames": 14,
   "lastCompletedChapter": 0,
   "lastCompletedLevel": 0,
   "dailyQuestsDone": 0,
@@ -22,7 +22,10 @@
   "hardness": 3,
   "openedPlants": [
     "SUNFLOWER",
-    "PEASHOOTER"
+    "PEASHOOTER",
+    "CHOMPER",
+    "TALL_NUT",
+    "CACTUS"
   ],
   "openedZombies": [
     "DEFAULT",
@@ -49,7 +52,7 @@
       "chapterName": "Ancient Egypt",
       "completedLevels": 0,
       "unlocked": true,
-      "killedZombies": 10
+      "killedZombies": 15
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
@@ -107,14 +110,14 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 0,
-      "targetAmount": 50,
+      "targetAmount": 40,
       "completed": false,
       "rewardApplied": false
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 1000,
+      "progress": 0,
       "targetAmount": 3000,
       "completed": false,
       "rewardApplied": false
@@ -224,5 +227,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-24"
+  "questDailyDate": "2026-08-31"
 }

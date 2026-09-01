@@ -44,7 +44,7 @@ public class AdventureProgressService {
         }
     }
 
-    /** برگرداندن چپترها به حالت پیش‌فرض (فقط چپتر اول باز است). */
+
     public void resetAdventureProgress() {
         AdventureManager manager = AdventureManager.getInstance();
         for (Chapter chapter : manager.getChapters()) {

@@ -4,10 +4,10 @@ import com.workshop.models.gameModels.enums.PlantProjectileType;
 import com.workshop.models.gameModels.enums.ZombieProjectileType;
 
 public class ProjectileDTO {
-    // هویت و نوع کلاس
+
     public boolean isPlantProjectile;
 
-    // مقادیر مشترک (کلاس پدر Projectile)
+
     public int row;
     public float x;
     public float y;
@@ -20,18 +20,14 @@ public class ProjectileDTO {
     public float startX;
     public int maxTravelTiles;
 
-    // ==========================================
-    // مقادیر مخصوص PlantProjectile
-    // ==========================================
+
     public PlantProjectileType plantProjectileType;
     public int pierceRemaining;
     public int splashDamage;
     public float effectDurationSeconds;
 
-    // ==========================================
-    // مقادیر مخصوص ZombieProjectile
-    // ==========================================
-    public float targetX; // فقط برای پرتابه‌های منجنیقی زامبی
+
+    public float targetX;
     public float targetY;
     public ZombieProjectileType zombieProjectileType;
 }

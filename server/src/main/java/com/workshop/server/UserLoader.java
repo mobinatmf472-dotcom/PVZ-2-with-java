@@ -13,11 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * ذخیره‌سازی فایلی کاربران — فقط روی سرور.
- * این کلاس از core به ماژول server منتقل شده است؛ پوشه‌ی Players حالا کنار سرور ساخته می‌شود
- * و کلاینت دیگر هیچ دسترسی مستقیمی به فایل‌ها ندارد.
- */
 public class UserLoader {
     public static final String PLAYERS_DIRECTORY = "Players";
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -80,7 +75,7 @@ public class UserLoader {
         return dto == null ? null : PlayerSaveMapper.fromDTO(dto);
     }
 
-    /** لیدربورد: همه‌ی کاربران به صورت DTO (برای فرستادن به کلاینت). */
+
     public List<PlayerDTO> loadAllPlayerDTOs() {
         ensureDirectory();
         List<PlayerDTO> players = new ArrayList<>();

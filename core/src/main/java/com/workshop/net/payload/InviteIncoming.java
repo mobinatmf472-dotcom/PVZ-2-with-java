@@ -1,9 +1,6 @@
 package com.workshop.net.payload;
 
-/**
- * پیام «پوش» سرور به کاربر مقصد: یک نفر تو را به بازی دعوت کرده است.
- * کلاینت با دیدن این پیام پاپ‌آپ تایید/رد را نشان می‌دهد.
- */
+
 public class InviteIncoming {
     public String inviteId;
     public String fromUsername;

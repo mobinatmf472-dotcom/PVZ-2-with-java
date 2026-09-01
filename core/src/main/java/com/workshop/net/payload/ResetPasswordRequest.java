@@ -1,6 +1,6 @@
 package com.workshop.net.payload;
 
-/** درخواست مرحله‌ی دوم «فراموشی رمز»: جواب سؤال امنیتی + رمز جدید. */
+
 public class ResetPasswordRequest {
     public String username;
     public String answer;

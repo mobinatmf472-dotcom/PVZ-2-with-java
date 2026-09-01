@@ -1,6 +1,6 @@
 package com.workshop.net.payload;
 
-/** درخواست مرحله‌ی اول «فراموشی رمز»: گرفتن سؤال امنیتی کاربر. */
+
 public class ForgotPasswordRequest {
     public String username;
     public String email;
