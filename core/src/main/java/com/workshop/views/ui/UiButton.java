@@ -10,23 +10,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 
-/**
- * ‫دکمه‌سازِ روی اسپرایت‌های خودِ بازی (از پوشه‌ی Exports).‬
- * <p>
- * ‫اسکین پروژه فقط چند استایلِ دکمه دارد، ولی منوهای واقعیِ بازی ده‌ها دکمه‌ی مختلف‬
- * ‫(مانند PurpleButton یا button_generic_currency) دارند. این کلاس همان‌ها را به دکمه‌ی‬
- * ‫Scene2D تبدیل می‌کند و اگر اسپرایت پیدا نشد، به دکمه‌ی اسکین برمی‌گردد (هیچ‌وقت کرش نمی‌کند).‬
- */
 public final class UiButton {
 
     private UiButton() {
     }
 
-    /**
-     * ‫دکمه‌ی متنی روی اسپرایتِ نه‌تکه‌ای (مثلا PurpleButton).‬
-     *
-     * @param fallbackStyle ‫استایلِ TextButton در اسکین اگر اسپرایت نبود (مثلا "purple")‬
-     */
     public static Actor textButton(Skin skin, String atlasHint, String normal, String down,
                                    String text, String labelStyle, float fontScale,
                                    String fallbackStyle, Runnable action) {
@@ -38,9 +26,6 @@ public final class UiButton {
             fallback.addListener(handler(action));
             return fallback;
         }
-
-        // ‫متنِ دکمه‌ها از یک نقطه بزرگ می‌شود؛ چون هر جا setFontScale صدا زده شود،‬
-        // ‫مقیاسِ سراسریِ UiFonts.apply نادیده گرفته می‌شود.‬
 
         Button.ButtonStyle style = new Button.ButtonStyle();
         style.up = up;
@@ -57,7 +42,6 @@ public final class UiButton {
         return button;
     }
 
-    /** ‫دکمه‌ی فقط-تصویری با حالتِ normal/selected خودِ بازی؛ اگر اسپرایت نبود null.‬ */
     public static Actor imageButton(String atlasHint, String normal, String down, Runnable action) {
         Drawable up = UiAssets.drawable(atlasHint, normal);
         if (up == null) return null;

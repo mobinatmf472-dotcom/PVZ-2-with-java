@@ -1,6 +1,5 @@
 package com.workshop.views.ui;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
@@ -11,29 +10,13 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TiledDrawable;
 import com.workshop.views.AssetRoots;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * ‫لودر دارایی‌های خام UI بازی (پوشه‌ی Exports که خودت فرستادی: مجموعه‌ای از پوشه‌های‬
- * ‫ATLASIMAGE_ATLAS_<NAME>_768_XX که داخل هرکدام PNG های جدا شده‌ی همان اطلس هستند).‬
- *
- * ‫چرا جدا از PamAssets؟ چون PamAssets از طریق libPVZ فقط اطلس‌های PAM/RESOURCES.json را‬
- * ‫می‌شناسد، ولی این‌ها PNG های تک‌تک UI هستند و باید مستقیم به‌عنوان Texture لود شوند.‬
- *
- * ‫نحوه‌ی استفاده (یک بار در Main.create، بعد از Uimanager.init):‬
- * ‫  UiAssets.init("assets/Exports", true);      // اگر پوشه داخل assets پروژه است‬
- * ‫  UiAssets.init("D:/pvz/Exports", false);     // اگر مسیر مطلق روی دیسک است‬
- *
- * ‫اگر پوشه پیدا نشود بازی کرش نمی‌کند؛ فقط enabled=false می‌شود و همه‌ی متدها null برمی‌گردانند‬
- * ‫تا ویو‌ها به fallback اسکین برگردند.‬
- */
 public class UiAssets {
 
-    /** ‫اسم پوشه‌های پرکاربرد (به‌عنوان hint برای رفع ابهام اسم‌های تکراری بین اطلس‌ها).‬ */
     public static final String ALMANAC = "ui_almanac_768";
     public static final String ALMANAC_STATICONS = "ui_almanac_staticons";
     public static final String COMMON_TABS = "ui_common_tabs";
@@ -52,15 +35,11 @@ public class UiAssets {
 
     private static boolean enabled = false;
     private static FileHandle root;
-
-    /** ‫کلید: "folder/name" با حروف کوچک.‬ */
     private static final Map<String, FileHandle> files = new HashMap<>();
-    /** ‫کلید: فقط "name" با حروف کوچک (اولین تطبیق).‬ */
     private static final Map<String, FileHandle> flat = new HashMap<>();
     private static final Map<String, TextureRegion> regionCache = new HashMap<>();
     private static final Map<String, Drawable> drawableCache = new HashMap<>();
     private static final List<Texture> loaded = new ArrayList<>();
-    /** ‫اسمِ تصویرهایی که پیدا نشدند؛ فقط یک‌بار در کنسول لاگ می‌شوند.‬ */
     private static final java.util.Set<String> missing = new java.util.HashSet<>();
 
     private UiAssets() {
@@ -76,8 +55,6 @@ public class UiAssets {
                         + "' (internal=" + internal + ")");
             }
 
-            // ‫زیپ اصلی یک لایه اضافه دارد (Exports/Exports/...)، پس اگر پوشه‌ی اطلس پیدا نشد‬
-            // ‫یک لایه پایین‌تر را هم امتحان می‌کنیم.‬
             if (!hasAtlasFolders(handle)) {
                 FileHandle nested = handle.child("Exports");
                 if (nested.exists() && hasAtlasFolders(nested)) {
@@ -93,7 +70,6 @@ public class UiAssets {
 
             System.out.println("UiAssets: indexed " + files.size() + " UI images from " + root);
             logIndexedFolders();
-            // ‫تشخیصِ سریع: همان چیزهایی که نقشه‌ی مراحل لازم دارد را یک‌بار چک می‌کنیم.‬
             checkKey(WORLDMAP_UI, "buttons_hud_menu_normal");
             checkKey(WORLDMAP_UI, "buttons_hud_almanac_normal");
             checkKey(WORLDMAP_UI, "buttons_hud_social_normal");
@@ -109,10 +85,6 @@ public class UiAssets {
         }
     }
 
-    /**
-     * ‫فهرستِ پوشه‌هایی که واقعا ایندکس شدند و تعدادِ تصویرِ هرکدام.‬
-     * ‫با این لاگ دیگر لازم نیست حدس بزنیم که یک اطلس روی دیسک هست یا نه.‬
-     */
     private static void logIndexedFolders() {
         Map<String, Integer> perFolder = new java.util.TreeMap<>();
         for (String key : files.keySet()) {
@@ -127,7 +99,6 @@ public class UiAssets {
         }
     }
 
-    /** ‫چکِ یک اسپرایتِ مشخص در زمانِ راه‌اندازی تا مشکل همانجا معلوم شود.‬ */
     private static void checkKey(String atlasHint, String name) {
         FileHandle handle = find(atlasHint, name);
         if (handle == null) {
@@ -153,10 +124,6 @@ public class UiAssets {
         indexFolder(folder, folder.name().toLowerCase(), 0);
     }
 
-    /**
-     * ‫بازگشتی ایندکس می‌کند (تا ۴ لایه) تا فرقی نکند پوشه‌های ATLASIMAGE درست‬
-     * ‫زیرِ Exports باشند یا یکی دو پوشه عمیق‌تر (مثلا Exports/Exports/...).‬
-     */
     private static void indexFolder(FileHandle folder, String dir, int depth) {
         if (depth > 4) return;
         for (FileHandle child : folder.list()) {
@@ -174,17 +141,10 @@ public class UiAssets {
         return enabled;
     }
 
-    // ------------------------------------------------------------------ regions
-
-    /** ‫تصویر را با اسم فایل (بدون .png) پیدا می‌کند؛ اگر نبود null.‬ */
     public static TextureRegion region(String name) {
         return region(null, name);
     }
 
-    /**
-     * ‫اسم‌های تکراری بین اطلس‌ها (مثل scrollbar) با atlasHint رفع ابهام می‌شوند؛‬
-     * ‫atlasHint فقط باید بخشی از اسم پوشه باشد (مثلا "ui_almanac").‬
-     */
     public static TextureRegion region(String atlasHint, String name) {
         if (!enabled || name == null) return null;
         String key = (atlasHint == null ? "" : atlasHint.toLowerCase() + "|") + name.toLowerCase();
@@ -224,8 +184,6 @@ public class UiAssets {
         return flat.get(name);
     }
 
-    // ---------------------------------------------------------------- drawables
-
     public static Drawable drawable(String name) {
         return drawable(null, name);
     }
@@ -243,7 +201,6 @@ public class UiAssets {
         return result;
     }
 
-    /** ‫Drawable کشسان (۹-برشی) برای پنل‌ها و نوارها.‬ */
     public static Drawable ninePatch(String atlasHint, String name, int left, int right, int top, int bottom) {
         if (!enabled || name == null) return null;
         String key = "n|" + (atlasHint == null ? "" : atlasHint.toLowerCase() + "|") + name.toLowerCase()
@@ -266,25 +223,6 @@ public class UiAssets {
         return result;
     }
 
-    /**
-     * ‫NinePatch خام (بدون Drawable) تا فراخوان‌کننده بتواند رنگِ خودش را رویش بگذارد‬
-     * ‫(مثلا CardFrameDrawable که قابِ کارت را دو بار با دو رنگ رسم می‌کند).‬
-     */
-    public static NinePatch ninePatchRaw(String atlasHint, String name, int left, int right, int top, int bottom) {
-        if (!enabled || name == null) return null;
-        TextureRegion textureRegion = region(atlasHint, name);
-        if (textureRegion == null) return null;
-
-        int w = textureRegion.getRegionWidth();
-        int h = textureRegion.getRegionHeight();
-        int l = Math.max(0, Math.min(left, (w - 1) / 2));
-        int r = Math.max(0, Math.min(right, (w - 1) / 2));
-        int t = Math.max(0, Math.min(top, (h - 1) / 2));
-        int b = Math.max(0, Math.min(bottom, (h - 1) / 2));
-        return new NinePatch(textureRegion, l, r, t, b);
-    }
-
-    /** ‫پس‌زمینه‌ی تکرارشونده (بافت چوب/پنل).‬ */
     public static Drawable tiled(String atlasHint, String name) {
         if (!enabled || name == null) return null;
         String key = "t|" + (atlasHint == null ? "" : atlasHint.toLowerCase() + "|") + name.toLowerCase();
@@ -298,36 +236,6 @@ public class UiAssets {
         return result;
     }
 
-    /**
-     * ‫کارت‌های آلماناک (plant_card / zombie_card / upgrades_card) در فایل خام ۸۳x۴۴۲ هستند:‬
-     * ‫یک نوار رنگی بالا (تا حدود y=۱۴۸) و بدنه‌ی کرم‌رنگ کشسان زیرش. اگر کل تصویر را مستقیم‬
-     * ‫۹-برشی کنیم، ارتفاع ثابتِ نوار (۱۵۰px) از ارتفاع کارت‌های گرید بزرگ‌تر می‌شود و خراب‬
-     * ‫می‌شود؛ پس فقط ۲۰۰ پیکسل بالای تصویر را برمی‌داریم و نوار را ۴۰ پیکسل ثابت می‌گیریم تا‬
-     * ‫لبه‌ی رنگی نازک بالای کارت + بدنه‌ی کرم کشسان دقیقا مثل تصویر مرجع در بیاید.‬
-     */
-    public static Drawable cardPatch(String name) {
-        if (!enabled || name == null) return null;
-        String key = "c|" + name.toLowerCase();
-        Drawable cached = drawableCache.get(key);
-        if (cached != null) return cached;
-
-        TextureRegion base = region(UNCOMPRESSED, name);
-        if (base == null) return null;
-
-        int w = base.getRegionWidth();
-        int h = Math.min(200, base.getRegionHeight());
-        TextureRegion top = new TextureRegion(base, 0, 0, w, h);
-
-        int side = Math.min(12, (w - 1) / 2);
-        int topInset = Math.min(40, (h - 1) / 2);
-        int bottomInset = Math.min(14, (h - 1) / 2);
-
-        Drawable result = new NinePatchDrawable(new NinePatch(top, side, side, topInset, bottomInset));
-        drawableCache.put(key, result);
-        return result;
-    }
-
-    /** ‫Image آماده (اگر تصویر نبود null تا ویو بتواند از آن رد شود).‬ */
     public static Image image(String name) {
         return image(null, name);
     }

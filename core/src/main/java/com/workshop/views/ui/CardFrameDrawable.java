@@ -11,20 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ‫قابِ کارت‌های آلماناک. در Exports هیچ اسپرایتی برای این قاب‌ها وجود ندارد (نه قابِ سرمه‌ای‬
- * ‫زامبی و نه قابِ نازکِ طلاییِ گیاه)، پس همان شکل به‌صورت رویه‌ای ساخته می‌شود:‬
- * ‫یک مستطیلِ گوشه‌گرد که با Pixmap رسم و به NinePatch تبدیل می‌شود، بنابراین در هر اندازه‌ای‬
- * ‫بدون کشیده‌شدنِ گوشه‌ها کار می‌کند.‬
- * <p>
- * ‫دو نوع قاب داریم:‬
- * ‫۱) پرشده (fill): پس‌زمینه‌ی کارت.‬
- * ‫۲) فقط لبه (border): روی تصویرِ گیاه/زامبی کشیده می‌شود تا مثل تصویرِ مرجع، هنر تمامِ کارت‬
- * ‫   را پر کند و فقط یک خطِ نازکِ طلایی دورش باشد.‬
- */
 public final class CardFrameDrawable {
 
-    // ‫رنگ‌ها از روی تصویرهای مرجعِ خودت نمونه‌برداری شده‌اند.‬
     private static final Color PLANT_BORDER = new Color(0.84f, 0.66f, 0.29f, 1f);   // ‫طلاییِ کارتِ گیاه‬
     private static final Color PLANT_INNER = new Color(0.10f, 0.13f, 0.20f, 1f);    // ‫سرمه‌ایِ تیره‌ی پشتِ تصویر‬
     private static final Color PLANT_SELECTED = new Color(1f, 0.90f, 0.45f, 1f);    // ‫لبه‌ی روشن‌ترِ حالت انتخاب‬
@@ -49,40 +37,24 @@ public final class CardFrameDrawable {
     private CardFrameDrawable() {
     }
 
-    /** ‫پس‌زمینه‌ی سرمه‌ایِ کارتِ گیاه (زیرِ تصویر).‬ */
     public static Drawable plantFill() {
         if (plantFill == null) plantFill = build(TRANSPARENT, PLANT_INNER, 0, 7);
         return plantFill;
     }
 
-    /** ‫فقط لبه‌ی طلاییِ نازک؛ روی تصویر کشیده می‌شود.‬ */
     public static Drawable plantBorder() {
         if (plantBorder == null) plantBorder = build(PLANT_BORDER, TRANSPARENT, 2, 7);
         return plantBorder;
     }
 
-    /** ‫کارتِ گیاهِ کامل (لبه + داخل) برای جاهایی که تصویر تمامِ کارت را پر نمی‌کند.‬ */
     public static Drawable plant() {
         if (plant == null) plant = build(PLANT_BORDER, PLANT_INNER, 2, 7);
         return plant;
     }
 
-    /** ‫همان کارتِ گیاه با لبه‌ی روشن‌تر، برای کارتِ انتخاب‌شده در منوی انتخاب گیاه.‬ */
     public static Drawable plantSelected() {
         if (plantSelected == null) plantSelected = build(PLANT_SELECTED, PLANT_INNER, 3, 7);
         return plantSelected;
-    }
-
-    /** ‫پس‌زمینه‌ی داخلیِ کارتِ زامبی.‬ */
-    public static Drawable zombieFill() {
-        if (zombieFill == null) zombieFill = build(TRANSPARENT, ZOMBIE_INNER, 0, 8);
-        return zombieFill;
-    }
-
-    /** ‫فقط لبه‌ی روشنِ کارتِ زامبی.‬ */
-    public static Drawable zombieBorder() {
-        if (zombieBorder == null) zombieBorder = build(ZOMBIE_BORDER, TRANSPARENT, 3, 8);
-        return zombieBorder;
     }
 
     /** ‫کارتِ زامبیِ کامل (لبه‌ی روشن + داخلِ سرمه‌ای)، مثل تصویرِ آلماناکِ زامبی‌ها.‬ */
@@ -97,25 +69,9 @@ public final class CardFrameDrawable {
         return locked;
     }
 
-    /** ‫لبه‌ی کارتِ قفل، برای کشیدن روی تصویرِ تاریک‌شده.‬ */
-    public static Drawable lockedBorder() {
-        if (lockedBorder == null) lockedBorder = build(LOCK_BORDER, TRANSPARENT, 2, 7);
-        return lockedBorder;
-    }
-
-    /**
-     * ‫یک مستطیلِ گوشه‌گرد می‌سازد: ابتدا کاملِ آن با رنگِ لبه پر می‌شود و بعد یک مستطیلِ‬
-     * ‫گوشه‌گردِ کوچک‌ترِ درونی با رنگِ داخل (که می‌تواند شفاف باشد) رویش نوشته می‌شود.‬
-     *
-     * @param border    ‫رنگِ لبه (شفاف = بدون لبه)‬
-     * @param inner     ‫رنگِ داخل (شفاف = فقط لبه)‬
-     * @param thickness ‫ضخامتِ لبه به پیکسل‬
-     * @param radius    ‫شعاعِ گردیِ گوشه‌ها‬
-     */
     private static NinePatchDrawable build(Color border, Color inner, int thickness, int radius) {
         int size = radius * 2 + 6;
         Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
-        // ‫بدون blending می‌نویسیم تا رنگِ شفاف واقعا سوراخ ایجاد کند، نه ترکیب شود.‬
         pixmap.setBlending(Pixmap.Blending.None);
         pixmap.setColor(0f, 0f, 0f, 0f);
         pixmap.fill();
@@ -151,7 +107,6 @@ public final class CardFrameDrawable {
         }
     }
 
-    /** ‫آزادکردنِ تکسچرهای ساخته‌شده؛ از UiAssets.dispose() صدا زده می‌شود.‬ */
     public static void invalidate() {
         for (Texture texture : textures) {
             texture.dispose();
