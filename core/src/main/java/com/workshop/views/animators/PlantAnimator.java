@@ -21,111 +21,16 @@ import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.HandleMapServices;
 import pvz.libpvz.pam.ClipRef;
 import pvz.libpvz.pam.PamPlayer;
-import java.util.Arrays;
+import static com.workshop.views.animators.PlantAnimatorData.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class PlantAnimator {
-    private static final String CLIP_IDLE = "idle";
-    private static final String CLIP_SHOOT = "shoot";
-    private static final String CLIP_ATTACK = "attack";
-    private static final String CLIP_EXPLODE = "explode";
-    private static final String CLIP_SPECIAL = "special";
-    private static final String CLIP_PLANT_FOOD = "plantfood";
-    private static final String CLIP_INTRO = "intro";
-    private static final String CLIP_OUT = "outro";
-    private static final String CLIP_PLANT_IDLE = "plant_idle";
-    private static final List<String> CLIP_IDLE_NAMES = Arrays.asList(
-        CLIP_IDLE, "idle_stage1", "stage1_idle", "attack1", "loop",
-        "idle1_1", "idle_stage1_"
-    );
-    private static final List<String> CLIP_SHOOT_NAMES = Arrays.asList(
-        CLIP_SHOOT, "special_stage1"
-    );
-    private static final List<String> CLIP_ATTACK_NAMES = Arrays.asList(
-        CLIP_ATTACK, "attack_stage1"
-    );
-    private static final List<String> CLIP_EXPLODE_NAMES = Arrays.asList(CLIP_EXPLODE);
-    private static final List<String> CLIP_SPECIAL_NAMES = Arrays.asList(
-        CLIP_SPECIAL, "special_stage1"
-    );
-    private static final List<String> CLIP_PLANT_FOOD_NAMES = Arrays.asList(
-        CLIP_PLANT_FOOD, "idle_plantfood", "plantfood_loop"
-    );
-    private static final List<String> CLIP_INTRO_NAMES = Arrays.asList(CLIP_INTRO);
-    private static final List<String> CLIP_OUT_NAMES = Arrays.asList(CLIP_OUT, "out");
-    private static final List<String> CLIP_PLANT_IDLE_NAMES = Arrays.asList(
-        CLIP_PLANT_IDLE, "plantfood_stage1"
-    );
-    private static final String CLIP_SPLIT_PEA_FRONT = "attack";
-    private static final String CLIP_SPLIT_PEA_BACK = "attack3";
-    private static final String CLIP_SPLIT_PEA_BOTH = "attack2";
-    private static final List<String> CLIP_SPLIT_PEA_FRONT_NAMES = Arrays.asList(CLIP_SPLIT_PEA_FRONT);
-    private static final List<String> CLIP_SPLIT_PEA_BACK_NAMES = Arrays.asList(CLIP_SPLIT_PEA_BACK);
-    private static final List<String> CLIP_SPLIT_PEA_BOTH_NAMES = Arrays.asList(CLIP_SPLIT_PEA_BOTH);
-    private static final String CLIP_KERNEL_PULT_KERNEL = "kernel_pult_attack";
-    private static final String CLIP_KERNEL_PULT_BUTTER = "kernel_pult_attack2";
-    private static final List<String> CLIP_KERNEL_PULT_KERNEL_NAMES = Arrays.asList("attack");
-    private static final List<String> CLIP_KERNEL_PULT_BUTTER_NAMES = Arrays.asList("attack2");
-    private static final String CLIP_BOWLING_BULB_CYAN = "bowling_bulb_attack_cyan";
-    private static final String CLIP_BOWLING_BULB_BLUE = "bowling_bulb_attack_blue";
-    private static final String CLIP_BOWLING_BULB_ORANGE = "bowling_bulb_attack_orange";
-    private static final List<String> CLIP_BOWLING_BULB_CYAN_NAMES = Arrays.asList("special");
-    private static final List<String> CLIP_BOWLING_BULB_BLUE_NAMES = Arrays.asList("special2");
-    private static final List<String> CLIP_BOWLING_BULB_ORANGE_NAMES = Arrays.asList("special3");
-    private static final String CLIP_SQUASH_FRONT = "squash_front";
-    private static final String CLIP_SQUASH_BACK = "squash_back";
-    private static final String CLIP_SQUASH_FOOD_RIGHT = "squash_food_right";
-    private static final String CLIP_SQUASH_FOOD_LEFT = "squash_food_left";
-    private static final List<String> CLIP_SQUASH_FRONT_NAMES = Arrays.asList("jump_down_right");
-    private static final List<String> CLIP_SQUASH_BACK_NAMES = Arrays.asList("jump_down_left");
-    private static final List<String> CLIP_SQUASH_FOOD_RIGHT_NAMES = Arrays.asList("plantfood_jump_down_right");
-    private static final List<String> CLIP_SQUASH_FOOD_LEFT_NAMES = Arrays.asList("plantfood_jump_down_left");
-    private static final String CLIP_WASABI_WHIP_FRONT = "wasabi_whip_front";
-    private static final String CLIP_WASABI_WHIP_BACK = "wasabi_whip_back";
-    private static final List<String> CLIP_WASABI_WHIP_FRONT_NAMES = Arrays.asList("attack");
-    private static final List<String> CLIP_WASABI_WHIP_BACK_NAMES = Arrays.asList("attack2");
-    private static final String CLIP_WALLNUT_PLANT_FOOD = "wallnut_plantfood_on";
-    private static final List<String> CLIP_WALLNUT_PLANT_FOOD_NAMES = Arrays.asList("plantfood_on");
-    private static final String CLIP_WALLNUT_DAMAGE1 = "wallnut_damage1";
-    private static final String CLIP_WALLNUT_DAMAGE2 = "wallnut_damage2";
-    private static final String CLIP_WALLNUT_DAMAGE3 = "wallnut_damage3";
-    private static final List<String> CLIP_WALLNUT_DAMAGE1_NAMES = Arrays.asList(
-        "damage", "idle2_damage", "idle2"
-    );
-    private static final List<String> CLIP_WALLNUT_DAMAGE2_NAMES = Arrays.asList(
-        "damage2", "idle2_damage2", "idle3"
-    );
-    private static final List<String> CLIP_WALLNUT_DAMAGE3_NAMES = Arrays.asList(
-        "damage3", "idle2_damage3"
-    );
-    private static final List<String> PLANT_ARMOR_PARTICLE_NAMES = Arrays.asList(
-        "wallnut_plantfood_armor_01", "_tallnut_plantfood_armor", "armor_damage_1",
-        "pumpkin_armor_01", "_custom", "custom", "armor"
-    );
-
-    private static final String ICE_EFFECT_LEVEL_1_2_PAM_PATH =
-        "768/FULL/EFFECTS/FROSTBITE_CHILL_PLANT/FROSTBITE_CHILL_PLANT.PAM";
-    private static final String ICE_EFFECT_LEVEL_1_CLIP_NAME = "chill_stage1";
-    private static final String ICE_EFFECT_LEVEL_2_CLIP_NAME = "chill_stage2";
-    private static final String ICE_EFFECT_LEVEL_3_PAM_PATH =
-        "768/FULL/EFFECTS/FROSTBITE_ICE_BLOCK_PLANT/FROSTBITE_ICE_BLOCK_PLANT.PAM";
-    private static final String ICE_EFFECT_LEVEL_3_CLIP_NAME = "freeze_idle";
-    private static final float ICE_LEVEL_1_2_Y_OFFSET_PIXELS = 15f;
-    private static final Color FROZEN_TINT = new Color(0.55f, 0.75f, 1f, 1f);
-    private static final Color CAT_CURSE_TINT = new Color(0.75f, 0.55f, 1f, 1f);
-
     private final ClipRef[] iceEffectClips = new ClipRef[3];
     private final Rectangle[] iceEffectBounds = new Rectangle[3];
-    private static final String OCTOPUS_EFFECT_PAM_PATH =
-        "768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM";
-    private static final String OCTOPUS_EFFECT_CLIP_NAME = "animation3";
     private ClipRef octopusEffectClip;
     private Rectangle octopusEffectBounds;
-    private static final String KIWIBEAST_SOUND_RING_PAM_PATH =
-        "768/INITIAL/EFFECTS/KIWIBEAST_PF_PULSE/KIWIBEAST_PF_PULSE.PAM";
-    private static final String KIWIBEAST_SOUND_RING_CLIP_NAME = "animation";
     private ClipRef kiwiBeastSoundRingClip;
     private Rectangle kiwiBeastSoundRingBounds;
     private final Map<PlantType, Map<String, ClipRef>> plantAnimations = new HashMap<>();
@@ -234,92 +139,31 @@ public class PlantAnimator {
             Gdx.app.error("PlantAnimator", "Could not load PAM for " + type + ": " + pamPath, e);
             return;
         }
-        loadBasicPlantClips(type, pamPath, clips);
-        loadSpecialPlantClips(type, pamPath, clips);
+        loadIdleClipAndBounds(type, pamPath, clips);
+        loadSimpleClips(pamPath, clips);
+        bindArmorIfNecessary(type, pamPath);
         plantAnimations.put(type, clips);
     }
 
-    private void loadBasicPlantClips(PlantType type, String pamPath, Map<String, ClipRef> clips) {
+    private void loadIdleClipAndBounds(PlantType type, String pamPath, Map<String, ClipRef> clips) {
         MatchedClip idleMatch = tryGetFirstMatchingClip(pamPath, CLIP_IDLE_NAMES);
-        if (idleMatch != null) {
-            clips.put(CLIP_IDLE, idleMatch.clip);
-            try {
-                Rectangle idleBounds = pamPlayer.bounds(pamPath, idleMatch.matchedName);
-                if (idleBounds != null && idleBounds.width > 0 && idleBounds.height > 0) {
-                    plantBounds.put(type, idleBounds);
-                }
-            } catch (Exception e) {
-                Gdx.app.error("PlantAnimator", "Could not read bounds for " + type + ": " + pamPath, e);
+        if (idleMatch == null) return;
+        clips.put(CLIP_IDLE, idleMatch.clip);
+        try {
+            Rectangle idleBounds = pamPlayer.bounds(pamPath, idleMatch.matchedName);
+            if (idleBounds != null && idleBounds.width > 0 && idleBounds.height > 0) {
+                plantBounds.put(type, idleBounds);
             }
+        } catch (Exception e) {
+            Gdx.app.error("PlantAnimator", "Could not read bounds for " + type + ": " + pamPath, e);
         }
-        MatchedClip plantFoodMatch = tryGetFirstMatchingClip(pamPath, CLIP_PLANT_FOOD_NAMES);
-        if (plantFoodMatch != null) clips.put(CLIP_PLANT_FOOD, plantFoodMatch.clip);
-        MatchedClip shootMatch = tryGetFirstMatchingClip(pamPath, CLIP_SHOOT_NAMES);
-        if (shootMatch != null) clips.put(CLIP_SHOOT, shootMatch.clip);
-        MatchedClip attackMatch = tryGetFirstMatchingClip(pamPath, CLIP_ATTACK_NAMES);
-        if (attackMatch != null) clips.put(CLIP_ATTACK, attackMatch.clip);
-        MatchedClip explodeMatch = tryGetFirstMatchingClip(pamPath, CLIP_EXPLODE_NAMES);
-        if (explodeMatch != null) clips.put(CLIP_EXPLODE, explodeMatch.clip);
     }
 
-    private void loadSpecialPlantClips(PlantType type, String pamPath, Map<String, ClipRef> clips) {
-        loadMiscSpecialClips(pamPath, clips);
-        loadSplitPeaAndPultClips(pamPath, clips);
-        loadSquashAndWasabiClips(pamPath, clips);
-        bindArmorIfNecessary(type, pamPath);
-    }
-
-    private void loadMiscSpecialClips(String pamPath, Map<String, ClipRef> clips) {
-        MatchedClip wallNutPlantFoodMatch = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_PLANT_FOOD_NAMES);
-        if (wallNutPlantFoodMatch != null) clips.put(CLIP_WALLNUT_PLANT_FOOD, wallNutPlantFoodMatch.clip);
-        MatchedClip specialMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPECIAL_NAMES);
-        if (specialMatch != null) clips.put(CLIP_SPECIAL, specialMatch.clip);
-        MatchedClip introMatch = tryGetFirstMatchingClip(pamPath, CLIP_INTRO_NAMES);
-        if (introMatch != null) clips.put(CLIP_INTRO, introMatch.clip);
-        MatchedClip outMatch = tryGetFirstMatchingClip(pamPath, CLIP_OUT_NAMES);
-        if (outMatch != null) clips.put(CLIP_OUT, outMatch.clip);
-        MatchedClip plantIdleMatch = tryGetFirstMatchingClip(pamPath, CLIP_PLANT_IDLE_NAMES);
-        if (plantIdleMatch != null) clips.put(CLIP_PLANT_IDLE, plantIdleMatch.clip);
-        MatchedClip wallNutDamage1Match = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_DAMAGE1_NAMES);
-        if (wallNutDamage1Match != null) clips.put(CLIP_WALLNUT_DAMAGE1, wallNutDamage1Match.clip);
-        MatchedClip wallNutDamage2Match = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_DAMAGE2_NAMES);
-        if (wallNutDamage2Match != null) clips.put(CLIP_WALLNUT_DAMAGE2, wallNutDamage2Match.clip);
-        MatchedClip wallNutDamage3Match = tryGetFirstMatchingClip(pamPath, CLIP_WALLNUT_DAMAGE3_NAMES);
-        if (wallNutDamage3Match != null) clips.put(CLIP_WALLNUT_DAMAGE3, wallNutDamage3Match.clip);
-    }
-
-    private void loadSplitPeaAndPultClips(String pamPath, Map<String, ClipRef> clips) {
-        MatchedClip splitPeaFrontMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPLIT_PEA_FRONT_NAMES);
-        if (splitPeaFrontMatch != null) clips.put(CLIP_SPLIT_PEA_FRONT, splitPeaFrontMatch.clip);
-        MatchedClip splitPeaBackMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPLIT_PEA_BACK_NAMES);
-        if (splitPeaBackMatch != null) clips.put(CLIP_SPLIT_PEA_BACK, splitPeaBackMatch.clip);
-        MatchedClip splitPeaBothMatch = tryGetFirstMatchingClip(pamPath, CLIP_SPLIT_PEA_BOTH_NAMES);
-        if (splitPeaBothMatch != null) clips.put(CLIP_SPLIT_PEA_BOTH, splitPeaBothMatch.clip);
-        MatchedClip kernelPultKernelMatch = tryGetFirstMatchingClip(pamPath, CLIP_KERNEL_PULT_KERNEL_NAMES);
-        if (kernelPultKernelMatch != null) clips.put(CLIP_KERNEL_PULT_KERNEL, kernelPultKernelMatch.clip);
-        MatchedClip kernelPultButterMatch = tryGetFirstMatchingClip(pamPath, CLIP_KERNEL_PULT_BUTTER_NAMES);
-        if (kernelPultButterMatch != null) clips.put(CLIP_KERNEL_PULT_BUTTER, kernelPultButterMatch.clip);
-        MatchedClip bowlingBulbCyanMatch = tryGetFirstMatchingClip(pamPath, CLIP_BOWLING_BULB_CYAN_NAMES);
-        if (bowlingBulbCyanMatch != null) clips.put(CLIP_BOWLING_BULB_CYAN, bowlingBulbCyanMatch.clip);
-        MatchedClip bowlingBulbBlueMatch = tryGetFirstMatchingClip(pamPath, CLIP_BOWLING_BULB_BLUE_NAMES);
-        if (bowlingBulbBlueMatch != null) clips.put(CLIP_BOWLING_BULB_BLUE, bowlingBulbBlueMatch.clip);
-        MatchedClip bowlingBulbOrangeMatch = tryGetFirstMatchingClip(pamPath, CLIP_BOWLING_BULB_ORANGE_NAMES);
-        if (bowlingBulbOrangeMatch != null) clips.put(CLIP_BOWLING_BULB_ORANGE, bowlingBulbOrangeMatch.clip);
-    }
-
-    private void loadSquashAndWasabiClips(String pamPath, Map<String, ClipRef> clips) {
-        MatchedClip squashFrontMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_FRONT_NAMES);
-        if (squashFrontMatch != null) clips.put(CLIP_SQUASH_FRONT, squashFrontMatch.clip);
-        MatchedClip squashBackMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_BACK_NAMES);
-        if (squashBackMatch != null) clips.put(CLIP_SQUASH_BACK, squashBackMatch.clip);
-        MatchedClip squashFoodRightMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_FOOD_RIGHT_NAMES);
-        if (squashFoodRightMatch != null) clips.put(CLIP_SQUASH_FOOD_RIGHT, squashFoodRightMatch.clip);
-        MatchedClip squashFoodLeftMatch = tryGetFirstMatchingClip(pamPath, CLIP_SQUASH_FOOD_LEFT_NAMES);
-        if (squashFoodLeftMatch != null) clips.put(CLIP_SQUASH_FOOD_LEFT, squashFoodLeftMatch.clip);
-        MatchedClip wasabiFrontMatch = tryGetFirstMatchingClip(pamPath, CLIP_WASABI_WHIP_FRONT_NAMES);
-        if (wasabiFrontMatch != null) clips.put(CLIP_WASABI_WHIP_FRONT, wasabiFrontMatch.clip);
-        MatchedClip wasabiBackMatch = tryGetFirstMatchingClip(pamPath, CLIP_WASABI_WHIP_BACK_NAMES);
-        if (wasabiBackMatch != null) clips.put(CLIP_WASABI_WHIP_BACK, wasabiBackMatch.clip);
+    private void loadSimpleClips(String pamPath, Map<String, ClipRef> clips) {
+        for (Map.Entry<String, List<String>> entry : SIMPLE_CLIP_CANDIDATE_NAMES.entrySet()) {
+            MatchedClip match = tryGetFirstMatchingClip(pamPath, entry.getValue());
+            if (match != null) clips.put(entry.getKey(), match.clip);
+        }
     }
 
     private void bindArmorIfNecessary(PlantType type, String pamPath) {
@@ -335,8 +179,7 @@ public class PlantAnimator {
         java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
         names.add(type.name().replace("_", ""));
         names.add(type.name());
-        String[] roots = {"768/FULL/PLANT/", "768/INITIAL/PLANT/"};
-        for (String root : roots) {
+        for (String root : PAM_ROOT_PREFIXES) {
             for (String folder : names) {
                 for (String file : names) {
                     String candidate = root + folder + "/" + file + ".PAM";
@@ -358,10 +201,6 @@ public class PlantAnimator {
 
     public Rectangle getPlantBounds(PlantType type) {
         return plantBounds.get(type);
-    }
-
-    public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale) {
-        drawPlant(batch, type, state, stateTime, x, y, scale, false);
     }
 
     public void drawPlant(Batch batch, PlantType type, String state, float stateTime, float x, float y, float scale,
@@ -386,15 +225,6 @@ public class PlantAnimator {
             return pamPlayer.getClip(pamPath, clipName);
         } catch (IllegalArgumentException e) {
             return null;
-        }
-    }
-
-    private static final class MatchedClip {
-        final String matchedName;
-        final ClipRef clip;
-        MatchedClip(String matchedName, ClipRef clip) {
-            this.matchedName = matchedName;
-            this.clip = clip;
         }
     }
 
@@ -424,7 +254,6 @@ public class PlantAnimator {
         boolean catCursed = plant.isCatCursed();
         boolean hitFlash = frozenLevel == 0 && !catCursed && plant.getState() == PlantState.HIT;
         Color tint = catCursed ? CAT_CURSE_TINT : (fullyFrozen ? FROZEN_TINT : null);
-
         if (plant.isOctopused()) {
             drawOctopusEffect(batch, stateTime, x, y);
             return;
@@ -433,7 +262,6 @@ public class PlantAnimator {
             drawIceEffect(frozenLevel, batch, stateTime, x, y);
         }
         drawPlantInternal(batch, plant.getPlantType(), state, stateTime, x, y, hitFlash, true, plant, tint);
-
         if (plant.getPlantType() == PlantType.KIWIBEAST && plant.getState() == PlantState.ACTIONING && !catCursed) {
             drawKiwiBeastSoundRing(batch, plant, stateTime, x, y);
         }
@@ -494,13 +322,10 @@ public class PlantAnimator {
     private String resolveActioningState(Plant plant) {
         Map<String, ClipRef> clips = plantAnimations.get(plant.getPlantType());
         if (clips == null) return CLIP_IDLE;
-
         String state = resolveSquashAndWasabiAction(plant, clips);
         if (state != null) return state;
-
         state = resolvePeasAndPultsAction(plant, clips);
         if (state != null) return state;
-
         if (clips.containsKey(CLIP_SHOOT)) return CLIP_SHOOT;
         if (clips.containsKey(CLIP_ATTACK)) return CLIP_ATTACK;
         if (clips.containsKey(CLIP_EXPLODE)) return CLIP_EXPLODE;
@@ -624,14 +449,7 @@ public class PlantAnimator {
 
     private int wallNutIdleStageCount(Plant plant) {
         if (plant == null || plant.getPlantType() == null) return 0;
-        switch (plant.getPlantType()) {
-            case SUN_BEAN: return 1;
-            case WALL_NUT:
-            case ENDURIAN:
-            case SWEET_POTATO:
-            case EXPLODE_O_NUT: return 4;
-            default: return 3;
-        }
+        return WALL_NUT_IDLE_STAGE_COUNTS.getOrDefault(plant.getPlantType(), 3);
     }
 
     private int wallNutDamageStage(Plant plant) {
@@ -696,18 +514,7 @@ public class PlantAnimator {
     }
 
     private boolean gainsArmorFromPlantFood(PlantType type) {
-        if (type == null) return false;
-        switch (type) {
-            case WALL_NUT:
-            case TALL_NUT:
-            case ENDURIAN:
-            case EXPLODE_O_NUT:
-            case PUMPKIN:
-            case SUN_BEAN:
-                return true;
-            default:
-                return false;
-        }
+        return type != null && ARMOR_FROM_PLANT_FOOD_TYPES.contains(type);
     }
 
     private Map<String, Boolean> buildPlantVisibilityMap(Plant plant, PlantType type) {
@@ -721,19 +528,6 @@ public class PlantAnimator {
         }
         if (visibilityMap.isEmpty()) return null;
         return visibilityMap;
-    }
-
-    private static final class ArmorOverlay {
-        final String pamPath;
-        final String clipName;
-        final String partName;
-        final float holdTime;
-        ArmorOverlay(String pamPath, String clipName, String partName, float holdTime) {
-            this.pamPath = pamPath;
-            this.clipName = clipName;
-            this.partName = partName;
-            this.holdTime = holdTime;
-        }
     }
 
     private void bindPlantArmor(PlantType type, String pamPath,
@@ -799,112 +593,7 @@ public class PlantAnimator {
     }
 
     private float manualScaleFor(PlantType type) {
-        if (type == null) return 1f;
-        switch (type) {
-            default: return 1f;
-        }
+        return 1f;
     }
 
-    private String getPamPathForPlant(PlantType type) {
-        String path = getPamPathForDayAndNightPlants(type);
-        if (path != null) return path;
-        path = getPamPathForPoolAndFogPlants(type);
-        if (path != null) return path;
-        path = getPamPathForRoofAndMints(type);
-        if (path != null) return path;
-        return getPamPathForOtherPlants(type);
-    }
-
-    private String getPamPathForDayAndNightPlants(PlantType type) {
-        switch (type) {
-            case SUNFLOWER: return "768/INITIAL/PLANT/SUNFLOWER/SUNFLOWER.PAM";
-            case TWIN_SUNFLOWER: return "768/INITIAL/PLANT/SUNFLOWER_TWIN/SUNFLOWER_TWIN.PAM";
-            case SUN_SHROOM: return "768/FULL/PLANT/SUNSHROOM/SUNSHROOM.PAM";
-            case PRIMAL_SUNFLOWER: return "768/FULL/PLANT/PRIMAL_SUNFLOWER/PRIMAL_SUNFLOWER.PAM";
-            case GOLD_BLOOM: return "768/INITIAL/PLANT/GOLDBLOOM/GOLDBLOOM.PAM";
-            case PEASHOOTER: return "768/INITIAL/PLANT/PEASHOOTER/PEASHOOTER.PAM";
-            case REPEATER: return "768/INITIAL/PLANT/REPEATER/REPEATER.PAM";
-            case THREEPEATER: return "768/INITIAL/PLANT/THREEPEATER/THREEPEATER.PAM";
-            case SNOW_PEA: return "768/INITIAL/PLANT/SNOWPEA/SNOWPEA.PAM";
-            case ROTOBAGA: return "768/FULL/PLANT/ROTORUTABAGA/ROTORUTABAGA.PAM";
-            case PEA_POD: return "768/FULL/PLANT/PEAPOD/PEAPOD.PAM";
-            case SPLIT_PEA: return "768/FULL/PLANT/SPLITPEA/SPLITPEA.PAM";
-            case SEA_SHROOM: return "768/FULL/PLANT/SEASHROOM/SEASHROOM.PAM";
-            case PUFF_SHROOM: return "768/INITIAL/PLANT/PUFFSHROOM/PUFFSHROOM.PAM";
-            case FUME_SHROOM: return "768/INITIAL/PLANT/FUMESHROOM/FUMESHROOM.PAM";
-            default: return null;
-        }
-    }
-
-    private String getPamPathForPoolAndFogPlants(PlantType type) {
-        switch (type) {
-            case POTATO_MINE: return "768/INITIAL/PLANT/POTATOMINE/POTATOMINE.PAM";
-            case PRIMAL_POTATO_MINE: return "768/FULL/PLANT/PRIMAL_POTATOMINE/PRIMAL_POTATOMINE.PAM";
-            case CHERRY_BOMB: return "768/FULL/PLANT/CHERRYBOMB/CHERRYBOMB.PAM";
-            case SQUASH: return "768/INITIAL/PLANT/SQUASH/SQUASH.PAM";
-            case GRAPESHOT: return "768/INITIAL/PLANT/GRAPESHOT/GRAPESHOT.PAM";
-            case JALAPENO: return "768/INITIAL/PLANT/JALAPENO/JALAPENO.PAM";
-            case DOOM_SHROOM: return "768/FULL/PLANT/DOOMSHROOM/DOOMSHROOM.PAM";
-            case TANGLE_KELP: return "768/FULL/PLANT/TANGLEKELP/TANGLEKELP.PAM";
-            case ICEBERG_LETTUCE: return "768/INITIAL/PLANT/ICEBURG/ICEBURG.PAM";
-            case BONK_CHOY: return "768/INITIAL/PLANT/BONKCHOY/BONKCHOY.PAM";
-            case PHAT_BEET: return "768/FULL/PLANT/PHATBEETS/PHATBEETS.PAM";
-            case CHOMPER: return "768/INITIAL/PLANT/CHOMPER/CHOMPER.PAM";
-            case WASABI_WHIP: return "768/INITIAL/PLANT/WASABIWHIP/WASABIWHIP.PAM";
-            case KIWIBEAST: return "768/INITIAL/PLANT/KIWIBEAST/KIWIBEAST.PAM";
-            default: return null;
-        }
-    }
-
-    private String getPamPathForRoofAndMints(PlantType type) {
-        switch (type) {
-            case CABBAGE_PULT: return "768/INITIAL/PLANT/CABBAGEPULT/CABBAGEPULT.PAM";
-            case KERNEL_PULT: return "768/INITIAL/PLANT/KERNALPULT/KERNALPULT.PAM";
-            case MELON_PULT: return "768/INITIAL/PLANT/MELONPULT/MELONPULT.PAM";
-            case WINTER_MELON: return "768/FULL/PLANT/WINTERMELON/WINTERMELON.PAM";
-            case PEPPER_PULT: return "768/FULL/PLANT/PEPPERPULT/PEPPERPULT.PAM";
-            case ENLIGHTEN_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENLIGHTENMINT/ENLIGHTENMINT.PAM";
-            case APPEASE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/APPEASEMINT/APPEASEMINT.PAM";
-            case ARMA_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ARMAMINT/ARMAMINT.PAM";
-            case BOMBARD_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/BOMBARDMINT/BOMBARDMINT.PAM";
-            case ENFORCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENFORCEMINT/ENFORCEMINT.PAM";
-            case REINFORCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/REINFORCEMINT/REINFORCEMINT.PAM";
-            case ENCHANT_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/ENCHANTMINT/ENCHANTMINT.PAM";
-            case PIERCE_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/CONTAINMINT/CONTAINMINT.PAM";
-            case CAT_TAIL_MINT: return "768/INITIAL/EMPOWERMINTS/PLANT/SPEARMINT/SPEARMINT.PAM";
-            default: return null;
-        }
-    }
-
-    private String getPamPathForOtherPlants(PlantType type) {
-        switch (type) {
-            case CITRON: return "768/FULL/PLANT/CITRON/CITRON.PAM";
-            case CAULIPOWER: return "768/INITIAL/PLANT/CAULIPOWER/CAULIPOWER.PAM";
-            case ELECTRIC_BLUEBERRY: return "768/INITIAL/PLANT/ELECTRICBLUEBERRY/ELECTRICBLUEBERRY.PAM";
-            case BOWLING_BULB: return "768/FULL/PLANT/BOWLINGBULB/BOWLINGBULB.PAM";
-            case CACTUS: return "768/INITIAL/PLANT/CACTUS/CACTUS.PAM";
-            case FIRE_PEASHOOTER: return "768/INITIAL/PLANT/FIREPEASHOOTER/FIREPEASHOOTER.PAM";
-            case STARFRUIT: return "768/INITIAL/PLANT/STARFRUIT/STARFRUIT.PAM";
-            case GOO_PEASHOOTER: return "768/INITIAL/PLANT/GOOPEASHOOTER/GOOPEASHOOTER.PAM";
-            case MEGA_GATLING_PEA: return "768/INITIAL/PLANT/MEGAGATLING/MEGAGATLING.PAM";
-            case WALL_NUT: return "768/INITIAL/PLANT/WALLNUT/WALLNUT.PAM";
-            case TALL_NUT: return "768/FULL/PLANT/TALLNUT/TALLNUT.PAM";
-            case ENDURIAN: return "768/FULL/PLANT/ENDURIAN/ENDURIAN.PAM";
-            case GARLIC: return "768/FULL/PLANT/GARLIC/GARLIC.PAM";
-            case SWEET_POTATO: return "768/INITIAL/PLANT/SWEETPOTATO/SWEETPOTATO.PAM";
-            case EXPLODE_O_NUT: return "768/INITIAL/PLANT/EXPLODEONUT/EXPLODEONUT.PAM";
-            case PUMPKIN: return "768/INITIAL/PLANT/PUMPKIN/PUMPKIN.PAM";
-            case SUN_BEAN: return "768/FULL/PLANT/SUNBEAN/SUNBEAN.PAM";
-            case TORCHWOOD: return "768/INITIAL/PLANT/TORCHWOOD/TORCHWOOD.PAM";
-            case MAGNET_SHROOM: return "768/FULL/PLANT/MAGNETSHROOM/MAGNETSHROOM.PAM";
-            case HYPNO_SHROOM: return "768/INITIAL/PLANT/HYPNOSHROOM/HYPNOSHROOM.PAM";
-            case CAT_TAIL: return "768/FULL/PLANT/SWEETHEARTSNARE/SWEETHEARTSNARE.PAM";
-            case IMITATER: return "768/INITIAL/PLANT/IMITATER/IMITATER.PAM";
-            case ICE_SHROOM: return "768/FULL/PLANT/ICESHROOM/ICESHROOM.PAM";
-            case LILY_PAD: return "768/FULL/PLANT/LILYPAD/LILYPAD.PAM";
-            case HOT_POTATO: return "768/FULL/PLANT/HOTPOTATO/HOTPOTATO.PAM";
-            case GRAVE_BUSTER: return "768/INITIAL/PLANT/GRAVEBUSTER/GRAVEBUSTER.PAM";
-            default: return null;
-        }
-    }
 }
