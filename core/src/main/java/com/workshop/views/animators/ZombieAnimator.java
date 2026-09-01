@@ -21,9 +21,6 @@ import java.util.*;
 public class ZombieAnimator {
     private ClipRef iceEffectClip;
     private ClipRef tornadoEffectClip;
-    private ClipRef arcadeMachineClip;
-    private ClipRef pianoInstrumentIdleClip;
-    private ClipRef pianoInstrumentPlayClip;
     private ClipRef electricBlueberryCloudClip;
     private Rectangle electricBlueberryCloudBounds;
     private ClipRef caulipowerTargetFxClip;
@@ -34,6 +31,7 @@ public class ZombieAnimator {
     private Map<String, ClipRef> fallbackClips = null;
     private final PamPlayer pamPlayer;
     private final HandleMapServices mapServices;
+    private final SpecialZombiesHandler specialZombiesHandler;
 
     public ZombieAnimator(PamPlayer pamPlayer, HandleMapServices mapServices) {
         this.pamPlayer = pamPlayer;
@@ -42,18 +40,7 @@ public class ZombieAnimator {
         loadIceEffectClip();
         loadTornadoEffectClip();
         loadAttackFxClips();
-        loadArcadeMachineClip();
-        loadPianoInstrumentClips();
-    }
-
-    private void loadArcadeMachineClip() {
-        if (ARCADE_MACHINE_PAM_PATH == null || ARCADE_MACHINE_CLIP_NAME == null) return;
-        try {
-            pamPlayer.loadSync(ARCADE_MACHINE_PAM_PATH);
-            arcadeMachineClip = pamPlayer.getClip(ARCADE_MACHINE_PAM_PATH, ARCADE_MACHINE_CLIP_NAME);
-        } catch (Exception e) {
-            Gdx.app.error("ZombieAnimator", "Could not load arcade machine PAM: " + ARCADE_MACHINE_PAM_PATH, e);
-        }
+        specialZombiesHandler = new SpecialZombiesHandler(pamPlayer, mapServices);
     }
 
     private void loadIceEffectClip() {
@@ -289,40 +276,6 @@ public class ZombieAnimator {
         if (!clips.containsKey(CLIP_EAT)) clips.put(CLIP_EAT, any);
     }
 
-    private void loadPianoInstrumentClips() {
-        if (PIANO_INSTRUMENT_PAM_PATH == null) return;
-        try {
-            pamPlayer.loadSync(PIANO_INSTRUMENT_PAM_PATH);
-            pianoInstrumentIdleClip = tryGetClip(PIANO_INSTRUMENT_PAM_PATH, PIANO_INSTRUMENT_IDLE_CLIP);
-            pianoInstrumentPlayClip = tryGetClip(PIANO_INSTRUMENT_PAM_PATH, PIANO_INSTRUMENT_PLAY_CLIP);
-            if (pianoInstrumentPlayClip == null) pianoInstrumentPlayClip = pianoInstrumentIdleClip;
-            if (pianoInstrumentIdleClip == null) pianoInstrumentIdleClip = pianoInstrumentPlayClip;
-        } catch (Exception e) {
-            Gdx.app.error("ZombieAnimator", "Could not load piano instrument PAM: " + PIANO_INSTRUMENT_PAM_PATH, e);
-        }
-    }
-
-    private void drawPianoInstrument(Batch batch, Zombie zombie, float stateTime, float x, float y) {
-        if (zombie == null || zombie.getType() != ZombieType.PIANO) return;
-        boolean playing = zombie.getZombieState() == ZombieState.USING_ABILITY;
-        ClipRef clip = playing ? pianoInstrumentPlayClip : pianoInstrumentIdleClip;
-        if (clip == null) return;
-        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
-        if (zombie.isHypnotized()) scaleX = -scaleX;
-        pamPlayer.draw(batch, clip, stateTime, x, y, scaleX,
-            UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
-    }
-
-    private void drawArcadeMachine(Batch batch, Zombie zombie, float stateTime, float x, float y) {
-        if (arcadeMachineClip == null || zombie == null || !zombie.isPushingArcadeMachine()) return;
-        float offset = mapServices.getTileWidth() * ARCADE_MACHINE_FRONT_OFFSET_TILES + ARCADE_MACHINE_EXTRA_PIXELS;
-        float machineX = zombie.isHypnotized() ? x + offset : x - offset;
-        float scaleX = UniversalPamScale.scaleX(pamPlayer, mapServices);
-        if (zombie.isHypnotized()) scaleX = -scaleX;
-        pamPlayer.draw(batch, arcadeMachineClip, stateTime, machineX, y, scaleX,
-            UniversalPamScale.scaleY(pamPlayer, mapServices), true, null);
-    }
-
     public void drawZombie(Batch batch, ZombieType type, String state, float stateTime, float x, float y) {
         paintZombieInternal(batch, type, state, stateTime, x, y, 1f, null, null,
             false, false, null, false, false, null);
@@ -350,13 +303,13 @@ public class ZombieAnimator {
         if (frozen) {
             drawIceEffect(batch, stateTime, x, y);
         }
-        drawPianoInstrument(batch, zombie, stateTime, x, y);
+        specialZombiesHandler.drawPianoInstrument(batch, zombie, stateTime, x, y);
         boolean flipX = zombie.isHypnotized() ^ zombie.isComingFromBehind();
         paintZombieInternal(batch, zombie.getType(), state, stateTime, x, y,
             healthPercent, zombie.getArmors(), zombie.getArmorsHp(),
             dead, buttered, tint, hitFlash, flipX, zombie);
 
-        drawArcadeMachine(batch, zombie, stateTime, x, y);
+        specialZombiesHandler.drawArcadeMachine(batch, zombie, stateTime, x, y);
         drawAttackFx(batch, zombie, x, y);
     }
 
@@ -489,18 +442,7 @@ public class ZombieAnimator {
         if (dead || healthPercent <= ARM_LOSS_HEALTH_PERCENT) visibilityMap.put(ARM_PART, false);
         if (dead) visibilityMap.put(HEAD_PART, false);
         if (buttered) visibilityMap.put(BUTTER_PART, true);
-        if (zombie != null && type == ZombieType.EXPLORER && !zombie.isTorchLit()) {
-            visibilityMap.hideContaining("torch_fire_");
-        }
-        if (zombie != null && type == ZombieType.PROSPECTOR && !zombie.isDynamiteLit()) {
-            visibilityMap.hideContaining("dynamite");
-        }
-        if (zombie != null && type == ZombieType.BARREL_ROLLER && !zombie.hasAttachedBarrel()) {
-            visibilityMap.hideContaining("barrel", "zombie");
-        }
-        if (zombie != null && type == ZombieType.GARGANTUAR && zombie.hasThrownImp()) {
-            visibilityMap.hideContaining("imp");
-        }
+        specialZombiesHandler.applySpecialVisibility(visibilityMap, type, zombie);
         return visibilityMap;
     }
 

@@ -21,7 +21,7 @@ public class ShopMenuController extends Menu {
     private static String dailyPlantName = "";
 
     public ShopMenuController() {
-        // ساخت کالاهای دائمی طبق جدول داکیومنت
+
         primitiveProducts.add(new Product(1, "pot", "Unlock Greenhouse Slot", 1, 2000, 0));
         primitiveProducts.add(new Product(2, "plant food", "Plant Food", 1, 0, 3));
         primitiveProducts.add(new Product(3, "random seed", "Random Seed Packets", 5, 1000, 0));
@@ -42,7 +42,6 @@ public class ShopMenuController extends Menu {
             lastDailyDate = today;
             isDailyBought = false;
 
-            // random plant for daily offer
             if (player.getOpenedPlants() != null && !player.getOpenedPlants().isEmpty()) {
                 int rand = (int) (Math.random() * player.getOpenedPlants().size());
                 dailyPlantName = player.getOpenedPlants().get(rand).getPlantName();
@@ -51,27 +50,6 @@ public class ShopMenuController extends Menu {
                 dailyOffer = null;
             }
         }
-    }
-
-    public String showShopList() {
-        StringBuilder result = new StringBuilder(ShopMenuMessages.SHOP_LIST_HEADER.getFormatted());
-        for (Product product : primitiveProducts) {
-            result.append("\n").append(product.show());
-        }
-        return result.toString();
-    }
-
-    public String showDailyShop() {
-        checkAndUpdateDaily();
-        String body;
-        if (dailyOffer == null) {
-            body = ShopMenuMessages.NO_DAILY_OFFER.getFormatted();
-        } else if (isDailyBought) {
-            body = ShopMenuMessages.DAILY_ALREADY_BOUGHT.getFormatted();
-        } else {
-            body = dailyOffer.show();
-        }
-        return ShopMenuMessages.DAILY_SHOP_HEADER.getFormatted() + "\n" + body;
     }
 
     public String buyProduct(int id, int count, String targetPlantType) {
@@ -201,33 +179,23 @@ public class ShopMenuController extends Menu {
         return primitiveProducts;
     }
 
-    // ------------------------------------------------------------ daily getters
 
-    /** بدون خطر صدا زدنِ آپدیتِ روزانه (اگر بازیکن لاگین نباشد کاری نمی‌کند). */
     private void safeCheckDaily() {
         try {
             if (GeneralApp.getCurrentPlayer() != null) checkAndUpdateDaily();
         } catch (Exception ignored) {
-            // no-op
+
         }
     }
 
-    /** پیشنهادِ ویژه‌ی امروز (ممکن است null باشد). */
     public Product getDailyOffer() {
         safeCheckDaily();
         return dailyOffer;
     }
 
-    /** آیا پیشنهادِ امروز قبلا خریده شده است؟ */
     public boolean isDailyOfferBought() {
         safeCheckDaily();
         return isDailyBought;
-    }
-
-    /** اسمِ گیاهِ پیشنهادِ امروز. */
-    public String getDailyPlantName() {
-        safeCheckDaily();
-        return dailyPlantName == null ? "" : dailyPlantName;
     }
 
 }

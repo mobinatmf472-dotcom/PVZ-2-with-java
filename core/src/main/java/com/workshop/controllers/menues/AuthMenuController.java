@@ -7,15 +7,11 @@ import com.workshop.net.ServerApi;
 import com.workshop.services.AuthService;
 import com.workshop.services.SecurityUtils;
 
-/**
- * کنترلر منوی ثبت‌نام — نسخه‌ی شبکه‌ای.
- * بررسی فرمت‌ها همان‌جور سمت کلاینت می‌ماند (نمایش سریع خطا با همان پیام‌های قدیمی)؛
- * بررسی تکراری‌نبودن نام کاربری و ذخیره‌ی نهایی کاربر سمت سرور انجام می‌شود.
- */
+
 public class AuthMenuController extends Menu {
 
     private final AuthService authService;
-    private Player tempUser; // temporarily holds the user being registered
+    private Player tempUser;
 
     public AuthMenuController() {
         this.authService = new AuthService();
@@ -35,7 +31,7 @@ public class AuthMenuController extends Menu {
         if (!authService.isUsernameValid(username)) {
             return AuthMenuMessages.INVALID_USERNAME.getFormatted();
         }
-        // بررسی تکراری‌نبودن — از سرور پرسیده می‌شود (قطعی هم موقع ثبت روی سرور چک می‌شود)
+
         if (authService.isUsernameTaken(username)) {
             return AuthMenuMessages.USERNAME_EXISTS.getFormatted();
         }
@@ -86,7 +82,7 @@ public class AuthMenuController extends Menu {
         this.tempUser.setSecurityQuestionNumber(questionNum);
         this.tempUser.setSecurityAnswer(answer);
 
-        // ذخیره‌ی نهایی روی سرور؛ null یعنی موفق
+
         String error = authService.saveUserToRepository(this.tempUser);
         this.tempUser = null;
 

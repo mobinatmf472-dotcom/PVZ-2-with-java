@@ -15,22 +15,18 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
-import com.workshop.models.gameModels.enums.SpecialLevelType;
 import com.workshop.services.GameMechanismServices;
 import com.workshop.services.SettingsService;
 import com.workshop.views.Uimanager;
 import com.workshop.views.animators.CollectibleAnimator;
 import com.workshop.views.animators.PlantAnimator;
-import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.GameInputHandler;
 import com.workshop.views.ui.UiFonts;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.workshop.views.ui.UiFonts;
 
 public class GameHud {
 
@@ -49,31 +45,7 @@ public class GameHud {
 
     private static final float PAUSE_SIZE = 56f;
     private static final float PAUSE_PAD = 16f;
-    private static final float MESSAGE_WIDTH = 600f;
 
-    private static final float MESSAGE_HEIGHT = 130f;
-    private static final float MESSAGE_FONT_SCALE = 0.7f;
-    private static final float MESSAGE_Y = 140f;
-    private static final float MESSAGE_DURATION = 2.5f;
-
-    private static final float READY_SET_PLANT_WIDTH = 600f;
-    private static final float READY_SET_PLANT_HEIGHT = 90f;
-    private static final String[] READY_SET_PLANT_WORDS = {"Ready", "Set", "Plant!"};
-    private static final float READY_SET_PLANT_WORD_SECONDS = 0.9f;
-    private static final float READY_SET_PLANT_GAP_SECONDS = 0.25f;
-
-    private static final float ANNOUNCEMENT_WIDTH = 600f;
-    private static final float ANNOUNCEMENT_HEIGHT = 60f;
-    private static final float ANNOUNCEMENT_Y_FROM_TOP = 40f;
-    private static final float ANNOUNCEMENT_DURATION = 2.5f;
-
-    private static final float LOVE_YOUR_PLANTS_LABEL_WIDTH = 600f;
-    private static final float LOVE_YOUR_PLANTS_LABEL_HEIGHT = 50f;
-    private static final float LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP = 105f;
-
-    private static final float TIMED_WAR_LABEL_WIDTH = 600f;
-    private static final float TIMED_WAR_LABEL_HEIGHT = 50f;
-    private static final float TIMED_WAR_LABEL_Y_FROM_TOP = 105f;
     private static final float SEED_BAR_BOTTOM_MARGIN = 150f;
     private static final float SEED_BAR_SCROLLBAR_WIDTH = 14f;
 
@@ -113,10 +85,6 @@ public class GameHud {
     private ImageButton pauseButton;
     private Runnable onPauseClicked;
     private Label plantFoodCountLabel;
-    private Label messageLabel;
-    private Label announcementLabel;
-    private Label loveYourPlantsLabel;
-    private Label timedWarLabel;
     private Label sunCountLabel;
     private SunIconActor sunIconActor;
     private float sunIconAnimTime = 0f;
@@ -125,13 +93,7 @@ public class GameHud {
 
     private GameInputHandler inputHandler;
 
-    private float messageTimer = 0f;
-    private float announcementTimer = 0f;
-
-    private Label readySetPlantLabel;
-    private int readySetPlantWordIndex = -1;
-    private boolean readySetPlantInGap = false;
-    private float readySetPlantTimer = 0f;
+    private final GameHudMessages messages;
 
     public GameHud(Viewport viewport, SpriteBatch batch, float worldWidth, float worldHeight,
                    PlantAnimator plantAnimator, CollectibleAnimator collectibleAnimator) {
@@ -154,11 +116,7 @@ public class GameHud {
         buildShovelButton();
         buildPlantFoodButton();
         buildPauseButton();
-        buildMessageLabel();
-        buildAnnouncementLabel();
-        buildReadySetPlantLabel();
-        buildLoveYourPlantsLabel();
-        buildTimedWarLabel();
+        messages = new GameHudMessages(stage, skin, worldWidth, worldHeight);
         buildSeedBar();
         buildSunCounter();
         buildCheatButtons();
@@ -320,68 +278,6 @@ public class GameHud {
         stage.addActor(wrapper);
     }
 
-    private void buildMessageLabel() {
-        messageLabel = new Label("", skin, "big_outline");
-        messageLabel.setAlignment(Align.center);
-
-
-        messageLabel.setFontScale(MESSAGE_FONT_SCALE);
-        messageLabel.setWrap(true);
-        messageLabel.setBounds(worldWidth / 2f - MESSAGE_WIDTH / 2f, MESSAGE_Y, MESSAGE_WIDTH, MESSAGE_HEIGHT);
-        messageLabel.setVisible(false);
-        stage.addActor(messageLabel);
-    }
-
-    private void buildReadySetPlantLabel() {
-        readySetPlantLabel = new Label("", skin, "big_outline");
-        readySetPlantLabel.setAlignment(Align.center);
-        readySetPlantLabel.setColor(Color.RED);
-        readySetPlantLabel.setBounds(worldWidth / 2f - READY_SET_PLANT_WIDTH / 2f,
-            worldHeight / 2f - READY_SET_PLANT_HEIGHT / 2f,
-            READY_SET_PLANT_WIDTH, READY_SET_PLANT_HEIGHT);
-        readySetPlantLabel.setVisible(false);
-        stage.addActor(readySetPlantLabel);
-    }
-
-    public void showReadySetPlant() {
-        readySetPlantWordIndex = 0;
-        readySetPlantInGap = false;
-        readySetPlantTimer = READY_SET_PLANT_WORD_SECONDS;
-        readySetPlantLabel.setText(READY_SET_PLANT_WORDS[0]);
-        readySetPlantLabel.setVisible(true);
-    }
-
-    private void buildAnnouncementLabel() {
-        announcementLabel = new Label("", skin, "big_outline");
-        announcementLabel.setAlignment(Align.center);
-        announcementLabel.setBounds(worldWidth / 2f - ANNOUNCEMENT_WIDTH / 2f,
-            worldHeight - ANNOUNCEMENT_Y_FROM_TOP - ANNOUNCEMENT_HEIGHT,
-            ANNOUNCEMENT_WIDTH, ANNOUNCEMENT_HEIGHT);
-        announcementLabel.setVisible(false);
-        stage.addActor(announcementLabel);
-    }
-
-    private void buildLoveYourPlantsLabel() {
-        loveYourPlantsLabel = new Label("", skin, "big_outline");
-        loveYourPlantsLabel.setAlignment(Align.center);
-        loveYourPlantsLabel.setBounds(worldWidth / 2f - LOVE_YOUR_PLANTS_LABEL_WIDTH / 2f,
-            worldHeight - LOVE_YOUR_PLANTS_LABEL_Y_FROM_TOP - LOVE_YOUR_PLANTS_LABEL_HEIGHT,
-            LOVE_YOUR_PLANTS_LABEL_WIDTH, LOVE_YOUR_PLANTS_LABEL_HEIGHT);
-        loveYourPlantsLabel.setVisible(false);
-        stage.addActor(loveYourPlantsLabel);
-    }
-
-
-    private void buildTimedWarLabel() {
-        timedWarLabel = new Label("", skin, "big_outline");
-        timedWarLabel.setAlignment(Align.center);
-        timedWarLabel.setBounds(worldWidth / 2f - TIMED_WAR_LABEL_WIDTH / 2f,
-            worldHeight - TIMED_WAR_LABEL_Y_FROM_TOP - TIMED_WAR_LABEL_HEIGHT,
-            TIMED_WAR_LABEL_WIDTH, TIMED_WAR_LABEL_HEIGHT);
-        timedWarLabel.setVisible(false);
-        stage.addActor(timedWarLabel);
-    }
-
     private void ensureSeedBarBuilt(CurrentGameData gameData) {
         List<PlantType> chosen = gameData.getChosenPlants();
         if (chosen == null) chosen = new ArrayList<>();
@@ -420,78 +316,7 @@ public class GameHud {
         sunIconAnimTime += delta;
         sunCountLabel.setText(String.valueOf(gameData.getSunAmount()));
 
-        if (messageTimer > 0f) {
-            messageTimer -= delta;
-            if (messageTimer <= 0f) {
-                messageLabel.setVisible(false);
-            }
-        }
-
-        if (announcementTimer > 0f) {
-            announcementTimer -= delta;
-            if (announcementTimer <= 0f) {
-                announcementLabel.setVisible(false);
-            }
-        }
-
-        updateReadySetPlant(delta);
-        updateLoveYourPlantsLabel(gameData);
-        updateTimedWarLabel(gameData);
-    }
-
-    private void updateReadySetPlant(float delta) {
-        if (readySetPlantWordIndex < 0) return;
-
-        readySetPlantTimer -= delta;
-        if (readySetPlantTimer > 0f) return;
-
-        if (readySetPlantInGap) {
-            readySetPlantWordIndex++;
-            if (readySetPlantWordIndex >= READY_SET_PLANT_WORDS.length) {
-                readySetPlantWordIndex = -1;
-                readySetPlantLabel.setVisible(false);
-                return;
-            }
-            readySetPlantInGap = false;
-            readySetPlantLabel.setText(READY_SET_PLANT_WORDS[readySetPlantWordIndex]);
-            readySetPlantLabel.setVisible(true);
-            readySetPlantTimer = READY_SET_PLANT_WORD_SECONDS;
-        } else {
-            readySetPlantInGap = true;
-            readySetPlantLabel.setVisible(false);
-            readySetPlantTimer = READY_SET_PLANT_GAP_SECONDS;
-        }
-    }
-
-    private void updateLoveYourPlantsLabel(CurrentGameData gameData) {
-        Game currentGame = gameData.getCurrGame();
-        if (currentGame == null || currentGame.getSpecialLevelType() != SpecialLevelType.LOVE_YOUR_PLANTS) {
-            loveYourPlantsLabel.setVisible(false);
-            return;
-        }
-
-        int remaining = Math.max(0, currentGame.getMaxPlantLosses() - gameData.getPlantsLostCount());
-        loveYourPlantsLabel.setText("Plants you can still lose: " + remaining);
-        loveYourPlantsLabel.setVisible(true);
-    }
-
-    private void updateTimedWarLabel(CurrentGameData gameData) {
-        Game currentGame = gameData.getCurrGame();
-        if (currentGame == null || currentGame.getSpecialLevelType() != SpecialLevelType.TIMED_WAR) {
-            timedWarLabel.setVisible(false);
-            return;
-        }
-
-        int target = currentGame.getTimedWarTargetKills();
-        boolean missionCompleted = gameData.isTimedWarMissionCompleted();
-        int recentKills = missionCompleted
-            ? target
-            : Math.min(target, gameData.getZombiesKilledInLastSeconds(currentGame.getTimedWarDurationSeconds()));
-        int remaining = target - recentKills;
-
-        timedWarLabel.setText(recentKills + "/" + target + " (you need to kill " + remaining + " zombies)");
-        timedWarLabel.setColor(missionCompleted ? SELECTED_TINT : Color.WHITE);
-        timedWarLabel.setVisible(true);
+        messages.update(gameData, delta);
     }
 
     public void render(float delta) {
@@ -549,22 +374,19 @@ public class GameHud {
     }
 
     public void showMessage(String text) {
-        showMessage(text, Color.WHITE);
+        messages.showMessage(text);
     }
 
     public void showMessage(String text, Color color) {
-        if (text == null || text.isEmpty()) return;
-        messageTimer = MESSAGE_DURATION;
-        messageLabel.setText(text);
-        messageLabel.setColor(color);
-        messageLabel.setVisible(true);
+        messages.showMessage(text, color);
     }
 
     public void showAnnouncement(String text) {
-        if (text == null || text.isEmpty()) return;
-        announcementTimer = ANNOUNCEMENT_DURATION;
-        announcementLabel.setText(text);
-        announcementLabel.setVisible(true);
+        messages.showAnnouncement(text);
+    }
+
+    public void showReadySetPlant() {
+        messages.showReadySetPlant();
     }
 
     public boolean hasEnoughSunFor(PlantType type, CurrentGameData gameData) {

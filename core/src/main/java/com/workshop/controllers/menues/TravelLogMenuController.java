@@ -10,10 +10,6 @@ public class TravelLogMenuController extends Menu {
     private final TravelLogMenuService service = new TravelLogMenuService();
     private String currentPage = QuestCategory.DAILY.getPageName();
 
-    public String showPages() {
-        return service.buildPagesList();
-    }
-
     public String changePage(String pageName) {
         if (pageName == null || pageName.isBlank()) return TravelLogMenuMessages.PAGE_NAME_REQUIRED.getFormatted();
         String target = pageName.trim().toLowerCase();
