@@ -79,7 +79,8 @@ public class GameEngine {
             }
             else if (player != null && chapter != null && game != null) {
 
-                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(), game.getChapterLevel(), false);
+                new PlayerSessionService().clearSavedGame(player, chapter.getChapterName(),
+                    game.getChapterLevel(), false);
                 player.increaseGamesPlayed();
                 if (!game.isGameOver()) {
                     player.increaseLevelsPassed();

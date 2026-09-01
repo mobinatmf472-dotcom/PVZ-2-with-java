@@ -23,7 +23,7 @@ public class IZombieController {
         if (type == null) return "No zombie selected.";
 
         // ۱. بررسی اینکه آیا واقعاً در مود I, Zombie هستیم
-        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof com.workshop.models.gameStrategies.miniGames.IZombie)) {
+        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof IZombie)) {
             return "This action is only available in I, Zombie mode!";
         }
 

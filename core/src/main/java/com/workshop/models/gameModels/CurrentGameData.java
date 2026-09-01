@@ -24,7 +24,6 @@ public class CurrentGameData {
     private float firstWaveStartTime = -1;
     private int plantFoodCount = 0;
     private int plantsLostCount = 0;
-
     private final ArrayList<Entity> currentLivingThings = new ArrayList<>();
     private final ArrayList<Plant> plants = new ArrayList<>();
     private final ArrayList<Zombie> zombies = new ArrayList<>();
@@ -33,28 +32,20 @@ public class CurrentGameData {
     private final List<PlantFoodDrop> plantFoodDrops = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
     private final List<LawnMover> lawnMovers = new ArrayList<>();
-
     private int killedZombies;
     private int zombiesKilledInFirstColumn;
     private int zombiesKilledWithLawnMover;
-
-
     private final Deque<Float> recentZombieKillTimestamps = new ArrayDeque<>();
-
-
     private boolean timedWarMissionCompleted = false;
     private static CurrentGameData currentGameData;
     private Tile[][] gamePlay = new Tile[5][10];
     private Game currGame;
     private List<PlantType> chosenPlants;
-
-
     private final List<PlantType> vaseHand = new ArrayList<>();
     private final List<ZombieType> zombieHand = new ArrayList<>();
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
     private final Map<String, Float> lastPlantingTimes = new HashMap<>();
     private PlantType imitaterCopiedType = null;
-
     private final List<PlantType> plantedPlantTypes = new ArrayList<>();
     private final Set<Integer> plantedRows = new HashSet<>();
     private final Set<Integer> plantedCols = new HashSet<>();
@@ -82,10 +73,7 @@ public class CurrentGameData {
         for (int rowIndex = 0; rowIndex < gamePlay.length; rowIndex++) {
             registerEntity(new LawnMover(rowIndex, 50));
         }
-
-
         MESSAGE_QUEUE.setLength(0);
-
         currentGameData = this;
     }
 
@@ -215,18 +203,8 @@ public class CurrentGameData {
                 && (entity.getPosition().x < -200 || entity.getPosition().x > 1200)) {
                 shouldRemove = true;
             }
-
             if (shouldRemove) unregisterEntity(entity);
         }
-    }
-
-
-    public void advance(float delta) {
-        elapsedTime += delta;
-        for (Entity entity : new ArrayList<>(currentLivingThings)) {
-            entity.update(delta);
-        }
-        cleanupDeadEntities();
     }
 
     public Tile[][] getGamePlay() {
@@ -307,8 +285,6 @@ public class CurrentGameData {
 
     public void increaseKilledZombies() {
         killedZombies++;
-
-
         recentZombieKillTimestamps.addLast(elapsedTime);
         if (currGame != null && currGame.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
             && !timedWarMissionCompleted) {
@@ -462,15 +438,9 @@ public class CurrentGameData {
         return chosenPlants;
     }
 
-
     public List<PlantType> getVaseHand() {
         return vaseHand;
     }
-
-    public List<ZombieType> getZombieHand() {
-        return zombieHand;
-    }
-
     public List<PlantType> getBoostedPlantTypes() {
         return boostedPlantTypes;
     }

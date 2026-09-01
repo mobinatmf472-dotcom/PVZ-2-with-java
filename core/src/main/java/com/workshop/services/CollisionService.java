@@ -6,6 +6,7 @@ import com.workshop.models.Game;
 import com.workshop.models.gameModels.entities.CombatLivings;
 import com.workshop.models.gameModels.entities.LawnMover;
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
@@ -413,7 +414,7 @@ public class CollisionService {
 
     private Plant findProjectilePlantTarget(Tile tile, Projectile projectile) {
         if (tile == null) return null;
-        boolean hunterIceShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp
+        boolean hunterIceShot = projectile instanceof ZombieProjectile zp
                 && zp.getThrower() != null
                 && zp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.HUNTER;
         if (!hunterIceShot) return tile.getTargetPlantForZombie();
@@ -472,7 +473,7 @@ public class CollisionService {
             if (zombie.isHypnotized() || zombie.isDeadOrDying()) continue;
             if (isIgnoredByForwardProjectile(plantProj, zombie)) continue;
             if (zombie.isSubmerged() && !plantProj.isLobbed()) continue;
-            if (zombie.getType() == com.workshop.models.gameModels.enums.ZombieType.PARASOL && plantProj.isLobbed()) continue;
+            if (zombie.getType() == ZombieType.PARASOL && plantProj.isLobbed()) continue;
             if (zombie.hasTag(ZombieTagType.FIRE_IMMUNE)
                     && (plantProj.getType() == PlantProjectileType.FIRE_PEA
                         || plantProj.getType() == PlantProjectileType.PEPPER)) continue;

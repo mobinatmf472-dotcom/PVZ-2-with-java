@@ -127,14 +127,16 @@ public class ServerApi {
 
     public static boolean resetPassword(String username, String answer, String newPassword) {
         Message response = client().request(
-                Message.of(MessageType.RESET_PASSWORD, new ResetPasswordRequest(username, answer, newPassword)), TIMEOUT_MS);
+                Message.of(MessageType.RESET_PASSWORD,
+                    new ResetPasswordRequest(username, answer, newPassword)), TIMEOUT_MS);
         return response != null && response.type == MessageType.RESET_OK;
     }
 
 
     public static boolean updateUsername(String oldUsername, String newUsername) {
         Message response = client().request(
-                Message.of(MessageType.UPDATE_USERNAME, new UpdateUsernameRequest(oldUsername, newUsername)), TIMEOUT_MS);
+                Message.of(MessageType.UPDATE_USERNAME,
+                    new UpdateUsernameRequest(oldUsername, newUsername)), TIMEOUT_MS);
         return response != null && response.type == MessageType.UPDATE_USERNAME_RES && "ok".equals(response.payload);
     }
 

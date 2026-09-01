@@ -5,6 +5,7 @@ import java.util.List;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.effects.*;
 import com.workshop.models.gameModels.entities.plants.Plant;
+import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
@@ -217,7 +218,7 @@ public class DamageAndEffectService {
     }
 
     boolean applyProjectileToPlant(Projectile projectile, Plant targetPlant) {
-        boolean octopusShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile ozp
+        boolean octopusShot = projectile instanceof ZombieProjectile ozp
                 && ozp.getThrower() != null
                 && ozp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.OCTOPUS;
         if (octopusShot) {
@@ -229,7 +230,7 @@ public class DamageAndEffectService {
             projectile.onHit();
             return true;
         }
-        boolean hunterIceShot = projectile instanceof com.workshop.models.gameModels.entities.projectile.ZombieProjectile zp
+        boolean hunterIceShot = projectile instanceof ZombieProjectile zp
                 && zp.getThrower() != null
                 && zp.getThrower().getType() == com.workshop.models.gameModels.enums.ZombieType.HUNTER;
         if (hunterIceShot) {
