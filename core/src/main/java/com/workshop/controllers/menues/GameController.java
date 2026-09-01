@@ -360,20 +360,24 @@ public class GameController {
                 return "A zombie was hiding in the vase!";}}}
     public String plantBowlingWallNut(int row, int col, int conveyorIndex) {
         if (!ensureActiveGame()) return GameMenuMessages.NO_ACTIVE_GAME.getFormatted();
-        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof com.workshop.models.gameStrategies.miniGames.WallNutBowling)) {
+        if (!(currentGameData.getCurrGame().getGameStrategy() instanceof
+            com.workshop.models.gameStrategies.miniGames.WallNutBowling)) {
             return "This action is only available in Wall-nut Bowling mode!";}
         int redLineColumnLimit = 2;
         if (col > redLineColumnLimit) {
             return "You can only plant behind the red line (columns 0 to " + redLineColumnLimit + ")!";}
         com.workshop.models.gameStrategies.miniGames.WallNutBowling strategy =
-            (com.workshop.models.gameStrategies.miniGames.WallNutBowling) currentGameData.getCurrGame().getGameStrategy();
-        java.util.List<com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
+            (com.workshop.models.gameStrategies.miniGames.WallNutBowling)
+                currentGameData.getCurrGame().getGameStrategy();
+        java.util.List<com.workshop.models.gameModels.entities.
+            bowlingWallNut.BowlingWallNut> conveyorBelt = strategy.getConveyorBelt();
         if (conveyorIndex < 0 || conveyorIndex >= conveyorBelt.size()) {
             return "Invalid conveyor belt item!";}
         Tile targetTile = currentGameData.findTile(row, col);
         if (targetTile == null || service.tileIsOutOfWorld(targetTile)) {
             return GameMechanismErrors.INVALID_LOCATION.getString();}
-        com.workshop.models.gameModels.entities.bowlingWallNut.BowlingWallNut nutToPlant = conveyorBelt.get(conveyorIndex);
+        com.workshop.models.gameModels.entities.bowlingWallNut.
+            BowlingWallNut nutToPlant = conveyorBelt.get(conveyorIndex);
         if (nutToPlant.getPosition() == null) {
             nutToPlant.setPosition(new Vector2(col * 100 + 50, row * 100 + 50));
         } else {

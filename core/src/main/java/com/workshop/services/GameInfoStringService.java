@@ -120,7 +120,8 @@ public class GameInfoStringService {
             sb.append(GameMechanismMessages.NO_PLANTS_CHOSEN.getFormatted());
         } else {
             for (PlantType plantType : chosenPlants) {
-                sb.append(mechanismServices.buildPlantStatusText(plantType, currentSun, currentSeconds, currentGameData));
+                sb.append(mechanismServices.buildPlantStatusText
+                    (plantType, currentSun, currentSeconds, currentGameData));
             }
         }
         return sb.toString();

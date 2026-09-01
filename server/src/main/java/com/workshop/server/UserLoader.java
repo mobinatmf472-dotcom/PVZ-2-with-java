@@ -39,7 +39,8 @@ public class UserLoader {
     }
 
     public void savePlayer(Player player) {
-        if (player == null || player.getUsername() == null) throw new IllegalArgumentException("Player/username is null");
+        if (player == null || player.getUsername() == null)
+            throw new IllegalArgumentException("Player/username is null");
         savePlayerDTO(PlayerSaveMapper.toDTO(player));
     }
 
@@ -87,7 +88,8 @@ public class UserLoader {
             PlayerDTO dto = loadPlayerDTO(name);
             if (dto != null) players.add(dto);
         }
-        players.sort(Comparator.comparing(dto -> dto.username == null ? "" : dto.username, String.CASE_INSENSITIVE_ORDER));
+        players.sort(Comparator.comparing(dto -> dto.username == null
+            ? "" : dto.username, String.CASE_INSENSITIVE_ORDER));
         return players;
     }
 }
