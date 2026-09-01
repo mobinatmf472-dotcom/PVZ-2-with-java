@@ -22,7 +22,8 @@ public class NewsService {
         if (seeded) return;
         seeded = true;
         addNews("Welcome back!", "Your garden missed you. Log in daily to collect free coins.");
-        addNews("New minigames", "Vase Breaker, I Zombie and Wall-nut Bowling are now playable from the minigames menu.");
+        addNews
+            ("New minigames", "Vase Breaker, I Zombie and Wall-nut Bowling are now playable from the minigames menu.");
         addNews("Shop update", "Daily offers refresh every 24 hours. Check the DAILY tab in the store.");
         markAllRead();
     }

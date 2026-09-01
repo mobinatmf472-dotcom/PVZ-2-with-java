@@ -158,12 +158,14 @@ public class GameMechanismServices {
         String typeName = plantType.getPlantName();
 
         int sunCost = plantType.getSunCost();
-        float cooldownDurationSeconds = effectiveRechargeSeconds(plantType, currentGameData); // mint level 3: cooldown -5s
+        float cooldownDurationSeconds = effectiveRechargeSeconds
+            (plantType, currentGameData); // mint level 3: cooldown -5s
         float lastPlantedSeconds = currentGameData.getLastPlantingTimes().getOrDefault(typeName, -9999.0f);
         boolean hasEnoughSun = hasEnoughSun(currentSun, sunCost);
         boolean isCooldownFinished = isCooldownFinished(currentSeconds, lastPlantedSeconds, cooldownDurationSeconds);
         boolean canPlant = hasEnoughSun && isCooldownFinished;
-        float remainingSeconds = getRemainingCooldownSeconds(currentSeconds, lastPlantedSeconds, cooldownDurationSeconds);
+        float remainingSeconds = getRemainingCooldownSeconds
+            (currentSeconds, lastPlantedSeconds, cooldownDurationSeconds);
 
         sb.append(typeName).append(":\n");
         sb.append("  - Sun Cost: ").append(sunCost).append("\n");
