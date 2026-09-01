@@ -10,24 +10,14 @@ import com.workshop.factories.PlantFactory;
 import com.workshop.factories.ZombieFactory;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.effects.Butter;
-import com.workshop.models.gameModels.effects.Chilled;
-import com.workshop.models.gameModels.effects.Effect;
-import com.workshop.models.gameModels.effects.Poisoned;
-import com.workshop.models.gameModels.effects.ZombieFrozen;
+import com.workshop.models.gameModels.effects.*;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.PlantProjectile;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
 import com.workshop.models.gameModels.entities.projectile.ZombieProjectile;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
-import com.workshop.models.gameModels.enums.ArmorType;
-import com.workshop.models.gameModels.enums.PlantProjectileType;
-import com.workshop.models.gameModels.enums.PlantState;
-import com.workshop.models.gameModels.enums.PlantType;
-import com.workshop.models.gameModels.enums.ProjectileState;
-import com.workshop.models.gameModels.enums.ZombieState;
-import com.workshop.models.gameModels.enums.ZombieType;
+import com.workshop.models.gameModels.enums.*;
 import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
 import com.workshop.net.ServerApi;
 import com.workshop.net.payload.GameSnapshot;
@@ -43,26 +33,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Service class for IZombieVersus that owns:
- * 1. Network mirror state (snapshot send/receive/apply, dead-reckoning)
- * 2. Reaction UI state (picker, bubble, toast) and their build/show/tick logic
- * Zero game-loop or Screen lifecycle code lives here.
- */
+
 class VersusNetService {
 
-    // ============================================================ mirror state
-    float     mirrorRemainingSeconds = IZombieVersus.MATCH_DURATION_SECONDS;
-    int       mirrorZombieSun        = IZombieVersus.ZOMBIE_START_SUN;
-    boolean[] mirrorBrains           = new boolean[5];
-    boolean   firstSnapshotReceived  = false;
 
-    // ============================================================ reaction UI state
-    private static final String[] REACTION_TEXTS       = {"Good luck!", "Nice move!", "Oops!"};
-    private static final String[] REACTION_EMOJIS      = {EmojiTextures.HAPPY, EmojiTextures.WOW, EmojiTextures.ANGRY};
+    float mirrorRemainingSeconds = IZombieVersus.MATCH_DURATION_SECONDS;
+    int mirrorZombieSun = IZombieVersus.ZOMBIE_START_SUN;
+    boolean[] mirrorBrains = new boolean[5];
+    boolean firstSnapshotReceived = false;
+
+
+    private static final String[] REACTION_TEXTS = {"Good luck!", "Nice move!", "Oops!"};
+    private static final String[] REACTION_EMOJIS = {EmojiTextures.HAPPY, EmojiTextures.WOW, EmojiTextures.ANGRY};
     private static final String[] REACTION_STICKER_IDS = {"ZOMBIE", "PEASHOOTER", "SUNFLOWER"};
-    private static final float    BUBBLE_SECONDS        = 3.5f;
-    private static final float    TOAST_SECONDS         = 3.0f;
+    private static final float BUBBLE_SECONDS = 3.5f;
+    private static final float TOAST_SECONDS = 3.0f;
 
     private Table reactionPicker;
     private Table reactionBubble;
@@ -74,7 +59,6 @@ class VersusNetService {
     private Table reactionToastContent;
     private float toastSecondsLeft = 0f;
 
-    // ============================================================ reaction UI build
 
     void buildReactionUi(Stage stage) {
         buildReactionPicker(stage);
@@ -166,7 +150,6 @@ class VersusNetService {
         stage.addActor(wrapper);
     }
 
-    // ============================================================ reaction UI actions
 
     void toggleReactionPicker() {
         if (reactionPicker != null) reactionPicker.setVisible(!reactionPicker.isVisible());
@@ -215,7 +198,7 @@ class VersusNetService {
         toastSecondsLeft = TOAST_SECONDS;
     }
 
-    /** Tick reaction timers. Call once per frame. */
+
     void tickReactionTimers(float delta) {
         if (bubbleSecondsLeft > 0f) {
             bubbleSecondsLeft -= delta;
@@ -228,26 +211,28 @@ class VersusNetService {
     }
 
     private static CreatureAssets.PamRef stickerRef(String id) {
-        if ("ZOMBIE".equals(id))     return CreatureAssets.forZombie(ZombieType.DEFAULT);
+        if ("ZOMBIE".equals(id)) return CreatureAssets.forZombie(ZombieType.DEFAULT);
         if ("PEASHOOTER".equals(id)) return CreatureAssets.forPlant(PlantType.PEASHOOTER);
-        if ("SUNFLOWER".equals(id))  return CreatureAssets.forPlant(PlantType.SUNFLOWER);
+        if ("SUNFLOWER".equals(id)) return CreatureAssets.forPlant(PlantType.SUNFLOWER);
         return null;
     }
 
     private static com.badlogic.gdx.scenes.scene2d.utils.ClickListener click(Runnable r) {
         return new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
-            @Override public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent e, float x, float y) { r.run(); }
+            @Override
+            public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent e, float x, float y) {
+                r.run();
+            }
         };
     }
 
-    // ============================================================ snapshot send
 
     void sendSnapshot(IZombieVersus strategy, CurrentGameData gameData) {
         GameSnapshot snapshot = new GameSnapshot();
         snapshot.remainingSeconds = strategy.getRemainingSeconds();
-        snapshot.zombieSun        = gameData.getSunAmount();
-        snapshot.plantSun         = strategy.getPlantSun();
-        snapshot.brains           = strategy.getBrainsEaten().clone();
+        snapshot.zombieSun = gameData.getSunAmount();
+        snapshot.plantSun = strategy.getPlantSun();
+        snapshot.brains = strategy.getBrainsEaten().clone();
         populatePlantsSnapshot(snapshot, gameData);
         populateZombiesSnapshot(snapshot, gameData);
         populateProjectilesSnapshot(snapshot, gameData);
@@ -258,10 +243,10 @@ class VersusNetService {
         for (Plant p : new ArrayList<>(gd.getPlants())) {
             if (p.getPosition() == null || p.getPlantType() == null) continue;
             GameSnapshot.PlantSnap ps = new GameSnapshot.PlantSnap();
-            ps.type  = p.getPlantType().name();
-            ps.row   = p.getRow();
-            ps.col   = p.getColumn();
-            ps.hp    = p.getHp();
+            ps.type = p.getPlantType().name();
+            ps.row = p.getRow();
+            ps.col = p.getColumn();
+            ps.hp = p.getHp();
             ps.state = p.getState() != null ? p.getState().name() : PlantState.IDLE.name();
             snap.plants.add(ps);
         }
@@ -271,19 +256,19 @@ class VersusNetService {
         for (Zombie z : new ArrayList<>(gd.getZombies())) {
             if (z.getPosition() == null || z.getType() == null) continue;
             GameSnapshot.ZombieSnap zs = new GameSnapshot.ZombieSnap();
-            zs.netId   = z.getNetId();
-            zs.type    = z.getType().name();
-            zs.row     = z.getRow();
-            zs.x       = z.getPosition().x;
-            zs.hp      = z.getHp();
-            zs.maxHp   = z.getFirstHp();
-            zs.state   = z.getZombieState() != null ? z.getZombieState().name() : ZombieState.MOVING.name();
-            zs.speedX  = z.getSpeed() != null ? z.getSpeed().x : 0f;
-            zs.hit     = z.isHit();
+            zs.netId = z.getNetId();
+            zs.type = z.getType().name();
+            zs.row = z.getRow();
+            zs.x = z.getPosition().x;
+            zs.hp = z.getHp();
+            zs.maxHp = z.getFirstHp();
+            zs.state = z.getZombieState() != null ? z.getZombieState().name() : ZombieState.MOVING.name();
+            zs.speedX = z.getSpeed() != null ? z.getSpeed().x : 0f;
+            zs.hit = z.isHit();
             zs.glowing = z.isGlowing();
-            for (ArmorType a : z.getArmors())    zs.armors.add(a != null ? a.name() : null);
-            for (Integer hp : z.getArmorsHp())   zs.armorsHp.add(hp != null ? hp : 0);
-            for (Effect e : z.getEffects())      if (e != null) zs.effects.add(e.getClass().getSimpleName());
+            for (ArmorType a : z.getArmors()) zs.armors.add(a != null ? a.name() : null);
+            for (Integer hp : z.getArmorsHp()) zs.armorsHp.add(hp != null ? hp : 0);
+            for (Effect e : z.getEffects()) if (e != null) zs.effects.add(e.getClass().getSimpleName());
             snap.zombies.add(zs);
         }
     }
@@ -292,12 +277,14 @@ class VersusNetService {
         for (Projectile p : new ArrayList<>(gd.getProjectiles())) {
             if (p.getPosition() == null || p.isDestroyed()) continue;
             GameSnapshot.ProjectileSnap ps = new GameSnapshot.ProjectileSnap();
-            ps.netId  = p.getNetId(); ps.row = p.getRow();
-            ps.x      = p.getPosition().x; ps.y = p.getPosition().y;
+            ps.netId = p.getNetId();
+            ps.row = p.getRow();
+            ps.x = p.getPosition().x;
+            ps.y = p.getPosition().y;
             ps.speedX = p.getSpeed() != null ? p.getSpeed().x : 0f;
             ps.speedY = p.getSpeed() != null ? p.getSpeed().y : 0f;
-            ps.state  = p.getProjectileState() != null
-                        ? p.getProjectileState().name() : ProjectileState.FLYING.name();
+            ps.state = p.getProjectileState() != null
+                ? p.getProjectileState().name() : ProjectileState.FLYING.name();
             if (p instanceof PlantProjectile) {
                 ps.kind = "PLANT";
                 ps.type = ((PlantProjectile) p).getType() != null ? ((PlantProjectile) p).getType().name() : null;
@@ -309,12 +296,11 @@ class VersusNetService {
         }
     }
 
-    // ============================================================ snapshot apply
 
     void applySnapshot(GameSnapshot snap, CurrentGameData gd) {
-        firstSnapshotReceived  = true;
+        firstSnapshotReceived = true;
         mirrorRemainingSeconds = snap.remainingSeconds;
-        mirrorZombieSun        = snap.zombieSun;
+        mirrorZombieSun = snap.zombieSun;
         if (snap.brains != null && snap.brains.length == 5) mirrorBrains = snap.brains;
         gd.setSunAmount(snap.zombieSun);
         syncPlants(snap.plants, gd);
@@ -322,16 +308,23 @@ class VersusNetService {
         syncProjectiles(snap.projectiles, gd);
     }
 
-    // ============================================================ plant sync
 
     private void syncPlants(List<GameSnapshot.PlantSnap> wanted, CurrentGameData gd) {
         if (wanted == null) wanted = new ArrayList<GameSnapshot.PlantSnap>();
         for (Plant plant : new ArrayList<>(gd.getPlants())) {
             if (plant.getPosition() == null || plant.getPlantType() == null) continue;
             GameSnapshot.PlantSnap match = findPlantSnap(wanted, plant);
-            if (match == null) { gd.unregisterEntity(plant); continue; }
+            if (match == null) {
+                gd.unregisterEntity(plant);
+                continue;
+            }
             plant.setHp(match.hp);
-            if (match.state != null) { try { plant.setState(PlantState.valueOf(match.state)); } catch (Exception ignored) {} }
+            if (match.state != null) {
+                try {
+                    plant.setState(PlantState.valueOf(match.state));
+                } catch (Exception ignored) {
+                }
+            }
         }
         for (GameSnapshot.PlantSnap ps : wanted)
             if (findMirrorPlant(ps.row, ps.col, ps.type, gd) == null) spawnMirrorPlant(ps, gd);
@@ -340,15 +333,15 @@ class VersusNetService {
     private GameSnapshot.PlantSnap findPlantSnap(List<GameSnapshot.PlantSnap> list, Plant plant) {
         for (GameSnapshot.PlantSnap ps : list)
             if (ps.row == plant.getRow() && ps.col == plant.getColumn()
-                    && plant.getPlantType().name().equals(ps.type)) return ps;
+                && plant.getPlantType().name().equals(ps.type)) return ps;
         return null;
     }
 
     private Plant findMirrorPlant(int row, int col, String type, CurrentGameData gd) {
         for (Plant p : gd.getPlants())
             if (p.getPosition() != null && p.getPlantType() != null
-                    && p.getRow() == row && p.getColumn() == col
-                    && p.getPlantType().name().equals(type)) return p;
+                && p.getRow() == row && p.getColumn() == col
+                && p.getPlantType().name().equals(type)) return p;
         return null;
     }
 
@@ -359,12 +352,17 @@ class VersusNetService {
             if (tile != null) plant.setTile(tile);
             plant.setPosition(new Vector2(ps.col * 100 + 50, ps.row * 100 + 50));
             plant.setHp(ps.hp);
-            if (ps.state != null) { try { plant.setState(PlantState.valueOf(ps.state)); } catch (Exception ignored) {} }
+            if (ps.state != null) {
+                try {
+                    plant.setState(PlantState.valueOf(ps.state));
+                } catch (Exception ignored) {
+                }
+            }
             gd.spawnPlant(plant);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
 
-    // ============================================================ zombie sync
 
     private void syncZombies(List<GameSnapshot.ZombieSnap> wanted, CurrentGameData gd) {
         if (wanted == null) wanted = new ArrayList<GameSnapshot.ZombieSnap>();
@@ -387,25 +385,45 @@ class VersusNetService {
     private Zombie spawnMirrorZombie(GameSnapshot.ZombieSnap zs, CurrentGameData gd) {
         try {
             Zombie z = ZombieFactory.createNewZombie(ZombieType.valueOf(zs.type),
-                    gd.findTile(zs.row, Game.TOTAL_COLS - 1));
+                gd.findTile(zs.row, Game.TOTAL_COLS - 1));
             z.setNetId(zs.netId);
-            if (z.getPosition() != null) { z.getPosition().x = zs.x; z.getPosition().y = zs.row * 100 + 50; }
-            else z.setPosition(new Vector2(zs.x, zs.row * 100 + 50));
+            if (z.getPosition() != null) {
+                z.getPosition().x = zs.x;
+                z.getPosition().y = zs.row * 100 + 50;
+            } else z.setPosition(new Vector2(zs.x, zs.row * 100 + 50));
             z.setRow(zs.row);
             gd.spawnZombie(z);
             return z;
-        } catch (Exception ignored) { return null; }
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private void applyZombieSnap(Zombie z, GameSnapshot.ZombieSnap zs) {
-        if (z.getPosition() != null) { z.getPosition().x = zs.x; z.getPosition().y = zs.row * 100 + 50; }
-        z.setRow(zs.row); z.setHp(zs.hp);
+        if (z.getPosition() != null) {
+            z.getPosition().x = zs.x;
+            z.getPosition().y = zs.row * 100 + 50;
+        }
+        z.setRow(zs.row);
+        z.setHp(zs.hp);
         if (zs.maxHp > 0) z.setMaxHpOverride(zs.maxHp);
-        if (zs.state != null) { try { z.setZombieState(ZombieState.valueOf(zs.state)); } catch (Exception ignored) {} }
+        if (zs.state != null) {
+            try {
+                z.setZombieState(ZombieState.valueOf(zs.state));
+            } catch (Exception ignored) {
+            }
+        }
         if (z.getSpeed() != null) z.getSpeed().x = zs.speedX;
-        z.setHitFlashActive(zs.hit); z.setGlowing(zs.glowing);
+        z.setHitFlashActive(zs.hit);
+        z.setGlowing(zs.glowing);
         z.getArmors().clear();
-        if (zs.armors != null) for (String a : zs.armors) { if (a == null) continue; try { z.getArmors().add(ArmorType.valueOf(a)); } catch (Exception ignored) {} }
+        if (zs.armors != null) for (String a : zs.armors) {
+            if (a == null) continue;
+            try {
+                z.getArmors().add(ArmorType.valueOf(a));
+            } catch (Exception ignored) {
+            }
+        }
         z.getArmorsHp().clear();
         if (zs.armorsHp != null) z.getArmorsHp().addAll(zs.armorsHp);
         syncZombieEffects(z, zs.effects);
@@ -418,12 +436,23 @@ class VersusNetService {
         for (String name : wanted) {
             if (name == null || hasZombieEffect(z, name)) continue;
             switch (name) {
-                case "Chilled":      z.addEffect(new Chilled(0f));     break;
-                case "ZombieFrozen": z.addEffect(new ZombieFrozen());  break;
-                case "Butter":       z.addEffect(new Butter(0f));       break;
-                case "Poisoned":     z.addEffect(new Poisoned(0f, 0)); break;
-                case "Hypnotized":   z.setHypnotized(true);             break;
-                default: break;
+                case "Chilled":
+                    z.addEffect(new Chilled(0f));
+                    break;
+                case "ZombieFrozen":
+                    z.addEffect(new ZombieFrozen());
+                    break;
+                case "Butter":
+                    z.addEffect(new Butter(0f));
+                    break;
+                case "Poisoned":
+                    z.addEffect(new Poisoned(0f, 0));
+                    break;
+                case "Hypnotized":
+                    z.setHypnotized(true);
+                    break;
+                default:
+                    break;
             }
         }
         if (!wanted.contains("Hypnotized") && z.isHypnotized()) z.setHypnotized(false);
@@ -434,7 +463,6 @@ class VersusNetService {
         return false;
     }
 
-    // ============================================================ projectile sync
 
     private void syncProjectiles(List<GameSnapshot.ProjectileSnap> wanted, CurrentGameData gd) {
         if (wanted == null) wanted = new ArrayList<GameSnapshot.ProjectileSnap>();
@@ -444,9 +472,15 @@ class VersusNetService {
             Projectile p = findProjectileByNetId(ps.netId, gd);
             if (p == null) p = spawnMirrorProjectile(ps, gd);
             if (p == null) continue;
-            if (p.getPosition() != null) { p.getPosition().x = ps.x; p.getPosition().y = ps.y; }
+            if (p.getPosition() != null) {
+                p.getPosition().x = ps.x;
+                p.getPosition().y = ps.y;
+            }
             p.setRow(ps.row);
-            if (p.getSpeed() != null) { p.getSpeed().x = ps.speedX; p.getSpeed().y = ps.speedY; }
+            if (p.getSpeed() != null) {
+                p.getSpeed().x = ps.speedX;
+                p.getSpeed().y = ps.speedY;
+            }
             if (ProjectileState.IMPACT.name().equals(ps.state) && p.getProjectileState() != ProjectileState.IMPACT)
                 p.onHit();
         }
@@ -468,19 +502,28 @@ class VersusNetService {
                 if (tile == null) return null;
                 PlantProjectile proj = new PlantProjectile(tile, type, 0);
                 proj.setNetId(ps.netId);
-                if (proj.getPosition() != null) { proj.getPosition().x = ps.x; proj.getPosition().y = ps.y; }
+                if (proj.getPosition() != null) {
+                    proj.getPosition().x = ps.x;
+                    proj.getPosition().y = ps.y;
+                }
                 return proj;
             } else {
                 com.workshop.models.gameModels.enums.ZombieProjectileType type = null;
-                if (ps.type != null) { try { type = com.workshop.models.gameModels.enums.ZombieProjectileType.valueOf(ps.type); } catch (Exception ignored) {} }
+                if (ps.type != null) {
+                    try {
+                        type = com.workshop.models.gameModels.enums.ZombieProjectileType.valueOf(ps.type);
+                    } catch (Exception ignored) {
+                    }
+                }
                 ZombieProjectile proj = new ZombieProjectile(ps.row, new Vector2(ps.x, ps.y), 0, false, type);
                 proj.setNetId(ps.netId);
                 return proj;
             }
-        } catch (Exception ignored) { return null; }
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
-    // ============================================================ dead reckoning
 
     void mirrorDeadReckoning(float delta, CurrentGameData gd) {
         float ticks = delta * Game.TICKS_PER_SECOND;
@@ -489,7 +532,8 @@ class VersusNetService {
             z.getPosition().x += z.getSpeed().x * ticks;
         }
         for (Projectile p : new ArrayList<>(gd.getProjectiles())) {
-            if (p.getPosition() == null || p.getSpeed() == null || p.getProjectileState() != ProjectileState.FLYING) continue;
+            if (p.getPosition() == null || p.getSpeed() == null || p.getProjectileState() != ProjectileState.FLYING)
+                continue;
             p.getPosition().x += p.getSpeed().x * ticks;
             p.getPosition().y += p.getSpeed().y * ticks;
         }

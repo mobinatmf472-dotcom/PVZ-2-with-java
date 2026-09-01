@@ -23,11 +23,7 @@ import com.workshop.views.ui.UiFonts;
 
 import static com.workshop.views.GreenHouseMenuView.potRegion;
 
-/**
- * Builds the store product cards. Extracted from ShopMenuView so that the card
- * layout is split into small steps. The produced widget tree, ordering, sizes
- * and listeners are identical to the original productCard method.
- */
+
 final class ShopProductCardFactory {
 
     private static final String STORE = "ui_store_768";
@@ -35,7 +31,7 @@ final class ShopProductCardFactory {
     static final float CARD_W = 224f;
     static final float CARD_H = 300f;
 
-    /** Raised when the player taps BUY on a card. */
+
     interface PurchaseRequest {
         void request(Product product, String targetPlant);
     }

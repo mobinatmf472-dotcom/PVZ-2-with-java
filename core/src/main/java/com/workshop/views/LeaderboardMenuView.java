@@ -23,23 +23,21 @@ import com.workshop.views.ui.UiFonts;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * منوی جدول امتیازات با پوست گرافیکی کامل.
- */
+
 public class LeaderboardMenuView implements Screen {
 
     private static final String[] SORT_FIELDS = {"level", "minigames", "daily-quests", "quests", "score"};
     private static final String[] SORT_LABELS = {"Level", "Mini-Games", "Daily Quests", "Quests", "My Point"};
 
     private final Stage stage;
-    private final Skin  skin;
+    private final Skin skin;
     private final LeaderBoardMenuService service = new LeaderBoardMenuService();
 
-    private String  sortField = "level";
+    private String sortField = "level";
     private boolean ascending = false;
 
     public LeaderboardMenuView() {
-        this.skin  = Uimanager.getSkin();
+        this.skin = Uimanager.getSkin();
         this.stage = new Stage(new ScreenViewport());
     }
 
@@ -65,11 +63,12 @@ public class LeaderboardMenuView implements Screen {
         if (bg == null) root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
-        // header
+
         Table header = new Table();
         ImageButton backBtn = new ImageButton(skin, "previous");
         backBtn.addListener(new ClickListener() {
-            @Override public void clicked(InputEvent e, float x, float y) {
+            @Override
+            public void clicked(InputEvent e, float x, float y) {
                 Uimanager.setScreen(new MainMenuView());
             }
         });
@@ -90,7 +89,7 @@ public class LeaderboardMenuView implements Screen {
         Label titleLabel = new Label("LEADERBOARD", skin, "big_outline");
         titleRow.add(titleLabel);
         root.add(titleRow).padTop(4).padBottom(14).row();
-        // sort bar
+
         Table sortBar = new Table();
         TextureRegion tabBg = UiAssets.region(UiAssets.QUESTS, "tab_bar_bg");
         if (tabBg == null) tabBg = UiAssets.region(UiAssets.ALWAYS_LOADED, "finish_timer_background");
@@ -107,9 +106,13 @@ public class LeaderboardMenuView implements Screen {
             TextButton tb = new TextButton(text, skin, btnStyle);
             tb.getLabel().setFontScale(UiFonts.scale(0.82f));
             tb.addListener(new ClickListener() {
-                @Override public void clicked(InputEvent e, float x, float y) {
+                @Override
+                public void clicked(InputEvent e, float x, float y) {
                     if (sortField.equals(field)) ascending = !ascending;
-                    else { sortField = field; ascending = false; }
+                    else {
+                        sortField = field;
+                        ascending = false;
+                    }
                     rebuild();
                 }
             });
@@ -154,7 +157,7 @@ public class LeaderboardMenuView implements Screen {
             return wrapScroll(listTable);
         }
 
-        // sort
+
         Comparator<LeaderboardEntry> cmp = comparatorFor(sortField);
         if (!ascending) cmp = cmp.reversed();
         entries.sort(cmp);
@@ -170,20 +173,20 @@ public class LeaderboardMenuView implements Screen {
     }
 
     private void addRow(Table t, int rank, LeaderboardEntry e, boolean highlight, float[] widths) {
-        // row color
+
         com.badlogic.gdx.graphics.Color rowColor;
         if (highlight) {
             rowColor = new com.badlogic.gdx.graphics.Color(0.3f, 1f, 0.45f, 1f);
         } else if (rank == 1) {
-            rowColor = new com.badlogic.gdx.graphics.Color(1f, 0.85f, 0.1f, 1f); // golden
+            rowColor = new com.badlogic.gdx.graphics.Color(1f, 0.85f, 0.1f, 1f);
         } else if (rank == 2) {
-            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.82f, 0.85f, 1f); // silver
+            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.82f, 0.85f, 1f);
         } else if (rank == 3) {
-            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.55f, 0.2f, 1f); // bronze
+            rowColor = new com.badlogic.gdx.graphics.Color(0.8f, 0.55f, 0.2f, 1f);
         } else {
             rowColor = rank % 2 == 0
-                    ? new com.badlogic.gdx.graphics.Color(1f, 1f, 1f, 0.9f)
-                    : new com.badlogic.gdx.graphics.Color(0.82f, 0.86f, 1f, 0.9f);
+                ? new com.badlogic.gdx.graphics.Color(1f, 1f, 1f, 0.9f)
+                : new com.badlogic.gdx.graphics.Color(0.82f, 0.86f, 1f, 0.9f);
         }
 
         String rankText = rank == 1 ? "1 \uD83E\uDD47" : rank == 2 ? "2 \uD83E\uDD48" : rank == 3 ? "3 \uD83E\uDD49" : String.valueOf(rank);
@@ -218,9 +221,8 @@ public class LeaderboardMenuView implements Screen {
             divLine.setScaling(Scaling.stretchX);
             t.add(divLine).colspan(widths.length).width(total).height(8).padBottom(4).row();
         } else {
-//            Image line = new Image(skin.newDrawable("white",
-//                    new com.badlogic.gdx.graphics.Color(0.5f, 0.5f, 0.8f, 0.7f)));
-//            t.add(line).colspan(widths.length).width(total).height(2).padBottom(4).row();
+
+
         }
     }
 
@@ -233,11 +235,16 @@ public class LeaderboardMenuView implements Screen {
 
     private Comparator<LeaderboardEntry> comparatorFor(String field) {
         switch (field) {
-            case "minigames":    return Comparator.comparingInt(x -> x.passedMinigames);
-            case "daily-quests": return Comparator.comparingInt(x -> x.dailyQuestsDone);
-            case "quests":       return Comparator.comparingInt(x -> x.otherQuestsDone);
-            case "score":        return Comparator.comparingInt(x -> x.highestMewpoint);
-            default:             return Comparator.comparingInt(
+            case "minigames":
+                return Comparator.comparingInt(x -> x.passedMinigames);
+            case "daily-quests":
+                return Comparator.comparingInt(x -> x.dailyQuestsDone);
+            case "quests":
+                return Comparator.comparingInt(x -> x.otherQuestsDone);
+            case "score":
+                return Comparator.comparingInt(x -> x.highestMewpoint);
+            default:
+                return Comparator.comparingInt(
                     x -> x.lastCompletedChapter * 100 + x.lastCompletedLevel);
         }
     }
@@ -248,22 +255,42 @@ public class LeaderboardMenuView implements Screen {
         return "-";
     }
 
-    private String safe(String s) { return s == null ? "" : s; }
+    private String safe(String s) {
+        return s == null ? "" : s;
+    }
 
     private String currentUsername() {
         Player p = GeneralApp.getCurrentPlayer();
         return p == null ? "" : (p.getUsername() == null ? "" : p.getUsername());
     }
 
-    @Override public void render(float delta) {
+    @Override
+    public void render(float delta) {
         Gdx.gl.glClearColor(0.08f, 0.08f, 0.1f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(Math.min(delta, 1f / 30f));
         stage.draw();
     }
-    @Override public void resize(int w, int h) { stage.getViewport().update(w, h, true); }
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
-    @Override public void dispose() { stage.dispose(); }
+
+    @Override
+    public void resize(int w, int h) {
+        stage.getViewport().update(w, h, true);
+    }
+
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
+
+    @Override
+    public void dispose() {
+        stage.dispose();
+    }
 }

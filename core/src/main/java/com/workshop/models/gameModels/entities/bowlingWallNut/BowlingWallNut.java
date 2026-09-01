@@ -10,23 +10,14 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/**
- * ‫گردوی بولینگ (معمولی).
- *
- * منطق حرکت - دقیقاً همان چیزی که در توضیحات معرفی گیاهان آمده است:
- *  ۱) بعد از کاشته‌شدن، در یک خط مستقیم به سمت زامبی‌ها می‌غلتد (velocityY = 0).
- *  ۲) اولین برخورد با زامبی: مسیرش ۴۵ درجه می‌شکند (مؤلفه‌ی عمودی هم‌اندازه‌ی مؤلفه‌ی افقی).
- *  ۳) برخوردهای بعدی: هر بار ۹۰ درجه می‌چرخد (علامت مؤلفه‌ی عمودی برمی‌گردد؛ چون حرکت
- *     روی قطر است، برگشتِ علامتِ Y یعنی چرخشِ ۹۰ درجه).
- *  ۴) رسیدن به بالا یا پایین صفحه: مثل توپ بیلیارد بازمی‌گردد (کلمپ + برگشت علامت).‬
- */
+
 public class BowlingWallNut extends Entity {
 
-    /** ‫مرکز ردیف ۰ و ردیف ۴ در واحد مدل؛ مرزِ بالا و پایینِ زمین برای برگشت گردو.‬ */
+
     public static final float MIN_Y = 50f;
     public static final float MAX_Y = 450f;
 
-    /** ‫فاصله‌ی زمانی لازم تا یک گردو بتواند دوباره به همان زامبی ضربه بزند.‬ */
+
     protected static final float SAME_ZOMBIE_HIT_COOLDOWN = 0.45f;
 
     protected double velocityX = 10.0;
@@ -37,11 +28,11 @@ public class BowlingWallNut extends Entity {
     protected boolean removed = false;
     protected Tile currentTile;
 
-    /** ‫زامبی‌هایی که همین لحظه ضربه خورده‌اند تا هر فریم دوباره ضربه/چرخش تکرار نشود.‬ */
+
     private final Map<Zombie, Float> recentlyHit = new HashMap<>();
 
     @Override
-    // هر فریم حرکت و برخورد گردوی بولینگ را بر اساس delta به‌روز می‌کند
+
     public void update(float delta) {
         if (removed || this.getPosition() == null) return;
 
@@ -51,9 +42,9 @@ public class BowlingWallNut extends Entity {
         this.getPosition().x += velocityX * ticksElapsed;
         this.getPosition().y += velocityY * ticksElapsed;
 
-        // ‫برگشت از سقف/کفِ زمین: قبلاً فقط علامت برمی‌گشت و اگر گردو در یک فریم از مرز رد
-        //  می‌شد، فریم بعد دوباره برمی‌گشت و بین دو حالت گیر می‌کرد. حالا اول موقعیت داخل
-        //  زمین کلمپ می‌شود و بعد فقط اگر همچنان رو به بیرون بود، جهتش برمی‌گردد.‬
+
+
+
         clampInsideBoard();
 
         updateTileLocation();
@@ -75,8 +66,8 @@ public class BowlingWallNut extends Entity {
             recentlyHit.put(zombie, SAME_ZOMBIE_HIT_COOLDOWN);
             onHitZombie(zombie);
 
-            // ‫گردوی بزرگ بعد از له‌کردنِ زامبی به راهش ادامه می‌دهد؛ بقیه‌ی گردوها در همان
-            //  فریم فقط یک برخورد را پردازش می‌کنند تا چرخشِ مسیر واضح و قابل‌دنبال‌کردن بماند.‬
+
+
             if (removed || !continuesAfterHit()) return;
         }
     }
@@ -117,7 +108,7 @@ public class BowlingWallNut extends Entity {
         this.currentTile = currentTile;
     }
 
-    /** ‫سرعت افقی/عمودی برای رسمِ راهنمای مسیر در GameView.‬ */
+
     public float getVelocityX() {
         return (float) velocityX;
     }
@@ -126,7 +117,7 @@ public class BowlingWallNut extends Entity {
         return (float) velocityY;
     }
 
-    /** ‫چند بار به زامبی خورده است (۰ = هنوز مستقیم می‌رود).‬ */
+
     public int getHitCount() {
         return hitCount;
     }
@@ -161,10 +152,7 @@ public class BowlingWallNut extends Entity {
         }
     }
 
-    /**
-     * ‫حذفِ کاملِ گردو: هم از تایل (وگرنه تصویرش برای همیشه روی آن خانه باقی می‌ماند) و هم از
-     *  لیستِ موجودیت‌های زنده‌ی بازی.‬
-     */
+
     protected void kill() {
         if (removed) return;
         removed = true;
@@ -179,7 +167,7 @@ public class BowlingWallNut extends Entity {
         return "";
     }
 
-    /** ‫برخورد اول: ۴۵ درجه. برخوردهای بعدی: چرخش ۹۰ درجه.‬ */
+
     protected void deflectAfterHit() {
         hitCount++;
         double speed = Math.abs(velocityX) > 0.001 ? Math.abs(velocityX) : 10.0;
@@ -194,7 +182,7 @@ public class BowlingWallNut extends Entity {
         }
     }
 
-    /** ‫آیا بعد از برخورد به حرکت ادامه می‌دهد و می‌تواند در همان فریم زامبی بعدی را هم بزند.‬ */
+
     protected boolean continuesAfterHit() {
         return false;
     }

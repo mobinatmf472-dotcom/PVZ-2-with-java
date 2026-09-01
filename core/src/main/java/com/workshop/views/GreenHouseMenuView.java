@@ -2,16 +2,12 @@ package com.workshop.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
@@ -64,7 +60,7 @@ public class GreenHouseMenuView implements Screen {
         Table background = new Table();
         background.setFillParent(true);
         background.setTouchable(Touchable.disabled);
-        Drawable backdrop = firstDrawable(new String[] {"lod_bg", "lod_summernights_bg"}, LOD);
+        Drawable backdrop = firstDrawable(new String[]{"lod_bg", "lod_summernights_bg"}, LOD);
         if (backdrop == null) backdrop = skinDrawable("image_ui_dialog_asset_inner_bkgd_10");
         if (backdrop != null) background.setBackground(backdrop);
         stage.addActor(background);
@@ -112,7 +108,7 @@ public class GreenHouseMenuView implements Screen {
         root.add(buildFooter()).growX().padBottom(8f).padLeft(14f).padRight(14f);
     }
 
-    /** ‫نوارِ بالا: بازگشت و کیفِ پول.‬ */
+
     private Table buildHeader() {
         Table header = new Table();
 
@@ -123,10 +119,10 @@ public class GreenHouseMenuView implements Screen {
             }
         };
         Actor backButton = UiButton.imageButton(UiAssets.WORLDMAP_UI,
-                "buttons_hud_back_normal", "buttons_hud_back_selected", back);
+            "buttons_hud_back_normal", "buttons_hud_back_selected", back);
         if (backButton == null) {
             backButton = UiButton.imageButton(UiAssets.ALMANAC,
-                    "buttons_hud_back_normal", "buttons_hud_back_selected", back);
+                "buttons_hud_back_normal", "buttons_hud_back_selected", back);
         }
         if (backButton == null) {
             TextButton fallback = new TextButton("BACK", skin, "brown");
@@ -148,7 +144,7 @@ public class GreenHouseMenuView implements Screen {
 
     private Table counter(String iconName, int amount) {
         Table pill = new Table();
-        Drawable frame = firstDrawable(new String[] {"button_generic_currency_normal", "finish_timer_background"}, null);
+        Drawable frame = firstDrawable(new String[]{"button_generic_currency_normal", "finish_timer_background"}, null);
         if (frame != null) pill.setBackground(frame);
 
         Image icon = uiImage(UiAssets.ALWAYS_LOADED_2, iconName);
@@ -172,14 +168,14 @@ public class GreenHouseMenuView implements Screen {
             }
         };
         Actor shopButton = UiButton.textButton(skin, "ui_store_768",
-                "brandconnectbutton_golden", "brandconnectbutton_golden_down",
-                "GO TO SHOP", "medium_outline", 0.32f, "brown", toShop);
+            "brandconnectbutton_golden", "brandconnectbutton_golden_down",
+            "GO TO SHOP", "medium_outline", 0.32f, "brown", toShop);
         footer.add(shopButton).size(210f, 60f).left();
         footer.add().expandX();
         return footer;
     }
 
-    // widget for pots and its shows
+
     private class PotWidget extends Table {
         private final int xPos;
         private final int yPos;
@@ -267,8 +263,8 @@ public class GreenHouseMenuView implements Screen {
                 }
             };
             actionButton = UiButton.textButton(skin, ZEN,
-                    "button_unlock_active", "button_unlock_inactive",
-                    "", "medium_outline", 0.26f, "green", action);
+                "button_unlock_active", "button_unlock_inactive",
+                "", "medium_outline", 0.26f, "green", action);
             actionLabel = findLabel(actionButton);
             if (actionLabel == null && actionButton instanceof TextButton) {
                 ((TextButton) actionButton).getLabel().setFontScale(UiFonts.scale(0.3f));
@@ -345,7 +341,7 @@ public class GreenHouseMenuView implements Screen {
                 long minutes = (secondsLeft % 3600) / 60;
                 long seconds = secondsLeft % 60;
                 statusLabel.setText(pot.getPlantName() + " "
-                        + String.format("%02d:%02d:%02d", hours, minutes, seconds));
+                    + String.format("%02d:%02d:%02d", hours, minutes, seconds));
                 statusLabel.setColor(Color.SKY);
                 setActionText("GROW (GEM)");
                 if (readyGlow != null) readyGlow.setVisible(false);
@@ -359,7 +355,7 @@ public class GreenHouseMenuView implements Screen {
             plantSlot.clearChildren();
 
             if (plantName == null) {
-                // ‫گلدانِ خالی: یک جوانه‌ی کوچک.‬
+
                 Image sprout = uiImage(ZEN, "sprout_39x25");
                 if (sprout == null) sprout = uiImage(ZEN, "sprout_23x47");
                 if (sprout != null) {
@@ -395,9 +391,9 @@ public class GreenHouseMenuView implements Screen {
     private Image potImage() {
         TextureRegion custom = potRegion();
         if (custom != null) return new Image(custom);
-        return firstImage(new String[] {
-                "Zen_Pot_Water_160x97", "Growing_Plant_Slot_184x161",
-                "Growing_Plant_Slot_122x161", "Growing_Plant_Slot_176x106"}, ZEN);
+        return firstImage(new String[]{
+            "Zen_Pot_Water_160x97", "Growing_Plant_Slot_184x161",
+            "Growing_Plant_Slot_122x161", "Growing_Plant_Slot_176x106"}, ZEN);
     }
 
     private static Texture scanForPot() {
@@ -474,8 +470,8 @@ public class GreenHouseMenuView implements Screen {
             }
             if (potTexture == null) {
                 System.err.println("GreenHouse: pot.png not found. tried " + java.util.Arrays.toString(candidates)
-                        + "  | working dir = " + new java.io.File(".").getAbsolutePath()
-                        + "  | hint: put pot.png next to the game or run with -Dpvz.pot=<absolute path>");
+                    + "  | working dir = " + new java.io.File(".").getAbsolutePath()
+                    + "  | hint: put pot.png next to the game or run with -Dpvz.pot=<absolute path>");
             }
         }
         return potTexture == null ? null : new TextureRegion(potTexture);
@@ -533,9 +529,17 @@ public class GreenHouseMenuView implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
 
     @Override
     public void dispose() {

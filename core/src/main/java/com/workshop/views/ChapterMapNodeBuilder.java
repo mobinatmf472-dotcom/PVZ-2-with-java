@@ -4,11 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Stack;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.workshop.models.gameChapters.Chapter;
@@ -17,17 +13,13 @@ import com.workshop.views.pam.WorldMapAssets;
 import com.workshop.views.ui.CurvedBand;
 import com.workshop.views.ui.UiAssets;
 
-/**
- * ‫سازنده‌ی گره‌های مرحله، صخره‌ها، جزیره‌های تزیینی و نوارِ مسیر.‬
- * ‫از ChapterLevelMapView جدا شده تا هر دو کلاس زیرِ محدودیتِ لینتر بمانند.‬
- * ‫رفتار، اندازه‌ها و ترتیبِ لایه‌ها دقیقا مانندِ نسخه‌ی قبل است.‬
- */
+
 final class ChapterMapNodeBuilder {
 
     static final float NODE = 142f;
     static final float BOSS_NODE = 200f;
 
-    /** ‫اجرا شدنِ یک مرحله وقتی روی گره‌ی باز کلیک می‌شود.‬ */
+
     interface LevelLauncher {
         void play(int level);
     }
@@ -44,11 +36,7 @@ final class ChapterMapNodeBuilder {
         this.launcher = launcher;
     }
 
-    // ----------------------------------------------------------- level nodes
 
-    /**
-     * ‫یک گره‌ی مرحله: درخش/گره/پاف/قفل و شماره‌ی مرحله روی آن.‬
-     */
     Actor buildLevelNode(int level, boolean boss) {
         boolean notImplemented = level > Chapter.IMPLEMENTED_LEVELS;
         boolean completed = level <= chapter.getCompletedLevels();
@@ -64,33 +52,30 @@ final class ChapterMapNodeBuilder {
         return stack;
     }
 
-    /** ‫درخشِ زیرِ مرحله‌ی قابلِ‌بازی (GROWING_PLANT_SLOT).‬ */
+
     private void addPlayableGlow(Stack stack, boolean unlocked, boolean completed) {
         if (!unlocked || completed) return;
         Actor glow = PamOrImage.of(WorldMapAssets.GROWING_PLANT_SLOT,
-                WorldMapAssets.islandClip(), UiAssets.WORLDMAP_SPINE, "level_node_203x211");
+            WorldMapAssets.islandClip(), UiAssets.WORLDMAP_SPINE, "level_node_203x211");
         if (glow == null) return;
         glow.setColor(0.65f, 1f, 0.65f, 0.75f);
         glow.setTouchable(Touchable.disabled);
         stack.add(glow);
     }
 
-    /**
-     * ‫خودِ گره. مهم: تصاویر/PAM مربوط به زامباس فقط و فقط روی مرحله‌ی آخرِ چپتر‬
-     * ‫می‌آید؛ بقیه‌ی مراحل همیشه LEVEL_NODE هستند.‬
-     */
+
     private Table buildNodeLayer(int level, boolean boss, boolean completed, boolean unlocked) {
         boolean zomboss = boss && level == Chapter.LEVELS_PER_CHAPTER;
         String nodePam = zomboss ? WorldMapAssets.zombossNodePath(chapter) : WorldMapAssets.LEVEL_NODE;
         Actor node = PamOrImage.of(nodePam, nodeClip(zomboss, completed, unlocked),
-                UiAssets.WORLDMAP_SPINE, WorldMapAssets.levelNodeImageName(zomboss));
+            UiAssets.WORLDMAP_SPINE, WorldMapAssets.levelNodeImageName(zomboss));
 
         Table nodeLayer = new Table();
         if (node != null) {
             nodeLayer.add(node).size(boss ? BOSS_NODE * 0.8f : NODE * 0.72f).center();
             return nodeLayer;
         }
-        // ‫آخرین خطِ دفاع: دکمه‌ی متنی تا هر مرحله در هر حالت قابلِ دیدن و کلیک باشد.‬
+
         TextButton fallback = new TextButton(String.valueOf(level), skin, unlocked ? "green" : "brown");
         fallback.getLabel().setAlignment(Align.center);
         nodeLayer.add(fallback).size(boss ? 96f : 76f).center();
@@ -106,26 +91,26 @@ final class ChapterMapNodeBuilder {
         return "locked_idle";
     }
 
-    /** ‫پافِ دود روی مراحلِ تمام‌شده (PLANT_POOF).‬ */
+
     private void addCompletedPoof(Stack stack, boolean completed) {
         if (!completed) return;
         Actor poof = PamOrImage.of(WorldMapAssets.PLANT_POOF, WorldMapAssets.islandClip(),
-                UiAssets.WORLDMAP_SPINE, "level_node_97x71");
+            UiAssets.WORLDMAP_SPINE, "level_node_97x71");
         if (poof == null) return;
         poof.setColor(1f, 1f, 1f, 0.55f);
         poof.setTouchable(Touchable.disabled);
         stack.add(poof);
     }
 
-    /** ‫قفل: مراحلِ بسته LOCK_ANIMS ، مراحلِ پیاده‌نشده SLOT_LOCK_SMALL.‬ */
+
     private void addLockLayer(Stack stack, boolean boss, boolean unlocked, boolean notImplemented) {
         if (unlocked) return;
         String lockPam = notImplemented ? WorldMapAssets.SLOT_LOCK_SMALL : WorldMapAssets.LOCK_ANIMS;
         Actor lock = PamOrImage.of(lockPam, WorldMapAssets.islandClip(),
-                UiAssets.ALWAYS_LOADED, WorldMapAssets.smallLockImageName());
+            UiAssets.ALWAYS_LOADED, WorldMapAssets.smallLockImageName());
         if (lock == null) {
             lock = PamOrImage.of(WorldMapAssets.WORLD_LOCK, WorldMapAssets.islandClip(),
-                    UiAssets.UNIVERSE_LOCK, WorldMapAssets.lockImageName());
+                UiAssets.UNIVERSE_LOCK, WorldMapAssets.lockImageName());
         }
         if (lock == null) return;
         lock.setTouchable(Touchable.disabled);
@@ -134,7 +119,7 @@ final class ChapterMapNodeBuilder {
         stack.add(lockLayer);
     }
 
-    /** ‫شماره‌ی مرحله دقیقا مانندِ تصویر، روی گره.‬ */
+
     private Table buildNumberLayer(int level, boolean boss, boolean unlocked) {
         Table numberLayer = new Table();
         numberLayer.center();
@@ -147,7 +132,7 @@ final class ChapterMapNodeBuilder {
         return numberLayer;
     }
 
-    /** ‫کلیکِ کلِ گره (نه فقط خودِ انیمیشن) تا زدنِ مرحله راحت باشد.‬ */
+
     private void attachNodeClick(Stack stack, final int level, boolean unlocked,
                                  final boolean notImplemented) {
         if (unlocked) {
@@ -155,22 +140,17 @@ final class ChapterMapNodeBuilder {
             return;
         }
         stack.addListener(clickHandler(() -> Uimanager.showToast(stage,
-                notImplemented ? "This level is coming soon" : "Finish the previous level first", false)));
+            notImplemented ? "This level is coming soon" : "Finish the previous level first", false)));
     }
 
-    // ------------------------------------------------------------ path & art
 
-    /**
-     * ‫مسیرِ بینِ دو گره: هاله‌ی زیگ‌زاگِ سفید روی پرتوِ MAP_PATH.‬
-     * ‫زیگ‌زاگ حتما دیده می‌شود چون خودمان رسمش می‌کنیم و به asset وابسته نیست.‬
-     */
     Actor pathBeam(int fromLevel) {
         boolean lit = fromLevel < Chapter.IMPLEMENTED_LEVELS && chapter.isLevelUnlocked(fromLevel + 1);
 
         Stack stack = new Stack();
-        // ‫گره‌های زوج بالاترند؛ پس نوار از ۱→۲ بالا می‌رود، از ۲→۳ پایین می‌آید.‬
+
         boolean risesRight = fromLevel % 2 == 1;
-        // ‫انحنا همیشه رو به بالایِ مسیر است تا مانندِ پلِ قوسی دیده شود.‬
+
         Table bandLayer = new Table();
         bandLayer.add(new CurvedBand(7f, lit, risesRight, true)).grow();
         stack.add(bandLayer);
@@ -179,10 +159,7 @@ final class ChapterMapNodeBuilder {
         return stack;
     }
 
-    /**
-     * ‫سطحِ زیرِ گرهِ آبی: همان PAM ها، ولی فقط فریمِ اول (انیمیشن پخش نمی‌شود)‬
-     * ‫تا سطح کاملا ثابت باشد.‬
-     */
+
     Actor surfaceActor(String[] pamPaths, String[] imageNames, String atlasHint, int index) {
         String pam = (pamPaths != null && index < pamPaths.length) ? pamPaths[index] : null;
         String png = (imageNames != null && index < imageNames.length) ? imageNames[index] : null;
@@ -193,10 +170,7 @@ final class ChapterMapNodeBuilder {
         return actor;
     }
 
-    /**
-     * ‫خروارِ صخره‌ی دورِ هر گره: چند تکه‌ی کوچک و بزرگ در چند جای مختلف.‬
-     * ‫همه ثابت و غیرِقابلِ‌کلیک‌اند، و هر مرحله ترکیبِ خودش را دارد تا تکراری نشود.‬
-     */
+
     Actor rockCluster(String[] pamPaths, String[] imageNames, String atlasHint, int level) {
         int count = pamPaths == null ? 0 : pamPaths.length;
         if (count == 0) return null;
@@ -204,7 +178,7 @@ final class ChapterMapNodeBuilder {
         Stack cluster = new Stack();
         boolean any = false;
 
-        // ‫چهار تکه‌ی پراکنده: پایین‌چپ، بالا‌راست، بالا‌چپ، پایین‌راست.‬
+
         float[] widths = {0.72f, 0.54f, 0.46f, 0.62f};
         float[] heights = {0.52f, 0.40f, 0.34f, 0.46f};
         int[] aligns = {Align.bottomLeft, Align.topRight, Align.topLeft, Align.bottomRight};
@@ -214,13 +188,13 @@ final class ChapterMapNodeBuilder {
         for (int i = 0; i < aligns.length; i++) {
             Actor rock = surfaceActor(pamPaths, imageNames, atlasHint, (level + i) % count);
             if (rock == null) continue;
-            // ‫تکه‌های دور کمی محوترند تا عمق حس شود.‬
+
             rock.setColor(0.82f, 0.87f, 0.94f, 0.85f);
             Table layer = new Table();
             layer.align(aligns[i]);
             layer.add(rock)
-                    .size(NODE * widths[i], NODE * heights[i])
-                    .padLeft(padX[i]).padTop(padY[i]);
+                .size(NODE * widths[i], NODE * heights[i])
+                .padLeft(padX[i]).padTop(padY[i]);
             cluster.add(layer);
             any = true;
         }
@@ -230,7 +204,7 @@ final class ChapterMapNodeBuilder {
         return cluster;
     }
 
-    /** ‫جزیره‌ی تزیینیِ شماره‌ی index از لیستِ ANIM های همان دنیا.‬ */
+
     Actor decorActor(String[] pamPaths, String[] imageNames, String atlasHint, int index) {
         String pam = (pamPaths != null && index < pamPaths.length) ? pamPaths[index] : null;
         String png = (imageNames != null && index < imageNames.length) ? imageNames[index] : null;

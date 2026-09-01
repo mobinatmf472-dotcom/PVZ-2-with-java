@@ -30,21 +30,7 @@ import com.workshop.views.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ‫منوی ماجراجویی (انتخاب دنیا) - بازسازیِ تصویرِ مرجعِ خودِ بازی.‬
- * <p>
- * ‫دارایی‌های PAM که این ویو مستقیما از آن‌ها استفاده می‌کند (دقیقا همان پنج مسیری که دادی):‬
- * <ul>
- *   <li>‫BEACH/ANIM27 و DARK/ANIM22 ← جزیره‌های شناور‬</li>
- *   <li>‫INVASION_UNIVERSE_PORTAL ← پرتالِ پشتِ جزیره‌ی انتخاب‌شده‬</li>
- *   <li>‫WORLD_LOCK ← قفلِ دنیاهای بازنشده‬</li>
- *   <li>‫DIFFICULTY_METER ← نوارِ Difficulty زیرِ نامِ دنیا‬</li>
- * </ul>
- * ‫اگر PAM در دسترس نبود، همان دارایی در قالب PNG از دو زیپِ ورلدمپ (اطلس‌های‬
- * ‫WORLDMAP_BEACH / WORLDMAP_DARK / UI_UNIVERSE / UI_UNIVERSE_LOCK / UI_QUESTS) جایش می‌نشیند.‬
- * <p>
- * ‫خودِ جزیره‌ها (پرتال، قفل، مترِ سختی، شمارنده) در ChapterIslandBuilder ساخته می‌شوند.‬
- */
+
 public class GameChapterMenuView implements Screen {
 
     private static final float FOCUS_W = 250f;
@@ -74,14 +60,14 @@ public class GameChapterMenuView implements Screen {
         Gdx.input.setInputProcessor(stage);
         chapters = new ArrayList<>(AdventureManager.getInstance().getChapters());
 
-        // ‫پیش‌فرض روی آخرین دنیای بازشده می‌ایستیم، دقیقا مثل خودِ بازی.‬
+
         for (int index = 0; index < chapters.size(); index++) {
             if (chapters.get(index).isUnlocked()) focusIndex = index;
         }
         rebuild();
     }
 
-    // ------------------------------------------------------------------ layout
+
 
     private void rebuild() {
         stage.clear();
@@ -103,7 +89,7 @@ public class GameChapterMenuView implements Screen {
         });
     }
 
-    /** ‫جداسازیِ کلیدها از rebuild تا هر دو تابع کوتاه بمانند؛ رفتار عینا قبلی.‬ */
+
     private boolean handleKey(int keycode) {
         if (keycode == com.badlogic.gdx.Input.Keys.LEFT) {
             move(-1);
@@ -132,9 +118,9 @@ public class GameChapterMenuView implements Screen {
         rebuild();
     }
 
-    // ----------------------------------------------------------------- top HUD
 
-    /** ‫ردیفِ بالا: چپ دکمه‌های HUD و کاشی‌های رویداد، راست کیفِ پول و جعبه‌ی جایزه.‬ */
+
+
     private Table buildTopHud() {
         Table hud = new Table();
         hud.top();
@@ -299,7 +285,7 @@ public class GameChapterMenuView implements Screen {
         return counter;
     }
 
-    // ---------------------------------------------------------------- carousel
+
 
     private Table buildCarousel() {
         Table row = new Table();
@@ -343,7 +329,7 @@ public class GameChapterMenuView implements Screen {
         return arrow;
     }
 
-    // --------------------------------------------------------------- bottom row
+
 
     private Table buildBottomRow() {
         Table row = new Table();
@@ -359,7 +345,7 @@ public class GameChapterMenuView implements Screen {
         return row;
     }
 
-    /** ‫نقطه‌های ناوبریِ پایینِ صفحه؛ هر کدام مستقیما به دنیای خودش پرش می‌دهد.‬ */
+
     private Table buildNavDots() {
         Table dots = new Table();
         for (int index = 0; index < chapters.size(); index++) {
@@ -379,9 +365,9 @@ public class GameChapterMenuView implements Screen {
         return dots;
     }
 
-    // -------------------------------------------------------------- ‫کمکی‌ها‬
 
-    /** ‫گرادیانِ فیروزه‌ایِ پس‌زمینه: روشن در وسط، تیره در لبه‌ها (مثل تصویر).‬ */
+
+
     private Drawable oceanGradient() {
         int height = 160;
         Pixmap pixmap = new Pixmap(4, height, Pixmap.Format.RGBA8888);
@@ -422,7 +408,7 @@ public class GameChapterMenuView implements Screen {
         };
     }
 
-    // ------------------------------------------------------------------ screen
+
 
     @Override
     public void render(float delta) {

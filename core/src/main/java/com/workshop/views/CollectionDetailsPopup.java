@@ -2,11 +2,7 @@ package com.workshop.views;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.workshop.controllers.menues.CollectionMenuController;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
@@ -19,10 +15,7 @@ import com.workshop.views.ui.UiFonts;
 
 import java.util.List;
 
-/**
- * ‫پاپ‌آپِ جزئیاتِ گیاه و زامبی در منوی کلکسیون.‬
- * ‫از CollectionMenuView جدا شده تا هر دو کلاس زیرِ محدودیتِ لینتر بمانند؛ رفتار تغییر نکرده.‬
- */
+
 final class CollectionDetailsPopup {
 
     private final Stage stage;
@@ -37,7 +30,6 @@ final class CollectionDetailsPopup {
         this.onChanged = onChanged;
     }
 
-    // ------------------------------------------------------------------ plants
 
     void showPlantDetails(PlantType plant, final boolean owned, final int level) {
         final List<PlantType> allPlants = controller.getAllGamePlants();
@@ -63,7 +55,7 @@ final class CollectionDetailsPopup {
     private void addPlantLevel(Table content, boolean owned, int level) {
         if (owned) {
             content.add(new Label("Level " + level + " / 4", skin, "medium"))
-                    .colspan(2).padBottom(14).row();
+                .colspan(2).padBottom(14).row();
             return;
         }
         Label notUnlocked = new Label("Not unlocked yet", skin, "default");
@@ -87,14 +79,14 @@ final class CollectionDetailsPopup {
         if (owned && level < 4) {
             TextButton upgradeBtn = new TextButton("Upgrade", skin, "green");
             upgradeBtn.addListener(CollectionUiKit.clickHandler(() ->
-                    finishPlantAction(close, controller.upgradePlant(plant.getPlantName()))));
+                finishPlantAction(close, controller.upgradePlant(plant.getPlantName()))));
             content.add(upgradeBtn).colspan(2).padTop(4).width(200).height(45).row();
             return;
         }
         if (!owned) {
             TextButton buyBtn = new TextButton("Purchase (2000 coins)", skin, "green");
             buyBtn.addListener(CollectionUiKit.clickHandler(() ->
-                    finishPlantAction(close, controller.purchasePlant(plant.getPlantName()))));
+                finishPlantAction(close, controller.purchasePlant(plant.getPlantName()))));
             content.add(buyBtn).colspan(2).padTop(4).width(260).height(45).row();
         }
     }
@@ -112,9 +104,9 @@ final class CollectionDetailsPopup {
         ImageButton prevBtn = new ImageButton(skin, "previous");
         ImageButton nextBtn = new ImageButton(skin, "next");
         prevBtn.addListener(CollectionUiKit.clickHandler(() ->
-                openPlantAt(close, allPlants, (index - 1 + allPlants.size()) % allPlants.size())));
+            openPlantAt(close, allPlants, (index - 1 + allPlants.size()) % allPlants.size())));
         nextBtn.addListener(CollectionUiKit.clickHandler(() ->
-                openPlantAt(close, allPlants, (index + 1) % allPlants.size())));
+            openPlantAt(close, allPlants, (index + 1) % allPlants.size())));
         navRow.add(prevBtn).size(40).expandX().left();
         navRow.add(nextBtn).size(40).right();
         content.add(navRow).colspan(2).fillX().padTop(10).row();
@@ -129,7 +121,6 @@ final class CollectionDetailsPopup {
         showPlantDetails(plant, owned, level);
     }
 
-    // ----------------------------------------------------------------- zombies
 
     void showZombieDetails(ZombieType zombie, boolean seen) {
         final List<ZombieType> allZombies = controller.getAllGameZombies();
@@ -138,8 +129,8 @@ final class CollectionDetailsPopup {
 
         if (!seen) {
             Uimanager.showOverlay(stage, "???", 380, (content, close) ->
-                    content.add(new Label("You haven't encountered this zombie yet.", skin, "default"))
-                            .width(320).padTop(8).row());
+                content.add(new Label("You haven't encountered this zombie yet.", skin, "default"))
+                    .width(320).padTop(8).row());
             return;
         }
 
@@ -174,9 +165,9 @@ final class CollectionDetailsPopup {
         ImageButton prevBtn = new ImageButton(skin, "previous");
         ImageButton nextBtn = new ImageButton(skin, "next");
         prevBtn.addListener(CollectionUiKit.clickHandler(() ->
-                openZombieAt(close, allZombies, (index - 1 + allZombies.size()) % allZombies.size())));
+            openZombieAt(close, allZombies, (index - 1 + allZombies.size()) % allZombies.size())));
         nextBtn.addListener(CollectionUiKit.clickHandler(() ->
-                openZombieAt(close, allZombies, (index + 1) % allZombies.size())));
+            openZombieAt(close, allZombies, (index + 1) % allZombies.size())));
         navRow.add(prevBtn).size(40).expandX().left();
         navRow.add(nextBtn).size(40).right();
         content.add(navRow).colspan(2).fillX().padTop(6).row();
@@ -188,7 +179,7 @@ final class CollectionDetailsPopup {
         showZombieDetails(zombie, controller.getSeenZombies().contains(zombie));
     }
 
-    /** ‫یک خانه‌ی آمار تو شبکه‌ی دوستونه (اسم کوچیک بالا + مقدار درشت‌تر پایین).‬ */
+
     private void addStatCell(Table grid, String label, String value) {
         Table cell = new Table();
         Label labelWidget = new Label(label, skin, "secondary");

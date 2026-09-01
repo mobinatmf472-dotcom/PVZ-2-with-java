@@ -4,11 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Stack;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.Align;
 import com.workshop.models.GeneralApp;
 import com.workshop.models.Player;
@@ -24,13 +20,10 @@ import com.workshop.views.ui.UiFonts;
 
 import java.util.List;
 
-/**
- * ‫سازنده‌ی کارتِ گیاه و کارتِ زامبی در گریدِ منوی کلکسیون.‬
- * ‫از CollectionMenuView جدا شده تا طولِ کلاس‌ها زیرِ سقفِ لینتر بماند؛ رفتار و اندازه‌ها عینا قبلی.‬
- */
+
 final class CollectionCardFactory {
 
-    /** ‫تعداد بذری که برای رفتن از هر سطح به سطح بعد لازم است (معادل نوار ۵۸/۲۰۰ در تصویر).‬ */
+
     private static final int[] SEEDS_FOR_LEVEL = {50, 200, 500, 0};
 
     private final Skin skin;
@@ -43,15 +36,12 @@ final class CollectionCardFactory {
         this.details = details;
     }
 
-    /**
-     * ‫کارتِ گیاه دقیقا مطابق تصویر مرجع: قاب plant_card، آیکون خانواده، LVL n، انیمیشن گیاه،‬
-     * ‫و در پایین نوارِ پیشرفتِ بذر با سکه و متن "تعداد/لازم".‬
-     */
+
     Actor buildPlantCard(final PlantType plant, final boolean owned, final int level) {
         Table card = new Table();
         card.setBackground(CollectionUiKit.orElse(
-                owned ? CardFrameDrawable.plant() : CardFrameDrawable.locked(),
-                solid(0.15f, 0.23f, 0.36f, 1f)));
+            owned ? CardFrameDrawable.plant() : CardFrameDrawable.locked(),
+            solid(0.15f, 0.23f, 0.36f, 1f)));
         card.pad(4f, 5f, 4f, 5f);
 
         card.add(plantCardHeader(owned, level)).growX().row();
@@ -69,11 +59,11 @@ final class CollectionCardFactory {
             stack.add(plantLockOverlay());
         }
         stack.addListener(CollectionUiKit.clickHandler(
-                () -> details.showPlantDetails(plant, owned, level)));
+            () -> details.showPlantDetails(plant, owned, level)));
         return stack;
     }
 
-    /** ‫سرِ کارت: آیکون خانواده گوشه‌ی بالا-چپ و برچسب LVL n بالا-راست.‬ */
+
     private Table plantCardHeader(boolean owned, int level) {
         Table header = new Table();
         Image family = UiAssets.image(UiAssets.ALMANAC_STATICONS, "almanac_stat_icon_family");
@@ -95,7 +85,7 @@ final class CollectionCardFactory {
         return header;
     }
 
-    /** ‫قفلِ فلزی (lock_medium) روی کارت‌های بازنشده.‬ */
+
     private Table plantLockOverlay() {
         Table overlay = new Table();
         Image lock = UiAssets.image(UiAssets.UNCOMPRESSED, "lock_medium");
@@ -111,7 +101,7 @@ final class CollectionCardFactory {
         return overlay;
     }
 
-    /** ‫نوار بذر زیر هر کارت: زمینه + پرشدگی سبز + سکه و عدد روی آن.‬ */
+
     private Actor seedProgress(PlantType plant, int level) {
         Player player = GeneralApp.getCurrentPlayer();
         int seeds = player == null ? 0 : player.countSeedPackets(plant);
@@ -121,11 +111,11 @@ final class CollectionCardFactory {
         float value = maxed ? 1f : Math.min(1f, seeds / (float) needed);
 
         ProgressStrip strip = new ProgressStrip(
-                CollectionUiKit.orElse(UiAssets.ninePatch(UiAssets.ALMANAC, "plant_fuelbar", 5, 5, 4, 4),
-                        solid(0.12f, 0.16f, 0.24f, 1f)),
-                CollectionUiKit.orElse(UiAssets.ninePatch(UiAssets.ALMANAC, "fuelbar_fill", 5, 5, 4, 4),
-                        solid(1f, 0.82f, 0.24f, 1f)),
-                value);
+            CollectionUiKit.orElse(UiAssets.ninePatch(UiAssets.ALMANAC, "plant_fuelbar", 5, 5, 4, 4),
+                solid(0.12f, 0.16f, 0.24f, 1f)),
+            CollectionUiKit.orElse(UiAssets.ninePatch(UiAssets.ALMANAC, "fuelbar_fill", 5, 5, 4, 4),
+                solid(1f, 0.82f, 0.24f, 1f)),
+            value);
         strip.setPadding(2f, 2f);
         strip.setTouchable(Touchable.disabled);
 
@@ -150,12 +140,12 @@ final class CollectionCardFactory {
         return front;
     }
 
-    /** ‫کارتِ زامبی: دیده‌شده‌ها تصویر دارند، بقیه دقیقا مانند تصویر مرجع کاملا خالی‌اند.‬ */
+
     Actor buildZombieCard(final ZombieType zombie, final boolean seen) {
         Table card = new Table();
         card.setBackground(CollectionUiKit.orElse(
-                seen ? CardFrameDrawable.zombie() : CardFrameDrawable.locked(),
-                solid(0.36f, 0.42f, 0.51f, 1f)));
+            seen ? CardFrameDrawable.zombie() : CardFrameDrawable.locked(),
+            solid(0.36f, 0.42f, 0.51f, 1f)));
         card.pad(4f);
 
         if (seen) {

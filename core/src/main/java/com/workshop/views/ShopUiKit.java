@@ -12,11 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.workshop.views.ui.UiAssets;
 
-/**
- * Low level lookup helpers shared by the store screen and its card factory.
- * Extracted from ShopMenuView so both files stay inside the lint limits.
- * Behaviour is identical to the original inline helpers.
- */
+
 final class ShopUiKit {
 
     private ShopUiKit() {

@@ -6,7 +6,7 @@ import com.workshop.models.Player;
 import com.workshop.models.gameModels.entities.*;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.entities.projectile.Projectile;
-import com.workshop.models.gameModels.entities.tiles.*;
+import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.models.gameModels.enums.SpecialLevelType;
@@ -17,11 +17,11 @@ import java.util.*;
 
 public class CurrentGameData {
     private int sunAmount;
-    // مقدارِ خورشیدِ اولیه‌ی همین مرحله (پیش از هر خرج‌کردن/جمع‌کردنی)؛ برای این نگه داشته
-    // می‌شود که بعد از «ری‌استارت» (از منوی pause) خورشید به همین مقدار برگردد، نه صفر
+
+
     private int initialSunAmount = 50;
     private float elapsedTime;
-    private float firstWaveStartTime= -1;
+    private float firstWaveStartTime = -1;
     private int plantFoodCount = 0;
     private int plantsLostCount = 0;
 
@@ -37,29 +37,29 @@ public class CurrentGameData {
     private int killedZombies;
     private int zombiesKilledInFirstColumn;
     private int zombiesKilledWithLawnMover;
-    // مرحله‌ی ویژه‌ی Timed War: لحظه‌ی (elapsedTime) هر کشتنِ زامبی، برای حساب‌کردنِ «چند زامبی
-    // در N ثانیه‌ی اخیر کشته شده» (پنجره‌ی رولینگ، نه یک ددلاینِ ثابتِ از ابتدای بازی)
+
+
     private final Deque<Float> recentZombieKillTimestamps = new ArrayDeque<>();
-    // یک‌بار که ماموریتِ Timed War کامل شد (پنجره‌ی رولینگ به هدف رسید)، این فلگ برای همیشه
-    // true می‌ماند، حتی اگر بعداً کشته‌های اخیر از پنجره خارج شوند
+
+
     private boolean timedWarMissionCompleted = false;
     private static CurrentGameData currentGameData;
     private Tile[][] gamePlay = new Tile[5][10];
     private Game currGame;
     private List<PlantType> chosenPlants;
-    // پلنت‌های موقتی که با شکستن کوزه‌ی سبز تو مینی‌گیم Vase Breaker به‌دست میان (رایگان، بدون
-    // کول‌داون/هزینه‌ی خورشید - برخلاف chosenPlants که پاکت‌های همیشگی نوار پایین هستن)
+
+
     private final List<PlantType> vaseHand = new ArrayList<>();
     private final List<ZombieType> zombieHand = new ArrayList<>();
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
-    private final Map<String, Float> lastPlantingTimes = new HashMap<>(); // was lastPlantingTicks (seconds now)
+    private final Map<String, Float> lastPlantingTimes = new HashMap<>();
     private PlantType imitaterCopiedType = null;
 
     private final List<PlantType> plantedPlantTypes = new ArrayList<>();
     private final Set<Integer> plantedRows = new HashSet<>();
     private final Set<Integer> plantedCols = new HashSet<>();
 
-    // داده‌های بازی  را مقداردهی اولیه می‌کند
+
     public CurrentGameData(Game game) {
         this.currGame = game;
         for (PlantType type : PlantType.values()) {
@@ -68,7 +68,7 @@ public class CurrentGameData {
 
         Tile[][] tiles = currGame.getGameplay();
         for (int index = 0; index < tiles.length; index++) {
-            for (int innerIndex =0; innerIndex < tiles[0].length; innerIndex++) {
+            for (int innerIndex = 0; innerIndex < tiles[0].length; innerIndex++) {
                 Tile source = tiles[index][innerIndex];
                 Tile copy = new Tile(source != null ? source.getType() : TileType.NORMAL, index, innerIndex);
                 if (source != null) {
@@ -83,7 +83,7 @@ public class CurrentGameData {
             registerEntity(new LawnMover(rowIndex, 50));
         }
 
-        // clear stale queued messages left over from a previous game
+
         MESSAGE_QUEUE.setLength(0);
 
         currentGameData = this;
@@ -111,7 +111,7 @@ public class CurrentGameData {
         }
     }
 
-    // entity ها را از همه‌ی لیست‌های بازی حذف می‌کند
+
     public void unregisterEntity(Entity entity) {
         if (entity == null) return;
 
@@ -155,9 +155,7 @@ public class CurrentGameData {
         return queued;
     }
 
-    // طبقِ درخواستِ کاربر: پیامِ «Collect plantfood!» باید مثلِ اعلانِ امتیازی (scoreAnnouncement)
-    // یک کانالِ کاملاً جدا از پیام‌های عمومیِ بالا (که همیشه قرمز نشان داده می‌شوند) داشته باشد تا
-    // بتواند سفید نشان داده شود؛ GameScreen هر فریم این را می‌خواند و روی messageLabel سفید می‌نویسد
+
     private static volatile boolean collectPlantFoodPending = false;
 
     public static void postCollectPlantFoodMessage() {
@@ -183,12 +181,13 @@ public class CurrentGameData {
             }
         }
     }
+
     public void spawnPlant(Plant plant) {
-        if ( plant == null) return;
-        registerEntity( plant);
-        if ( plant.getPosition() != null) {
-            Tile tile = findTile( plant.getRow(), plant.getColumn());
-            if (tile != null && !tile.getPlants().contains( plant)) {
+        if (plant == null) return;
+        registerEntity(plant);
+        if (plant.getPosition() != null) {
+            Tile tile = findTile(plant.getRow(), plant.getColumn());
+            if (tile != null && !tile.getPlants().contains(plant)) {
                 tile.addPlant(plant);
             }
         }
@@ -213,7 +212,7 @@ public class CurrentGameData {
             else if (entity instanceof Projectile projectile && projectile.isDestroyed()) shouldRemove = true;
             else if (entity instanceof LawnMover mover && mover.isDestroyed()) shouldRemove = true;
             else if (entity.getPosition() != null
-                    && (entity.getPosition().x < -200 || entity.getPosition().x > 1200)) {
+                && (entity.getPosition().x < -200 || entity.getPosition().x > 1200)) {
                 shouldRemove = true;
             }
 
@@ -221,7 +220,7 @@ public class CurrentGameData {
         }
     }
 
-    // یک فریم بازی را به اندازهی delta ثانیه جلو می‌برد (جایگزین قدیمی tick())
+
     public void advance(float delta) {
         elapsedTime += delta;
         for (Entity entity : new ArrayList<>(currentLivingThings)) {
@@ -255,14 +254,14 @@ public class CurrentGameData {
     }
 
     public Tile findTile(int row, int col) {
-        if (row < 0 || row >= gamePlay.length || col < 0 || col >= gamePlay[0].length){
+        if (row < 0 || row >= gamePlay.length || col < 0 || col >= gamePlay[0].length) {
             return null;
         }
         return gamePlay[row][col];
     }
 
     public void setTile(int row, int col, Tile newTile) {
-        if (row < 0 || row >= gamePlay.length || col < 0 || col >= gamePlay[0].length)  return;
+        if (row < 0 || row >= gamePlay.length || col < 0 || col >= gamePlay[0].length) return;
         gamePlay[row][col] = newTile;
     }
 
@@ -309,11 +308,10 @@ public class CurrentGameData {
     public void increaseKilledZombies() {
         killedZombies++;
 
-        // مرحله‌ی ویژه‌ی Timed War: لحظه‌ی این کشتن را برای پنجره‌ی رولینگ ثبت می‌کنیم و اگر
-        // هنوز ماموریت کامل نشده، چک می‌کنیم که آیا همین الان به هدف رسیده یا نه
+
         recentZombieKillTimestamps.addLast(elapsedTime);
         if (currGame != null && currGame.getSpecialLevelType() == SpecialLevelType.TIMED_WAR
-                && !timedWarMissionCompleted) {
+            && !timedWarMissionCompleted) {
             pruneOldZombieKillTimestamps(currGame.getTimedWarDurationSeconds());
             if (recentZombieKillTimestamps.size() >= currGame.getTimedWarTargetKills()) {
                 timedWarMissionCompleted = true;
@@ -321,7 +319,7 @@ public class CurrentGameData {
         }
     }
 
-    // فقط زمان‌های کشتنی که از پنجره‌ی رولینگِ windowSeconds ثانیه‌ی اخیر بیرون افتاده‌اند را پاک می‌کند
+
     private void pruneOldZombieKillTimestamps(float windowSeconds) {
         float cutoff = elapsedTime - windowSeconds;
         while (!recentZombieKillTimestamps.isEmpty() && recentZombieKillTimestamps.peekFirst() < cutoff) {
@@ -329,8 +327,7 @@ public class CurrentGameData {
         }
     }
 
-    // تعدادِ زامبیِ کشته‌شده در windowSeconds ثانیه‌ی اخیر (طبقِ elapsedTime همین CurrentGameData)؛
-    // برای مرحله‌ی Timed War هم توسط منطقِ برد/باخت و هم توسطِ HUD (نوشته‌ی بالای صفحه) استفاده می‌شود
+
     public int getZombiesKilledInLastSeconds(float windowSeconds) {
         pruneOldZombieKillTimestamps(windowSeconds);
         return recentZombieKillTimestamps.size();
@@ -344,7 +341,7 @@ public class CurrentGameData {
         this.timedWarMissionCompleted = timedWarMissionCompleted;
     }
 
-    // برای سیو/لود: لیستِ خامِ زمان‌های کشتنِ اخیر (تا پنجره‌ی رولینگ بعدِ لودِ بازی هم درست بماند)
+
     public List<Float> getRecentZombieKillTimestampsSnapshot() {
         return new ArrayList<>(recentZombieKillTimestamps);
     }
@@ -366,12 +363,12 @@ public class CurrentGameData {
         return sunsOnFloor;
     }
 
-    // جلوه‌های بصریِ «باد یخی» (فصل غارهای یخی) که هنوز روی صفحه فعال‌اند
+
     public ArrayList<IceWind> getIceWinds() {
         return iceWinds;
     }
 
-    // غذاهای گیاهی که روی زمین افتاده‌اند و منتظر برداشته‌شدن توسط بازیکن‌اند
+
     public List<PlantFoodDrop> getPlantFoodDrops() {
         return plantFoodDrops;
     }
@@ -413,9 +410,18 @@ public class CurrentGameData {
     public void setElapsedTime(float elapsedTime) {
         this.elapsedTime = elapsedTime;
     }
-    public void setSunAmount(int sunAmount) { this.sunAmount = Math.max(0, sunAmount); }
-    public void setInitialSunAmount(int initialSunAmount) { this.initialSunAmount = Math.max(0, initialSunAmount); }
-    public void setPlantFoodCount(int plantFoodCount) { this.plantFoodCount = Math.max(0, plantFoodCount); }
+
+    public void setSunAmount(int sunAmount) {
+        this.sunAmount = Math.max(0, sunAmount);
+    }
+
+    public void setInitialSunAmount(int initialSunAmount) {
+        this.initialSunAmount = Math.max(0, initialSunAmount);
+    }
+
+    public void setPlantFoodCount(int plantFoodCount) {
+        this.plantFoodCount = Math.max(0, plantFoodCount);
+    }
 
     public boolean absorbPurchasedPlantFood(Player player) {
         if (player == null || player.getFoodEffectsHave() <= 0) return false;
@@ -423,10 +429,23 @@ public class CurrentGameData {
         player.setFoodEffectsHave(0);
         return true;
     }
-    public void setKilledZombies(int killedZombies) { this.killedZombies = Math.max(0, killedZombies); }
-    public void setPlantsLostCount(int plantsLostCount) { this.plantsLostCount = Math.max(0, plantsLostCount); }
-    public void setZombiesKilledWithLawnMover(int count) { this.zombiesKilledWithLawnMover = Math.max(0, count); }
-    public void setZombiesKilledInFirstColumn(int count) { this.zombiesKilledInFirstColumn = Math.max(0, count); }
+
+    public void setKilledZombies(int killedZombies) {
+        this.killedZombies = Math.max(0, killedZombies);
+    }
+
+    public void setPlantsLostCount(int plantsLostCount) {
+        this.plantsLostCount = Math.max(0, plantsLostCount);
+    }
+
+    public void setZombiesKilledWithLawnMover(int count) {
+        this.zombiesKilledWithLawnMover = Math.max(0, count);
+    }
+
+    public void setZombiesKilledInFirstColumn(int count) {
+        this.zombiesKilledInFirstColumn = Math.max(0, count);
+    }
+
     public void clearLawnMovers() {
         for (LawnMover mover : new ArrayList<>(lawnMovers)) unregisterEntity(mover);
     }
@@ -443,7 +462,7 @@ public class CurrentGameData {
         return chosenPlants;
     }
 
-    /** لیست گیاهان موقتی حاصل از شکستن کوزه (مینی‌گیم Vase Breaker). */
+
     public List<PlantType> getVaseHand() {
         return vaseHand;
     }
@@ -482,10 +501,23 @@ public class CurrentGameData {
         plantedCols.add(col);
     }
 
-    public List<PlantType> getPlantedPlantTypes() { return plantedPlantTypes; }
-    public Set<Integer> getPlantedRows() { return plantedRows; }
-    public Set<Integer> getPlantedCols() { return plantedCols; }
+    public List<PlantType> getPlantedPlantTypes() {
+        return plantedPlantTypes;
+    }
 
-    public int getZombiesKilledInFirstColumn() { return zombiesKilledInFirstColumn; }
-    public void increaseZombiesKilledInFirstColumn() { zombiesKilledInFirstColumn++; }
+    public Set<Integer> getPlantedRows() {
+        return plantedRows;
+    }
+
+    public Set<Integer> getPlantedCols() {
+        return plantedCols;
+    }
+
+    public int getZombiesKilledInFirstColumn() {
+        return zombiesKilledInFirstColumn;
+    }
+
+    public void increaseZombiesKilledInFirstColumn() {
+        zombiesKilledInFirstColumn++;
+    }
 }

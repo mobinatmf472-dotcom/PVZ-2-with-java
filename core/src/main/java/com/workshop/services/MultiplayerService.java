@@ -22,9 +22,7 @@ public class MultiplayerService {
     private final Queue<InviteIncoming> incomingInvites = new ConcurrentLinkedQueue<>();
     private final Queue<InviteResult> inviteResults = new ConcurrentLinkedQueue<>();
     private final Queue<MatchFound> foundMatches = new ConcurrentLinkedQueue<>();
-
     private final Queue<Message> gamePushes = new ConcurrentLinkedQueue<>();
-
     private volatile boolean inRandomQueue = false;
 
     private MultiplayerService() {
@@ -103,7 +101,7 @@ public class MultiplayerService {
         }, "invite-sender").start();
     }
 
-    /** تایید/رد دعوتِ دریافتی. */
+
     public void replyInviteAsync(final String inviteId, final boolean accepted) {
         new Thread(new Runnable() {
             @Override

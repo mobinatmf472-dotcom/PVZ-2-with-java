@@ -73,7 +73,7 @@ public class VaseBreakerController {
         return currentGameData;
     }
 
-    /** لیست گیاهان تو دست (بعد از حذف اونایی که منقضی شدن) - برای UI گرافیکی. */
+
     public List<PlantType> getHandList() {
         while (hand.size() != 0 && currentGameData != null) {
             if (currentGameData.getElapsedTime() - tickadded.getFirst() >= 10.0f) {

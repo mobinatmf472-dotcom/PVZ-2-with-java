@@ -13,13 +13,13 @@ import java.util.List;
 
 public final class CardFrameDrawable {
 
-    private static final Color PLANT_BORDER = new Color(0.84f, 0.66f, 0.29f, 1f);   // ‫طلاییِ کارتِ گیاه‬
-    private static final Color PLANT_INNER = new Color(0.10f, 0.13f, 0.20f, 1f);    // ‫سرمه‌ایِ تیره‌ی پشتِ تصویر‬
-    private static final Color PLANT_SELECTED = new Color(1f, 0.90f, 0.45f, 1f);    // ‫لبه‌ی روشن‌ترِ حالت انتخاب‬
-    private static final Color ZOMBIE_BORDER = new Color(0.66f, 0.70f, 0.77f, 1f);  // ‫لبه‌ی فلزیِ کارتِ زامبی‬
-    private static final Color ZOMBIE_INNER = new Color(0.36f, 0.42f, 0.51f, 1f);   // ‫سرمه‌ای/طوسیِ داخلِ کارتِ زامبی‬
-    private static final Color LOCK_BORDER = new Color(0.42f, 0.35f, 0.27f, 1f);    // ‫قفل: لبه‌ی خاموش‬
-    private static final Color LOCK_INNER = new Color(0.17f, 0.13f, 0.10f, 0.85f);  // ‫قفل: داخلِ تیره‬
+    private static final Color PLANT_BORDER = new Color(0.84f, 0.66f, 0.29f, 1f);
+    private static final Color PLANT_INNER = new Color(0.10f, 0.13f, 0.20f, 1f);
+    private static final Color PLANT_SELECTED = new Color(1f, 0.90f, 0.45f, 1f);
+    private static final Color ZOMBIE_BORDER = new Color(0.66f, 0.70f, 0.77f, 1f);
+    private static final Color ZOMBIE_INNER = new Color(0.36f, 0.42f, 0.51f, 1f);
+    private static final Color LOCK_BORDER = new Color(0.42f, 0.35f, 0.27f, 1f);
+    private static final Color LOCK_INNER = new Color(0.17f, 0.13f, 0.10f, 0.85f);
     private static final Color TRANSPARENT = new Color(0f, 0f, 0f, 0f);
 
     private static final List<Texture> textures = new ArrayList<>();
@@ -57,13 +57,13 @@ public final class CardFrameDrawable {
         return plantSelected;
     }
 
-    /** ‫کارتِ زامبیِ کامل (لبه‌ی روشن + داخلِ سرمه‌ای)، مثل تصویرِ آلماناکِ زامبی‌ها.‬ */
+
     public static Drawable zombie() {
         if (zombie == null) zombie = build(ZOMBIE_BORDER, ZOMBIE_INNER, 3, 8);
         return zombie;
     }
 
-    /** ‫کارتِ قفل/دیده‌نشده.‬ */
+
     public static Drawable locked() {
         if (locked == null) locked = build(LOCK_BORDER, LOCK_INNER, 2, 7);
         return locked;

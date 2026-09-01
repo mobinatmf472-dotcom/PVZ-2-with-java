@@ -10,10 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 
 import java.util.List;
 
-/**
- * ‫کمک‌ابزارهای مشترکِ منوی کلکسیون.‬
- * ‫از CollectionMenuView جدا شده تا کارت‌ساز و پاپ‌آپ هم بتوانند از آن استفاده کنند.‬
- */
+
 final class CollectionUiKit {
 
     private CollectionUiKit() {
@@ -23,7 +20,7 @@ final class CollectionUiKit {
         return preferred != null ? preferred : fallback;
     }
 
-    /** ‫رنگ ساده به‌عنوان Drawable جایگزین (وقتی پوشه‌ی Exports در دسترس نیست).‬ */
+
     static Drawable solid(List<Texture> ownedTextures, float r, float g, float b, float a) {
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(r, g, b, a);

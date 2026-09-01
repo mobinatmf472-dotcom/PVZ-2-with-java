@@ -26,18 +26,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * ‫منوی کلکسیون (آلماناک) - بازسازیِ دقیقِ دو تصویر مرجع:‬
- * ‫۱) تب گیاهان: گریدِ ۱۰ستونی از کارت‌های کرم‌رنگ (plant_card) با آیکن خانواده گوشه‌ی بالا-چپ،‬
- * ‫   برچسب LVL n بالا-راست، انیمیشن PAM وسط، و نوارِ پیشرفتِ بذر (سکه + ۵۸/۲۰۰) پایین؛‬
- * ‫   کارت‌های قفل با قفلِ فلزی (lock_medium) رویشان.‬
- * ‫۲) تب زامبی‌ها: ردیف‌های کارتِ سرمه‌ای (zombie_card)؛ دیده‌شده‌ها تصویر دارند و بقیه خالی‌اند.‬
- * <p>
- * ‫همه‌ی اسپرایت‌ها از همان پوشه‌ی Exports خودت خوانده می‌شوند (از طریق UiAssets)؛ اگر پوشه‬
- * ‫لود نشود ویو می‌شکند نه، فقط به رنگ‌های ساده‌ی معادل برمی‌گردد.‬
- * <p>
- * ‫کارت‌ها در CollectionCardFactory و پاپ‌آپِ جزئیات در CollectionDetailsPopup ساخته می‌شوند.‬
- */
+
 public class CollectionMenuView implements Screen {
 
     private enum Tab {PLANTS, ZOMBIES, UPGRADES}
@@ -60,7 +49,7 @@ public class CollectionMenuView implements Screen {
         }
     }
 
-    // ‫اندازه‌ها طوری انتخاب شدند که در عرضِ پنل ۱۰ کارت (گیاه) و ۹ کارت (زامبی) جا شود، مثل تصویر.‬
+
     private static final int PLANT_COLUMNS = 10;
     private static final int ZOMBIE_COLUMNS = 9;
     private static final float PLANT_CARD_W = 92f;
@@ -101,7 +90,7 @@ public class CollectionMenuView implements Screen {
         rebuild();
     }
 
-    // ------------------------------------------------------------------ layout
+
 
     private void rebuild() {
         stage.clear();
@@ -124,7 +113,7 @@ public class CollectionMenuView implements Screen {
         refreshGrid();
     }
 
-    /** ‫نوار بالا: سه تبِ آیکونی چپ، شمارنده‌های سکه/الماس/جوانه راست، و ضربدرِ قرمز انتها.‬ */
+
     private Table buildTopBar() {
         Table bar = new Table();
         bar.setBackground(solid(0.04f, 0.05f, 0.07f, 0.92f));
@@ -161,7 +150,7 @@ public class CollectionMenuView implements Screen {
         Uimanager.setScreen(new MainMenuView());
     }
 
-    /** ‫بدنه‌ی چوبی با گریدِ اسکرول‌شونده.‬ */
+
     private Table buildBody() {
         Table body = new Table();
         body.setBackground(orElse(
@@ -192,7 +181,7 @@ public class CollectionMenuView implements Screen {
         scrollPane.setStyle(style);
     }
 
-    /** ‫نوار پایینیِ کرم‌رنگ: دکمه‌ی فیلتر، دکمه‌ی مرتب‌سازی و شمارشِ راست.‬ */
+
     private Table buildBottomBar() {
         Table bar = new Table();
         bar.setBackground(orElse(
@@ -248,7 +237,7 @@ public class CollectionMenuView implements Screen {
         rebuild();
     }
 
-    /** ‫تبِ آیکونی: زمینه‌ی _active وقتی انتخاب است و _down وقتی نیست، دقیقا مانند آلماناکِ بازی.‬ */
+
     private Table tabButton(final Tab tab, String iconName) {
         boolean selected = activeTab == tab;
         Table button = new Table();
@@ -274,7 +263,7 @@ public class CollectionMenuView implements Screen {
         return button;
     }
 
-    /** ‫شمارنده‌ی بالای صفحه: پیلِ مشکی (counter_bg) + آیکون + عدد.‬ */
+
     private Table counter(String atlasHint, String iconName, Label valueLabel) {
         Table counter = new Table();
         counter.setBackground(orElse(
@@ -287,7 +276,7 @@ public class CollectionMenuView implements Screen {
         return counter;
     }
 
-    // -------------------------------------------------------------------- grid
+
 
     private void refreshGrid() {
         gridTable.clearChildren();
@@ -355,9 +344,9 @@ public class CollectionMenuView implements Screen {
         plants.sort(ascending ? comparator : comparator.reversed());
     }
 
-    // ----------------------------------------------------------------- helpers
 
-    /** ‫تصویرِ کلیک‌پذیر (دکمه‌های UI بازی اسپرایتِ تکی دارند، پس ImageButton لازم نیست).‬ */
+
+
     private Actor imageAction(String atlasHint, String name, Runnable action) {
         Image image = UiAssets.image(atlasHint, name);
         if (image == null) return null;
@@ -369,7 +358,7 @@ public class CollectionMenuView implements Screen {
         return CollectionUiKit.orElse(preferred, fallback);
     }
 
-    /** ‫رنگ ساده به‌عنوان Drawable جایگزین (وقتی پوشه‌ی Exports در دسترس نیست).‬ */
+
     private Drawable solid(float r, float g, float b, float a) {
         return CollectionUiKit.solid(ownedTextures, r, g, b, a);
     }

@@ -44,10 +44,7 @@ public class Quest {
     public boolean isCompleted() { return completed; }
     public boolean isRewardApplied() { return rewardApplied; }
 
-    /**
-     * برگرداندن وضعیتِ سیوشده‌ی کوئست هنگام لودِ پیشرفت بازیکن.
-     * پاداش دوباره اعمال نمی‌شود، چون قبلا در همان لحظه‌ی کامل‌شدن به بازیکن داده شده است.
-     */
+
     public void restoreState(int savedProgress, boolean savedCompleted, boolean savedRewardApplied) {
         this.progress = Math.max(0, Math.min(targetAmount, savedProgress));
         this.completed = savedCompleted || this.progress >= targetAmount;

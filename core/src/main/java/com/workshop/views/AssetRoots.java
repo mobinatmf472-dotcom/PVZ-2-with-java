@@ -8,18 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * ‫پیدا کردنِ پوشه‌ی asset ها، مستقل از این‌که بازی از کجا اجرا شده باشد.‬
- *
- * ‫علتِ وجودِ این کلاس: در پروژه‌های libGDX (خصوصا liftoff/gdx-setup) پوشه‌ی کاریِ‬
- * ‫اجرای دسکتاپ گاهی ریشه‌ی پروژه است و گاهی خودِ پوشه‌ی assets. یعنی مسیرِ‬
- * ‫Gdx.files.internal("assets/Exports") در یکی جواب می‌دهد و در دیگری اصلا وجود ندارد،‬
- * ‫و نتیجه‌اش همان «هیچ تصویری نشان داده نمی‌شود» است (چون UiAssets خاموش می‌ماند).‬
- * <p>
- * ‫این کلاس همه‌ی حالت‌های ممکن را به‌ترتیب امتحان می‌کند و اولین پوشه‌ای را که واقعا‬
- * ‫محتوای درست دارد برمی‌گرداند، و اگر هیچ‌کدام نبود لیستِ مسیرهای امتحان‌شده را در‬
- * ‫کنسول چاپ می‌کند تا معلوم شود پوشه را کجا باید بگذاری.‬
- */
+
 public final class AssetRoots {
 
     public static final String PROP_UI_EXPORTS = "pvz.ui.exports";
@@ -84,7 +73,7 @@ public final class AssetRoots {
                     System.out.println(label + ": using asset root (deep scan) " + found);
                     return found;
                 }
-            } catch (Exception ignored) { // not possible to check
+            } catch (Exception ignored) {
             }
         }
         System.err.println(label + ": asset folder not found. tried -> " + tried + "  | working dir = " + new java.io.File(".").getAbsolutePath()
@@ -109,7 +98,7 @@ public final class AssetRoots {
                 if (deeper != null) return deeper;
             }
         } catch (Exception ignored) {
-            // not possible to open
+
         }
         return null;
     }

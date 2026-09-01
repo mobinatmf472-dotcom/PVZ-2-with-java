@@ -146,7 +146,7 @@ public class QuestManager {
 
     public void setLastDailyDate(LocalDate lastDailyDate) { this.lastDailyDate = lastDailyDate; }
 
-    /** پیدا کردن کوئست با نام، برای برگرداندنِ پیشرفتِ سیوشده. */
+
     public Quest findQuest(String questName) {
         if (questName == null) return null;
         for (Quest quest : quests) {

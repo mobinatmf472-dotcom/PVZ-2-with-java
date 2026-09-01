@@ -6,10 +6,7 @@ import com.workshop.models.gameModels.entities.zombies.Zombie;
 import com.workshop.models.gameModels.enums.ZombieType;
 import com.badlogic.gdx.math.Vector2;
 
-/**
- * پرتاب ایمپ گارگانتوار: دو کلیپ پشت‌سرهم ({@code fire} سپس {@code cannon_fire})،
- * و خودِ ایمپ فقط وسط کلیپ دوم با قوس سهموی پرتاب می‌شود.
- */
+
 public class ThrowImp implements ZombieAbility {
 
     private static final int THROW_COLUMNS_AHEAD = 3;
@@ -17,11 +14,7 @@ public class ThrowImp implements ZombieAbility {
     private static final float DEFAULT_FIRE_CLIP_SECONDS = 0.85f;
     private static final float DEFAULT_CANNON_FIRE_CLIP_SECONDS = 1.10f;
 
-    /**
-     * نقطهٔ خروج ایمپ نسبت به مرکز گارگانتوار — همان قرارداد Hunter/Octopus و mouth offset گیاهان.
-     * X روی مختصات مدل است؛ Y ارتفاع بصری (محور z) چون پرتاب سهموی است.
-     * این مقدار را همین‌جا عوض کنید تا ببینید ایمپ از کجای بدن جدا می‌شود.
-     */
+
     public static final Vector2 DEFAULT_THROW_OFFSET = new Vector2(-180.0f, 311.0f);
 
     private final Zombie self;
@@ -30,8 +23,8 @@ public class ThrowImp implements ZombieAbility {
 
     private float fireClipSeconds = DEFAULT_FIRE_CLIP_SECONDS;
     private float cannonFireClipSeconds = DEFAULT_CANNON_FIRE_CLIP_SECONDS;
-    // چند ثانیه بعد از شروع کلیپ دوم (cannon_fire) ایمپ واقعاً پرتاب شود.
-    // مقدار منفی یعنی هنوز سفارشی نشده و از ZombieAbilityTiming / صفر استفاده می‌شود.
+
+
     private float secondClipLaunchDelaySeconds = -1f;
 
     private boolean throwSequenceStarted = false;
@@ -57,10 +50,7 @@ public class ThrowImp implements ZombieAbility {
         return this;
     }
 
-    /**
-     * چند ثانیه بعد از شروع انیمیشن دوم ({@code cannon_fire}) ایمپ پرتاب شود.
-     * مثل {@code ThrowProjectile.withProjectileLaunchDelay} و {@code ShootAction.withProjectileLaunchDelay}.
-     */
+
     public ThrowImp withSecondClipLaunchDelay(float launchDelaySeconds) {
         this.secondClipLaunchDelaySeconds = launchDelaySeconds;
         return this;
@@ -180,7 +170,7 @@ public class ThrowImp implements ZombieAbility {
             float fireSeconds = getFireClipSeconds();
             float totalSeconds = getTotalCastSeconds();
 
-            // ایمپ فقط وسط کلیپ دوم پرتاب می‌شود، نه از شروع fire و نه قبل از انیمیشن
+
             if (!hasLaunchedThisCast && castElapsedSeconds >= fireSeconds + getSecondClipLaunchDelaySeconds()) {
                 throwImp();
                 hasLaunchedThisCast = true;
