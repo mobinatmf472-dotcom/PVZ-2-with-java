@@ -25,7 +25,6 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 import com.workshop.views.ui.UiFonts;
 
-
 public class IZombieScreen implements Screen {
 
     private final Main mainGame;
@@ -39,7 +38,6 @@ public class IZombieScreen implements Screen {
     private Table zombieHandRow;
     private float handRefreshTimer = 0f;
     private static final float HAND_REFRESH_INTERVAL = 0.5f;
-
 
     private boolean paused = true;
     private boolean levelEnded = false;
@@ -57,9 +55,7 @@ public class IZombieScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
-
         gameView.setPauseClickListener(this::showPauseOverlay);
-
 
         gameView.setToolButtonsVisible(false);
         gameView.setRedLineForced(true);
@@ -74,16 +70,13 @@ public class IZombieScreen implements Screen {
         multiplexer.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(multiplexer);
 
-
         Uimanager.setCurrentStage(gameView.getStage());
 
         addZombieHandRow();
         addExitButton();
 
-
         showLevelStartOverlay();
     }
-
 
     private void addZombieHandRow() {
         zombieHandRow = new Table();
@@ -139,7 +132,6 @@ public class IZombieScreen implements Screen {
         }
     }
 
-
     private void addExitButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
@@ -149,7 +141,6 @@ public class IZombieScreen implements Screen {
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-
                 showPauseOverlay();
             }
         });
@@ -161,14 +152,14 @@ public class IZombieScreen implements Screen {
         gameView.getStage().addActor(wrapper);
     }
 
-
     private void showLevelStartOverlay() {
         paused = true;
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         Game currGame = gameData != null ? gameData.getCurrGame() : null;
 
         String title = (chapter != null)
-            ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
+            ? chapter.getChapterName() + " - Level "
+              + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
             : "I, ZOMBIE";
 
         Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, false, (content, close) -> {
@@ -176,7 +167,8 @@ public class IZombieScreen implements Screen {
             titleLabel.setAlignment(Align.center);
             content.add(titleLabel).padBottom(14).row();
 
-            String objective = "You are the Zombies! Place zombies using sun to destroy all plants and eat the brains.";
+            String objective = "You are the Zombies! Place zombies using sun to destroy all plants "
+                + "and eat the brains.";
             Label objectiveLabel = new Label(objective, skin(), "default");
             objectiveLabel.setWrap(true);
             objectiveLabel.setAlignment(Align.center);
@@ -194,16 +186,15 @@ public class IZombieScreen implements Screen {
         });
     }
 
-
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
 
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
-                "Plant the zombies and eat all the brains",
-                () -> paused = false,
-                this::restartLevel,
-                this::saveAndExit);
+            "Plant the zombies and eat all the brains",
+            () -> paused = false,
+            this::restartLevel,
+            this::saveAndExit);
     }
 
     private void restartLevel() {
@@ -227,7 +218,6 @@ public class IZombieScreen implements Screen {
             ? new com.workshop.views.ChapterLevelMapView(chapter)
             : new GameChapterMenuView());
     }
-
 
     private void showEndOfLevelOverlay(boolean won) {
         levelEnded = true;
@@ -277,7 +267,6 @@ public class IZombieScreen implements Screen {
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-
         if (gameEngine != null && !paused && !levelEnded) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
@@ -291,14 +280,11 @@ public class IZombieScreen implements Screen {
             }
         }
 
-
         float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
-
 
         if (paused || levelEnded) {
             gameView.getStage().act(clampedDelta);
         }
-
 
         handRefreshTimer += gameDelta;
         if (handRefreshTimer >= HAND_REFRESH_INTERVAL) {
@@ -306,17 +292,14 @@ public class IZombieScreen implements Screen {
             refreshZombieHandRow();
         }
 
-
         updateBrainIndicators();
-
         gameView.render(gameData, gameDelta);
     }
-
 
     private void updateBrainIndicators() {
         if (gameView == null || gameData == null || gameData.getCurrGame() == null) return;
         if (gameData.getCurrGame().getGameStrategy()
-                instanceof com.workshop.models.gameStrategies.miniGames.IZombie strategy) {
+            instanceof com.workshop.models.gameStrategies.miniGames.IZombie strategy) {
             gameView.setBrainRowStates(strategy.getBrainsEaten());
         }
     }
@@ -331,8 +314,6 @@ public class IZombieScreen implements Screen {
 
     @Override
     public void hide() {
-
-
         if (com.workshop.models.multiplayer.MatchSession.isInMatch()) {
             com.workshop.net.ServerApi.leaveMatch();
             com.workshop.models.multiplayer.MatchSession.clearCurrent();

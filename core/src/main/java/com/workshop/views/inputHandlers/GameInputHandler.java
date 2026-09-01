@@ -181,8 +181,7 @@ public class GameInputHandler extends InputAdapter {
                 else {
                     gameView.showMessage(error);
                     if (isInvalidLocationError(error)) clearMode();
-                }
-                break;
+                }break;
             }
             case SHOVEL: {
                 String error = gameController.pluckPlant(row, col);

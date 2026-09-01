@@ -6,27 +6,22 @@ import pvz.libpvz.textures.TextureBank;
 
 import java.util.*;
 
-
 public class PamAssets {
-
 
     private static boolean enabled = false;
     private static TextureBank textures;
     private static PamPlayer player;
-
 
     private static final String[] FALLBACK_CLIPS = {
         "animation", "idle", "Animation", "Idle", "animation2", "norm", "normal",
         "active", "Active", "unlocked_idle", "locked_idle", "loop", "default"
     };
 
+    private static final Map<String, String> RESOLVED_CLIPS = new HashMap<>();
 
-    private static final Map<String, String> resolvedClips = new HashMap<>();
+    private static final Set<String> LOAD_ATTEMPTED = new HashSet<>();
 
-    private static final Set<String> loadAttempted = new HashSet<>();
-
-    private static final Set<String> brokenPaths = new HashSet<>();
-
+    private static final Set<String> BROKEN_PATHS = new HashSet<>();
 
     public static void init(String assetsRootPath, boolean internal) {
         try {
@@ -48,7 +43,6 @@ public class PamAssets {
             enabled = false;
         }
     }
-
 
     private static boolean looksLikePamRoot(FileHandle folder) {
         try {
@@ -74,43 +68,39 @@ public class PamAssets {
         return player;
     }
 
-
     private static boolean ensureLoaded(String pamPath) {
-        if (brokenPaths.contains(pamPath)) return false;
-        if (loadAttempted.add(pamPath)) {
+        if (BROKEN_PATHS.contains(pamPath)) return false;
+        if (LOAD_ATTEMPTED.add(pamPath)) {
             try {
                 player.loadSync(pamPath);
             } catch (Exception e) {
                 System.err.println("PamAssets: could not load PAM file " + pamPath + " - " + e);
-                brokenPaths.add(pamPath);
+                BROKEN_PATHS.add(pamPath);
                 return false;
             }
         }
         return true;
     }
 
-
     public static String resolveClipName(String pamPath, String requestedClip) {
         if (!enabled || player == null || pamPath == null || pamPath.isEmpty()) return null;
 
         String cacheKey = pamPath + "|" + requestedClip;
-        String cached = resolvedClips.get(cacheKey);
+        String cached = RESOLVED_CLIPS.get(cacheKey);
         if (cached != null) return cached;
-        if (brokenPaths.contains(pamPath)) return null;
+        if (BROKEN_PATHS.contains(pamPath)) return null;
 
         if (!ensureLoaded(pamPath)) return null;
-
 
         List<String> available = new ArrayList<>();
         try {
             if (requestedClip != null && player.getClip(pamPath, requestedClip) != null) {
-                resolvedClips.put(cacheKey, requestedClip);
+                RESOLVED_CLIPS.put(cacheKey, requestedClip);
                 return requestedClip;
             }
         } catch (Exception e) {
             available = parseAvailableClips(e.getMessage());
         }
-
 
         Set<String> candidates = new LinkedHashSet<>(bestMatches(available, requestedClip));
         for (String fallback : FALLBACK_CLIPS) candidates.add(fallback);
@@ -122,18 +112,15 @@ public class PamAssets {
                 if (player.getClip(pamPath, candidate) != null) {
                     System.out.println("PamAssets: clip '" + requestedClip + "' not found in " + pamPath
                         + " - using '" + candidate + "' instead.");
-                    resolvedClips.put(cacheKey, candidate);
+                    RESOLVED_CLIPS.put(cacheKey, candidate);
                     return candidate;
                 }
             } catch (Exception ignored) {
-
             }
         }
 
-
         return requestedClip;
     }
-
 
     private static List<String> bestMatches(List<String> available, String requestedClip) {
         List<String> ranked = new ArrayList<>();
@@ -154,7 +141,6 @@ public class PamAssets {
         return ranked;
     }
 
-
     private static List<String> parseAvailableClips(String message) {
         List<String> names = new ArrayList<>();
         if (message == null) return names;
@@ -169,7 +155,6 @@ public class PamAssets {
         }
         return names;
     }
-
 
     public static void update() {
         if (enabled && textures != null) {

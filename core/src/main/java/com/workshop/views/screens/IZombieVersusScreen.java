@@ -66,7 +66,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-
 public class IZombieVersusScreen implements Screen {
 
     private static final float SNAPSHOT_INTERVAL = 0.1f;
@@ -84,39 +83,29 @@ public class IZombieVersusScreen implements Screen {
     private GameView gameView;
     private CollisionService collisionService;
 
-
     private Label timerLabel;
     private Label sunLabel;
     private Label statusLabel;
     private final Label[] brainLabels = new Label[5];
 
-
     private Table handRow;
     private float handRefreshTimer = 0f;
 
-
     private PlantType selectedPlant;
     private ZombieType selectedZombie;
-
 
     private boolean started = false;
     private boolean ended = false;
     private boolean gameOverSent = false;
     private float snapshotTimer = 0f;
 
-
     private float mirrorRemainingSeconds = IZombieVersus.MATCH_DURATION_SECONDS;
     private int mirrorZombieSun = IZombieVersus.ZOMBIE_START_SUN;
     private boolean[] mirrorBrains = new boolean[5];
     private boolean firstSnapshotReceived = false;
 
-
-
     private static final String[] REACTION_TEXTS = {"Good luck!", "Nice move!", "Oops!"};
-
-
     private static final String[] REACTION_EMOJIS = {EmojiTextures.HAPPY, EmojiTextures.WOW, EmojiTextures.ANGRY};
-
     private static final String[] REACTION_STICKER_IDS = {"ZOMBIE", "PEASHOOTER", "SUNFLOWER"};
     private static final float REACTION_BUBBLE_SECONDS = 3.5f;
 
@@ -125,7 +114,6 @@ public class IZombieVersusScreen implements Screen {
     private Label reactionBubbleSender;
     private Table reactionBubbleContent;
     private float reactionBubbleSecondsLeft = 0f;
-
 
     private Table reactionToast;
     private Table reactionToastContent;
@@ -144,7 +132,6 @@ public class IZombieVersusScreen implements Screen {
     @Override
     public void show() {
         if (match == null) {
-
             Uimanager.setScreen(new MainMenuView());
             return;
         }
@@ -164,10 +151,9 @@ public class IZombieVersusScreen implements Screen {
         showStartOverlay();
     }
 
-
     private void buildGameShell() {
         game = new Game(new ArrayList<>(IZombieVersus.ZOMBIE_HAND), new ArrayList<Wave>(),
-                103, 1, GameStrategyType.I_ZOMBIE_VERSUS);
+            103, 1, GameStrategyType.I_ZOMBIE_VERSUS);
         gameData = new CurrentGameData(game);
         gameData.setCurrGame(game);
         GeneralApp.getInstance().setCurrentGameData(gameData);
@@ -176,74 +162,47 @@ public class IZombieVersusScreen implements Screen {
         gameData.clearLawnMovers();
 
         if (iAmPlants) {
-
             strategy.setUpSurrounding();
             game.setSurroundingSetUp(true);
             collisionService = new CollisionService(game);
         }
     }
 
-
-
     private void buildStatusBar() {
         Skin skin = Uimanager.getSkin();
-
         Table bar = new Table();
         bar.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
-
         TextButton forfeitBtn = new TextButton("Forfeit", skin, "brown");
-        forfeitBtn.addListener(click(new Runnable() {
-            @Override
-            public void run() {
-                forfeit();
-            }
-        }));
+        forfeitBtn.addListener(click(() -> forfeit()));
         bar.add(forfeitBtn).width(90).height(36).pad(6);
-
-
-
         Table reactBtn = new Table();
         reactBtn.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactBtn.add(EmojiTextures.createIcon(EmojiTextures.HAPPY)).size(26, 26);
-        reactBtn.addListener(click(new Runnable() {
-            @Override
-            public void run() {
-                if (reactionPicker != null) reactionPicker.setVisible(!reactionPicker.isVisible());
-            }
+        reactBtn.addListener(click(() -> {
+            if (reactionPicker != null) reactionPicker.setVisible(!reactionPicker.isVisible());
         }));
         bar.add(reactBtn).size(52, 36).pad(6);
-
         String roleText = iAmPlants ? "You: PLANTS" : "You: ZOMBIES";
         Label roleLabel = new Label(roleText + "  vs  " + opponentUsername, skin, "medium");
         bar.add(roleLabel).pad(10);
-
-
         Table brains = new Table();
         for (int i = 0; i < 5; i++) {
             brainLabels[i] = new Label("\uD83E\uDDE0", skin, "medium");
             brains.add(brainLabels[i]).pad(2);
         }
         bar.add(brains).pad(10);
-
-
         timerLabel = new Label("2:00", skin, "big");
         bar.add(timerLabel).expandX().center();
-
         sunLabel = new Label("Sun: -", skin, "medium");
         bar.add(sunLabel).pad(10);
-
         Table wrapper = new Table();
         wrapper.setFillParent(true);
         wrapper.top();
         wrapper.add(bar).fillX().row();
-
         statusLabel = new Label("", skin, "secondary");
         wrapper.add(statusLabel).padTop(4).row();
-
         gameView.getStage().addActor(wrapper);
     }
-
-
 
     private void buildHandRow() {
         handRow = new Table();
@@ -255,52 +214,34 @@ public class IZombieVersusScreen implements Screen {
         refreshHandRow();
     }
 
-
-
-
     private void buildReactionUi() {
+        buildReactionPicker();
+        buildReactionBubble();
+        buildReactionToast();
+    }
+
+    private void buildReactionPicker() {
         Skin skin = Uimanager.getSkin();
-
-
         reactionPicker = new Table();
         reactionPicker.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactionPicker.pad(10);
         reactionPicker.setVisible(false);
-
-
         reactionPicker.add(new Label("Reactions", skin, "medium")).padBottom(6).row();
-
-
         Table texts = new Table();
         for (final String text : REACTION_TEXTS) {
             TextButton btn = new TextButton(text, skin, "brown");
-            btn.addListener(click(new Runnable() {
-                @Override
-                public void run() {
-                    sendReaction(ReactionPayload.KIND_TEXT, text);
-                }
-            }));
+            btn.addListener(click(() -> sendReaction(ReactionPayload.KIND_TEXT, text)));
             texts.add(btn).width(105).height(32).pad(3);
         }
         reactionPicker.add(texts).row();
-
-
-
         Table emojis = new Table();
         for (final String emojiId : REACTION_EMOJIS) {
             Table cell = new Table();
             cell.add(EmojiTextures.createIcon(emojiId)).size(40, 40);
-            cell.addListener(click(new Runnable() {
-                @Override
-                public void run() {
-                    sendReaction(ReactionPayload.KIND_EMOJI, emojiId);
-                }
-            }));
+            cell.addListener(click(() -> sendReaction(ReactionPayload.KIND_EMOJI, emojiId)));
             emojis.add(cell).size(48, 48).pad(4);
         }
         reactionPicker.add(emojis).padTop(6).row();
-
-
         Table stickers = new Table();
         for (final String stickerId : REACTION_STICKER_IDS) {
             CreatureAssets.PamRef ref = stickerRef(stickerId);
@@ -310,41 +251,36 @@ public class IZombieVersusScreen implements Screen {
             } else {
                 cell.add(new Label("\u2B50", skin, "medium"));
             }
-            cell.addListener(click(new Runnable() {
-                @Override
-                public void run() {
-                    sendReaction(ReactionPayload.KIND_STICKER, stickerId);
-                }
-            }));
+            cell.addListener(click(() -> sendReaction(ReactionPayload.KIND_STICKER, stickerId)));
             stickers.add(cell).size(56, 56).pad(3);
         }
         reactionPicker.add(stickers).padTop(4).row();
-
         Table pickerWrapper = new Table();
         pickerWrapper.setFillParent(true);
         pickerWrapper.bottom().right();
         pickerWrapper.add(reactionPicker).padBottom(128).padRight(16);
         gameView.getStage().addActor(pickerWrapper);
+    }
 
-
+    private void buildReactionBubble() {
+        Skin skin = Uimanager.getSkin();
         reactionBubble = new Table();
         reactionBubble.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactionBubble.pad(10);
         reactionBubble.setVisible(false);
-
         reactionBubbleSender = new Label("", skin, "secondary");
         reactionBubble.add(reactionBubbleSender).left().row();
         reactionBubbleContent = new Table();
         reactionBubble.add(reactionBubbleContent);
-
         Table bubbleWrapper = new Table();
         bubbleWrapper.setFillParent(true);
         bubbleWrapper.top().right();
         bubbleWrapper.add(reactionBubble).padTop(64).padRight(16);
         gameView.getStage().addActor(bubbleWrapper);
+    }
 
-
-
+    private void buildReactionToast() {
+        Skin skin = Uimanager.getSkin();
         reactionToast = new Table();
         reactionToast.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         reactionToast.pad(8);
@@ -352,7 +288,6 @@ public class IZombieVersusScreen implements Screen {
         reactionToast.add(new Label("You:", skin, "secondary")).padRight(6);
         reactionToastContent = new Table();
         reactionToast.add(reactionToastContent);
-
         Table toastWrapper = new Table();
         toastWrapper.setFillParent(true);
         toastWrapper.top();
@@ -360,21 +295,17 @@ public class IZombieVersusScreen implements Screen {
         gameView.getStage().addActor(toastWrapper);
     }
 
-
     private void sendReaction(String kind, String value) {
         ServerApi.sendReaction(kind, value);
         showOwnReactionToast(kind, value);
         if (reactionPicker != null) reactionPicker.setVisible(false);
     }
 
-
     private void showReactionBubble(String kind, String value, String senderName) {
         if (reactionBubble == null) return;
         Skin skin = Uimanager.getSkin();
-
         reactionBubbleSender.setText(senderName + ":");
         reactionBubbleContent.clearChildren();
-
         if (ReactionPayload.KIND_STICKER.equals(kind)) {
             CreatureAssets.PamRef ref = stickerRef(value);
             if (PamAssets.isEnabled() && ref != null) {
@@ -383,23 +314,19 @@ public class IZombieVersusScreen implements Screen {
                 reactionBubbleContent.add(new Label("\u2B50", skin, "big")).pad(6);
             }
         } else if (ReactionPayload.KIND_EMOJI.equals(kind)) {
-
             reactionBubbleContent.add(EmojiTextures.createIcon(value)).size(72, 72).pad(4);
         } else {
             reactionBubbleContent.add(new Label(value, skin, "medium")).pad(6);
         }
-
         reactionBubble.setVisible(true);
         reactionBubbleSecondsLeft = REACTION_BUBBLE_SECONDS;
     }
-
 
     private void showOwnReactionToast(String kind, String value) {
         if (reactionToast == null) return;
         Skin skin = Uimanager.getSkin();
         reactionToastContent.clearChildren();
         if (ReactionPayload.KIND_EMOJI.equals(kind)) {
-
             reactionToastContent.add(EmojiTextures.createIcon(value)).size(40, 40);
         } else if (ReactionPayload.KIND_STICKER.equals(kind)) {
             CreatureAssets.PamRef ref = stickerRef(value);
@@ -414,7 +341,6 @@ public class IZombieVersusScreen implements Screen {
         reactionToast.setVisible(true);
         reactionToastSecondsLeft = REACTION_TOAST_SECONDS;
     }
-
 
     private static CreatureAssets.PamRef stickerRef(String stickerId) {
         if ("ZOMBIE".equals(stickerId)) return CreatureAssets.forZombie(ZombieType.DEFAULT);
@@ -431,15 +357,12 @@ public class IZombieVersusScreen implements Screen {
             for (final PlantType type : IZombieVersus.PLANT_HAND) {
                 boolean affordable = strategy != null && strategy.getPlantSun() >= type.getSunCost();
                 Table card = buildCard(CreatureAssets.forPlant(type), type.getPlantName(),
-                        type.getSunCost(), affordable, selectedPlant == type);
-                card.addListener(click(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!started || ended) return;
-                        selectedZombie = null;
-                        selectedPlant = (selectedPlant == type) ? null : type;
-                        refreshHandRow();
-                    }
+                    type.getSunCost(), affordable, selectedPlant == type);
+                card.addListener(click(() -> {
+                    if (!started || ended) return;
+                    selectedZombie = null;
+                    selectedPlant = (selectedPlant == type) ? null : type;
+                    refreshHandRow();
                 }));
                 handRow.add(card).size(64, 76).pad(4);
             }
@@ -448,15 +371,12 @@ public class IZombieVersusScreen implements Screen {
                 int cost = IZombie.getZombiePrice(type);
                 boolean affordable = mirrorZombieSun >= cost;
                 Table card = buildCard(CreatureAssets.forZombie(type), type.name(), cost,
-                        affordable, selectedZombie == type);
-                card.addListener(click(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!started || ended) return;
-                        selectedPlant = null;
-                        selectedZombie = (selectedZombie == type) ? null : type;
-                        refreshHandRow();
-                    }
+                    affordable, selectedZombie == type);
+                card.addListener(click(() -> {
+                    if (!started || ended) return;
+                    selectedPlant = null;
+                    selectedZombie = (selectedZombie == type) ? null : type;
+                    refreshHandRow();
                 }));
                 handRow.add(card).size(64, 76).pad(4);
             }
@@ -482,12 +402,10 @@ public class IZombieVersusScreen implements Screen {
         return card;
     }
 
-
-
     private void showStartOverlay() {
         String objective = iAmPlants
-                ? "You are the PLANTS!\nDefend your 5 brains for 2 minutes.\nPlace plants on empty tiles to stop the zombies."
-                : "You are the ZOMBIES!\nEat all 5 brains before time runs out.\nPlace zombies behind the red line (column 5+).";
+            ? "You are the PLANTS!\nDefend your 5 brains for 2 minutes.\nPlace plants to stop the zombies."
+            : "You are the ZOMBIES!\nEat all 5 brains before time runs out.\nPlace zombies behind the red line.";
 
         Uimanager.showOverlay(gameView.getStage(), "I, Zombie - Versus", 480, false, (content, close) -> {
             Label vsLabel = new Label("You vs " + opponentUsername, skin(), "medium");
@@ -517,8 +435,8 @@ public class IZombieVersusScreen implements Screen {
     private void showEndOverlay(boolean iWon, String reason, String winnerName) {
         Uimanager.showOverlay(gameView.getStage(), iWon ? "VICTORY!" : "DEFEAT", 460, false, (content, close) -> {
             Label winnerLabel = new Label(iWon
-                    ? "You won the match! (+1 minigame win)"
-                    : winnerName + " won the match.", skin(), "medium");
+                ? "You won the match! (+1 minigame win)"
+                : winnerName + " won the match.", skin(), "medium");
             winnerLabel.setAlignment(Align.center);
             content.add(winnerLabel).width(400).padBottom(10).row();
 
@@ -539,64 +457,46 @@ public class IZombieVersusScreen implements Screen {
         });
     }
 
-
-
     @Override
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
-
         drainNetworkMessages();
-
         if (iAmPlants && !ended) {
             if (started) {
                 stepSimulation(clampedDelta);
                 if (strategy != null && strategy.getWinner() != null) {
                     String winnerName = IZombieVersus.WINNER_ZOMBIES.equals(strategy.getWinner())
-                            ? zombieUsername() : plantsUsername();
+                        ? zombieUsername() : plantsUsername();
                     finishMatch(winnerName, strategy.getReason(), true);
                 }
             }
-
-
             snapshotTimer += clampedDelta;
             if (snapshotTimer >= SNAPSHOT_INTERVAL) {
                 snapshotTimer = 0f;
                 sendSnapshot();
             }
         }
+        if (!iAmPlants && started && !ended) mirrorDeadReckoning(clampedDelta);
+        handleTimers(clampedDelta);
+        gameView.render(gameData, clampedDelta);
+    }
 
-
-
-        if (!iAmPlants && started && !ended) {
-            mirrorDeadReckoning(clampedDelta);
-        }
-
-
+    private void handleTimers(float clampedDelta) {
         if (reactionBubbleSecondsLeft > 0f) {
             reactionBubbleSecondsLeft -= clampedDelta;
-            if (reactionBubbleSecondsLeft <= 0f && reactionBubble != null) {
-                reactionBubble.setVisible(false);
-            }
+            if (reactionBubbleSecondsLeft <= 0f && reactionBubble != null) reactionBubble.setVisible(false);
         }
-
         if (reactionToastSecondsLeft > 0f) {
             reactionToastSecondsLeft -= clampedDelta;
-            if (reactionToastSecondsLeft <= 0f && reactionToast != null) {
-                reactionToast.setVisible(false);
-            }
+            if (reactionToastSecondsLeft <= 0f && reactionToast != null) reactionToast.setVisible(false);
         }
-
-
         handRefreshTimer += clampedDelta;
         if (handRefreshTimer >= HAND_REFRESH_INTERVAL) {
             handRefreshTimer = 0f;
             refreshHandRow();
             refreshStatusBar();
         }
-
-        gameView.render(gameData, clampedDelta);
     }
-
 
     private void stepSimulation(float delta) {
         strategy.onTick(delta);
@@ -608,8 +508,6 @@ public class IZombieVersusScreen implements Screen {
         gameData.setElapsedTime(gameData.getElapsedTime() + delta);
         CurrentGameData.drainMessages();
     }
-
-
 
     private void drainNetworkMessages() {
         MultiplayerService multiplayer = MultiplayerService.getInstance();
@@ -623,40 +521,26 @@ public class IZombieVersusScreen implements Screen {
                         if (snapshot != null) applySnapshot(snapshot);
                     }
                     break;
-
                 case PLACE_ZOMBIE:
-
-
-
                     if (iAmPlants && !ended) {
                         VersusAction action = message.payloadAs(VersusAction.class);
                         if (action != null && action.zombieType != null) {
                             try {
-                                strategy.tryPlaceZombie(ZombieType.valueOf(action.zombieType),
-                                        action.row, action.col);
-                            } catch (Exception ignored) {
-                            }
+                                strategy.tryPlaceZombie(ZombieType.valueOf(action.zombieType), action.row, action.col);
+                            } catch (Exception ignored) { }
                         }
                     }
                     break;
-
-                case GAME_OVER: {
+                case GAME_OVER:
                     GameOverPayload payload = message.payloadAs(GameOverPayload.class);
-                    if (payload != null) {
-                        finishMatch(payload.winnerUsername, payload.reason, false);
+                    if (payload != null) finishMatch(payload.winnerUsername, payload.reason, false);
+                    break;
+                case REACTION:
+                    ReactionPayload rPayload = message.payloadAs(ReactionPayload.class);
+                    if (rPayload != null && rPayload.kind != null && rPayload.value != null) {
+                        showReactionBubble(rPayload.kind, rPayload.value, opponentUsername);
                     }
                     break;
-                }
-
-                case REACTION: {
-
-                    ReactionPayload payload = message.payloadAs(ReactionPayload.class);
-                    if (payload != null && payload.kind != null && payload.value != null) {
-                        showReactionBubble(payload.kind, payload.value, opponentUsername);
-                    }
-                    break;
-                }
-
                 default:
                     break;
             }
@@ -669,7 +553,13 @@ public class IZombieVersusScreen implements Screen {
         snapshot.zombieSun = gameData.getSunAmount();
         snapshot.plantSun = strategy.getPlantSun();
         snapshot.brains = strategy.getBrainsEaten().clone();
+        populatePlantsSnapshot(snapshot);
+        populateZombiesSnapshot(snapshot);
+        populateProjectilesSnapshot(snapshot);
+        ServerApi.sendGameSnapshot(snapshot);
+    }
 
+    private void populatePlantsSnapshot(GameSnapshot snapshot) {
         for (Plant plant : new ArrayList<>(gameData.getPlants())) {
             if (plant.getPosition() == null || plant.getPlantType() == null) continue;
             GameSnapshot.PlantSnap ps = new GameSnapshot.PlantSnap();
@@ -677,10 +567,12 @@ public class IZombieVersusScreen implements Screen {
             ps.row = plant.getRow();
             ps.col = plant.getColumn();
             ps.hp = plant.getHp();
-
             ps.state = plant.getState() != null ? plant.getState().name() : PlantState.IDLE.name();
             snapshot.plants.add(ps);
         }
+    }
+
+    private void populateZombiesSnapshot(GameSnapshot snapshot) {
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (zombie.getPosition() == null || zombie.getType() == null) continue;
             GameSnapshot.ZombieSnap zs = new GameSnapshot.ZombieSnap();
@@ -689,29 +581,21 @@ public class IZombieVersusScreen implements Screen {
             zs.row = zombie.getRow();
             zs.x = zombie.getPosition().x;
             zs.hp = zombie.getHp();
-
-
             zs.maxHp = zombie.getFirstHp();
-
-
-            zs.state = zombie.getZombieState() != null ? zombie.getZombieState().name()
-                    : ZombieState.MOVING.name();
+            zs.state = zombie.getZombieState() != null ? zombie.getZombieState().name() : ZombieState.MOVING.name();
             zs.speedX = zombie.getSpeed() != null ? zombie.getSpeed().x : 0f;
             zs.hit = zombie.isHit();
             zs.glowing = zombie.isGlowing();
-            for (ArmorType armor : zombie.getArmors()) {
-                zs.armors.add(armor != null ? armor.name() : null);
-            }
-            for (Integer armorHp : zombie.getArmorsHp()) {
-                zs.armorsHp.add(armorHp != null ? armorHp : 0);
-            }
-
+            for (ArmorType armor : zombie.getArmors()) zs.armors.add(armor != null ? armor.name() : null);
+            for (Integer armorHp : zombie.getArmorsHp()) zs.armorsHp.add(armorHp != null ? armorHp : 0);
             for (Effect effect : zombie.getEffects()) {
                 if (effect != null) zs.effects.add(effect.getClass().getSimpleName());
             }
             snapshot.zombies.add(zs);
         }
+    }
 
+    private void populateProjectilesSnapshot(GameSnapshot snapshot) {
         for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
             if (projectile.getPosition() == null || projectile.isDestroyed()) continue;
             GameSnapshot.ProjectileSnap ps = new GameSnapshot.ProjectileSnap();
@@ -721,24 +605,20 @@ public class IZombieVersusScreen implements Screen {
             ps.y = projectile.getPosition().y;
             ps.speedX = projectile.getSpeed() != null ? projectile.getSpeed().x : 0f;
             ps.speedY = projectile.getSpeed() != null ? projectile.getSpeed().y : 0f;
-            ps.state = projectile.getProjectileState() != null
-                    ? projectile.getProjectileState().name() : ProjectileState.FLYING.name();
+            ps.state = projectile.getProjectileState() != null ?
+                projectile.getProjectileState().name() : ProjectileState.FLYING.name();
             if (projectile instanceof PlantProjectile) {
                 ps.kind = "PLANT";
-                ps.type = ((PlantProjectile) projectile).getType() != null
-                        ? ((PlantProjectile) projectile).getType().name() : null;
+                ps.type = ((PlantProjectile) projectile).getType() != null ?
+                    ((PlantProjectile) projectile).getType().name() : null;
             } else if (projectile instanceof ZombieProjectile) {
                 ps.kind = "ZOMBIE";
-                ps.type = ((ZombieProjectile) projectile).getType() != null
-                        ? ((ZombieProjectile) projectile).getType().name() : null;
-            } else {
-                continue;
-            }
+                ps.type = ((ZombieProjectile) projectile).getType() != null ?
+                    ((ZombieProjectile) projectile).getType().name() : null;
+            } else continue;
             snapshot.projectiles.add(ps);
         }
-        ServerApi.sendGameSnapshot(snapshot);
     }
-
 
     private void applySnapshot(GameSnapshot snapshot) {
         firstSnapshotReceived = true;
@@ -746,24 +626,21 @@ public class IZombieVersusScreen implements Screen {
         mirrorZombieSun = snapshot.zombieSun;
         if (snapshot.brains != null && snapshot.brains.length == 5) mirrorBrains = snapshot.brains;
         gameData.setSunAmount(snapshot.zombieSun);
-
         syncPlants(snapshot);
         syncZombies(snapshot);
         syncProjectiles(snapshot);
     }
 
-
     private void syncPlants(GameSnapshot snapshot) {
         List<GameSnapshot.PlantSnap> wanted = snapshot.plants != null
-                ? snapshot.plants : new ArrayList<GameSnapshot.PlantSnap>();
-
+            ? snapshot.plants : new ArrayList<GameSnapshot.PlantSnap>();
 
         for (Plant plant : new ArrayList<>(gameData.getPlants())) {
             if (plant.getPosition() == null || plant.getPlantType() == null) continue;
             GameSnapshot.PlantSnap match = null;
             for (GameSnapshot.PlantSnap ps : wanted) {
                 if (ps.row == plant.getRow() && ps.col == plant.getColumn()
-                        && plant.getPlantType().name().equals(ps.type)) {
+                    && plant.getPlantType().name().equals(ps.type)) {
                     match = ps;
                     break;
                 }
@@ -772,7 +649,6 @@ public class IZombieVersusScreen implements Screen {
                 gameData.unregisterEntity(plant);
             } else {
                 plant.setHp(match.hp);
-
                 if (match.state != null) {
                     try {
                         plant.setState(PlantState.valueOf(match.state));
@@ -781,7 +657,6 @@ public class IZombieVersusScreen implements Screen {
                 }
             }
         }
-
 
         for (GameSnapshot.PlantSnap ps : wanted) {
             if (findMirrorPlant(ps.row, ps.col, ps.type) != null) continue;
@@ -806,18 +681,17 @@ public class IZombieVersusScreen implements Screen {
     private Plant findMirrorPlant(int row, int col, String typeName) {
         for (Plant plant : gameData.getPlants()) {
             if (plant.getPosition() != null && plant.getPlantType() != null
-                    && plant.getRow() == row && plant.getColumn() == col
-                    && plant.getPlantType().name().equals(typeName)) {
+                && plant.getRow() == row && plant.getColumn() == col
+                && plant.getPlantType().name().equals(typeName)) {
                 return plant;
             }
         }
         return null;
     }
 
-
     private void syncZombies(GameSnapshot snapshot) {
         List<GameSnapshot.ZombieSnap> wanted = snapshot.zombies != null
-                ? snapshot.zombies : new ArrayList<GameSnapshot.ZombieSnap>();
+            ? snapshot.zombies : new ArrayList<GameSnapshot.ZombieSnap>();
 
         Set<Integer> seen = new HashSet<>();
         for (GameSnapshot.ZombieSnap zs : wanted) {
@@ -828,7 +702,6 @@ public class IZombieVersusScreen implements Screen {
             }
             if (zombie != null) applyZombieSnap(zombie, zs);
         }
-
 
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (!seen.contains(zombie.getNetId())) gameData.unregisterEntity(zombie);
@@ -845,7 +718,7 @@ public class IZombieVersusScreen implements Screen {
     private Zombie spawnMirrorZombie(GameSnapshot.ZombieSnap zs) {
         try {
             Zombie zombie = ZombieFactory.createNewZombie(ZombieType.valueOf(zs.type),
-                    gameData.findTile(zs.row, Game.TOTAL_COLS - 1));
+                gameData.findTile(zs.row, Game.TOTAL_COLS - 1));
             zombie.setNetId(zs.netId);
             if (zombie.getPosition() != null) {
                 zombie.getPosition().x = zs.x;
@@ -860,7 +733,6 @@ public class IZombieVersusScreen implements Screen {
             return null;
         }
     }
-
 
     private void applyZombieSnap(Zombie zombie, GameSnapshot.ZombieSnap zs) {
         if (zombie.getPosition() != null) {
@@ -883,7 +755,6 @@ public class IZombieVersusScreen implements Screen {
         zombie.setHitFlashActive(zs.hit);
         zombie.setGlowing(zs.glowing);
 
-
         zombie.getArmors().clear();
         if (zs.armors != null) {
             for (String armorName : zs.armors) {
@@ -900,10 +771,8 @@ public class IZombieVersusScreen implements Screen {
         syncZombieEffects(zombie, zs.effects);
     }
 
-
     private void syncZombieEffects(Zombie zombie, List<String> wantedEffects) {
         List<String> wanted = wantedEffects != null ? wantedEffects : new ArrayList<String>();
-
 
         for (Effect effect : new ArrayList<>(zombie.getEffects())) {
             if (effect == null) continue;
@@ -947,10 +816,9 @@ public class IZombieVersusScreen implements Screen {
         return false;
     }
 
-
     private void syncProjectiles(GameSnapshot snapshot) {
         List<GameSnapshot.ProjectileSnap> wanted = snapshot.projectiles != null
-                ? snapshot.projectiles : new ArrayList<GameSnapshot.ProjectileSnap>();
+            ? snapshot.projectiles : new ArrayList<GameSnapshot.ProjectileSnap>();
 
         Set<Integer> seen = new HashSet<>();
         for (GameSnapshot.ProjectileSnap ps : wanted) {
@@ -972,11 +840,10 @@ public class IZombieVersusScreen implements Screen {
             }
 
             if (ProjectileState.IMPACT.name().equals(ps.state)
-                    && projectile.getProjectileState() != ProjectileState.IMPACT) {
+                && projectile.getProjectileState() != ProjectileState.IMPACT) {
                 projectile.onHit();
             }
         }
-
 
         for (Projectile projectile : new ArrayList<>(gameData.getProjectiles())) {
             if (!seen.contains(projectile.getNetId())) {
@@ -996,7 +863,7 @@ public class IZombieVersusScreen implements Screen {
         try {
             if ("PLANT".equals(ps.kind)) {
                 PlantProjectileType type = ps.type != null
-                        ? PlantProjectileType.valueOf(ps.type) : PlantProjectileType.PEA;
+                    ? PlantProjectileType.valueOf(ps.type) : PlantProjectileType.PEA;
                 int col = Math.max(0, Math.min(Game.TOTAL_COLS - 1, (int) (ps.x / 100f)));
                 Tile tile = gameData.findTile(ps.row, col);
                 if (tile == null) return null;
@@ -1016,7 +883,7 @@ public class IZombieVersusScreen implements Screen {
                     }
                 }
                 ZombieProjectile projectile = new ZombieProjectile(ps.row, new Vector2(ps.x, ps.y),
-                        0, false, type);
+                    0, false, type);
                 projectile.setNetId(ps.netId);
                 return projectile;
             }
@@ -1024,7 +891,6 @@ public class IZombieVersusScreen implements Screen {
             return null;
         }
     }
-
 
     private void mirrorDeadReckoning(float delta) {
         float ticks = delta * Game.TICKS_PER_SECOND;
@@ -1041,8 +907,6 @@ public class IZombieVersusScreen implements Screen {
         }
     }
 
-
-
     private void finishMatch(String winnerUsername, String reason, boolean notifyServer) {
         if (ended) return;
         ended = true;
@@ -1054,7 +918,6 @@ public class IZombieVersusScreen implements Screen {
 
         boolean iWon = myUsername != null && myUsername.equals(winnerUsername);
         if (iWon) {
-
             Player me = GeneralApp.getCurrentPlayer();
             if (me != null) me.increasePassedMinigames();
         }
@@ -1082,12 +945,10 @@ public class IZombieVersusScreen implements Screen {
         return reason;
     }
 
-
-
     private void refreshStatusBar() {
         if (timerLabel == null) return;
         float remaining = iAmPlants && strategy != null
-                ? strategy.getRemainingSeconds() : mirrorRemainingSeconds;
+            ? strategy.getRemainingSeconds() : mirrorRemainingSeconds;
         timerLabel.setText(formatTime(remaining));
 
         int sun = iAmPlants && strategy != null ? strategy.getPlantSun() : mirrorZombieSun;
@@ -1099,7 +960,6 @@ public class IZombieVersusScreen implements Screen {
                 brainLabels[i].setColor(brains[i] ? Color.GRAY : Color.WHITE);
             }
         }
-
 
         if (gameView != null) gameView.setBrainRowStates(brains);
 
@@ -1120,8 +980,6 @@ public class IZombieVersusScreen implements Screen {
     private String plantsUsername() {
         return iAmPlants ? myUsername : opponentUsername;
     }
-
-
 
     private class VersusInput extends InputAdapter {
         @Override
@@ -1161,7 +1019,7 @@ public class IZombieVersusScreen implements Screen {
                 }
                 if (col < IZombieVersus.ZOMBIE_SPAWN_MIN_COL) {
                     gameView.showMessage("Zombies must be placed on or behind column "
-                            + IZombieVersus.ZOMBIE_SPAWN_MIN_COL + "!");
+                        + IZombieVersus.ZOMBIE_SPAWN_MIN_COL + "!");
                     return true;
                 }
 
@@ -1186,8 +1044,6 @@ public class IZombieVersusScreen implements Screen {
         };
     }
 
-
-
     @Override
     public void resize(int width, int height) {
         if (gameView != null) gameView.resize(width, height);
@@ -1198,7 +1054,6 @@ public class IZombieVersusScreen implements Screen {
 
     @Override
     public void hide() {
-
         if (!ended && !gameOverSent && match != null) {
             gameOverSent = true;
             ServerApi.sendGameOver(opponentUsername, GameOverPayload.REASON_FORFEIT);

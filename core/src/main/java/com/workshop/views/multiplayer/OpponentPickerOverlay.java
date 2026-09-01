@@ -54,7 +54,8 @@ public class OpponentPickerOverlay implements MultiplayerUi.Listener {
         Skin skin = Uimanager.getSkin();
         content.clear();
 
-        Label intro = new Label("How do you want to find your rival\nfor the 2-player I, Zombie match?", skin, "medium");
+        Label intro = new Label("How do you want to find your rival\nfor the 2-player I," +
+            " Zombie match?", skin, "medium");
         intro.setAlignment(Align.center);
         content.add(intro).width(420).padBottom(18).row();
 

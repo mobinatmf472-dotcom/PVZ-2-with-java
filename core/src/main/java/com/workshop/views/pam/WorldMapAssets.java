@@ -180,7 +180,7 @@ public class WorldMapAssets {
         String category = world.equals("EGYPT") ? "INITIAL" : "FULL";
         return "768/" + category + "/WORLDMAP/ZOMBOSS_NODE_" + world + "/ZOMBOSS_NODE_" + world + ".PAM";
     }
-    
+
     public static String zombossActiveClip(Chapter chapter) {
         return worldKeyFor(chapter).equals("ICEAGE") ? "Active" : "active";
     }

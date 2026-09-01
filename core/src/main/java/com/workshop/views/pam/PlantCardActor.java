@@ -11,15 +11,14 @@ import com.workshop.views.ui.CardFrameDrawable;
 import com.workshop.views.ui.UiAssets;
 import com.workshop.views.ui.UiFonts;
 
-
 public class PlantCardActor extends Table {
 
-
-    public PlantCardActor(Skin skin, PlantType plant, boolean unlocked, String topBadge, String caption, boolean highlighted) {
+    public PlantCardActor(Skin skin, PlantType plant, boolean unlocked,
+                          String topBadge, String caption, boolean highlighted) {
         if (UiAssets.isEnabled()) {
             com.badlogic.gdx.scenes.scene2d.utils.Drawable frame = !unlocked
-                    ? CardFrameDrawable.locked()
-                    : (highlighted ? CardFrameDrawable.plantSelected() : CardFrameDrawable.plant());
+                ? CardFrameDrawable.locked()
+                : (highlighted ? CardFrameDrawable.plantSelected() : CardFrameDrawable.plant());
             if (frame != null) setBackground(frame);
         }
         pad(4f, 5f, 4f, 5f);

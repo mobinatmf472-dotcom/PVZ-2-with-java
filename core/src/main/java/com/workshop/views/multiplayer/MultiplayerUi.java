@@ -9,29 +9,17 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
-import com.workshop.controllers.menues.MiniGamePageController;
 import com.workshop.models.multiplayer.MatchSession;
 import com.workshop.net.payload.InviteIncoming;
 import com.workshop.net.payload.InviteResult;
 import com.workshop.net.payload.MatchFound;
 import com.workshop.services.MultiplayerService;
 import com.workshop.views.Uimanager;
-import com.workshop.views.screens.IZombieScreen;
 
-/**
- * پلِ بین رویدادهای شبکه‌ای سیستم انتخاب رقیب و رابط گرافیکی.
- *
- * تنها جایی است که صف‌های MultiplayerService خوانده می‌شوند؛ متد update() از
- * Main.render() هر فریم صدا زده می‌شود تا هر جای بازی که باشیم، دعوتِ ورودی را ببینیم.
- *
- * مسئولیت‌ها:
- *  - نمایش پاپ‌آپ دعوت ورودی (تایید / رد)
- *  - نمایش پاپ‌آپ «Match Found» و شروع مینی‌گیم
- *  - تحویل نتیجه‌ی دعوت به پنجره‌ی بازِ انتخاب رقیب (Listener)
- */
+
 public class MultiplayerUi {
 
-    /** پنجره‌ی بازِ انتخاب رقیب خودش را اینجا ثبت می‌کند. */
+
     public interface Listener {
         void onInviteResult(InviteResult result);
 
@@ -52,7 +40,7 @@ public class MultiplayerUi {
         if (listener == oldListener) listener = null;
     }
 
-    /** هر فریم از Main.render() صدا زده می‌شود. */
+
     public static void update() {
         MultiplayerService service = MultiplayerService.getInstance();
         service.update();
@@ -79,10 +67,9 @@ public class MultiplayerUi {
         }
     }
 
-    // ---------------- دعوت ورودی ----------------
 
     private static void handleIncomingInvite(final InviteIncoming invite, Stage stage) {
-        // اگر هیچ استیج فعالی نداریم یا قبلاً یک دعوت روی صفحه است، مودبانه رد می‌کنیم
+
         if (stage == null || invitePopupOpen || MatchSession.isInMatch()) {
             MultiplayerService.getInstance().replyInviteAsync(invite.inviteId, false);
             return;
@@ -131,36 +118,30 @@ public class MultiplayerUi {
         });
     }
 
-    // ---------------- مسابقه شکل گرفت ----------------
 
     private static void handleMatchFound(final MatchFound match, Stage stage) {
         MatchSession.setCurrent(MatchSession.from(match));
         invitePopupOpen = false;
-
-        // به پنجره‌ی انتخاب رقیب خبر می‌دهیم تا خودش را ببندد
         if (listener != null) listener.onMatchFound(match);
-
         if (stage == null) return;
 
         Uimanager.showOverlay(stage, "Match Found!", 470, false, new Uimanager.OverlayContent() {
             @Override
             public void build(Table content, final Runnable close) {
                 Skin skin = Uimanager.getSkin();
-
                 Label intro = new Label("Your rival is ready:", skin, "medium");
                 intro.setAlignment(Align.center);
                 content.add(intro).width(410).padBottom(10).row();
 
                 content.add(nameBox(match.opponentUsername)).width(380).padBottom(14).row();
-
                 Label roles = new Label("You: " + roleLabel(match.yourRole)
-                        + "     Rival: " + roleLabel(oppositeRole(match.yourRole)), skin, "medium");
+                    + "     Rival: " + roleLabel(oppositeRole(match.yourRole)), skin, "medium");
                 roles.setAlignment(Align.center);
                 content.add(roles).width(410).padBottom(6).row();
 
                 Label type = new Label("random".equals(match.matchType)
-                        ? "Matched from the waiting queue"
-                        : "Matched by direct invitation", skin, "secondary");
+                    ? "Matched from the waiting queue"
+                    : "Matched by direct invitation", skin, "secondary");
                 type.setAlignment(Align.center);
                 content.add(type).width(410).padBottom(18).row();
 
@@ -177,7 +158,6 @@ public class MultiplayerUi {
                 notNow.addListener(click(new Runnable() {
                     @Override
                     public void run() {
-                        // بازی نمی‌کنیم: مسابقه را می‌بندیم تا هر دو طرف برای بازی بعدی آزاد شوند
                         MatchSession.clearCurrent();
                         com.workshop.net.ServerApi.leaveMatch();
                         close.run();
@@ -190,17 +170,12 @@ public class MultiplayerUi {
         });
     }
 
-    /**
-     * ورود به مسابقه‌ی دونفره‌ی I,Zombie (فاز ۳): نقش (زامبی/گیاه) و نام حریف از
-     * MatchSession خوانده می‌شود و هر دو طرف وارد صفحه‌ی دوئل می‌شوند.
-     */
+
     private static void startIZombieMatch() {
         Uimanager.setScreen(new com.workshop.views.screens.IZombieVersusScreen(Uimanager.getMain()));
     }
 
-    // ---------------- ابزارهای مشترک گرافیکی ----------------
 
-    /** باکس خوشگل برای نمایش نام رقیب. */
     public static Table nameBox(String username) {
         Skin skin = Uimanager.getSkin();
         Table box = new Table();
@@ -220,7 +195,7 @@ public class MultiplayerUi {
         return MatchFound.ROLE_ZOMBIE.equals(role) ? MatchFound.ROLE_PLANTS : MatchFound.ROLE_ZOMBIE;
     }
 
-    /** ترجمه‌ی وضعیت‌های سرور به پیام قابل نمایش (طبق سند: پیام خطای مناسب). */
+
     public static String describe(InviteResult result) {
         if (result == null || result.status == null) return "Unknown error.";
         String target = result.targetUsername == null ? "This player" : result.targetUsername;
@@ -250,7 +225,7 @@ public class MultiplayerUi {
         }
     }
 
-    /** وضعیت‌هایی که ارزش نشان دادن در قالب اعلان موقت دارند. */
+
     private static boolean isNoteworthy(String status) {
         return InviteResult.REJECTED.equals(status) || InviteResult.EXPIRED.equals(status);
     }

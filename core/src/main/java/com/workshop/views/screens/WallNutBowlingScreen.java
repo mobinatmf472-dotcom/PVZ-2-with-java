@@ -27,7 +27,6 @@ import com.workshop.views.inputHandlers.GameInputHandler;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
-
 import java.util.List;
 import com.workshop.views.ui.UiFonts;
 
@@ -48,11 +47,9 @@ public class WallNutBowlingScreen implements Screen {
     private boolean paused = true;
     private boolean levelEnded = false;
 
-
     public WallNutBowlingScreen(Main main) {
         this.mainGame = main;
     }
-
 
     public WallNutBowlingScreen() {
     }
@@ -78,20 +75,15 @@ public class WallNutBowlingScreen implements Screen {
 
         skin = Uimanager.getSkin();
 
-
         gameView.setPauseClickListener(this::showPauseOverlay);
-
-
         gameView.setToolButtonsVisible(false);
 
         addExitButton();
         addConveyorBelt();
         addBowlingLegend();
 
-
         showLevelStartOverlay();
     }
-
 
     private void showLevelStartOverlay() {
         paused = true;
@@ -121,16 +113,15 @@ public class WallNutBowlingScreen implements Screen {
         });
     }
 
-
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
 
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
-                "Bowl the wall-nuts to squash every zombie",
-                () -> paused = false,
-                this::restartLevel,
-                this::saveAndExit);
+            "Bowl the wall-nuts to squash every zombie",
+            () -> paused = false,
+            this::restartLevel,
+            this::saveAndExit);
     }
 
     private void restartLevel() {
@@ -153,7 +144,6 @@ public class WallNutBowlingScreen implements Screen {
             ? new com.workshop.views.ChapterLevelMapView(chapter)
             : new GameChapterMenuView());
     }
-
 
     private void showEndOfLevelOverlay(boolean won) {
         levelEnded = true;
@@ -195,7 +185,6 @@ public class WallNutBowlingScreen implements Screen {
         });
     }
 
-
     private void addExitButton() {
         Table wrapper = new Table();
         wrapper.setFillParent(true);
@@ -204,20 +193,15 @@ public class WallNutBowlingScreen implements Screen {
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-
                 showPauseOverlay();
             }
         });
         Table headerRow = new Table();
         headerRow.add(exitButton).size(56).left().pad(12);
-
-
-
         headerRow.add().expandX();
         wrapper.add(headerRow).fillX().top();
         gameView.getStage().addActor(wrapper);
     }
-
 
     private void addConveyorBelt() {
         conveyorBeltTable = new Table();
@@ -243,61 +227,58 @@ public class WallNutBowlingScreen implements Screen {
         }
 
         for (int i = 0; i < conveyorBelt.size(); i++) {
-            final int index = i;
-            BowlingWallNut nut = conveyorBelt.get(i);
             boolean selected = inputHandler.getMode() == GameInputHandler.Mode.CONVEYOR_ITEM
-                && inputHandler.getSelectedConveyorIndex() == index;
-
-            Table card = new Table();
-
-
-
-            card.setBackground(skin.getDrawable(selected
-                ? "image_ui_if_bundle_reward1_bg_10"
-                : "image_ui_dialog_asset_inner_bkgd_10"));
-            if (nut instanceof ExplotionalWallNut) {
-                card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.72f, 0.55f, 1f));
-            } else if (nut instanceof BigWallNut) {
-                card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.93f, 0.6f, 1f));
-            } else {
-                card.setColor(new com.badlogic.gdx.graphics.Color(0.95f, 0.97f, 1f, 1f));
-            }
-            if (selected) card.setColor(new com.badlogic.gdx.graphics.Color(0.75f, 1f, 0.75f, 1f));
-
-            PlantType visualType = nut instanceof BigWallNut ? PlantType.TALL_NUT : PlantType.WALL_NUT;
-            CreatureAssets.PamRef ref = CreatureAssets.forPlant(visualType);
-            if (PamAssets.isEnabled() && ref != null) {
-                PamActor actor = new PamActor(ref);
-                if (nut instanceof ExplotionalWallNut) {
-                    card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.55f, 0.35f, 1f));
-                }
-                card.add(actor).size(nut instanceof BigWallNut ? 60 : 48,
-                    nut instanceof BigWallNut ? 60 : 48).row();
-            } else {
-                Label l = new Label(nut.getClass().getSimpleName().replace("Bowling", ""), skin, "default");
-                l.setFontScale(UiFonts.scale(0.55f));
-                card.add(l).width(80).row();
-            }
-
-            if (nut instanceof ExplotionalWallNut) {
-                card.add(new Label("BOOM!", skin, "secondary")).padTop(2);
-            } else if (nut instanceof BigWallNut) {
-                card.add(new Label("BIG", skin, "secondary")).padTop(2);
-            }
-
-            card.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    if (!paused && !levelEnded) {
-                        inputHandler.selectConveyorItem(index);
-                        refreshConveyorBelt();
-                    }
-                }
-            });
-            conveyorBeltTable.add(card).pad(5).width(90).height(100);
+                && inputHandler.getSelectedConveyorIndex() == i;
+            conveyorBeltTable.add(buildConveyorCard(conveyorBelt.get(i), i, selected)).pad(5).width(90).height(100);
         }
     }
 
+    private Table buildConveyorCard(BowlingWallNut nut, int index, boolean selected) {
+        Table card = new Table();
+        card.setBackground(skin.getDrawable(selected
+            ? "image_ui_if_bundle_reward1_bg_10"
+            : "image_ui_dialog_asset_inner_bkgd_10"));
+        if (nut instanceof ExplotionalWallNut) {
+            card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.72f, 0.55f, 1f));
+        } else if (nut instanceof BigWallNut) {
+            card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.93f, 0.6f, 1f));
+        } else {
+            card.setColor(new com.badlogic.gdx.graphics.Color(0.95f, 0.97f, 1f, 1f));
+        }
+        if (selected) card.setColor(new com.badlogic.gdx.graphics.Color(0.75f, 1f, 0.75f, 1f));
+
+        PlantType visualType = nut instanceof BigWallNut ? PlantType.TALL_NUT : PlantType.WALL_NUT;
+        CreatureAssets.PamRef ref = CreatureAssets.forPlant(visualType);
+        if (PamAssets.isEnabled() && ref != null) {
+            PamActor actor = new PamActor(ref);
+            if (nut instanceof ExplotionalWallNut) {
+                card.setColor(new com.badlogic.gdx.graphics.Color(1f, 0.55f, 0.35f, 1f));
+            }
+            card.add(actor).size(nut instanceof BigWallNut ? 60 : 48,
+                nut instanceof BigWallNut ? 60 : 48).row();
+        } else {
+            Label l = new Label(nut.getClass().getSimpleName().replace("Bowling", ""), skin, "default");
+            l.setFontScale(UiFonts.scale(0.55f));
+            card.add(l).width(80).row();
+        }
+
+        if (nut instanceof ExplotionalWallNut) {
+            card.add(new Label("BOOM!", skin, "secondary")).padTop(2);
+        } else if (nut instanceof BigWallNut) {
+            card.add(new Label("BIG", skin, "secondary")).padTop(2);
+        }
+
+        card.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (!paused && !levelEnded) {
+                    inputHandler.selectConveyorItem(index);
+                    refreshConveyorBelt();
+                }
+            }
+        });
+        return card;
+    }
 
     private void addBowlingLegend() {
         Table legend = new Table();
@@ -309,10 +290,12 @@ public class WallNutBowlingScreen implements Screen {
         legend.add(title).padBottom(8).row();
 
         legend.add(legendRow("Bowling Wall-nut",
-            "Rolls straight. First zombie hit turns it 45 deg, every next hit turns it 90 deg, and it bounces off the top/bottom edge.",
+            "Rolls straight. First zombie hit turns it 45 deg, every next hit turns it 90 deg, "
+                + "and it bounces off the top/bottom edge.",
             new com.badlogic.gdx.graphics.Color(0.95f, 0.97f, 1f, 1f))).padBottom(6).row();
         legend.add(legendRow("Explode O' Nut",
-            "Rolls perfectly straight, then blows up a 3x3 area on the first zombie it touches (cherry bomb damage).",
+            "Rolls perfectly straight, then blows up a 3x3 area on the first zombie it touches "
+                + "(cherry bomb damage).",
             new com.badlogic.gdx.graphics.Color(1f, 0.55f, 0.3f, 1f))).padBottom(6).row();
         legend.add(legendRow("Big Wall-nut",
             "Never turns. It squashes every zombie it touches and keeps rolling forward.",

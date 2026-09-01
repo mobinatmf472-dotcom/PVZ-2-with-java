@@ -46,8 +46,6 @@ public class SeedPacketWidget extends Button {
     private final Label boostLabel;
 
     public SeedPacketWidget(final PlantType type, final GameHud hud) {
-
-
         super(buildStyle(hud.getSkin(), hud.getPacketBackgroundFallback()));
         this.type = type;
         this.hud = hud;
@@ -55,7 +53,6 @@ public class SeedPacketWidget extends Button {
         this.grayscaleIcon = (type == PlantType.IMITATER && this.iconType != type);
         float size = GameHud.SEED_PACKET_SIZE;
         Skin skin = hud.getSkin();
-
 
         plantAnimator = hud.getPlantAnimator();
         usePamIcon = plantAnimator != null && plantAnimator.hasAnimationFor(iconType);
@@ -72,18 +69,15 @@ public class SeedPacketWidget extends Button {
             addActor(nameLabel);
         }
 
-
         costLabel = new Label(String.valueOf(iconType.getSunCost()), skin);
         costLabel.setAlignment(Align.center);
         costLabel.setBounds(0, 0, size, COST_LABEL_HEIGHT);
         addActor(costLabel);
 
-
         cooldownLabel = new Label("", skin, "medium_outline");
         cooldownLabel.setAlignment(Align.center);
         cooldownLabel.setBounds(0, size / 2f - 16f, size, 32f);
         addActor(cooldownLabel);
-
 
         boostLabel = new Label("B", skin, "medium_outline");
         boostLabel.setAlignment(Align.center);

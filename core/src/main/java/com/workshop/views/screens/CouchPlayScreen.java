@@ -27,8 +27,6 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 import com.workshop.views.ui.UiFonts;
 import com.workshop.views.ui.PauseMenu;
-import com.workshop.views.ui.UiFonts;
-
 
 public class CouchPlayScreen implements Screen {
 
@@ -59,7 +57,6 @@ public class CouchPlayScreen implements Screen {
         this.main = main;
     }
 
-
     @Override
     public void show() {
         String result = MiniGameManager.getInstance().startIZombieVersus();
@@ -71,36 +68,19 @@ public class CouchPlayScreen implements Screen {
         mouseHandler.setOnStateChanged(this::refreshHandRows);
         keyboardHandler = new CouchPlayKeyboardHandler(gameView);
         keyboardHandler.setOnStateChanged(this::refreshHandRows);
+
         GameController gc = new GameController();
         if (gameData != null && gameData.getCurrGame() != null) {
             gameEngine = new GameEngine(gameData.getCurrGame());
             gc.setGameEngine(gameEngine);
         }
-        InputAdapter tileAdapter = new InputAdapter() {
-            @Override
-            public boolean touchDown(int sx, int sy, int ptr, int btn) {
-                if (paused || ended) return false;
-                if (btn == Input.Buttons.RIGHT) {
-                    mouseHandler.selectPlant(null);
-                    return true;
-                }
-                if (btn != Input.Buttons.LEFT) return false;
-                Vector2 world = gameView.screenToWorld(sx, sy);
-                int[] tile = gameView.worldToTile(world.x, world.y);
-                if (tile != null) {
 
-                    gc.collectSunAt(tile[0], tile[1]);
-                    mouseHandler.onTileClicked(tile[0], tile[1]);
-                    return true;
-                }
-                return false;
-            }
-        };
+        InputAdapter tileAdapter = createTileAdapter(gc);
 
         gameView.setPauseClickListener(this::showPause);
-        gameView.setToolButtonsVisible(false); // hide normal HUD plant slots
-        gameView.setSunCounterVisible(false);  // each player has own sun display
-        gameView.setRedLineForced(true);       // always show zombie spawn line
+        gameView.setToolButtonsVisible(false);
+        gameView.setSunCounterVisible(false);
+        gameView.setRedLineForced(true);
         gameView.setCouchPlayCursors(
             mouseHandler::getSelectedPlant,
             keyboardHandler::getSelectedZombie,
@@ -117,9 +97,36 @@ public class CouchPlayScreen implements Screen {
         showStartOverlay();
     }
 
+    private InputAdapter createTileAdapter(GameController gc) {
+        return new InputAdapter() {
+            @Override
+            public boolean touchDown(int sx, int sy, int ptr, int btn) {
+                if (paused || ended) return false;
+                if (btn == Input.Buttons.RIGHT) {
+                    mouseHandler.selectPlant(null);
+                    return true;
+                }
+                if (btn != Input.Buttons.LEFT) return false;
+                Vector2 world = gameView.screenToWorld(sx, sy);
+                int[] tile = gameView.worldToTile(world.x, world.y);
+                if (tile != null) {
+                    gc.collectSunAt(tile[0], tile[1]);
+                    mouseHandler.onTileClicked(tile[0], tile[1]);
+                    return true;
+                }
+                return false;
+            }
+        };
+    }
 
     private void buildOverlay() {
         Stage stage = gameView.getStage();
+        stage.addActor(buildTopBar());
+        stage.addActor(buildBottomBar());
+        refreshHandRows();
+    }
+
+    private Table buildTopBar() {
         Table topBar = new Table();
         topBar.setFillParent(true);
         topBar.top();
@@ -132,7 +139,10 @@ public class CouchPlayScreen implements Screen {
         topBar.add(exitBtn).size(52).left().pad(14);
         topBar.add(new Label("COUCH PLAY", skin, "big_outline")).expandX().center();
         topBar.add().width(52 + 28);
-        stage.addActor(topBar);
+        return topBar;
+    }
+
+    private Table buildBottomBar() {
         Table bottomBar = new Table();
         bottomBar.setFillParent(true);
         bottomBar.bottom().pad(8);
@@ -168,8 +178,7 @@ public class CouchPlayScreen implements Screen {
         p2CursorLabel.setColor(Color.YELLOW);
         p2Panel.add(p2CursorLabel).padTop(2);
         bottomBar.add(p2Panel).expandX().right();
-        stage.addActor(bottomBar);
-        refreshHandRows();
+        return bottomBar;
     }
 
     private void refreshHandRows() {
@@ -182,7 +191,11 @@ public class CouchPlayScreen implements Screen {
         if (p1SunLabel != null) p1SunLabel.setText("Sun: " + p1Sun);
         if (p2SunLabel != null) p2SunLabel.setText("Sun: " + p2Sun);
 
+        refreshP1HandRow(p1Sun);
+        refreshP2HandRow(p2Sun);
+    }
 
+    private void refreshP1HandRow(int p1Sun) {
         p1HandRow.clearChildren();
         for (PlantType type : IZombieVersus.PLANT_HAND) {
             boolean selected = type == mouseHandler.getSelectedPlant();
@@ -212,8 +225,9 @@ public class CouchPlayScreen implements Screen {
             });
             p1HandRow.add(card).size(selected ? 82 : 64, selected ? 96 : 74).pad(3);
         }
+    }
 
-        // --- P2 zombie cards ---
+    private void refreshP2HandRow(int p2Sun) {
         p2HandRow.clearChildren();
         for (int i = 0; i < IZombieVersus.ZOMBIE_HAND.size(); i++) {
             ZombieType type = IZombieVersus.ZOMBIE_HAND.get(i);
@@ -247,7 +261,6 @@ public class CouchPlayScreen implements Screen {
             p2HandRow.add(card).size(selected ? 86 : 68, selected ? 98 : 76).pad(3);
         }
 
-        // P2 cursor label
         if (p2CursorLabel != null) {
             ZombieType sel = keyboardHandler.getSelectedZombie();
             String selText = sel != null ? sel.name() + " -> Space" : "press 1-5";
@@ -255,8 +268,6 @@ public class CouchPlayScreen implements Screen {
                 + " C" + (keyboardHandler.getCursorCol() + 1) + "  " + selText);
         }
     }
-
-    // ==================== overlays ====================
 
     private void showStartOverlay() {
         paused = true;
@@ -335,7 +346,6 @@ public class CouchPlayScreen implements Screen {
     private void exit() {
         Uimanager.setScreen(new TravelLogMenuView());
     }
-
 
     @Override
     public void render(float delta) {

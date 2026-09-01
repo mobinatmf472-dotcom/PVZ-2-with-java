@@ -9,8 +9,6 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.GameEngine;
@@ -28,10 +26,8 @@ import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 import com.workshop.views.pam.VaseAssets;
-
 import java.util.List;
 import com.workshop.views.ui.UiFonts;
-
 
 public class VaseBreakerView implements Screen {
 
@@ -45,7 +41,7 @@ public class VaseBreakerView implements Screen {
     private PlantType selectedHandPlant = null;
     private String lastEngineMessage = "";
     private float refreshTimer = 0f;
-    private static final float REFRESH_INTERVAL = 0.4f; // تا انیمیشن‌های PamActor هر فریم ری‌ست نشن
+    private static final float REFRESH_INTERVAL = 0.4f;
 
     public VaseBreakerView() {
         this.skin = Uimanager.getSkin();
@@ -79,16 +75,14 @@ public class VaseBreakerView implements Screen {
 
         root.add(new Label("VASE BREAKER", skin, "big_outline")).padTop(4).padBottom(10).row();
 
-        // ---------------- دست گیاهان (از شکستن کوزه‌های سبز به‌دست میان) ----------------
         handRow = new Table();
         root.add(handRow).padBottom(10).row();
 
-        // ---------------- زمین بازی ----------------
         gridTable = new Table();
         root.add(gridTable).padBottom(10).row();
 
-        Label hint = new Label("Tap a vase to break it. Pick a plant from your hand, then tap an empty tile to plant it.",
-                skin, "secondary");
+        Label hint = new Label("Tap a vase to break it. Pick a plant from your hand, then tap an empty tile.",
+            skin, "secondary");
         hint.setWrap(true);
         hint.setAlignment(Align.center);
         root.add(hint).width(650).row();
@@ -100,13 +94,19 @@ public class VaseBreakerView implements Screen {
         CurrentGameData data = controller.getCurrentGameData();
         if (data == null) return;
 
-        // ---- دست گیاهان ----
+        buildHandRow(data);
+        buildGameGrid(data);
+    }
+
+    private void buildHandRow(CurrentGameData data) {
         handRow.clearChildren();
         List<PlantType> hand = controller.getHandList();
+
         for (PlantType plant : hand) {
             boolean isSelected = plant == selectedHandPlant;
             Table card = new Table();
-            card.setBackground(skin.getDrawable(isSelected ? "image_ui_if_bundle_reward1_bg_10" : "image_ui_dialog_asset_inner_bkgd_10"));
+            card.setBackground(skin.getDrawable(isSelected ? "image_ui_if_bundle_reward1_bg_10"
+                : "image_ui_dialog_asset_inner_bkgd_10"));
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant);
             if (PamAssets.isEnabled() && ref != null) {
                 card.add(new PamActor(ref)).size(50, 50);
@@ -121,11 +121,13 @@ public class VaseBreakerView implements Screen {
             }));
             handRow.add(card).size(64, 64).pad(4);
         }
+
         if (hand.isEmpty()) {
             handRow.add(new Label("(no plants in hand yet - break a green vase!)", skin, "secondary"));
         }
+    }
 
-        // ---- زمین بازی ----
+    private void buildGameGrid(CurrentGameData data) {
         gridTable.clearChildren();
         Tile[][] grid = data.getGamePlay();
         if (grid == null) return;
@@ -140,29 +142,14 @@ public class VaseBreakerView implements Screen {
 
     private Table buildTileActor(Tile tile, int row, int col) {
         Table cell = new Table();
-
-        // === این خط بسیار مهم است: فعال کردن کلیک برای خانه‌های خالی ===
         cell.setTouchable(Touchable.enabled);
-
         boolean playable = col < Game.PLAYABLE_COLS;
         cell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
         if (tile == null) return cell;
 
         Vase vase = tile.getVase();
         if (vase != null) {
-            if (PamAssets.isEnabled()) {
-                cell.add(new PamActor(VaseAssets.pathFor(vase.getType()), "idle")).grow();
-            } else {
-                Label l = new Label("VASE", skin, "secondary");
-                l.setFontScale(UiFonts.scale(0.5f));
-                cell.add(l).grow();
-            }
-            cell.addListener(clickHandler(() -> {
-                String result = controller.breakVase(col, row);
-                Uimanager.showToast(stage, result, result.toLowerCase().contains("error")
-                    || result.toLowerCase().contains("no vase"));
-                refresh(); // رفرش آنی بعد از شکستن کوزه
-            }));
+            buildVaseActor(cell, vase, row, col);
             return cell;
         }
 
@@ -191,27 +178,44 @@ public class VaseBreakerView implements Screen {
         }
 
         if (playable && plant == null && (tile.getZombies() == null || tile.getZombies().isEmpty())) {
-            cell.addListener(clickHandler(() -> {
-                if (selectedHandPlant == null) {
-                    // اگر می‌خواهید وقتی گیاهی در دست نیست و روی زمین خالی کلیک می‌کند ارور ندهد،
-                    // می‌توانید خط زیر را کامنت کنید تا فقط هیچ اتفاقی نیفتد.
-                    Uimanager.showToast(stage, "Select a plant from your hand first.", true);
-                    return;
-                }
-                String result = controller.plantPlant(selectedHandPlant.getPlantName(), col, row);
-                boolean isError = result.toLowerCase().contains("error") || result.toLowerCase().contains("occupied")
-                    || result.toLowerCase().contains("not in hand");
-
-                Uimanager.showToast(stage, result, isError);
-
-                if (!isError) {
-                    selectedHandPlant = null; // خالی کردن دست
-                    refresh(); // رفرش آنی برای اینکه گیاه بلافاصله روی زمین دیده شود
-                }
-            }));
+            addEmptyTileClickListener(cell, row, col);
         }
 
         return cell;
+    }
+
+    private void buildVaseActor(Table cell, Vase vase, int row, int col) {
+        if (PamAssets.isEnabled()) {
+            cell.add(new PamActor(VaseAssets.pathFor(vase.getType()), "idle")).grow();
+        } else {
+            Label l = new Label("VASE", skin, "secondary");
+            l.setFontScale(UiFonts.scale(0.5f));
+            cell.add(l).grow();
+        }
+        cell.addListener(clickHandler(() -> {
+            String result = controller.breakVase(col, row);
+            Uimanager.showToast(stage, result, result.toLowerCase().contains("error")
+                || result.toLowerCase().contains("no vase"));
+            refresh();
+        }));
+    }
+
+    private void addEmptyTileClickListener(Table cell, int row, int col) {
+        cell.addListener(clickHandler(() -> {
+            if (selectedHandPlant == null) {
+                Uimanager.showToast(stage, "Select a plant from your hand first.", true);
+                return;
+            }
+            String result = controller.plantPlant(selectedHandPlant.getPlantName(), col, row);
+            boolean isError = result.toLowerCase().contains("error")
+                || result.toLowerCase().contains("occupied")
+                || result.toLowerCase().contains("not in hand");
+            Uimanager.showToast(stage, result, isError);
+            if (!isError) {
+                selectedHandPlant = null;
+                refresh();
+            }
+        }));
     }
 
     private InputListener clickHandler(Runnable action) {
@@ -219,7 +223,7 @@ public class VaseBreakerView implements Screen {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 action.run();
-                return true; // ثبت موفقیت‌آمیز کلیک
+                return true;
             }
         };
     }

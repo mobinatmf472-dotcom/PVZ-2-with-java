@@ -27,7 +27,6 @@ import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
 import com.workshop.views.ui.UiFonts;
 
-
 public class IZombieView implements Screen {
 
     private final Stage stage;
@@ -70,17 +69,14 @@ public class IZombieView implements Screen {
             Uimanager.setScreen(new com.workshop.views.GameChapterMenuView());
         }));
         header.add(backButton).size(50).left().pad(10);
-        // تولبار خورشید شما را هم رندر می‌کند
         header.add(Uimanager.buildTopBar(this::rebuild)).expandX().right().pad(10);
         root.add(header).fillX().row();
 
         root.add(new Label("I, ZOMBIE", skin, "big_outline")).padTop(4).padBottom(10).row();
 
-        // ---------------- لیست زامبی‌های قابل خرید ----------------
         handRow = new Table();
         root.add(handRow).padBottom(10).row();
 
-        // ---------------- زمین بازی ----------------
         gridTable = new Table();
         root.add(gridTable).padBottom(10).row();
 
@@ -96,8 +92,11 @@ public class IZombieView implements Screen {
     private void refresh() {
         CurrentGameData data = controller.getCurrentGameData();
         if (data == null) return;
+        buildZombieHand(data);
+        buildGameGrid(data);
+    }
 
-
+    private void buildZombieHand(CurrentGameData data) {
         handRow.clearChildren();
         ZombieType[] availableZombies = {
             ZombieType.DEFAULT, ZombieType.BUCKET_HEAD,
@@ -111,8 +110,8 @@ public class IZombieView implements Screen {
 
             Table card = new Table();
             card.setTouchable(Touchable.enabled);
-            // اگر خورشید کافی ندارد تیره شود
-            card.setBackground(skin.getDrawable(isSelected ? "image_ui_if_bundle_reward1_bg_10" : "image_ui_dialog_asset_inner_bkgd_10"));
+            card.setBackground(skin.getDrawable(isSelected ? "image_ui_if_bundle_reward1_bg_10"
+                : "image_ui_dialog_asset_inner_bkgd_10"));
             card.setColor(canAfford ? Color.WHITE : Color.DARK_GRAY);
 
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombieType);
@@ -124,7 +123,6 @@ public class IZombieView implements Screen {
                 card.add(l).width(60).row();
             }
 
-            // نمایش قیمت
             Label priceLbl = new Label(price + " Sun", skin, "default");
             priceLbl.setFontScale(UiFonts.scale(0.45f));
             priceLbl.setColor(canAfford ? Color.YELLOW : Color.RED);
@@ -140,8 +138,9 @@ public class IZombieView implements Screen {
             }));
             handRow.add(card).size(68, 75).pad(4);
         }
+    }
 
-
+    private void buildGameGrid(CurrentGameData data) {
         gridTable.clearChildren();
         Tile[][] grid = data.getGamePlay();
         if (grid == null) return;
@@ -150,7 +149,6 @@ public class IZombieView implements Screen {
         boolean[] brains = strategy.getBrainsEaten();
 
         for (int row = 0; row < grid.length; row++) {
-            // ساخت سلول مغز (سمت چپ‌ترین قسمت نقشه)
             Table brainCell = new Table();
             brainCell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
             boolean isEaten = (brains != null && brains.length > row) && brains[row];
@@ -166,7 +164,6 @@ public class IZombieView implements Screen {
             }
             gridTable.add(brainCell).size(58, 58).pad(1);
 
-            // رسم سلول‌های بازی
             for (int col = 0; col < grid[row].length; col++) {
                 gridTable.add(buildTileActor(grid[row][col], row, col)).size(58, 58).pad(1);
             }
@@ -177,17 +174,11 @@ public class IZombieView implements Screen {
     private Table buildTileActor(Tile tile, int row, int col) {
         Table cell = new Table();
         cell.setTouchable(Touchable.enabled);
-
-        // رنگ سلول: خطوطی که نمیشه زامبی کاشت قرمز روشن بشن
         boolean isSpawnZone = col >= 5 && col < Game.PLAYABLE_COLS;
         cell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
-        if (!isSpawnZone) {
-            cell.setColor(new Color(1f, 0.7f, 0.7f, 1f)); // خط قرمز
-        }
-
+        if (!isSpawnZone) cell.setColor(new Color(1f, 0.7f, 0.7f, 1f));
         if (tile == null) return cell;
 
-        // رسم قبرها (Grave)
         if (tile.hasGrave()) {
             Label l = new Label("GRAVE", skin, "secondary");
             l.setFontScale(UiFonts.scale(0.4f));
@@ -195,7 +186,6 @@ public class IZombieView implements Screen {
             cell.add(l).grow();
         }
 
-        // رسم گیاهان
         Plant plant = tile.getPlant();
         if (plant != null) {
             CreatureAssets.PamRef ref = CreatureAssets.forPlant(plant.getPlantType());
@@ -209,7 +199,6 @@ public class IZombieView implements Screen {
             }
         }
 
-        // رسم زامبی‌ها
         if (tile.getZombies() != null && !tile.getZombies().isEmpty()) {
             Zombie zombie = tile.getZombies().get(0);
             CreatureAssets.PamRef ref = CreatureAssets.forZombie(zombie.getType());
@@ -222,36 +211,34 @@ public class IZombieView implements Screen {
             }
         }
 
-        // هندل کردن کلیک برای ساخت زامبی
+        addTileClickListener(cell, isSpawnZone, row, col);
+        return cell;
+    }
+
+    private void addTileClickListener(Table cell, boolean isSpawnZone, int row, int col) {
         if (isSpawnZone) {
             cell.addListener(clickHandler(() -> {
                 if (selectedZombieType == null) {
                     Uimanager.showToast(stage, "Select a zombie first.", true);
                     return;
                 }
-
                 String result = controller.plantFromZombieHand(selectedZombieType, row, col);
                 boolean isError = result.toLowerCase().contains("error")
                     || result.toLowerCase().contains("limit")
                     || result.toLowerCase().contains("not enough");
-
                 Uimanager.showToast(stage, result, isError);
-
                 if (!isError) {
                     selectedZombieType = null;
                     refresh();
                 }
             }));
         } else {
-            // کلیک در منطقه غیرمجاز
             cell.addListener(clickHandler(() -> {
                 if (selectedZombieType != null) {
                     Uimanager.showToast(stage, "Can only spawn zombies in col 5 or beyond!", true);
                 }
             }));
         }
-
-        return cell;
     }
 
     private InputListener clickHandler(Runnable action) {

@@ -23,7 +23,6 @@ import com.workshop.views.inputHandlers.GameInputHandler;
 import com.workshop.views.pam.CreatureAssets;
 import com.workshop.views.pam.PamActor;
 import com.workshop.views.pam.PamAssets;
-
 import java.util.List;
 import com.workshop.views.ui.UiFonts;
 
@@ -41,7 +40,6 @@ public class VaseBreakerScreen implements Screen {
     private float handRefreshTimer = 0f;
     private static final float HAND_REFRESH_INTERVAL = 0.5f;
 
-
     private boolean paused = true;
     private boolean levelEnded = false;
 
@@ -58,7 +56,6 @@ public class VaseBreakerScreen implements Screen {
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
 
-
         gameView.setPauseClickListener(this::showPauseOverlay);
 
         if (gameData != null && gameData.getCurrGame() != null) {
@@ -74,10 +71,8 @@ public class VaseBreakerScreen implements Screen {
         addVaseHandRow();
         addExitButton();
 
-
         showLevelStartOverlay();
     }
-
 
     private void addVaseHandRow() {
         vaseHandRow = new Table();
@@ -131,7 +126,6 @@ public class VaseBreakerScreen implements Screen {
         }
     }
 
-
     private void addExitButton() {
         Skin skin = Uimanager.getSkin();
         Table wrapper = new Table();
@@ -141,7 +135,6 @@ public class VaseBreakerScreen implements Screen {
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-
                 showPauseOverlay();
             }
         });
@@ -153,14 +146,14 @@ public class VaseBreakerScreen implements Screen {
         gameView.getStage().addActor(wrapper);
     }
 
-
     private void showLevelStartOverlay() {
         paused = true;
         Chapter chapter = AdventureManager.getInstance().getCurrentChapter();
         Game currGame = gameData != null ? gameData.getCurrGame() : null;
 
         String title = (chapter != null)
-            ? chapter.getChapterName() + " - Level " + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
+            ? chapter.getChapterName() + " - Level "
+              + (currGame != null ? currGame.getChapterLevel() : chapter.getCurrentLevel())
             : "VASE BREAKER";
 
         Uimanager.showOverlay(gameView.getStage(), "Level Objectives", 460, (content, close) -> {
@@ -168,7 +161,8 @@ public class VaseBreakerScreen implements Screen {
             titleLabel.setAlignment(Align.center);
             content.add(titleLabel).padBottom(14).row();
 
-            String objective = "Break all the vases! Green vases contain plants, but normal vases might contain Zombies. Defeat them all to win.";
+            String objective = "Break all the vases! Green vases contain plants, but normal vases "
+                + "might contain Zombies. Defeat them all to win.";
             Label objectiveLabel = new Label(objective, skin(), "default");
             objectiveLabel.setWrap(true);
             objectiveLabel.setAlignment(Align.center);
@@ -186,16 +180,15 @@ public class VaseBreakerScreen implements Screen {
         });
     }
 
-
     private void showPauseOverlay() {
         if (levelEnded) return;
         paused = true;
 
         com.workshop.views.ui.PauseMenu.show(gameView.getStage(),
-                "Break every vase to clear the level",
-                () -> paused = false,
-                this::restartLevel,
-                this::saveAndExit);
+            "Break every vase to clear the level",
+            () -> paused = false,
+            this::restartLevel,
+            this::saveAndExit);
     }
 
     private void restartLevel() {
@@ -217,7 +210,6 @@ public class VaseBreakerScreen implements Screen {
             ? new com.workshop.views.ChapterLevelMapView(chapter)
             : new GameChapterMenuView());
     }
-
 
     private void showEndOfLevelOverlay(boolean won) {
         levelEnded = true;
@@ -267,7 +259,6 @@ public class VaseBreakerScreen implements Screen {
     public void render(float delta) {
         float clampedDelta = Math.min(delta, 1 / 30f);
 
-
         if (gameEngine != null && !paused && !levelEnded) {
             String frameMessages = gameEngine.update(clampedDelta);
             if (frameMessages != null && !frameMessages.isEmpty()) {
@@ -281,9 +272,7 @@ public class VaseBreakerScreen implements Screen {
             }
         }
 
-
         float gameDelta = (paused || levelEnded) ? 0f : clampedDelta;
-
 
         if (paused || levelEnded) {
             gameView.getStage().act(clampedDelta);

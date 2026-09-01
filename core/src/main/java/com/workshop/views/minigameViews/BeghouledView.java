@@ -27,7 +27,6 @@ import com.workshop.views.ui.UiFonts;
 
 import java.util.Map;
 
-
 public class BeghouledView implements Screen {
 
     private final Stage stage;
@@ -38,7 +37,6 @@ public class BeghouledView implements Screen {
     private Label statsLabel;
     private Table upgradesTable;
     private Table gridTable;
-
 
     private Integer selectedX = null;
     private Integer selectedY = null;
@@ -55,10 +53,7 @@ public class BeghouledView implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
-
-
         controller.initGameForView();
-
         rebuild();
     }
 
@@ -70,7 +65,6 @@ public class BeghouledView implements Screen {
         root.setBackground(skin.getDrawable("image_ui_dialog_asset_inner_bkgd_10"));
         root.top();
         stage.addActor(root);
-
 
         Table header = new Table();
         ImageButton backButton = new ImageButton(skin, "previous");
@@ -84,18 +78,14 @@ public class BeghouledView implements Screen {
 
         root.add(new Label("BEGHOULED", skin, "big_outline")).padTop(4).padBottom(10).row();
 
-
         statsLabel = new Label("", skin, "default");
         root.add(statsLabel).padBottom(10).row();
-
 
         Table contentTable = new Table();
         root.add(contentTable).expand().fill().pad(10).row();
 
-
         upgradesTable = new Table();
         contentTable.add(upgradesTable).width(250).align(Align.top).padRight(20);
-
 
         gridTable = new Table();
         contentTable.add(gridTable).align(Align.top);
@@ -113,19 +103,17 @@ public class BeghouledView implements Screen {
         Beghouled strategy = controller.getStrategyGame();
         if (strategy == null) return;
 
-
         statsLabel.setText("Beghouled Suns: " + strategy.getBeghouledSuns() + "  |  Matches: "
             + strategy.getMatchesMade() + " / " + strategy.getTargetMatches());
-
 
         upgradesTable.clearChildren();
         upgradesTable.add(new Label("Upgrades", skin, "medium")).padBottom(10).row();
 
         for (Map.Entry<PlantType, BeghouledUpgrade> entry : strategy.getUpgradeTable().entrySet()) {
             BeghouledUpgrade upgrade = entry.getValue();
-            String btnText = upgrade.getFrom().name() + " -> " + upgrade.getTo().name() + "\nCost: " + upgrade.getSunCost();
+            String btnText = upgrade.getFrom().name() + " -> " + upgrade.getTo().name()
+                + "\nCost: " + upgrade.getSunCost();
             TextButton upgradeBtn = new TextButton(btnText, skin);
-
 
             if (strategy.getBeghouledSuns() < upgrade.getSunCost()) {
                 upgradeBtn.setColor(Color.RED);
@@ -145,7 +133,6 @@ public class BeghouledView implements Screen {
             upgradesTable.add(upgradeBtn).fillX().pad(5).row();
         }
 
-
         gridTable.clearChildren();
         Tile[][] grid = controller.getGrid();
         if (grid == null) return;
@@ -161,14 +148,10 @@ public class BeghouledView implements Screen {
     private Table buildTileActor(Tile tile, int row, int col, Beghouled strategy) {
         Table cell = new Table();
 
-
         cell.setTouchable(Touchable.enabled);
-
-
         cell.setBackground(skin.getDrawable("image_ui_cards_store_promo_ribbon_10"));
 
         if (tile == null) return cell;
-
 
         if (selectedX != null && selectedY != null && selectedX == col && selectedY == row) {
             cell.setColor(Color.GREEN);
@@ -177,7 +160,6 @@ public class BeghouledView implements Screen {
         } else {
             cell.setColor(Color.WHITE);
         }
-
 
         Plant plant = tile.getPlant();
         if (plant != null) {
@@ -191,7 +173,6 @@ public class BeghouledView implements Screen {
             }
         }
 
-
         cell.addListener(clickHandler(() -> {
             handleGridClick(col, row);
         }));
@@ -201,17 +182,13 @@ public class BeghouledView implements Screen {
 
     private void handleGridClick(int x, int y) {
         if (selectedX == null && selectedY == null) {
-
             selectedX = x;
             selectedY = y;
         } else {
-
             if (selectedX == x && selectedY == y) {
-
                 selectedX = null;
                 selectedY = null;
             } else {
-
                 boolean isAdjacent = (Math.abs(selectedX - x) + Math.abs(selectedY - y) == 1);
                 if (isAdjacent) {
                     boolean success = controller.performUIGuiSwap(selectedY, selectedX, y, x);
@@ -221,8 +198,6 @@ public class BeghouledView implements Screen {
                 } else {
                     Uimanager.showToast(stage, "Plants must be adjacent to swap!", true);
                 }
-
-
                 selectedX = null;
                 selectedY = null;
             }
@@ -244,7 +219,6 @@ public class BeghouledView implements Screen {
     public void render(float delta) {
         PamAssets.update();
 
-
         GameEngine engine = controller.getGameEngine();
         if (engine != null) {
             String message = engine.update(Math.min(delta, 1 / 20f));
@@ -253,14 +227,11 @@ public class BeghouledView implements Screen {
                 Uimanager.showToast(stage, message, false);
             }
         } else {
-
-
             Beghouled strategy = controller.getStrategyGame();
             if (strategy != null) {
                 strategy.onTick(Math.min(delta, 1 / 20f));
             }
         }
-
 
         refreshTimer += delta;
         if (refreshTimer >= REFRESH_INTERVAL) {
