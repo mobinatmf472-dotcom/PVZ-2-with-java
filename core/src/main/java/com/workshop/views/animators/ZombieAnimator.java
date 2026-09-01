@@ -124,6 +124,7 @@ public class ZombieAnimator {
     private static final Color HYPNOTIZED_TINT = new Color(0.85f, 0.7f, 1f, 1f);
     private static final Color SUBMERGED_TINT = new Color(0.18f, 0.42f, 0.78f, 1f);
     private static final Color GLOWING_TINT = new Color(0.45f, 1f, 0.45f, 1f);
+    private static final Color SUN_ZOMBIE_TINT = new Color(1f, 0.85f, 0.1f, 1f);
 
     private static final String ICE_EFFECT_PAM_PATH =
         "768/INITIAL/EFFECTS/ICEBLOOM_ICE_BLOCK_ZOMBIE/ICEBLOOM_ICE_BLOCK_ZOMBIE.PAM";
@@ -553,6 +554,7 @@ public class ZombieAnimator {
         if (zombie.isNearFinishLine()) return NEAR_FINISH_TINT;
         if (zombie.isHypnotized()) return HYPNOTIZED_TINT;
         if (zombie != null && zombie.isGlowing()) return GLOWING_TINT;
+        if (zombie != null && zombie.getType() == ZombieType.SUN_ZOMBIE) return SUN_ZOMBIE_TINT;
         return null;
     }
 

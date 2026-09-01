@@ -5,6 +5,7 @@ import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.plants.Plant;
 import com.workshop.models.gameModels.enums.PlantState;
+import com.workshop.models.gameModels.enums.SunOwner;
 import com.workshop.models.gameModels.enums.SunType;
 
 public class ProduceSunAction implements PlantAction {
@@ -91,7 +92,8 @@ public class ProduceSunAction implements PlantAction {
 
     private void spawnSun(Plant plant, int amount) {
         for (int index=0; index <amount;index++) {
-            new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
+            Sun sun = new Sun(plant.getTile(), 5.0f, SunType.NORMAL, true);
+            sun.setOwner(SunOwner.PLANT);
         }
     }
 
