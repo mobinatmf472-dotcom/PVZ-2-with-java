@@ -167,7 +167,7 @@ public class DarkAgesChapter extends Chapter {
     }
 
     @Override
-    // زمین لول‌های چپتر قرون وسطا را آماده می‌کند
+
     protected void setUpLevelGround(Game game, int level) {
         checkLevelImplemented(level);
         CurrentGameData gameData = game.getCurrentGameData();

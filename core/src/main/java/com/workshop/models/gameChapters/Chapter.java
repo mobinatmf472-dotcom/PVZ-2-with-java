@@ -38,7 +38,6 @@ public abstract class Chapter {
         this.unlocked = unlocked;
     }
 
-    // لول خواسته‌شده را همراه نقشه و موج‌های زامبی می‌سازد
     public Game buildLevel(int level) {
         if (level < 1 || level > LEVELS_PER_CHAPTER) {
             throw new IllegalArgumentException("Level must be between 1 and " + LEVELS_PER_CHAPTER);
@@ -102,8 +101,6 @@ public abstract class Chapter {
 
     public String getChapterName() { return chapterName; }
     public int getChapterNumber() { return chapterNumber; }
-    public List<Game> getGamesChapter() { return gamesChapter; }
-
     public int getCurrentLevel() { return currentLevel; }
     public void setCurrentLevel(int currentLevel) { this.currentLevel = currentLevel; }
 

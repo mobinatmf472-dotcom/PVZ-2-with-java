@@ -16,13 +16,10 @@ public class LawnMoverSaveLoader {
         }
 
         for (LawnMoverDTO dto : savedMoverDtos) {
-            // ۱. تولید ماشین خام توسط فکتوری
             LawnMover mover = LawnMoverFactory.createLawnMover(dto.line, dto.speed);
 
-            // ۲. تزریق موقعیت پیکسلی، وضعیت فعال بودن یا مصرف شدن ماشین از روی DTO
             mover.restoreFromDTO(dto);
 
-            // ۳. افزودن به لیست نهایی جهت تحویل به سیستم چیدمان صحنه
             restoredMovers.add(mover);
         }
 

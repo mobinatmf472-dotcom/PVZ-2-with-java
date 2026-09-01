@@ -37,8 +37,7 @@ public class AncientEgyptChapter extends Chapter {
 
     public static final int TORNADO_CHANCE_PERCENT = 30;
 
-    // مدت‌زمانِ تاخیرِ حرکتِ زامبی بعد از این‌که گردباد او را جلوتر می‌اندازد، تا انیمیشنِ گردباد
-    // رویش پخش شود و بعد شروع به حرکت کند (بر حسب ثانیه)
+
     public static final float TORNADO_DELAY_SECONDS = 0.6f;
 
     private static final List<ZombieType> ALLOWED_ZOMBIES_LEVEL_1 = List.of(

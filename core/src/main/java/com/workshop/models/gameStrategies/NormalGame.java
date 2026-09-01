@@ -120,7 +120,7 @@ public class NormalGame implements GameStrategy {
         }
     }
 
-    // اگر زمانش رسیده باشد زامبی بعدی موج را اسپاون می‌کند
+
     private void maybeSpawnNextZombie() {
         if (zombieSpawnCooldown <= 0) zombieSpawnCooldown = rollZombieSpawnCooldown();
 

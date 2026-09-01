@@ -78,7 +78,6 @@ public class Player {
     public void setQuestDailyDate(String questDailyDate) { this.questDailyDate = questDailyDate; }
 
     public RamApp getRamApp() { return ramApp; }
-    public void setRamApp(RamApp ramApp) { this.ramApp = ramApp; }
 
     public ArrayList<PlantType> getOpenedPlants() { return openedPlants; }
     public ArrayList<ZombieType> getOpenedZombies() {
@@ -131,7 +130,7 @@ public class Player {
         }
     }
 
-    public void getLockedPlants() {}
+
 
     private HashMap<PlantType, Integer> plantLevels = new HashMap<>();
 

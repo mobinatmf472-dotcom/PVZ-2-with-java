@@ -44,10 +44,6 @@ public class AdventureManager {
         return currentChapter;
     }
 
-    public Game getCurrentGame() {
-        return currentGame;
-    }
-
     public Chapter findChapter(String name) {
         if (name == null) return null;
         for (Chapter chapter : chapters) {

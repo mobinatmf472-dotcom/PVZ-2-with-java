@@ -140,7 +140,6 @@ public class WaterWaveStrategy extends NormalGame {
         return tiles;
     }
 
-    // زامبی‌های بخش کم‌عمق ساحل را اسپاون می‌کند
     private void spawnZombiesOnTiles(List<Tile> tiles) {
         if (tiles == null || tiles.isEmpty()) return;
         CurrentGameData gameData = game.getCurrentGameData();
