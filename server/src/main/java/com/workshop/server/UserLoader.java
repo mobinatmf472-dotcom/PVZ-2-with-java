@@ -91,13 +91,4 @@ public class UserLoader {
         return players;
     }
 
-    public List<Player> loadAllPlayers() {
-        List<PlayerDTO> dtos = loadAllPlayerDTOs();
-        List<Player> players = new ArrayList<>();
-        for (PlayerDTO dto : dtos) {
-            Player player = PlayerSaveMapper.fromDTO(dto);
-            if (player != null) players.add(player);
-        }
-        return players;
-    }
 }

@@ -111,7 +111,7 @@ public class ServerApi {
         ForgotResult result = new ForgotResult();
         Message response = client().request(
                 Message.of(MessageType.FORGOT_PASSWORD_INFO, new ForgotPasswordRequest(username, email)), TIMEOUT_MS);
-        if (response == null) return result; // error=null یعنی ارتباط قطع است
+        if (response == null) return result;
         if (response.type == MessageType.FORGOT_PASSWORD_INFO_RES) {
             try {
                 result.questionNumber = Integer.parseInt(response.payload);

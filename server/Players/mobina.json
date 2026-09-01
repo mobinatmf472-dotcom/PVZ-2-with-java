@@ -1,7 +1,7 @@
 {
   "username": "mobina",
   "passwordHash": "a6781e2c2c0702e0cd4744c4e46a9bacec9cf5f5ac843b5c98628bc3560ca223",
-  "nickname": "mmm",
+  "nickname": "mmmm",
   "email": "mobin@gmail.com",
   "gender": "Male",
   "securityQuestionNumber": 1,
@@ -14,7 +14,7 @@
   "levelsPassed": 0,
   "highestMewpoint": 0,
   "mioPointPlayed": false,
-  "passedMinigames": 14,
+  "passedMinigames": 15,
   "lastCompletedChapter": 0,
   "lastCompletedLevel": 0,
   "dailyQuestsDone": 0,
@@ -118,7 +118,7 @@
       "questName": "Daily Sun Collector",
       "category": "DAILY",
       "progress": 0,
-      "targetAmount": 3000,
+      "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
     },
@@ -227,5 +227,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-08-31"
+  "questDailyDate": "2026-09-01"
 }

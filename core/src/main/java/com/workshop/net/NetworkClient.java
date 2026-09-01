@@ -78,7 +78,6 @@ public class NetworkClient {
                         continue;
                     }
                 }
-
                 pushInbox.offer(message);
             }
         } catch (Exception ignored) {
@@ -116,11 +115,4 @@ public class NetworkClient {
         return pushInbox.poll();
     }
 
-    public synchronized void disconnect() {
-        connected = false;
-        try {
-            if (socket != null) socket.close();
-        } catch (Exception ignored) {
-        }
-    }
 }

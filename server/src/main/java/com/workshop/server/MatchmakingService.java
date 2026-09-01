@@ -46,33 +46,26 @@ public class MatchmakingService {
 
         if (from == null) {
             replyInviteResult(message, sender, InviteResult.NOT_LOGGED_IN, target, null);
-            return;
-        }
+            return;}
         if (target == null || target.isEmpty()) {
             replyInviteResult(message, sender, InviteResult.NOT_FOUND, target, null);
-            return;
-        }
+            return;}
         if (target.equals(from)) {
             replyInviteResult(message, sender, InviteResult.SELF, target, null);
-            return;
-        }
+            return;}
         if (accountService.isUsernameAvailable(target)) {
 
             replyInviteResult(message, sender, InviteResult.NOT_FOUND, target, null);
-            return;
-        }
+            return;}
         if (!server.isOnline(target)) {
             replyInviteResult(message, sender, InviteResult.OFFLINE, target, null);
-            return;
-        }
+            return;}
         if (isBusy(target) || hasOpenInviteFor(target)) {
             replyInviteResult(message, sender, InviteResult.BUSY, target, null);
-            return;
-        }
+            return;}
         if (isBusy(from)) {
             replyInviteResult(message, sender, InviteResult.BUSY, target, null);
-            return;
-        }
+            return;}
 
 
         randomQueue.remove(from);
@@ -92,37 +85,26 @@ public class MatchmakingService {
 
     public synchronized void handleInviteReply(Message message, ClientHandler sender) {
         cleanupExpiredInvites();
-
         InviteReply reply = message.payloadAs(InviteReply.class);
         if (reply == null || reply.inviteId == null) return;
-
         PendingInvite invite = pendingInvites.remove(reply.inviteId);
         if (invite == null) return;
-
         String responder = sender.getUsername();
         if (responder == null || !responder.equals(invite.toUsername)) return;
-
         ClientHandler inviterHandler = server.getOnlineUser(invite.fromUsername);
-
         if (!reply.accepted) {
             if (inviterHandler != null) {
                 inviterHandler.send(Message.of(MessageType.INVITE_RESULT,
-                        new InviteResult(InviteResult.REJECTED, invite.toUsername, invite.inviteId)));
-            }
+                        new InviteResult(InviteResult.REJECTED, invite.toUsername, invite.inviteId)));}
             System.out.println("[SERVER] invite rejected by " + invite.toUsername);
             return;
         }
-
         if (inviterHandler == null) {
-
             sender.send(Message.of(MessageType.INVITE_RESULT,
                     new InviteResult(InviteResult.EXPIRED, invite.fromUsername, invite.inviteId)));
-            return;
-        }
-
+            return;}
         startMatch(invite.fromUsername, invite.toUsername, "invite");
     }
-
 
 
     public synchronized void handleRandomMatch(Message message, ClientHandler sender) {
@@ -174,8 +156,7 @@ public class MatchmakingService {
         if (match != null) {
             matchByUser.remove(match.plantsUsername);
             matchByUser.remove(match.zombieUsername);
-            System.out.println("[SERVER] match ended by " + username + " id=" + match.matchId);
-        }
+            System.out.println("[SERVER] match ended by " + username + " id=" + match.matchId);}
     }
 
 
@@ -215,8 +196,6 @@ public class MatchmakingService {
     public synchronized void onUserOffline(String username) {
         if (username == null) return;
         randomQueue.remove(username);
-
-
         ActiveMatch activeMatch = matchByUser.remove(username);
         if (activeMatch != null) {
             String opponent = activeMatch.opponentOf(username);
@@ -231,7 +210,6 @@ public class MatchmakingService {
                 accountService.incrementPassedMinigames(opponent);
             }
         }
-
         Iterator<Map.Entry<String, PendingInvite>> iterator = pendingInvites.entrySet().iterator();
         while (iterator.hasNext()) {
             PendingInvite invite = iterator.next().getValue();
@@ -269,10 +247,6 @@ public class MatchmakingService {
         }
         System.out.println("[SERVER] match started (" + matchType + "): zombie=" + zombieUser
                 + " plants=" + plantsUser + " id=" + matchId);
-    }
-
-    public ActiveMatch getMatchOf(String username) {
-        return username == null ? null : matchByUser.get(username);
     }
 
     public synchronized void endMatch(String matchId) {
@@ -326,7 +300,6 @@ public class MatchmakingService {
             this.toUsername = toUsername;
         }
     }
-
 
     public static class ActiveMatch {
         public final String matchId;
