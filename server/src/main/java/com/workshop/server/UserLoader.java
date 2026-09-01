@@ -90,5 +90,4 @@ public class UserLoader {
         players.sort(Comparator.comparing(dto -> dto.username == null ? "" : dto.username, String.CASE_INSENSITIVE_ORDER));
         return players;
     }
-
 }

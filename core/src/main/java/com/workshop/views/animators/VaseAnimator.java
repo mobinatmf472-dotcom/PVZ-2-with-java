@@ -131,7 +131,6 @@ public class VaseAnimator {
             case GARGANTUAR_VASE -> pixmap.setColor(0.45f, 0.25f, 0.55f, 1f);
             default -> pixmap.setColor(0.55f, 0.36f, 0.20f, 1f);
         }
-
         pixmap.fillCircle(w / 2, h / 2 + 10, w / 2 - 4);
         pixmap.fillRectangle(w / 2 - 12, 6, 24, 18);
         pixmap.setColor(0f, 0f, 0f, 0.35f);

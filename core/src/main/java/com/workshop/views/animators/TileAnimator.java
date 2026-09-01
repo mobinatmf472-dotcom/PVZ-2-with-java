@@ -99,16 +99,9 @@ public class TileAnimator {
         }
     }
 
-
-    public boolean hasAnimationFor(SpecialTileKind kind) {
-        return clips.get(kind) != null;
-    }
-
-
     private List<SpecialTileKind> resolveKinds(Tile tile) {
         List<SpecialTileKind> kinds = new ArrayList<>();
         if (tile.getType() == TileType.SLIPPERY) {
-
 
             Direction slipDirection = tile.getSlipDirection();
             if (slipDirection == Direction.UP) {
@@ -122,7 +115,6 @@ public class TileAnimator {
         return kinds;
     }
 
-
     public void drawTile(Batch batch, Tile tile, float stateTime, float x, float y) {
         for (SpecialTileKind kind : resolveKinds(tile)) {
             ClipRef clip = clips.get(kind);
@@ -130,14 +122,6 @@ public class TileAnimator {
             drawClipForKind(batch, kind, clip, stateTime, x, y);
         }
     }
-
-
-    public void drawTileKind(Batch batch, SpecialTileKind kind, float stateTime, float x, float y) {
-        ClipRef clip = clips.get(kind);
-        if (clip == null) return;
-        drawClipForKind(batch, kind, clip, stateTime, x, y);
-    }
-
 
     private void drawClipForKind(Batch batch, SpecialTileKind kind, ClipRef clip, float stateTime, float x, float y) {
         float extraScale = getExtraScaleFor(kind);
