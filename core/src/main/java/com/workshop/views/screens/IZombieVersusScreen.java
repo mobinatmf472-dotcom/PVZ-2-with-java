@@ -104,6 +104,7 @@ public class IZombieVersusScreen implements Screen {
         Uimanager.setCurrentStage(gameView.getStage());
         buildStatusBar();
         buildHandRow();
+        gameView.setSunAmountOverride(this::hudSunDisplay);
         netService.buildReactionUi(gameView.getStage());
         showStartOverlay();
     }
@@ -295,6 +296,11 @@ public class IZombieVersusScreen implements Screen {
         if (!iAmPlants && started && !ended) netService.mirrorDeadReckoning(d, gameData);
         handleTimers(d);
         gameView.render(gameData, d);
+    }
+
+    private int hudSunDisplay() {
+        if (iAmPlants && strategy != null) return strategy.getPlantSun();
+        return gameData != null ? gameData.getSunAmount() : 0;
     }
 
     private String resolveWinner() {

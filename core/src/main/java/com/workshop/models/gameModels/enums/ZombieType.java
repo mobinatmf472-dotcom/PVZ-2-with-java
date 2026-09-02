@@ -79,7 +79,7 @@ public enum ZombieType {
     SQUASH_ZOMBIE("Squash Zombie", ZombieAbilityType.SQUASH_ZOMBIE_ABILITY, ZombieTagsMap.DEFAULT,
             ZombieAttackStrategyType.BITE, 190, 100, 0.4, 250, List.of()),
     SUN_ZOMBIE("Sun Zombie", ZombieAbilityType.NONE, ZombieTagsMap.DEFAULT, ZombieAttackStrategyType.BITE, 1290, 0,
-            0, 0, List.of());
+            0.1, 0, List.of());
 
     private final String zombieName;
     private final ZombieAbilityType abilityType;

@@ -44,6 +44,7 @@ public class IZombieVersus implements GameStrategy {
 
     private String winner = null; // WINNER_ZOMBIES یا WINNER_PLANTS
     private String reason = "";
+    private boolean couchPlayMode = false;
 
     public IZombieVersus(Game game) {
         this.game = game;
@@ -100,16 +101,23 @@ public class IZombieVersus implements GameStrategy {
         if (winner != null || game == null) return;
         CurrentGameData gameData = game.getCurrentGameData();
         if (gameData == null) return;
-
         elapsedSeconds += delta;
-
         sunGenerators.tick(gameData, delta);
+        tickPlantSunRegen(delta);
+        tickBrainCrossings(gameData);
+        if (couchPlayMode) checkCouchPlayWin(gameData);
+        else checkStandardWin(gameData);
+    }
+
+    private void tickPlantSunRegen(float delta) {
         plantSunTimer += delta;
         while (plantSunTimer >= PLANT_SUN_INTERVAL) {
             plantSunTimer -= PLANT_SUN_INTERVAL;
             plantSun += SUN_PER_REGEN;
         }
+    }
 
+    private void tickBrainCrossings(CurrentGameData gameData) {
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
             if (zombie.isAlive() && zombie.getColumn() <= 0) {
                 int rowIndex = zombie.getRow();
@@ -119,7 +127,9 @@ public class IZombieVersus implements GameStrategy {
                 }
             }
         }
+    }
 
+    private void checkStandardWin(CurrentGameData gameData) {
         if (allBrainsEaten()) {
             winner = WINNER_ZOMBIES;
             reason = "All brains were eaten!";
@@ -132,6 +142,25 @@ public class IZombieVersus implements GameStrategy {
             reason = "Zombies ran out of sun and forces!";
         }
     }
+
+    private void checkCouchPlayWin(CurrentGameData gameData) {
+        for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
+            if (zombie.isAlive() && !sunGenerators.isGenerator(zombie)
+                    && zombie.getColumn() < 1) {
+                winner = WINNER_ZOMBIES;
+                reason = "A zombie crossed the red line!";
+                return;
+            }
+        }
+        if (!sunGenerators.hasAliveGenerator() && gameData.getSunAmount() < 100) {
+            winner = WINNER_PLANTS;
+            reason = "All sun generators were destroyed!";
+        }
+    }
+
+    public void setCouchPlayMode(boolean v) { couchPlayMode = v; }
+
+    public boolean hasAliveSunGenerator() { return sunGenerators.hasAliveGenerator(); }
 
     @Override
     public boolean checkWining() {

@@ -52,6 +52,7 @@ public class GameViewService {
     private Supplier<ZombieType> couchZombieCursorFn;
     private IntSupplier couchZombieRowFn;
     private IntSupplier couchZombieColFn;
+    private java.util.function.Supplier<com.workshop.models.gameModels.enums.ZombieType> izombieZombieCursorFn;
     private GameInputHandler inputHandler;
     private final Map<Zombie, Float> tornadoEffectStateTimes = new HashMap<>();
     private Texture shovelCursorTexture;
@@ -96,6 +97,10 @@ public class GameViewService {
         couchZombieCursorFn = zombieFn;
         couchZombieRowFn = rowFn;
         couchZombieColFn = colFn;
+    }
+
+    public void setIZombieZombieCursorFn(java.util.function.Supplier<com.workshop.models.gameModels.enums.ZombieType> fn) {
+        izombieZombieCursorFn = fn;
     }
 
     public void setBrainRowStates(boolean[] brainRowStates) {
@@ -334,6 +339,15 @@ public class GameViewService {
             float ty = gameView.boardYForRow(row) + mapServices.getTileHeight() / 2f;
             zombieAnimator.drawZombie(batch, selZombie, "idle", cursorAnimTime, tx, ty);
         }
+        renderIZombieZombieCursor();
+    }
+
+    public void renderIZombieZombieCursor() {
+        if (izombieZombieCursorFn == null) return;
+        com.workshop.models.gameModels.enums.ZombieType sel = izombieZombieCursorFn.get();
+        if (sel == null) return;
+        Vector2 mouse = gameView.screenToWorld(Gdx.input.getX(), Gdx.input.getY());
+        zombieAnimator.drawZombie(batch, sel, "idle", cursorAnimTime, mouse.x, mouse.y);
     }
 
     public void renderCursorAttachment(float delta) {

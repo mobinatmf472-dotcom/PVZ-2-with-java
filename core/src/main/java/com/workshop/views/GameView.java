@@ -151,6 +151,10 @@ public class GameView {
         gameViewService.setRedLineForced(v);
     }
 
+    public void setSunAmountOverride(java.util.function.IntSupplier fn) {
+        hud.setSunAmountOverride(fn);
+    }
+
     public void setSunCounterVisible(boolean v) {
         hud.setSunCounterVisible(v);
     }
@@ -159,6 +163,10 @@ public class GameView {
                                     Supplier<ZombieType> zombieFn,
                                     IntSupplier rowFn, IntSupplier colFn) {
         gameViewService.setCouchPlayCursors(plantFn, zombieFn, rowFn, colFn);
+    }
+
+    public void setIZombieZombieCursorFn(java.util.function.Supplier<com.workshop.models.gameModels.enums.ZombieType> fn) {
+        gameViewService.setIZombieZombieCursorFn(fn);
     }
 
     public void setToolButtonsVisible(boolean visible) {

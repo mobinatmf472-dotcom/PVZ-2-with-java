@@ -4,11 +4,8 @@ import com.badlogic.gdx.math.Vector2;
 import com.workshop.factories.ZombieFactory;
 import com.workshop.models.Game;
 import com.workshop.models.gameModels.CurrentGameData;
-import com.workshop.models.gameModels.entities.Sun;
 import com.workshop.models.gameModels.entities.tiles.Tile;
 import com.workshop.models.gameModels.entities.zombies.Zombie;
-import com.workshop.models.gameModels.enums.SunOwner;
-import com.workshop.models.gameModels.enums.SunType;
 import com.workshop.models.gameModels.enums.ZombieType;
 
 import java.util.ArrayList;
@@ -36,7 +33,6 @@ public class SunGeneratorZombies {
         Tile tile = gameData.findTile(row, Game.PLAYABLE_COLS - 1);
         if (tile == null) return;
         Zombie generator = ZombieFactory.createNewZombie(ZombieType.SUN_ZOMBIE, tile);
-        generator.setSpeed(new Vector2(0f, 0f));
         gameData.spawnZombie(generator);
         generators.add(generator);
         secondsAlive.put(generator, 0f);
@@ -55,17 +51,14 @@ public class SunGeneratorZombies {
             float interval = intervalSeconds(alive);
             float previous = alive - delta;
             if (Math.floor(alive / interval) > Math.floor(previous / interval)) {
-                spawnGroundSun(generator);
+                directCreditSun(gameData);
             }
         }
         generators.removeAll(deadGenerators);
     }
 
-    private void spawnGroundSun(Zombie generator) {
-        Tile tile = generator.getTile();
-        if (tile == null) return;
-        Sun sun = new Sun(tile, 5.0f, SunType.NORMAL, true);
-        sun.setOwner(SunOwner.ZOMBIE);
+    private void directCreditSun(CurrentGameData gameData) {
+        if (gameData != null) gameData.increaseSun(SUN_AWARD);
     }
 
     public boolean isGenerator(Zombie zombie) {

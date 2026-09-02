@@ -18,6 +18,7 @@ import com.workshop.models.gameModels.enums.ZombieType;
 import com.workshop.models.gameStrategies.miniGames.IZombie;
 import com.workshop.models.gameStrategies.miniGames.IZombieVersus;
 import com.workshop.views.GameView;
+import com.workshop.views.MainMenuView;
 import com.workshop.views.TravelLogMenuView;
 import com.workshop.views.Uimanager;
 import com.workshop.views.inputHandlers.CouchPlayKeyboardHandler;
@@ -63,6 +64,8 @@ public class CouchPlayScreen implements Screen {
         System.out.println("CouchPlay init: " + result);
 
         gameData = CurrentGameData.getCurrentGameData();
+        IZombieVersus vsSetup = getVersusStrategy();
+        if (vsSetup != null) vsSetup.setCouchPlayMode(true);
         gameView = new GameView();
         mouseHandler = new CouchPlayMouseHandler(gameView);
         mouseHandler.setOnStateChanged(this::refreshHandRows);
@@ -284,8 +287,9 @@ public class CouchPlayScreen implements Screen {
                     + "P2 (Keyboard) = Zombies\n"
                     + "  1-5: select zombie | W/S: move row | A/D: move column\n"
                     + "  Space/Enter: place zombie | C: collect sun | Esc/Q: cancel\n\n"
-                    + "Zombies win: eat all 5 brains.\n"
-                    + "Plants win: survive 2 minutes.";
+                    + "Zombies win: a zombie crosses the red line!\n"
+                    + "Plants win: destroy all sun generators & zombies\n"
+                    + "have less than 100 sun left.";
             Label rulesLabel = new Label(rules, skin, "default");
             rulesLabel.setWrap(true);
             rulesLabel.setAlignment(Align.left);
@@ -317,7 +321,7 @@ public class CouchPlayScreen implements Screen {
         ended = true;
         paused = true;
         String title = zombiesWon ? "ZOMBIES WIN!" : "PLANTS WIN!";
-        String body = zombiesWon ? "P2 ate all the brains!" : "P1 survived the zombie horde!";
+        String body = zombiesWon ? "A zombie crossed the red line!" : "P1 destroyed all sun generators!";
         Uimanager.showOverlay(gameView.getStage(), title, 360, false, (content, close) -> {
             Label l = new Label(body, skin, "medium");
             l.setAlignment(Align.center);
@@ -333,6 +337,7 @@ public class CouchPlayScreen implements Screen {
             TextButton menuBtn = new TextButton("MAIN MENU", skin, "brown");
             menuBtn.addListener(new ClickListener() {
                 public void clicked(InputEvent e, float x, float y) {
+                    Uimanager.setScreen(new MainMenuView());
                     close.run();
                 }
             });

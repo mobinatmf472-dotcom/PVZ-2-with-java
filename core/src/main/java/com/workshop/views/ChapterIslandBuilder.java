@@ -135,7 +135,6 @@ final class ChapterIslandBuilder {
     }
 
     private Actor portalActor() {
-        // ‫تصویرِ ثابت زیر، انیمیشن روی آن → اگر PAM لود نشد صفحه خالی نمی‌ماند.‬
         return PamOrImage.of(WorldMapAssets.UNIVERSE_PORTAL, WorldMapAssets.islandClip(),
                 UiAssets.UNIVERSE, WorldMapAssets.portalImageName());
     }

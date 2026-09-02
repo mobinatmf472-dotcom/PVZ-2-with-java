@@ -86,6 +86,7 @@ public class GameHud {
     private Runnable onPauseClicked;
     private Label plantFoodCountLabel;
     private Label sunCountLabel;
+    private java.util.function.IntSupplier sunAmountOverride;
     private SunIconActor sunIconActor;
     private float sunIconAnimTime = 0f;
     private TextButton sunCheatButton;
@@ -314,7 +315,8 @@ public class GameHud {
         applyCheatButtonVisibility();
 
         sunIconAnimTime += delta;
-        sunCountLabel.setText(String.valueOf(gameData.getSunAmount()));
+        int displayedSun = sunAmountOverride != null ? sunAmountOverride.getAsInt() : gameData.getSunAmount();
+        sunCountLabel.setText(String.valueOf(displayedSun));
 
         messages.update(gameData, delta);
     }
@@ -352,6 +354,10 @@ public class GameHud {
 
     public void setPauseClickListener(Runnable onPauseClicked) {
         this.onPauseClicked = onPauseClicked;
+    }
+
+    public void setSunAmountOverride(java.util.function.IntSupplier fn) {
+        sunAmountOverride = fn;
     }
 
     public void setSunCounterVisible(boolean visible) {

@@ -54,6 +54,9 @@ public class IZombieScreen implements Screen {
 
         inputHandler = new GameInputHandler(gameController, gameView);
         gameView.setInputHandler(inputHandler);
+        gameView.setIZombieZombieCursorFn(() ->
+            inputHandler.getMode() == GameInputHandler.Mode.ZOMBIE_HAND
+                ? inputHandler.getSelectedZombieType() : null);
 
         gameView.setPauseClickListener(this::showPauseOverlay);
 
