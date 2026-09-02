@@ -145,8 +145,7 @@ public class IZombieVersus implements GameStrategy {
 
     private void checkCouchPlayWin(CurrentGameData gameData) {
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
-            if (zombie.isAlive() && !sunGenerators.isGenerator(zombie)
-                    && zombie.getColumn() < 1) {
+            if (zombie.isAlive() && zombie.getColumn() < 1) {
                 winner = WINNER_ZOMBIES;
                 reason = "A zombie crossed the red line!";
                 return;
