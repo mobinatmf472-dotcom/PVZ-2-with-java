@@ -130,16 +130,18 @@ public class ZombieCombatService {
         switch (random.nextInt(3)) {
             case 0 -> {
                 player.addCoins(50);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted(50, "coin", player.getCoins(), "coin");
+                CurrentGameData.postCollectedItemMessage(GameMechanismMessages.COLLECTED_COINS.getFormatted());
+                return "";
             }
             case 1 -> {
                 player.addDiamonds(1);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted(1, "diamond", player.getDiamonds(),
-                        "diamond");
+                CurrentGameData.postCollectedItemMessage(GameMechanismMessages.COLLECTED_ONE.getFormatted("gem"));
+                return "";
             }
             default -> {
                 player.addPots(1);
-                return GameMechanismMessages.ZOMBIE_DROPPED_ITEM.getFormatted(1, "pot", player.getPots(), "pot");
+                CurrentGameData.postCollectedItemMessage(GameMechanismMessages.COLLECTED_ONE.getFormatted("pot"));
+                return "";
             }
         }
     }

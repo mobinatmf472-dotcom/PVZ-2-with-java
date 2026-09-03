@@ -165,7 +165,11 @@ public class GameView {
         gameViewService.setCouchPlayCursors(plantFn, zombieFn, rowFn, colFn);
     }
 
-    public void setIZombieZombieCursorFn(java.util.function.Supplier<com.workshop.models.gameModels.enums.ZombieType> fn) {
+    public void setIZombiePlantCursorFn(Supplier<PlantType> fn) {
+        gameViewService.setIZombiePlantCursorFn(fn);
+    }
+
+    public void setIZombieZombieCursorFn(Supplier<ZombieType> fn) {
         gameViewService.setIZombieZombieCursorFn(fn);
     }
 

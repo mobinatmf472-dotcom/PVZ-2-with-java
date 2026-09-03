@@ -7,13 +7,6 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.HashMap;
 import java.util.Map;
 
-// برای هر گیاهی که اکشن شلیکش از بلوک default در executeAction رد می‌شود (یعنی گیاهانی که فقط
-// یک پروجکتایل در هر شلیک می‌فرستند — هر گیاه شوتِ غیر SPLIT_PEA/THREE_PEA/STAR/DIAGONAL_PEA/
-// LIGHTNING/MAGIC، مثلاً Peashooter, Repeater, Snow Pea, Cactus, Melon-pult و...)، می‌توان اینجا
-// بر حسب PlantType همان گیاه یک آفست دهن مختص تعریف کرد؛ گیاهانی که چند پروجکتایل هم‌زمان
-// می‌فرستند همچنان مقدار هر پروجکتایل را جداگانه در executeAction ست می‌کنند (تغییر نکرده).
-// هر PlantType که اینجا مقدار خاصی نداشته باشد، همچنان از PlantProjectile.DEFAULT_MOUTH_OFFSET
-// استفاده می‌کند. فعلاً همه‌ی مقادیر (0,0) هستند؛ بعداً برحسب نیاز مقداردهی می‌شوند.
 final class ShootActionMouthOffsets {
 
     private static final Map<PlantType, Vector2> DEFAULT_CASE_MOUTH_OFFSETS = new HashMap<>();
@@ -49,9 +42,6 @@ final class ShootActionMouthOffsets {
     private ShootActionMouthOffsets() {
     }
 
-    // فود افکت‌های گیاهی (GatlingShootFoodEffect, ArtilleryFoodEffect, MagnetFoodEffect) هم برای پیدا کردن
-    // نقطهِ شلیک (محل خروج پروجکتایل) از همین جدول استفاده می‌کنند تا دقیقاً همان عددهایی باشد
-    // که در حالت عادی (شات معمولی) استفاده می‌شود؛ مقدار مپ (Map) را داخل کلاس نگه می‌دارد
     static Vector2 getMouthOffsetForPlant(PlantType plantType) {
         return DEFAULT_CASE_MOUTH_OFFSETS.getOrDefault(plantType, PlantProjectile.DEFAULT_MOUTH_OFFSET);
     }

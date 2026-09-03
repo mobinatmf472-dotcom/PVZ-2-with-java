@@ -24,7 +24,7 @@ public class GameHudMessages {
     private static final float READY_SET_PLANT_GAP_SECONDS = 0.1f;
 
     private static final float ANNOUNCEMENT_WIDTH = 600f;
-    private static final float ANNOUNCEMENT_HEIGHT = 60f;
+    private static final float ANNOUNCEMENT_HEIGHT = 130f;
     private static final float ANNOUNCEMENT_Y_FROM_TOP = 40f;
     private static final float ANNOUNCEMENT_DURATION = 2.5f;
 
@@ -76,7 +76,9 @@ public class GameHudMessages {
 
     private void buildAnnouncementLabel(Stage stage, Skin skin) {
         announcementLabel = new Label("", skin, "big_outline");
-        announcementLabel.setAlignment(Align.center);
+        announcementLabel.setAlignment(Align.top | Align.center);
+        announcementLabel.setFontScale(MESSAGE_FONT_SCALE);
+        announcementLabel.setWrap(true);
         announcementLabel.setBounds(worldWidth / 2f - ANNOUNCEMENT_WIDTH / 2f,
             worldHeight - ANNOUNCEMENT_Y_FROM_TOP - ANNOUNCEMENT_HEIGHT,
             ANNOUNCEMENT_WIDTH, ANNOUNCEMENT_HEIGHT);

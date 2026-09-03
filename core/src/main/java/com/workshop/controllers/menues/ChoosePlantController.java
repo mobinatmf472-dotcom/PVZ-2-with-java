@@ -97,11 +97,6 @@ public class ChoosePlantController extends Menu {
 
     public List<PlantType> getAvailablePlants() {
         Player player = GeneralApp.getCurrentPlayer();
-        if (player != null && player.getRamApp() != null
-                && player.getRamApp().getCurrentGame() != null
-                && player.getRamApp().getCurrentGame().isScoreGame()) {
-            return new ArrayList<>(getLevelAllowedPlants());
-        }
         List<PlantType> opened = (player != null) ? player.getOpenedPlants() : null;
         List<PlantType> available = new ArrayList<>();
         if (opened == null) return available;

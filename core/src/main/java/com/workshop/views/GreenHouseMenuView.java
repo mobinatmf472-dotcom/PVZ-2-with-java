@@ -38,7 +38,6 @@ public class GreenHouseMenuView implements Screen {
     private static boolean potLoadTried;
     private final Stage stage;
     private final Skin skin;
-
     public GreenHouseMenuView() {
         this.skin = Uimanager.getSkin();
         this.stage = new Stage(new ScreenViewport());
@@ -157,7 +156,6 @@ public class GreenHouseMenuView implements Screen {
         footer.add().expandX();
         return footer;
     }
-
     private class PotWidget extends Table {
         private final int xPos;
         private final int yPos;

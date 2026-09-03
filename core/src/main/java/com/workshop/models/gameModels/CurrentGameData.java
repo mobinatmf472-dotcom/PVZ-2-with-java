@@ -17,8 +17,6 @@ import java.util.*;
 
 public class CurrentGameData {
     private int sunAmount;
-
-
     private int initialSunAmount = 50;
     private float elapsedTime;
     private float firstWaveStartTime = -1;
@@ -42,7 +40,6 @@ public class CurrentGameData {
     private Game currGame;
     private List<PlantType> chosenPlants;
     private final List<PlantType> vaseHand = new ArrayList<>();
-    private final List<ZombieType> zombieHand = new ArrayList<>();
     private List<PlantType> boostedPlantTypes = new ArrayList<>();
     private final Map<String, Float> lastPlantingTimes = new HashMap<>();
     private PlantType imitaterCopiedType = null;
@@ -154,6 +151,18 @@ public class CurrentGameData {
         if (!collectPlantFoodPending) return false;
         collectPlantFoodPending = false;
         return true;
+    }
+
+    private static final java.util.ArrayDeque<String> COLLECTED_ITEM_MESSAGES = new java.util.ArrayDeque<>();
+
+    public static void postCollectedItemMessage(String message) {
+        if (message == null || message.isEmpty()) return;
+        COLLECTED_ITEM_MESSAGES.add(message);
+    }
+
+    public static String consumeCollectedItemMessage() {
+        if (COLLECTED_ITEM_MESSAGES.isEmpty()) return null;
+        return COLLECTED_ITEM_MESSAGES.poll();
     }
 
     public void spawnZombie(Zombie zombie) {
@@ -317,7 +326,6 @@ public class CurrentGameData {
         this.timedWarMissionCompleted = timedWarMissionCompleted;
     }
 
-
     public List<Float> getRecentZombieKillTimestampsSnapshot() {
         return new ArrayList<>(recentZombieKillTimestamps);
     }
@@ -326,7 +334,6 @@ public class CurrentGameData {
         recentZombieKillTimestamps.clear();
         if (timestamps != null) recentZombieKillTimestamps.addAll(timestamps);
     }
-
     public int getPlantsLostCount() {
         return plantsLostCount;
     }
@@ -339,11 +346,9 @@ public class CurrentGameData {
         return sunsOnFloor;
     }
 
-
     public ArrayList<IceWind> getIceWinds() {
         return iceWinds;
     }
-
 
     public List<PlantFoodDrop> getPlantFoodDrops() {
         return plantFoodDrops;

@@ -146,7 +146,11 @@ public class GameController {
         com.workshop.models.Game game = new com.workshop.models.Game(allZombies, new ArrayList<>(), 0, 0,
                 com.workshop.models.gameModels.enums.GameStrategyType.NORMAL);
         game.setScoreGame(true);
-        game.setAllowedPlants(new ArrayList<>(java.util.Arrays.asList(PlantType.values())));
+        Player scorePlayer = GeneralApp.getCurrentPlayer();
+        List<PlantType> unlockedPlants = (scorePlayer != null && scorePlayer.getOpenedPlants() != null)
+                ? new ArrayList<>(scorePlayer.getOpenedPlants())
+                : new ArrayList<>();
+        game.setAllowedPlants(unlockedPlants);
         CurrentGameData gameData = new CurrentGameData(game);
         gameData.setCurrGame(game);
         GeneralApp.getInstance().setCurrentGameData(gameData);

@@ -155,8 +155,8 @@ public final class ShootActionService {
     }
 
     private static void executeThreePea(ShootAction action, Tile startTile, float baseSpeed) {
-        spawnProj(action, startTile, new Vector2(baseSpeed, 10f), new Vector2(0f, 42f), PlantProjectileType.THREE_PEA);
-        spawnProj(action, startTile, new Vector2(baseSpeed, -10f), new Vector2(0f, 12f), PlantProjectileType.THREE_PEA);
+        spawnProj(action, startTile, new Vector2(baseSpeed, -10f), new Vector2(0f, 42f), PlantProjectileType.THREE_PEA);
+        spawnProj(action, startTile, new Vector2(baseSpeed, 10f), new Vector2(0f, -12f), PlantProjectileType.THREE_PEA);
         spawnProj(action, startTile, new Vector2(baseSpeed, 0f), new Vector2(48.0f, 16.0f),
                 PlantProjectileType.THREE_PEA);
     }

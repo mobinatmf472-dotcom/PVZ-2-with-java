@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.workshop.models.enums.messages.GameMechanismMessages;
 import com.workshop.models.gameModels.CurrentGameData;
 import com.workshop.models.gameModels.enums.PlantType;
 import com.workshop.services.GameMechanismServices;
@@ -317,6 +318,14 @@ public class GameHud {
         sunIconAnimTime += delta;
         int displayedSun = sunAmountOverride != null ? sunAmountOverride.getAsInt() : gameData.getSunAmount();
         sunCountLabel.setText(String.valueOf(displayedSun));
+
+        if (CurrentGameData.consumeCollectPlantFoodMessage()) {
+            showMessage(GameMechanismMessages.COLLECT_PLANTFOOD.getFormatted(), Color.WHITE);
+        }
+        String collectedItemMessage;
+        while ((collectedItemMessage = CurrentGameData.consumeCollectedItemMessage()) != null) {
+            showMessage(collectedItemMessage, Color.WHITE);
+        }
 
         messages.update(gameData, delta);
     }

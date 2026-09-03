@@ -53,6 +53,9 @@ public class PlantProjectile extends Projectile {
             this.diagonalTargetY = this.diagonalTargetRow * TILE_SIZE + TILE_SIZE / 2f;
             this.stopDiagonalAtRowCenter = true;
             this.continuousRowMovement = true;
+            if (mouthOffset != null && getPosition() != null) {
+                getPosition().y = startTile.getRow() * TILE_SIZE + TILE_SIZE / 2f - mouthOffset.y;
+            }
         }
 
         if (type == PlantProjectileType.STAR || type == PlantProjectileType.DIAGONAL_PEA) {
@@ -159,9 +162,7 @@ public class PlantProjectile extends Projectile {
                 return;
             }
         }
-        // طبقِ درخواستِ کاربر: پرتابه‌های Threepeater تا ابد مورب نمی‌روند؛ فقط تا رسیدن به
-        // وسطِ ردیفِ بالا/پایینی مورب می‌روند، بعد از آن سرعتِ y صفر می‌شود و فقط
-        // مستقیم (افقی) ادامه می‌دهد
+
         if (stopDiagonalAtRowCenter && speed != null && speed.y != 0f && getPosition() != null) {
             boolean reachedRowCenter = speed.y > 0f
                     ? getPosition().y >= diagonalTargetY

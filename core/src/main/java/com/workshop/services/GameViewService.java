@@ -52,7 +52,8 @@ public class GameViewService {
     private Supplier<ZombieType> couchZombieCursorFn;
     private IntSupplier couchZombieRowFn;
     private IntSupplier couchZombieColFn;
-    private java.util.function.Supplier<com.workshop.models.gameModels.enums.ZombieType> izombieZombieCursorFn;
+    private Supplier<PlantType> izombiePlantCursorFn;
+    private Supplier<ZombieType> izombieZombieCursorFn;
     private GameInputHandler inputHandler;
     private final Map<Zombie, Float> tornadoEffectStateTimes = new HashMap<>();
     private Texture shovelCursorTexture;
@@ -99,7 +100,11 @@ public class GameViewService {
         couchZombieColFn = colFn;
     }
 
-    public void setIZombieZombieCursorFn(java.util.function.Supplier<com.workshop.models.gameModels.enums.ZombieType> fn) {
+    public void setIZombiePlantCursorFn(Supplier<PlantType> fn) {
+        izombiePlantCursorFn = fn;
+    }
+
+    public void setIZombieZombieCursorFn(Supplier<ZombieType> fn) {
         izombieZombieCursorFn = fn;
     }
 
@@ -166,7 +171,6 @@ public class GameViewService {
         float lineWidth = 4f;
         float boardHeight = 9 * 100 - 350;
         float cutFromBottom = 60f;
-
         shapeRenderer.rect(
             lineX - (lineWidth / 2f),
             20 + cutFromBottom,
@@ -291,12 +295,9 @@ public class GameViewService {
         if (inputHandler == null || inputHandler.getMode() == GameInputHandler.Mode.NONE) return;
         int[] hover = currentHoverTile();
         if (hover == null) return;
-
         int row = hover[0];
         int col = hover[1];
-
         if (col >= Game.PLAYABLE_COLS) return;
-
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.setProjectionMatrix(camera.combined);
@@ -311,7 +312,6 @@ public class GameViewService {
         shapeRenderer.setColor(1f, 1f, 1f, 0.35f);
         shapeRenderer.rect(mapServices.xForCol(col), gameView.boardYForRow(row),
             mapServices.getTileWidth(), mapServices.getTileHeight());
-
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
@@ -323,7 +323,6 @@ public class GameViewService {
 
     public void renderCouchPlayCursors(float delta) {
         if (couchPlantCursorFn == null) return;
-        cursorAnimTime += delta;
 
         PlantType selPlant = couchPlantCursorFn.get();
         if (selPlant != null) {
@@ -332,57 +331,59 @@ public class GameViewService {
         }
 
         ZombieType selZombie = couchZombieCursorFn != null ? couchZombieCursorFn.get() : null;
-        if (selZombie != null && couchZombieRowFn != null) {
-            int row = couchZombieRowFn.getAsInt();
-            int col = couchZombieColFn.getAsInt();
-            float tx = mapServices.xForCol(col) + mapServices.getTileWidth() / 2f;
-            float ty = gameView.boardYForRow(row) + mapServices.getTileHeight() / 2f;
-            zombieAnimator.drawZombie(batch, selZombie, "idle", cursorAnimTime, tx, ty);
+        if (selZombie != null) {
+            Vector2 mouse = gameView.screenToWorld(Gdx.input.getX(), Gdx.input.getY());
+            zombieAnimator.drawZombie(batch, selZombie, "idle", cursorAnimTime, mouse.x, mouse.y);
         }
-        renderIZombieZombieCursor();
-    }
-
-    public void renderIZombieZombieCursor() {
-        if (izombieZombieCursorFn == null) return;
-        com.workshop.models.gameModels.enums.ZombieType sel = izombieZombieCursorFn.get();
-        if (sel == null) return;
-        Vector2 mouse = gameView.screenToWorld(Gdx.input.getX(), Gdx.input.getY());
-        zombieAnimator.drawZombie(batch, sel, "idle", cursorAnimTime, mouse.x, mouse.y);
     }
 
     public void renderCursorAttachment(float delta) {
-        if (inputHandler == null) return;
-        GameInputHandler.Mode mode = inputHandler.getMode();
-        if (mode == GameInputHandler.Mode.NONE) return;
-
         cursorAnimTime += delta;
         Vector2 mouse = gameView.screenToWorld(Gdx.input.getX(), Gdx.input.getY());
-
-        if (mode == GameInputHandler.Mode.PLANT) {
-            PlantType selected = inputHandler.getSelectedPlantType();
-            if (selected != null) {
-                plantAnimator.drawPlant(batch, selected, "idle", cursorAnimTime, mouse.x, mouse.y);
+        boolean drewPlant = false;
+        boolean drewZombie = false;
+        if (inputHandler != null) {
+            GameInputHandler.Mode mode = inputHandler.getMode();
+            if (mode == GameInputHandler.Mode.PLANT) {
+                PlantType selected = inputHandler.getSelectedPlantType();
+                if (selected != null) {
+                    plantAnimator.drawPlant(batch, selected, "idle", cursorAnimTime, mouse.x, mouse.y);
+                    drewPlant = true;
+                }
+            } else if (mode == GameInputHandler.Mode.ZOMBIE_HAND) {
+                ZombieType selectedZombie = inputHandler.getSelectedZombieType();
+                if (selectedZombie != null) {
+                    zombieAnimator.drawZombie(batch, selectedZombie, "idle", cursorAnimTime, mouse.x, mouse.y);
+                    drewZombie = true;
+                }
+            } else if (mode == GameInputHandler.Mode.SHOVEL) {
+                if (shovelCursorTexture != null) {
+                    batch.draw(shovelCursorTexture, mouse.x - 30f, mouse.y - 30f, 60f, 60f);
+                } else {
+                    batch.setColor(0.5f, 0.35f, 0.2f, 0.9f);
+                    batch.draw(whitePixel, mouse.x - 20f, mouse.y - 20f, 40f, 40f);
+                    batch.setColor(1f, 1f, 1f, 1f);
+                }
+            } else if (mode == GameInputHandler.Mode.PLANT_FOOD) {
+                if (plantFoodCursorTexture != null) {
+                    batch.draw(plantFoodCursorTexture, mouse.x - 30f, mouse.y - 30f, 60f, 60f);
+                } else {
+                    batch.setColor(0.2f, 0.8f, 0.2f, 0.9f);
+                    batch.draw(whitePixel, mouse.x - 20f, mouse.y - 20f, 40f, 40f);
+                    batch.setColor(1f, 1f, 1f, 1f);
+                }
             }
-        } else if (mode == GameInputHandler.Mode.ZOMBIE_HAND) {
-            ZombieType selectedZombie = inputHandler.getSelectedZombieType();
-            if (selectedZombie != null) {
-                zombieAnimator.drawZombie(batch, selectedZombie, "idle", cursorAnimTime, mouse.x, mouse.y);
+        }
+        if (!drewPlant && izombiePlantCursorFn != null) {
+            PlantType plant = izombiePlantCursorFn.get();
+            if (plant != null) {
+                plantAnimator.drawPlant(batch, plant, "idle", cursorAnimTime, mouse.x, mouse.y);
             }
-        } else if (mode == GameInputHandler.Mode.SHOVEL) {
-            if (shovelCursorTexture != null) {
-                batch.draw(shovelCursorTexture, mouse.x - 30f, mouse.y - 30f, 60f, 60f);
-            } else {
-                batch.setColor(0.5f, 0.35f, 0.2f, 0.9f);
-                batch.draw(whitePixel, mouse.x - 20f, mouse.y - 20f, 40f, 40f);
-                batch.setColor(1f, 1f, 1f, 1f);
-            }
-        } else if (mode == GameInputHandler.Mode.PLANT_FOOD) {
-            if (plantFoodCursorTexture != null) {
-                batch.draw(plantFoodCursorTexture, mouse.x - 30f, mouse.y - 30f, 60f, 60f);
-            } else {
-                batch.setColor(0.2f, 0.8f, 0.2f, 0.9f);
-                batch.draw(whitePixel, mouse.x - 20f, mouse.y - 20f, 40f, 40f);
-                batch.setColor(1f, 1f, 1f, 1f);
+        }
+        if (!drewZombie && izombieZombieCursorFn != null) {
+            ZombieType zombie = izombieZombieCursorFn.get();
+            if (zombie != null) {
+                zombieAnimator.drawZombie(batch, zombie, "idle", cursorAnimTime, mouse.x, mouse.y);
             }
         }
     }
@@ -449,11 +450,9 @@ public class GameViewService {
 
     public void renderBrainColumn() {
         if (brainRowStates == null) return;
-
         Texture brain = brainTexture();
         TextureRegion cross = UiAssets.region(UiAssets.DANGER_ROOM, RED_X_IMAGE_NAME);
         if (brain == null && cross == null) return;
-
         float tileWidth = mapServices.getTileWidth();
         float tileHeight = mapServices.getTileHeight();
         float size = Math.min(tileWidth, tileHeight) * BRAIN_SIZE_TILES;

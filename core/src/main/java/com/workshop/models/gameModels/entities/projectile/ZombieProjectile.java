@@ -126,8 +126,16 @@ public class ZombieProjectile extends Projectile {
 
     @Override
     protected float getImpactAnimSeconds() {
-        if (type == ZombieProjectileType.OCTOPUS) return 0.8f;
+        if (type == ZombieProjectileType.OCTOPUS) return 0f;
         return super.getImpactAnimSeconds();
+    }
+
+    @Override
+    public void onHit() {
+        super.onHit();
+        if (type == ZombieProjectileType.OCTOPUS && !isDestroyed()) {
+            destroy();
+        }
     }
 
     private void applyPendingOctopus() {

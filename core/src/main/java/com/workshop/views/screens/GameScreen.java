@@ -231,10 +231,12 @@ public class GameScreen implements Screen {
     private void updateSimulation(float clampedDelta) {
         String frameMessages = gameEngine.update(clampedDelta);
         if (frameMessages != null && !frameMessages.isEmpty()) {
-            gameView.showMessage(frameMessages.trim());
             String lower = frameMessages.toLowerCase();
             boolean isEndOfLevelMessage = lower.contains("you won") || lower.contains("you lose");
-            if (isEndOfLevelMessage) {
+            boolean isTileSpawnAnnouncement = lower.contains("coming out from");
+            if (isTileSpawnAnnouncement) {
+                gameView.showAnnouncement(frameMessages.trim());
+            } else if (isEndOfLevelMessage) {
                 gameView.showMessage(frameMessages.trim());
             } else {
                 gameView.showMessage(frameMessages.trim(), Color.RED);
@@ -249,10 +251,6 @@ public class GameScreen implements Screen {
         String scoreAnnouncement = gameEngine.consumeScoreAnnouncement();
         if (scoreAnnouncement != null && !scoreAnnouncement.isEmpty()) {
             gameView.showAnnouncement(scoreAnnouncement.trim());
-        }
-
-        if (CurrentGameData.consumeCollectPlantFoodMessage()) {
-            gameView.showMessage("Collect plantfood!", Color.WHITE);
         }
     }
 

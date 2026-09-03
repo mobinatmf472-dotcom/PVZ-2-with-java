@@ -371,7 +371,7 @@ public class ProjectileAnimator {
             case OCTOPUS:
                 return new ProjectileVisualConfig(
                     "768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM", "animation",
-                    "768/FULL/EFFECTS/ZOMBIE_OCTOPUS_PROJECTILE/ZOMBIE_OCTOPUS_PROJECTILE.PAM", "animation2");
+                    null, DEFAULT_CLIP_NAME);
             default:
                 return new ProjectileVisualConfig(null, DEFAULT_CLIP_NAME, null, DEFAULT_CLIP_NAME);
         }

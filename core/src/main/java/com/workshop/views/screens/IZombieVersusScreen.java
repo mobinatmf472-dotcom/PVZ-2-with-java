@@ -97,6 +97,8 @@ public class IZombieVersusScreen implements Screen {
         buildGameShell();
         netService = new VersusNetService();
         gameView   = new GameView();
+        gameView.setIZombiePlantCursorFn(() -> iAmPlants ? selectedPlant : null);
+        gameView.setIZombieZombieCursorFn(() -> iAmPlants ? null : selectedZombie);
         InputMultiplexer mx = new InputMultiplexer();
         mx.addProcessor(gameView.getStage());
         mx.addProcessor(new VersusInput());
