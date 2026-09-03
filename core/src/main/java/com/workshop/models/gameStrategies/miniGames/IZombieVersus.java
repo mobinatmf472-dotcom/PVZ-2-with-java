@@ -144,14 +144,16 @@ public class IZombieVersus implements GameStrategy {
     }
 
     private void checkCouchPlayWin(CurrentGameData gameData) {
+        boolean allZombiesDead = true;
         for (Zombie zombie : new ArrayList<>(gameData.getZombies())) {
+            if (zombie.isAlive()) allZombiesDead = false;
             if (zombie.isAlive() && zombie.getColumn() < 1) {
                 winner = WINNER_ZOMBIES;
                 reason = "A zombie crossed the red line!";
                 return;
             }
         }
-        if (!sunGenerators.hasAliveGenerator() && gameData.getSunAmount() < 100) {
+        if (!sunGenerators.hasAliveGenerator() && gameData.getSunAmount() < 100 && allZombiesDead) {
             winner = WINNER_PLANTS;
             reason = "All sun generators were destroyed!";
         }

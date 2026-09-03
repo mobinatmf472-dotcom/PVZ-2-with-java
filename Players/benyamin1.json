@@ -6,7 +6,7 @@
   "gender": "Male",
   "securityQuestionNumber": 1,
   "securityAnswer": "hamid",
-  "coins": 2625,
+  "coins": 625,
   "diamonds": 2000,
   "pots": 18,
   "foodEffectsHave": 0,
@@ -70,7 +70,8 @@
     "PUFF_SHROOM",
     "IMITATER",
     "FIRE_PEASHOOTER",
-    "PRIMAL_SUNFLOWER"
+    "PRIMAL_SUNFLOWER",
+    "ICE_SHROOM"
   ],
   "openedZombies": [
     "DEFAULT",
@@ -181,8 +182,8 @@
     "SQUASH"
   ],
   "plantLevels": {
-    "PEASHOOTER": 3,
-    "SUNFLOWER": 3
+    "SUNFLOWER": 3,
+    "PEASHOOTER": 3
   },
   "activeGameSaves": [],
   "chapterProgress": {
@@ -274,7 +275,7 @@
       "questName": "Daily Sun Collector",
       "category": "DAILY",
       "progress": 0,
-      "targetAmount": 3000,
+      "targetAmount": 4000,
       "completed": false,
       "rewardApplied": false
     },
@@ -383,5 +384,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-09-01"
+  "questDailyDate": "2026-09-03"
 }
