@@ -43,29 +43,6 @@ public class ThrowImp implements ZombieAbility {
         applyTypeTiming();
     }
 
-    public ThrowImp withThrowOffset(Vector2 newOffset) {
-        if (newOffset != null) {
-            this.throwOffset.set(newOffset);
-        }
-        return this;
-    }
-
-
-    public ThrowImp withSecondClipLaunchDelay(float launchDelaySeconds) {
-        this.secondClipLaunchDelaySeconds = launchDelaySeconds;
-        return this;
-    }
-
-    public ThrowImp withClipDurations(float fireClipSeconds, float cannonFireClipSeconds) {
-        if (!Float.isNaN(fireClipSeconds) && fireClipSeconds > 0f) {
-            this.fireClipSeconds = fireClipSeconds;
-        }
-        if (!Float.isNaN(cannonFireClipSeconds) && cannonFireClipSeconds > 0f) {
-            this.cannonFireClipSeconds = cannonFireClipSeconds;
-        }
-        return this;
-    }
-
     @Override
     public void configureTiming(float actionDurationSeconds, float cooldownSeconds) {
         if (!Float.isNaN(actionDurationSeconds) && actionDurationSeconds > 0f) {

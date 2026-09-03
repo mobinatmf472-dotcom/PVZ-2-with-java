@@ -139,10 +139,6 @@ public class PlantProjectile extends Projectile {
         return passThroughBoardEdge;
     }
 
-    public boolean isDeflected() {
-        return deflected;
-    }
-
     public void deflectDiagonallyOnce() {
         if (deflected || speed == null) return;
         deflected = true;

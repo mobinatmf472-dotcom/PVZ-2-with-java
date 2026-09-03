@@ -22,7 +22,6 @@ public class SeedPacketWidget extends Button {
 
     private static final String PACKET_BG_DRAWABLE = "image_ui_generic_guaranteed_bg_10";
 
-    private static final float PADDING = 6f;
     private static final float COST_LABEL_HEIGHT = 24f;
     private static final float BOOST_LABEL_SIZE = 24f;
 

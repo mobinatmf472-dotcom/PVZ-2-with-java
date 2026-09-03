@@ -144,14 +144,6 @@ public class CollectibleAnimator {
         }
     }
 
-    private ClipRef tryGetClipAny(String pamPath, String... clipNames) {
-        for (String name : clipNames) {
-            ClipRef clip = tryGetClip(pamPath, name);
-            if (clip != null) return clip;
-        }
-        return null;
-    }
-
     public void drawSun(Batch batch, Sun sun, float stateTime, float delta, float x, float y) {
         if (sun.getSunState() == SunState.COLLECTED) return;
         if (sun.getSunType() == SunType.RADIO_ACTIVE) {
