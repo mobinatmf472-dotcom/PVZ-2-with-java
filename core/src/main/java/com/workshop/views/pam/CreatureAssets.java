@@ -52,7 +52,8 @@ public class CreatureAssets {
         initPlantsPart1();
         initPlantsPart2();
         initPlantsPart3();
-        initPlantsPart4(); // Added Part 4
+        initPlantsPart4();
+        initPlantsPart5();
     }
 
     private static void initPlantsPart1() {
@@ -189,6 +190,25 @@ public class CreatureAssets {
             "768/FULL/PLANT/WINTERMELON/WINTERMELON.PAM", "idle"));
     }
 
+    private static void initPlantsPart5() {
+        PLANTS.put(PlantType.TWIN_SUNFLOWER, new PamRef(
+            "768/INITIAL/PLANT/SUNFLOWER_TWIN/SUNFLOWER_TWIN.PAM", "idle"));
+        PLANTS.put(PlantType.ROTOBAGA, new PamRef(
+            "768/FULL/PLANT/ROTORUTABAGA/ROTORUTABAGA.PAM", "idle"));
+        PLANTS.put(PlantType.MEGA_GATLING_PEA, new PamRef(
+            "768/INITIAL/PLANT/MEGAGATLING/MEGAGATLING.PAM", "idle"));
+        PLANTS.put(PlantType.KERNEL_PULT, new PamRef(
+            "768/INITIAL/PLANT/KERNALPULT/KERNALPULT.PAM", "idle"));
+        PLANTS.put(PlantType.ICEBERG_LETTUCE, new PamRef(
+            "768/INITIAL/PLANT/ICEBURG/ICEBURG.PAM", "idle"));
+        PLANTS.put(PlantType.CAT_TAIL, new PamRef(
+            "768/FULL/PLANT/SWEETHEARTSNARE/SWEETHEARTSNARE.PAM", "idle"));
+        PLANTS.put(PlantType.PIERCE_MINT, new PamRef(
+            "768/INITIAL/EMPOWERMINTS/PLANT/CONTAINMINT/CONTAINMINT.PAM", "intro"));
+        PLANTS.put(PlantType.CAT_TAIL_MINT, new PamRef(
+            "768/INITIAL/EMPOWERMINTS/PLANT/SPEARMINT/SPEARMINT.PAM", "intro"));
+    }
+
     private static String zombiePam(String folder) {
         return "768/FULL/ZOMBIE/" + folder + "/" + folder + ".PAM";
     }
@@ -207,7 +227,7 @@ public class CreatureAssets {
         };
         initZombiesPart1(basicBodies);
         initZombiesPart2(basicBodies);
-        initZombiesPart3(basicBodies); // Added Part 3
+        initZombiesPart3(basicBodies);
     }
 
     private static void initZombiesPart1(String[] basicBodies) {
