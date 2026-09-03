@@ -24,7 +24,7 @@ public final class ZombieAbilityTiming {
         ACTION_DURATION_SECONDS.put(ZombieType.OCTOPUS, 3.0f);
 
         PROJECTILE_LAUNCH_DELAY_SECONDS.put(ZombieType.HUNTER, 0.83f);
-        PROJECTILE_LAUNCH_DELAY_SECONDS.put(ZombieType.OCTOPUS, 1.2f);
+        PROJECTILE_LAUNCH_DELAY_SECONDS.put(ZombieType.OCTOPUS, 1.4f);
 
         FIRST_CLIP_SECONDS.put(ZombieType.GARGANTUAR, 0.85f);
         SECOND_CLIP_SECONDS.put(ZombieType.GARGANTUAR, 1.10f);

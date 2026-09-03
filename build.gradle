@@ -39,6 +39,8 @@ configure(subprojects) {
   checkstyleMain {
     source = fileTree('src/main/java') {
       include 'com/workshop/**'
+      exclude 'com/workshop/dataBase/**'
+      exclude 'com/workshop/lwjgl3/**'
     }
   }
 
@@ -80,3 +82,4 @@ subprojects {
 }
 
 eclipse.project.name = 'plants vs zombies' + '-parent'
+

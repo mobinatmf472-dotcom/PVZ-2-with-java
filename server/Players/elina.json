@@ -6,14 +6,14 @@
   "gender": "Female",
   "securityQuestionNumber": 1,
   "securityAnswer": "mohammad",
-  "coins": 4130,
+  "coins": 4180,
   "diamonds": 295,
   "pots": 4,
   "foodEffectsHave": 0,
   "gamesPlayed": 9,
   "levelsPassed": 6,
-  "highestMewpoint": 0,
-  "mioPointPlayed": false,
+  "highestMewpoint": 165,
+  "mioPointPlayed": true,
   "passedMinigames": 0,
   "lastCompletedChapter": 1,
   "lastCompletedLevel": 1,
@@ -154,25 +154,25 @@
       "chapterName": "Dark Ages",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 16
+      "killedZombies": 17
     },
     "Frozen Caves": {
       "chapterName": "Frozen Caves",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 36
+      "killedZombies": 40
     },
     "Ancient Egypt": {
       "chapterName": "Ancient Egypt",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 279
+      "killedZombies": 284
     },
     "Big Wave Beach": {
       "chapterName": "Big Wave Beach",
       "completedLevels": 3,
       "unlocked": true,
-      "killedZombies": 3
+      "killedZombies": 13
     }
   },
   "miniGameProgress": {},
@@ -224,22 +224,22 @@
       "questName": "Mowing Time",
       "category": "EPIC",
       "progress": 10,
-      "targetAmount": 50,
+      "targetAmount": 40,
       "completed": true,
       "rewardApplied": true
     },
     {
       "questName": "Daily Sun Collector",
       "category": "DAILY",
-      "progress": 175,
-      "targetAmount": 4000,
+      "progress": 1750,
+      "targetAmount": 5000,
       "completed": false,
       "rewardApplied": false
     },
     {
       "questName": "Pro Plant Player",
       "category": "DAILY",
-      "progress": 0,
+      "progress": 1,
       "targetAmount": 10,
       "completed": false,
       "rewardApplied": false
@@ -341,5 +341,5 @@
       "rewardApplied": false
     }
   ],
-  "questDailyDate": "2026-09-01"
+  "questDailyDate": "2026-09-03"
 }
